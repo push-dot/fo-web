@@ -58,8 +58,6 @@ export const EXCHANGE_EMPLOYER = '기업 계정을 확인하고 있어요. 잠�
 
 export const EXCHANGE_PERSONAL = '계정을 확인하고 있어요. 잠시만 기다려 주세요.'
 
-export const EXCHANGE_CANCEL = '취소하고 다른 방법으로 로그인'
-
 export const RESET_TITLE = '비밀번호 찾기'
 
 export const RESET_LEAD =
