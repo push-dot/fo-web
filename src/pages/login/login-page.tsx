@@ -7,14 +7,14 @@ import { takeReturnTo } from '../../shared/auth/return-path'
 import { sessionStore } from '../../shared/auth/session'
 import { loginProviders } from '../../features/auth'
 import GoogleMark from '../../shared/ui/google-mark'
-import { BAD_CREDENTIALS_COPY, EMAIL_OR, EMPLOYER_EMAIL_LABEL, EMPLOYER_INVITE_NOTE, FORGOT_COPY, GOOGLE_CONTINUE, LOGIN_EMPLOYER_LEAD, LOGIN_EMPLOYER_TITLE, LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_NOTE, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_METHOD, PASSWORD_LABEL, SIGNUP_LINK_COPY, SOCIAL_FAIL_DETAIL, SOCIAL_FAIL_TAIL, UNVERIFIED_TAIL, UNVERIFIED_TITLE } from './constants'
+import { BAD_CREDENTIALS_COPY, EMAIL_OR, EMPLOYER_EMAIL_LABEL, EMPLOYER_INVITE_NOTE, FORGOT_COPY, GOOGLE_CONTINUE, LOGIN_EMPLOYER_LEAD, LOGIN_EMPLOYER_TITLE, LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_METHOD, PASSWORD_LABEL, SIGNUP_LINK_COPY, SOCIAL_FAIL_DETAIL, SOCIAL_FAIL_TAIL, UNVERIFIED_TAIL, UNVERIFIED_TITLE } from './constants'
 
-const LoginPage = () => {
+const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
   const navigate = useNavigate()
   const location = useLocation()
   const [params] = useSearchParams()
   const [accountType, setAccountType] = useState<AccountType>(
-    params.get('accountType') === 'EMPLOYER' ? 'EMPLOYER' : 'PERSONAL',
+    initialType ?? (params.get('accountType') === 'EMPLOYER' ? 'EMPLOYER' : 'PERSONAL'),
   )
   const [phone, setPhone] = useState(false)
   const [email, setEmail] = useState('')
@@ -190,7 +190,6 @@ const LoginPage = () => {
               ),
             )}
           </div>
-          <p className="auth-note-line">{LOGIN_PERSONAL_NOTE}</p>
         </>
       )}
     </main>

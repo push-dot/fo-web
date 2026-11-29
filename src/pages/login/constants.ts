@@ -8,8 +8,6 @@ export const LOGIN_PERSONAL_LEAD = '공고를 찾고, 지원하고, 사람을 �
 
 export const LOGIN_EMPLOYER_LEAD = '사업자 확인을 마치면 공고를 올리고 에이전트를 쓸 수 있어요.'
 
-export const LOGIN_PERSONAL_NOTE = '처음이면 인증만 하면 바로 가입돼요.'
-
 export const LOGIN_SUBMIT_COPY = '로그인'
 
 export const EMAIL_OR = '또는 이메일로'
@@ -53,14 +51,6 @@ export const PASSWORD_HINT = '8자 이상, 영문과 숫자를 섞어 주세요'
 export const TERMS_LABEL = '만 14세 이상이며 이용약관과 개인정보 수집·이용에 동의해요'
 
 export const TERMS_REQUIRED = '필수'
-
-export const EXCHANGE_TAIL = '에서 돌아오는 중이에요'
-
-export const EXCHANGE_EMPLOYER = '기업 계정을 확인하고 있어요. 잠시만 기다려 주세요.'
-
-export const EXCHANGE_PERSONAL = '계정을 확인하고 있어요. 잠시만 기다려 주세요.'
-
-export const EXCHANGE_CANCEL = '취소하고 다른 방법으로 로그인'
 
 export const RESET_TITLE = '비밀번호 찾기'
 
