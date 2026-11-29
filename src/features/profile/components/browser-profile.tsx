@@ -10,6 +10,7 @@ import { careerStatusTone } from '../utils/career-status'
 import { careerPeriod } from '../utils/career-period'
 import { profileStats } from '../utils/profile-stats'
 import ProfileTools from './profile-tools'
+import VerifiedCompanyBadge from './verified-company-badge'
 
 const BrowserProfile = ({ profile }: { profile: Profile }) => {
   const status = CAREER_STATUSES.find((item) => item.key === profile.careerStatus)?.label
@@ -36,6 +37,7 @@ const BrowserProfile = ({ profile }: { profile: Profile }) => {
               <div className="pf-name">
                 <h1 className="h1">{profile.displayName}</h1>
                 {status ? <span className={`badge ${careerStatusTone(profile.careerStatus)}`}>{status}</span> : null}
+                <VerifiedCompanyBadge profile={profile} />
               </div>
               <span className="b1 t2">{profile.headline}</span>
               {meta ? <span className="c1 t3">{meta}</span> : null}

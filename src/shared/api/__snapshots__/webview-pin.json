@@ -669,6 +669,9 @@
           "Zustand",
           "Storybook"
         ],
+        "verifiedCompany": {
+          "name": "누리클라우드"
+        },
         "followerCount": 128,
         "followingCount": 42,
         "postCount": 15,
@@ -771,6 +774,9 @@
         "followerCount": 96,
         "resumeSourceId": null,
         "updatedAt": "2026-10-17T09:00:00.000Z",
+        "verifiedCompany": {
+          "name": "누리클라우드"
+        },
         "followingCount": 30,
         "postCount": 9
       }
@@ -1505,6 +1511,9 @@
           "Zustand",
           "Storybook"
         ],
+        "verifiedCompany": {
+          "name": "누리클라우드"
+        },
         "followerCount": 128,
         "followingCount": 42,
         "postCount": 15,
@@ -1607,6 +1616,9 @@
         "followerCount": 96,
         "resumeSourceId": null,
         "updatedAt": "2026-10-17T09:00:00.000Z",
+        "verifiedCompany": {
+          "name": "누리클라우드"
+        },
         "followingCount": 30,
         "postCount": 9
       }
