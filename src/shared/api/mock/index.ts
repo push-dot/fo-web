@@ -114,7 +114,25 @@ export const mockFetch: typeof fetch = async (input, init) => {
       })
     }
     signupEmail = email
-    return new Response(null, { status: 202 })
+    return json(202, { data: { cooldownSeconds: 60, expiresAt: new Date(Date.now() + 600_000).toISOString() } })
+  }
+  if (method === 'POST' && matches(pathname, '/auth/email/signup/code')) {
+    const payload = await readJson(input, init)
+    if (String(payload.code ?? '') === '000000') {
+      return json(400, { error: { code: 'EMAIL_CODE_INVALID', message: 'code', details: { attemptsLeft: 4 } } })
+    }
+    return json(200, { data: { token: signupEmail.startsWith('employer') ? 'employer' : 'mock-signup' } })
+  }
+  if (method === 'POST' && matches(pathname, '/auth/email/signup/business')) {
+    const payload = await readJson(input, init)
+    return json(200, { data: { bNo: String(payload.bNo ?? ''), name: String(payload.bNm ?? ''), legalName: null } })
+  }
+  if (method === 'POST' && matches(pathname, '/auth/email/signup/phone/send')) {
+    return json(202, { data: { cooldownSeconds: 168, expiresAt: new Date(Date.now() + 180_000).toISOString() } })
+  }
+  if (method === 'POST' && matches(pathname, '/auth/email/signup/phone')) {
+    const payload = await readJson(input, init)
+    return json(200, { data: { phone: String(payload.phone ?? '') } })
   }
   if (method === 'POST' && matches(pathname, '/auth/email/login')) {
     const payload = await readJson(input, init)
@@ -128,7 +146,6 @@ export const mockFetch: typeof fetch = async (input, init) => {
     }
     return json(200, { data: mockSession(loginPersona(email)) })
   }
-  if (method === 'POST' && matches(pathname, '/auth/email/verify/resend')) return new Response(null, { status: 204 })
   if (method === 'POST' && matches(pathname, '/auth/email/verify')) {
     const payload = await readJson(input, init)
     const token = String(payload.token ?? '')
