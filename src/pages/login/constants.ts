@@ -24,6 +24,8 @@ export const SOCIAL_FAIL_TAIL = ' 로그인에 실패했어요'
 
 export const SOCIAL_FAIL_DETAIL = '잠시 후 다시 시도하거나 다른 방법으로 계속해 주세요.'
 
+export const EMPLOYER_WORKSPACE_REQUIRED_DETAIL = '기업 계정은 회사 Google Workspace 계정으로만 로그인할 수 있어요.'
+
 export const UNVERIFIED_TITLE = '메일 인증을 아직 마치지 않았어요'
 
 export const UNVERIFIED_TAIL = '으로 보낸 인증 메일의 링크를 누르면 로그인할 수 있어요.'
