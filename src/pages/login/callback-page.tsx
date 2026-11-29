@@ -8,6 +8,7 @@ import { takeReturnTo } from '../../shared/auth/return-path'
 import { sessionStore } from '../../shared/auth/session'
 import { emailTakenCopy } from '../../features/auth'
 import LoginPage from './login-page'
+import { EMPLOYER_WORKSPACE_REQUIRED_DETAIL } from './constants'
 import type { LoginState } from '../../features/auth'
 
 const failureDetail = (caught: unknown) => {
@@ -37,6 +38,12 @@ const CallbackPage = () => {
       navigate(loginPath, { replace: true, state })
     }
     const verifier = takePkceVerifier()
+    if (params.get('error') === 'EMPLOYER_WORKSPACE_REQUIRED') {
+      clearPendingLogin()
+      const state: LoginState = { failed: 'google', detail: EMPLOYER_WORKSPACE_REQUIRED_DETAIL }
+      navigate('/login?accountType=EMPLOYER', { replace: true, state })
+      return
+    }
     if (!code || !verifier) {
       fail()
       return
@@ -56,7 +63,7 @@ const CallbackPage = () => {
       }
     }
     void run()
-  }, [code, finish, loginPath, navigate, provider])
+  }, [code, finish, loginPath, navigate, params, provider])
 
   if (consent) return <PhoneConsent session={consent} onDone={finish} />
 
