@@ -52,12 +52,6 @@ export const TERMS_LABEL = '만 14세 이상이며 이용약관과 개인정보 
 
 export const TERMS_REQUIRED = '필수'
 
-export const EXCHANGE_TAIL = '에서 돌아오는 중이에요'
-
-export const EXCHANGE_EMPLOYER = '기업 계정을 확인하고 있어요. 잠시만 기다려 주세요.'
-
-export const EXCHANGE_PERSONAL = '계정을 확인하고 있어요. 잠시만 기다려 주세요.'
-
 export const RESET_TITLE = '비밀번호 찾기'
 
 export const RESET_LEAD =
