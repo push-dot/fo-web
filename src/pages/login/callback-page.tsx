@@ -1,13 +1,13 @@
 import type { Session } from '@push/api-client'
 import { ApiError, authExchange, ProviderMark, PROVIDER_NAME, clearPendingLogin, readPendingLogin, PhoneConsent, termsPending, pathAfterAuth } from '../../features/auth'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { takePkceVerifier } from '../../shared/auth/pkce'
 import { takeReturnTo } from '../../shared/auth/return-path'
 import { sessionStore } from '../../shared/auth/session'
 import { emailTakenCopy } from '../../features/auth'
-import { EXCHANGE_CANCEL, EXCHANGE_EMPLOYER, EXCHANGE_PERSONAL, EXCHANGE_TAIL } from './constants'
+import { EXCHANGE_EMPLOYER, EXCHANGE_PERSONAL, EXCHANGE_TAIL } from './constants'
 import type { LoginState } from '../../features/auth'
 
 const failureDetail = (caught: unknown) => {
@@ -73,9 +73,6 @@ const CallbackPage = () => {
         <h2 className="h2">{`${PROVIDER_NAME[provider]}${EXCHANGE_TAIL}`}</h2>
         <p>{accountType === 'EMPLOYER' ? EXCHANGE_EMPLOYER : EXCHANGE_PERSONAL}</p>
       </div>
-      <Link className="auth-text" to={loginPath} onClick={clearPendingLogin}>
-        {EXCHANGE_CANCEL}
-      </Link>
     </main>
   )
 }
