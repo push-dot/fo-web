@@ -24,11 +24,15 @@ export const SOCIAL_FAIL_TAIL = ' 로그인에 실패했어요'
 
 export const SOCIAL_FAIL_DETAIL = '잠시 후 다시 시도하거나 다른 방법으로 계속해 주세요.'
 
+export const EMPLOYER_WORKSPACE_REQUIRED_DETAIL = '기업 계정은 회사 Google Workspace 계정으로만 로그인할 수 있어요.'
+
 export const UNVERIFIED_TITLE = '메일 인증을 아직 마치지 않았어요'
 
 export const UNVERIFIED_TAIL = '으로 보낸 인증 메일의 링크를 누르면 로그인할 수 있어요.'
 
 export const OTHER_METHOD = '다른 방법으로 로그인'
+
+export const OTHER_SIGNUP_METHOD = '다른 방법으로 가입하기'
 
 export const TERMS_SERVICE_LINK = '이용약관 보기'
 
@@ -45,6 +49,8 @@ export const SIGNUP_SUBMIT_COPY = '인증 메일 보내기'
 export const SIGNUP_SENDING_COPY = '인증 메일 보내는 중…'
 
 export const SIGNUP_HAS_ACCOUNT = '이미 계정이 있나요?'
+
+export const FREE_MAIL_SIGNUP_COPY = '회사 메일로만 가입할 수 있어요.'
 
 export const PASSWORD_HINT = '8자 이상, 영문과 숫자를 섞어 주세요'
 

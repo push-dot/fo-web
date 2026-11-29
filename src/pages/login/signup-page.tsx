@@ -1,8 +1,9 @@
 import type { Session } from '@push/api-client'
-import { ApiError, AccountTypeControl, AuthCheck, LOGIN_FAILED_COPY, TERM_VIEW, TERMS_PRIVACY_POLICY, useOAuthStart, PhoneFlow, VerifyMail, authEmailSignup, useVerifyResend, pathAfterAuth } from '../../features/auth'
+import { ApiError, AccountTypeControl, AuthCheck, AuthProviderButton, loginProviders, LOGIN_FAILED_COPY, TERM_VIEW, TERMS_PRIVACY_POLICY, useOAuthStart, PhoneFlow, VerifyMail, authEmailSignup, useVerifyResend, pathAfterAuth } from '../../features/auth'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
+import { isFreeMail } from '../../shared/lib/free-mail'
 import { withCleanup } from '../../shared/lib/with-cleanup'
 import { takeReturnTo } from '../../shared/auth/return-path'
 import { sessionStore } from '../../shared/auth/session'
@@ -10,7 +11,7 @@ import { EMAIL_TAKEN_EMPLOYER_COPY, EMAIL_TAKEN_PERSONAL_COPY } from '../../feat
 import { emailSignupInput, emailTakenCopy } from '../../features/auth'
 import Icon from '../../shared/ui/icon'
 import Toast from '../../shared/ui/toast'
-import { EMAIL_LABEL, LOGIN_SUBMIT_COPY, NAME_LABEL, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY, TERMS_COLLECTION_LINK, TERMS_LABEL, TERMS_REQUIRED, TERMS_SERVICE_LINK } from './constants'
+import { EMAIL_LABEL, FREE_MAIL_SIGNUP_COPY, LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_SIGNUP_METHOD, NAME_LABEL, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY, TERMS_COLLECTION_LINK, TERMS_LABEL, TERMS_REQUIRED, TERMS_SERVICE_LINK } from './constants'
 
 const SignupPage = () => {
   const [params] = useSearchParams()
@@ -19,17 +20,49 @@ const SignupPage = () => {
   const oauth = useOAuthStart()
   const [employer, setEmployer] = useState(params.get('accountType') === 'EMPLOYER')
   const pendingToken = (location.state as { pendingToken?: string } | null)?.pendingToken
+  const [phone, setPhone] = useState(Boolean(pendingToken))
 
-  if (!employer) {
+  if (phone) {
     return (
       <PhoneFlow
         pendingToken={pendingToken}
+        backLabel={pendingToken ? undefined : OTHER_SIGNUP_METHOD}
+        onBack={pendingToken ? undefined : () => setPhone(false)}
         onProvider={(provider) => void oauth.start(provider, 'PERSONAL')}
         onDone={(session: Session) => {
           sessionStore.save(session)
           navigate(pathAfterAuth(takeReturnTo(), session), { replace: true })
         }}
       />
+    )
+  }
+  if (!employer) {
+    return (
+      <main className="auth-card">
+        <header className="auth-lead">
+          <h1>{LOGIN_PERSONAL_TITLE}</h1>
+          <p>{LOGIN_PERSONAL_LEAD}</p>
+        </header>
+        <AccountTypeControl
+          value="PERSONAL"
+          onChange={(next) => next === 'EMPLOYER' && setEmployer(true)}
+        />
+        <div className="auth-providers">
+          {loginProviders('PERSONAL').map((provider) =>
+            provider === 'email' ? null : (
+              <AuthProviderButton
+                key={provider}
+                provider={provider}
+                disabled={oauth.pending}
+                onClick={() => (provider === 'phone' ? setPhone(true) : void oauth.start(provider, 'PERSONAL'))}
+              />
+            ),
+          )}
+        </div>
+        <p className="auth-foot">
+          {SIGNUP_HAS_ACCOUNT} <Link to="/login">{LOGIN_SUBMIT_COPY}</Link>
+        </p>
+      </main>
     )
   }
   return (
@@ -56,11 +89,17 @@ const EmployerSignup = ({
   const [pending, setPending] = useState(false)
   const resend = useVerifyResend(email)
   const emailTaken = error === EMAIL_TAKEN_PERSONAL_COPY || error === EMAIL_TAKEN_EMPLOYER_COPY
+  const freeMail = error === FREE_MAIL_SIGNUP_COPY
+  const emailError = emailTaken || freeMail
   const blocked = !terms || taken
 
   const send = async () => {
     const input = emailSignupInput({ email, accountType: 'EMPLOYER', displayName, terms })
     if (!input) return
+    if (isFreeMail(input.email)) {
+      setError(FREE_MAIL_SIGNUP_COPY)
+      return
+    }
     setError(null)
     setPending(true)
     await withCleanup(async () => {
@@ -71,6 +110,10 @@ const EmployerSignup = ({
         if (caught instanceof ApiError && caught.code === 'EMAIL_TAKEN') {
           setTaken(true)
           setError(emailTakenCopy(caught.details?.accountType))
+          return
+        }
+        if (caught instanceof ApiError && caught.code === 'FREE_MAIL_DOMAIN') {
+          setError(FREE_MAIL_SIGNUP_COPY)
           return
         }
         setError(LOGIN_FAILED_COPY)
@@ -127,24 +170,24 @@ const EmployerSignup = ({
         </label>
         <label className="auth-block">
           <span className="auth-label">{EMAIL_LABEL}</span>
-          <span className={emailTaken ? 'auth-control err' : 'auth-control'}>
+          <span className={emailError ? 'auth-control err' : 'auth-control'}>
             <input
               type="email"
               value={email}
               autoComplete="email"
               required
-              aria-invalid={emailTaken ? true : undefined}
+              aria-invalid={emailError ? true : undefined}
               onChange={(event) => {
                 setEmail(event.target.value)
-                if (taken) {
+                if (emailError) {
                   setTaken(false)
                   setError(null)
                 }
               }}
             />
-            {emailTaken ? <Icon name="warn" size={20} className="auth-warn" /> : null}
+            {emailError ? <Icon name="warn" size={20} className="auth-warn" /> : null}
           </span>
-          {emailTaken ? (
+          {emailError ? (
             <span className="auth-error" role="alert">
               {error}
             </span>
@@ -171,7 +214,7 @@ const EmployerSignup = ({
             </a>
           </span>
         </div>
-        {error && !emailTaken ? (
+        {error && !emailError ? (
           <p className="auth-error" role="alert">
             {error}
           </p>
