@@ -1,5 +1,5 @@
 import type { Session } from '@push/api-client'
-import { ApiError, authExchange, ProviderMark, PROVIDER_NAME, clearPendingLogin, readPendingLogin, PhoneConsent, termsPending, pathAfterAuth } from '../../features/auth'
+import { ApiError, authExchange, clearPendingLogin, readPendingLogin, PhoneConsent, termsPending, pathAfterAuth } from '../../features/auth'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
@@ -7,7 +7,7 @@ import { takePkceVerifier } from '../../shared/auth/pkce'
 import { takeReturnTo } from '../../shared/auth/return-path'
 import { sessionStore } from '../../shared/auth/session'
 import { emailTakenCopy } from '../../features/auth'
-import { EXCHANGE_EMPLOYER, EXCHANGE_PERSONAL, EXCHANGE_TAIL } from './constants'
+import LoginPage from './login-page'
 import type { LoginState } from '../../features/auth'
 
 const failureDetail = (caught: unknown) => {
@@ -61,19 +61,9 @@ const CallbackPage = () => {
   if (consent) return <PhoneConsent session={consent} onDone={finish} />
 
   return (
-    <main className="auth-card" aria-busy="true">
-      <div className="auth-center auth-wait">
-        <span className="auth-ring" aria-hidden="true">
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 3a9 9 0 0 1 9 9" />
-          </svg>
-          <ProviderMark provider={provider} />
-        </span>
-        <h2 className="h2">{`${PROVIDER_NAME[provider]}${EXCHANGE_TAIL}`}</h2>
-        <p>{accountType === 'EMPLOYER' ? EXCHANGE_EMPLOYER : EXCHANGE_PERSONAL}</p>
-      </div>
-    </main>
+    <div inert style={{ display: 'contents' }}>
+      <LoginPage initialType={accountType} />
+    </div>
   )
 }
 
