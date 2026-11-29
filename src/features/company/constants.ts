@@ -45,6 +45,8 @@ export const INVITE_SUBMIT = '초대 메일 보내기'
 
 export const INVITE_FAILED_SEND = '초대 메일을 보내지 못했어요.'
 
+export const INVITE_FREE_MAIL = '회사 메일로만 초대할 수 있어요.'
+
 export const REMOVE_MEMBER = '내보내기'
 
 export const TRANSFER_ADMIN = '관리자 넘기기'

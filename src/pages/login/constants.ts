@@ -50,6 +50,8 @@ export const SIGNUP_SENDING_COPY = '인증 메일 보내는 중…'
 
 export const SIGNUP_HAS_ACCOUNT = '이미 계정이 있나요?'
 
+export const FREE_MAIL_SIGNUP_COPY = '회사 메일로만 가입할 수 있어요.'
+
 export const PASSWORD_HINT = '8자 이상, 영문과 숫자를 섞어 주세요'
 
 export const TERMS_LABEL = '만 14세 이상이며 이용약관과 개인정보 수집·이용에 동의해요'

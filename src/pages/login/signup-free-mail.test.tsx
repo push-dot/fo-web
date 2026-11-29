@@ -1,0 +1,78 @@
+// @vitest-environment happy-dom
+import { ApiError } from '@push/api-client'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import SignupPage from './signup-page'
+import { FREE_MAIL_SIGNUP_COPY } from './constants'
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+const signup = vi.hoisted(() => vi.fn())
+
+vi.mock('../../features/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../features/auth')>()),
+  authEmailSignup: signup,
+}))
+
+const type = (input: HTMLInputElement, value: string) => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, value)
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+describe('employer sign-up with free mail', () => {
+  let root: Root | undefined
+  let container: HTMLDivElement | undefined
+
+  beforeEach(() => {
+    signup.mockReset()
+    container = document.createElement('div')
+    document.body.appendChild(container)
+    root = createRoot(container)
+    act(() => {
+      root?.render(
+        <MemoryRouter initialEntries={['/signup?accountType=EMPLOYER']}>
+          <SignupPage />
+        </MemoryRouter>,
+      )
+    })
+  })
+
+  afterEach(() => {
+    act(() => root?.unmount())
+    container?.remove()
+  })
+
+  const fill = async (email: string) => {
+    const name = container?.querySelector<HTMLInputElement>('input[autocomplete="name"]')
+    const mail = container?.querySelector<HTMLInputElement>('input[type="email"]')
+    if (!name || !mail) throw new Error('no sign-up inputs')
+    const terms = container?.querySelector<HTMLInputElement>('input[type="checkbox"]')
+    await act(async () => {
+      type(name, '김서준')
+      type(mail, email)
+      terms?.click()
+    })
+    await act(async () => {
+      container?.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    return mail
+  }
+
+  it('shows the error under the email field and sends nothing', async () => {
+    const mail = await fill('hr@gmail.com')
+    expect(signup).not.toHaveBeenCalled()
+    expect(mail.closest('label')?.textContent).toContain(FREE_MAIL_SIGNUP_COPY)
+    expect(mail.getAttribute('aria-invalid')).toBe('true')
+  })
+
+  it('shows the same error when the server rejects the domain', async () => {
+    signup.mockRejectedValueOnce(new ApiError('company email required', 'FREE_MAIL_DOMAIN', 422, { field: 'email' }))
+    const mail = await fill('hr@acme.kr')
+    expect(signup).toHaveBeenCalledOnce()
+    expect(mail.closest('label')?.textContent).toContain(FREE_MAIL_SIGNUP_COPY)
+  })
+})

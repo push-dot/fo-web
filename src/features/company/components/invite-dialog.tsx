@@ -5,7 +5,8 @@ import { useState, type FormEvent } from 'react'
 
 import { companiesInvite } from '../api/fetchers'
 import { inviteHint } from '../utils/invite-hint'
-import { inviteLimitCopy, INVITE_CANCEL, INVITE_DIALOG_TITLE, INVITE_EMAIL, INVITE_FAILED_SEND, INVITE_SUBMIT, MEMBERS_CLOSE, inviteFullNote, inviteLead, seatPlan } from '../constants'
+import { isFreeMail } from '../../../shared/lib/free-mail'
+import { inviteLimitCopy, INVITE_CANCEL, INVITE_DIALOG_TITLE, INVITE_EMAIL, INVITE_FAILED_SEND, INVITE_FREE_MAIL, INVITE_SUBMIT, MEMBERS_CLOSE, inviteFullNote, inviteLead, seatPlan } from '../constants'
 import { canInvite } from '../../billing'
 import Dialog from '../../../shared/ui/dialog'
 import Icon from '../../../shared/ui/icon'
@@ -13,6 +14,7 @@ import Icon from '../../../shared/ui/icon'
 const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company; refresh: () => Promise<void>; onClose: () => void; onSent: () => void }) => {
   const [email, setEmail] = useState('')
   const [failed, setFailed] = useState(false)
+  const [freeMail, setFreeMail] = useState(false)
   const open = canInvite(company.plan, company.seats.used)
   const plan = seatPlan(company.plan)
   const note = open ? null : plan ? inviteFullNote(plan) : inviteHint(company.plan, company.seats.used, true)
@@ -23,6 +25,11 @@ const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company;
       onSent()
     },
     onError: async (error) => {
+      if (error instanceof ApiError && error.code === 'FREE_MAIL_DOMAIN') {
+        setFreeMail(true)
+        setFailed(false)
+        return
+      }
       const forbidden = error instanceof ApiError && error.status === 403
       setFailed(!(forbidden && error.code === 'SEAT_LIMIT'))
       if (forbidden) await refresh()
@@ -32,6 +39,10 @@ const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company;
     event.preventDefault()
     const next = email.trim()
     if (!next || !open || invite.isPending) return
+    if (isFreeMail(next)) {
+      setFreeMail(true)
+      return
+    }
     invite.mutate(next)
   }
   return (
@@ -46,9 +57,23 @@ const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company;
         </button>
       </div>
       <form className="invite-form" onSubmit={submit}>
-        <label className="field">
+        <label className={freeMail ? 'field err' : 'field'}>
           <span>{INVITE_EMAIL}</span>
-          <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+          <input
+            type="email"
+            autoComplete="email"
+            value={email}
+            aria-invalid={freeMail ? true : undefined}
+            onChange={(event) => {
+              setEmail(event.target.value)
+              setFreeMail(false)
+            }}
+          />
+          {freeMail ? (
+            <span className="auth-error" role="alert">
+              {INVITE_FREE_MAIL}
+            </span>
+          ) : null}
         </label>
         {note ? (
           <p className="seat-note c1 t2">
