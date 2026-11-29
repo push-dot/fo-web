@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import SignupPage from './signup-page'
-import { FREE_MAIL_SIGNUP_COPY } from './constants'
+import { FREE_MAIL_SIGNUP_COPY, SIGNUP_MAIL_FAILED_COPY } from './constants'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -74,5 +74,12 @@ describe('employer sign-up with free mail', () => {
     const mail = await fill('hr@acme.kr')
     expect(signup).toHaveBeenCalledOnce()
     expect(mail.closest('label')?.textContent).toContain(FREE_MAIL_SIGNUP_COPY)
+  })
+
+  it('says the mail failed, not the login, when the server cannot send it', async () => {
+    signup.mockRejectedValueOnce(new ApiError('internal error', 'INTERNAL', 500, null))
+    await fill('hr@acme.kr')
+    expect(container?.textContent).toContain(SIGNUP_MAIL_FAILED_COPY)
+    expect(container?.textContent).not.toContain('로그인에 실패했어요')
   })
 })
