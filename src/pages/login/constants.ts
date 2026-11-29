@@ -30,6 +30,8 @@ export const UNVERIFIED_TAIL = '으로 보낸 인증 메일의 링크를 누르�
 
 export const OTHER_METHOD = '다른 방법으로 로그인'
 
+export const OTHER_SIGNUP_METHOD = '다른 방법으로 가입하기'
+
 export const TERMS_SERVICE_LINK = '이용약관 보기'
 
 export const TERMS_COLLECTION_LINK = '개인정보 수집·이용 보기'
