@@ -38,3 +38,35 @@ describe('employer sign-up has no password', () => {
     expect(html).toContain('이메일로 인증한 뒤 비밀번호를 정해요.')
   })
 })
+
+const signup = (entry: string | { pathname: string; search?: string; state?: unknown }) =>
+  renderToStaticMarkup(
+    <MemoryRouter initialEntries={[entry]}>
+      <SignupPage />
+    </MemoryRouter>,
+  )
+
+describe('sign-up entry', () => {
+  it('asks personal or employer first and shows the personal options', () => {
+    const html = signup('/signup')
+    expect(html).toContain('aria-label="계정 유형"')
+    expect(html).toMatch(/aria-pressed="true"[^>]*>개인/)
+    expect(html).toContain('Google로 시작하기')
+    expect(html).toContain('휴대폰 번호로 시작하기')
+    expect(html).not.toContain('휴대폰 번호를 입력해 주세요')
+    expect(html).toMatch(/<a[^>]*href="\/login"/)
+  })
+
+  it('opens the employer side for accountType=EMPLOYER', () => {
+    const html = signup('/signup?accountType=EMPLOYER&email=a%40b.co')
+    expect(html).toMatch(/aria-pressed="true"[^>]*>기업/)
+    expect(html).toContain('기업 계정 만들기')
+    expect(html).toContain('value="a@b.co"')
+  })
+
+  it('goes straight to the phone number with a pending social login', () => {
+    const html = signup({ pathname: '/signup', state: { pendingToken: 'token' } })
+    expect(html).toContain('휴대폰 번호를 입력해 주세요')
+    expect(html).not.toContain('aria-label="계정 유형"')
+  })
+})
