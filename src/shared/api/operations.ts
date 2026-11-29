@@ -13,7 +13,15 @@ export const authEmailSignup = (...args: Parameters<Api['auth']['emailSignup']>)
 
 export const authEmailVerify = (...args: Parameters<Api['auth']['emailVerify']>) => api.auth.emailVerify(...args)
 
-export const authEmailResendVerify = (email: string) => api.auth.email.resendVerify(email)
+export const authEmailSignupCode = (...args: Parameters<Api['auth']['emailSignupCode']>) => api.auth.emailSignupCode(...args)
+
+export const authEmailSignupBusiness = (...args: Parameters<Api['auth']['emailSignupBusiness']>) =>
+  api.auth.emailSignupBusiness(...args)
+
+export const authEmailSignupPhoneSend = (...args: Parameters<Api['auth']['emailSignupPhoneSend']>) =>
+  api.auth.emailSignupPhoneSend(...args)
+
+export const authEmailSignupPhone = (...args: Parameters<Api['auth']['emailSignupPhone']>) => api.auth.emailSignupPhone(...args)
 
 export const authExchange = (...args: Parameters<Api['auth']['exchange']>) => api.auth.exchange(...args)
 

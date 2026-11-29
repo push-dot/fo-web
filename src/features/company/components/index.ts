@@ -1,3 +1,4 @@
+export { default as BusinessForm } from './business-form'
 export { default as CompanyPanel } from './company-panel'
 export { default as InviteDialog } from './invite-dialog'
 export { default as InviteRow } from './invite-row'
