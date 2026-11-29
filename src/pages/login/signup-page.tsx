@@ -1,5 +1,5 @@
 import type { Session } from '@push/api-client'
-import { ApiError, AccountTypeControl, AuthCheck, AuthProviderButton, loginProviders, LOGIN_FAILED_COPY, TERM_VIEW, TERMS_PRIVACY_POLICY, useOAuthStart, PhoneFlow, VerifyMail, authEmailSignup, useVerifyResend, pathAfterAuth } from '../../features/auth'
+import { ApiError, AccountTypeControl, AuthCheck, AuthProviderButton, loginProviders, TERM_VIEW, TERMS_PRIVACY_POLICY, useOAuthStart, PhoneFlow, VerifyMail, authEmailSignup, useVerifyResend, pathAfterAuth } from '../../features/auth'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
@@ -11,7 +11,7 @@ import { EMAIL_TAKEN_EMPLOYER_COPY, EMAIL_TAKEN_PERSONAL_COPY } from '../../feat
 import { emailSignupInput, emailTakenCopy } from '../../features/auth'
 import Icon from '../../shared/ui/icon'
 import Toast from '../../shared/ui/toast'
-import { EMAIL_LABEL, FREE_MAIL_SIGNUP_COPY, LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_SIGNUP_METHOD, NAME_LABEL, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY, TERMS_COLLECTION_LINK, TERMS_LABEL, TERMS_REQUIRED, TERMS_SERVICE_LINK } from './constants'
+import { EMAIL_LABEL, FREE_MAIL_SIGNUP_COPY, LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_SIGNUP_METHOD, NAME_LABEL, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_MAIL_FAILED_COPY, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY, TERMS_COLLECTION_LINK, TERMS_LABEL, TERMS_REQUIRED, TERMS_SERVICE_LINK } from './constants'
 
 const SignupPage = () => {
   const [params] = useSearchParams()
@@ -116,7 +116,7 @@ const EmployerSignup = ({
           setError(FREE_MAIL_SIGNUP_COPY)
           return
         }
-        setError(LOGIN_FAILED_COPY)
+        setError(SIGNUP_MAIL_FAILED_COPY)
       }
     }, () => setPending(false))
   }

@@ -51,6 +51,7 @@ export const SIGNUP_SENDING_COPY = '인증 메일 보내는 중…'
 export const SIGNUP_HAS_ACCOUNT = '이미 계정이 있나요?'
 
 export const FREE_MAIL_SIGNUP_COPY = '회사 메일로만 가입할 수 있어요.'
+export const SIGNUP_MAIL_FAILED_COPY = '인증 메일을 보내지 못했어요. 잠시 뒤 다시 보내 주세요.'
 
 export const PASSWORD_HINT = '8자 이상, 영문과 숫자를 섞어 주세요'
 
