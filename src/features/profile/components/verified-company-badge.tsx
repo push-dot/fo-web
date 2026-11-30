@@ -1,14 +1,15 @@
 import type { Profile } from '@push/api-client'
 import Icon from '../../../shared/ui/icon'
-import { companyBadge } from '../utils/company-badge'
+import { VERIFIED_COMPANY } from '../constants'
 
 const VerifiedCompanyBadge = ({ profile }: { profile: Pick<Profile, 'verifiedCompany'> }) => {
-  const label = companyBadge(profile)
-  if (!label) return null
+  const company = profile.verifiedCompany
+  if (!company) return null
   return (
-    <span className="badge grey verified">
+    <span className="badge verified">
       <Icon name="check" size={12} width={3} />
-      {label}
+      {company.name}
+      <span className="sr-only"> {VERIFIED_COMPANY}</span>
     </span>
   )
 }
