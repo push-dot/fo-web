@@ -238,3 +238,5 @@ export const TENURE_LABEL = (years: number) =>
 export const LINK_COPIED = '링크를 복사했어요'
 
 export const OFFER_ONCE = '제안은 프로필마다 한 번 보낼 수 있어요'
+
+export const VERIFIED_COMPANY = '재직 인증'
