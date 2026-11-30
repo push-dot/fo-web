@@ -1,4 +1,4 @@
-import { CAREER_STATUSES, BrowserProfile, profilesGet, profileStats } from '../../features/profile'
+import { CAREER_STATUSES, BrowserProfile, profilesGet, profileStats, VerifiedCompanyBadge } from '../../features/profile'
 import { useParams } from 'react-router-dom'
 import { useAuthMe } from '../../features/auth'
 import { assetUrl } from '../../shared/api/client'
@@ -32,6 +32,7 @@ const ProfilePage = () => {
         <span className="badges">
           {p.jobCategory || p.tenureYears != null ? <span className="badge grey">{roleLabel(p.jobCategory, p.tenureYears)}</span> : null}
           {status ? <span className="badge grey">{status}</span> : null}
+          <VerifiedCompanyBadge profile={p} />
         </span>
         {stats.length ? (
           <span className="stats">
