@@ -32,8 +32,8 @@ const ProfilePage = () => {
         <span className="badges">
           {p.jobCategory || p.tenureYears != null ? <span className="badge grey">{roleLabel(p.jobCategory, p.tenureYears)}</span> : null}
           {status ? <span className="badge grey">{status}</span> : null}
-          <VerifiedCompanyBadge profile={p} />
         </span>
+        <VerifiedCompanyBadge profile={p} />
         {stats.length ? (
           <span className="stats">
             {stats.map((stat) => (

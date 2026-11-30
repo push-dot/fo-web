@@ -18,11 +18,13 @@ export const bookmarkFitParts = <T extends { label: string }>(parts: T[]) => par
 
 export const FIT_LOCK = 'PRO로 올리면 항목별 점수와 약점을 볼 수 있어요'
 export const FIT_LOCK_CLOSED = '항목별 점수와 약점은 PRO에서 볼 수 있어요'
-export const FIT_TITLE = '내 적합도 · 허브 프로필 기준'
+export const FIT_TITLE = '내 적합도'
+export const FIT_MORE = '플랜을 올리면 점수를 자세히 볼 수 있어요'
 export const FIT_SOON = '적합도는 곧 볼 수 있어요'
 export const FIT_COMPARING = '공고와 서류를 비교하는 중…'
 
 export const fitLockText = (paymentsOpen: boolean) => (paymentsOpen ? FIT_LOCK : FIT_LOCK_CLOSED)
+export const fitMoreText = (paymentsOpen: boolean) => (paymentsOpen ? FIT_MORE : FIT_LOCK_CLOSED)
 
 export type FitPayload = {
   fitScore: number
@@ -33,8 +35,11 @@ export type FitPayload = {
 
 export const FIT_LOCK_EXAMPLE = [8, 6, 7, 4, 5] as const
 
+export type FitPlan = 'FREE' | 'PRO' | 'ULTRA'
+
 export type FitCardModel = {
   score: number
+  plan: FitPlan
   parts: { label: string; value: number | null }[]
   weakness: string | null
   locked: boolean
@@ -46,12 +51,14 @@ type FitClient = {
   readJob: (id: string) => Promise<{ status: string; result: FitPayload | null }>
 }
 
-export const planOf = (plan: string | undefined) => (plan === 'PRO' || plan === 'ULTRA' ? plan : 'FREE')
+export const planOf = (plan: string | undefined): FitPlan => (plan === 'PRO' || plan === 'ULTRA' ? plan : 'FREE')
 
 export const fitCardModel = (payload: FitPayload): FitCardModel => {
-  const locked = planOf(payload.plan) === 'FREE'
+  const plan = planOf(payload.plan)
+  const locked = plan === 'FREE'
   return {
     score: payload.fitScore,
+    plan,
     locked,
     weakness: locked ? null : payload.topGap || null,
     parts: FIT_PARTS.map(([key, label]) => ({
@@ -60,6 +67,14 @@ export const fitCardModel = (payload: FitPayload): FitCardModel => {
     })),
   }
 }
+
+const PRO_FIT_PARTS = 3
+
+export const fitDetail = (fit: FitCardModel) => ({
+  parts: fit.plan === 'ULTRA' ? fit.parts : fit.plan === 'PRO' ? fit.parts.slice(0, PRO_FIT_PARTS) : [],
+  weakness: fit.plan === 'ULTRA' ? fit.weakness : null,
+  more: fit.plan === 'PRO',
+})
 
 type MockFit = { score: number; parts: { label: string; value: number }[]; weakness: string }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import styles from '../../../styles.css?raw'
-import { bookmarkFitParts, FIT_LOCK, FIT_TITLE, FIT_LOCK_CLOSED, FIT_PART_LABELS, firstDocument, fitCardModel, fitLockText, fitStatus, isLowFit, FIT_LOCK_EXAMPLE, mockFitModel, runPostingFit, WAITING_FIT_PARTS, type FitPayload } from './fit-view'
+import { bookmarkFitParts, FIT_LOCK, FIT_MORE, fitDetail, FIT_TITLE, FIT_LOCK_CLOSED, FIT_PART_LABELS, firstDocument, fitCardModel, fitLockText, fitMoreText, fitStatus, isLowFit, FIT_LOCK_EXAMPLE, mockFitModel, runPostingFit, WAITING_FIT_PARTS, type FitPayload } from './fit-view'
 
 const payload = (plan: string): FitPayload => ({
   fitScore: 6.9,
@@ -23,8 +23,8 @@ const client = (plan: string, statuses: string[] = ['DONE']) => {
 const noSleep = async () => {}
 
 describe('fit card', () => {
-  it('names the default hub profile in its title, as every JobDetail board does', () => {
-    expect(FIT_TITLE).toBe('내 적합도 · 허브 프로필 기준')
+  it('is titled just 내 적합도, as every JobDetail board does', () => {
+    expect(FIT_TITLE).toBe('내 적합도')
   })
 
   it('locks the five parts on FREE and keeps the total', async () => {
@@ -70,11 +70,43 @@ describe('fit card', () => {
   })
 })
 
+describe('fitDetail', () => {
+  it('shows only the total on FREE', () => {
+    expect(fitDetail(fitCardModel(payload('FREE')))).toEqual({ parts: [], weakness: null, more: false })
+  })
+
+  it('shows three parts and the upgrade notice on PRO, without keyword, domain or the comment', () => {
+    const detail = fitDetail(fitCardModel(payload('PRO')))
+    expect(detail.parts).toEqual([
+      { label: '기술 스택', value: 8.2 },
+      { label: '경험 연관성', value: 7.4 },
+      { label: '경력 수준', value: 6 },
+    ])
+    expect(detail.weakness).toBeNull()
+    expect(detail.more).toBe(true)
+    expect(FIT_MORE).toBe('플랜을 올리면 점수를 자세히 볼 수 있어요')
+  })
+
+  it('shows all five parts and the comment on ULTRA, without the notice', () => {
+    const detail = fitDetail(fitCardModel(payload('ULTRA')))
+    expect(detail.parts.map((part) => part.value)).toEqual([8.2, 7.4, 6, 4.5, 5])
+    expect(detail.weakness).toBe('도메인')
+    expect(detail.more).toBe(false)
+  })
+})
+
 describe('bookmarkFitParts', () => {
   it('keeps the three parts MyBookmarkJob draws and drops career level and domain', () => {
     const parts = fitCardModel(payload('PRO')).parts
     expect(bookmarkFitParts(parts).map((part) => part.label)).toEqual(['기술 스택', '경험 연관성', '키워드'])
     expect(bookmarkFitParts(parts).map((part) => part.value)).toEqual([8.2, 7.4, 4.5])
+  })
+})
+
+describe('fitMoreText', () => {
+  it('invites the plan upgrade only while payments are open', () => {
+    expect(fitMoreText(true)).toBe(FIT_MORE)
+    expect(fitMoreText(false)).toBe(FIT_LOCK_CLOSED)
   })
 })
 

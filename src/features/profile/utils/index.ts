@@ -1,6 +1,5 @@
 export * from './career-period'
 export * from './career-status'
-export * from './company-badge'
 export * from './documents'
 export * from './follow-line'
 export * from './hub-filters'
