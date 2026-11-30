@@ -4,36 +4,10 @@ import { PLAN_NAME, seatLimit } from '../../features/billing'
 import { endsWithVowel } from '../../features/billing'
 import type { SeatPlan } from '../../features/company'
 
-export const BNO_DIGITS = 10
-
-export const START_DT_DIGITS = 8
-
 export const VERIFY_TITLE = '사업자를 확인할게요'
 
 export const VERIFY_LEAD =
   '국세청 정보와 맞으면 바로 끝나요. 확인을 마쳐야 공고를 올리고 에이전트를 쓸 수 있어요.'
-
-export const LABEL_PNM = '대표자명'
-
-export const LABEL_START = '개업일자'
-
-export const LABEL_BNM = '상호'
-
-export const VERIFY_NAME_HINT = '공고의 회사명으로 쓰여요'
-
-export const VERIFY_STATUS_NOTE = '계속사업자만 확인돼요. 휴업·폐업 상태면 가입할 수 없어요.'
-
-export const VERIFY_SUBMIT = '사업자 확인하기'
-
-export const VERIFY_PENDING = '국세청에서 확인하는 중…'
-
-export const VERIFY_MISMATCH = '국세청 정보와 맞지 않아요'
-
-export const VERIFY_MISMATCH_DETAIL = '대표자명과 개업일자를 사업자등록증과 똑같이 적어 주세요.'
-
-export const VERIFY_RETRY = '개업 직후라면 1–2일 뒤 다시 시도해 주세요.'
-
-export const COMPANY_EXISTS_COPY = '이미 등록된 사업자번호예요. 초대 링크로 들어와 주세요.'
 
 export const MEMBERS_TITLE = '담당자 관리'
 

@@ -32,10 +32,11 @@ describe('employer sign-up consent', () => {
 })
 
 describe('employer sign-up has no password', () => {
-  it('leaves the password to the verify page', () => {
+  it('leaves the password to the last step and asks for a mail code first', () => {
     const html = employerForm()
     expect(html).not.toContain('type="password"')
-    expect(html).toContain('이메일로 인증한 뒤 비밀번호를 정해요.')
+    expect(html).toContain('메일 인증, 사업자 확인, 대표자 휴대폰 인증을 마치면 비밀번호를 정해요.')
+    expect(html).toContain('인증 코드 받기')
   })
 })
 

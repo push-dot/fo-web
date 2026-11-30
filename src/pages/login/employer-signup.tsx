@@ -1,0 +1,299 @@
+import type { BusinessInput } from '@push/api-client'
+import { ApiError, AccountTypeControl, AuthCheck, CodeStep, RepresentativePhone, TERM_VIEW, TERMS_PRIVACY_POLICY, authEmailSignup, authEmailSignupBusiness, authEmailSignupCode, authEmailSignupPhone, authEmailSignupPhoneSend, sendCooldown, signupRestart, toE164, type CodeCopy } from '../../features/auth'
+import { CODE_CHANGE, CODE_EXPIRED, CODE_LIMIT_DETAIL, CODE_PLACEHOLDER, CODE_RESEND, CODE_TITLE, CODE_WRONG, CODE_LEAD_TAIL, MAIL_CODE_CHANGE, MAIL_CODE_EXPIRED, MAIL_CODE_LEAD_TAIL, MAIL_CODE_LIMIT_DETAIL, MAIL_CODE_PLACEHOLDER, MAIL_CODE_RESEND, MAIL_CODE_TITLE, MAIL_CODE_WRONG, SIGNUP_RESTART, codeLimitTitle, mailCodeLimitTitle } from '../../features/auth'
+import { EMAIL_TAKEN_EMPLOYER_COPY, EMAIL_TAKEN_PERSONAL_COPY } from '../../features/auth'
+import { emailSignupInput, emailTakenCopy } from '../../features/auth'
+import { BusinessForm } from '../../features/company'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+
+import { isFreeMail } from '../../shared/lib/free-mail'
+import { withCleanup } from '../../shared/lib/with-cleanup'
+import Icon from '../../shared/ui/icon'
+import { EMAIL_LABEL, FREE_MAIL_SIGNUP_COPY, LOGIN_SUBMIT_COPY, NAME_LABEL, SIGNUP_BUSINESS_LEAD, SIGNUP_BUSINESS_TITLE, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_MAIL_FAILED_COPY, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY, TERMS_COLLECTION_LINK, TERMS_LABEL, TERMS_REQUIRED, TERMS_SERVICE_LINK } from './constants'
+
+type Step = 'form' | 'mail' | 'business' | 'phone' | 'phoneCode'
+
+const MAIL_COPY: CodeCopy = {
+  title: MAIL_CODE_TITLE,
+  leadTail: MAIL_CODE_LEAD_TAIL,
+  placeholder: MAIL_CODE_PLACEHOLDER,
+  resend: MAIL_CODE_RESEND,
+  change: MAIL_CODE_CHANGE,
+  wrong: MAIL_CODE_WRONG,
+  expired: MAIL_CODE_EXPIRED,
+  limitTitle: mailCodeLimitTitle,
+  limitDetail: MAIL_CODE_LIMIT_DETAIL,
+}
+
+const PHONE_COPY: CodeCopy = {
+  title: CODE_TITLE,
+  leadTail: CODE_LEAD_TAIL,
+  placeholder: CODE_PLACEHOLDER,
+  resend: CODE_RESEND,
+  change: CODE_CHANGE,
+  wrong: CODE_WRONG,
+  expired: CODE_EXPIRED,
+  limitTitle: codeLimitTitle,
+  limitDetail: CODE_LIMIT_DETAIL,
+}
+
+const EmployerSignup = ({
+  initialEmail,
+  onPersonal,
+}: {
+  initialEmail: string
+  onPersonal: () => void
+}) => {
+  const navigate = useNavigate()
+  const [step, setStep] = useState<Step>('form')
+  const [displayName, setDisplayName] = useState('')
+  const [email, setEmail] = useState(initialEmail)
+  const [terms, setTerms] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [taken, setTaken] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [cooldown, setCooldown] = useState(0)
+  const [token, setToken] = useState('')
+  const [phone, setPhone] = useState('')
+  const emailTaken = error === EMAIL_TAKEN_PERSONAL_COPY || error === EMAIL_TAKEN_EMPLOYER_COPY
+  const freeMail = error === FREE_MAIL_SIGNUP_COPY
+  const emailError = emailTaken || freeMail
+  const blocked = !terms || taken
+  const input = emailSignupInput({ email, accountType: 'EMPLOYER', displayName, terms })
+
+  const restart = (copy: string) => {
+    setToken('')
+    setError(copy)
+    setStep('form')
+  }
+
+  const showTaken = (accountType: unknown) => {
+    setTaken(true)
+    setError(emailTakenCopy(accountType))
+    setStep('form')
+  }
+
+  const sendMail = async () => {
+    if (!input) return 0
+    const sent = await authEmailSignup(input)
+    return sent.cooldownSeconds
+  }
+
+  const send = async () => {
+    if (!input) return
+    if (isFreeMail(input.email)) {
+      setError(FREE_MAIL_SIGNUP_COPY)
+      return
+    }
+    setError(null)
+    setPending(true)
+    await withCleanup(async () => {
+      try {
+        setCooldown(await sendMail())
+        setStep('mail')
+      } catch (caught) {
+        const wait = sendCooldown(caught)
+        if (wait !== null) {
+          setCooldown(wait)
+          setStep('mail')
+          return
+        }
+        if (caught instanceof ApiError && caught.code === 'EMAIL_TAKEN') {
+          showTaken(caught.details?.accountType)
+          return
+        }
+        if (caught instanceof ApiError && caught.code === 'FREE_MAIL_DOMAIN') {
+          setError(FREE_MAIL_SIGNUP_COPY)
+          return
+        }
+        setError(SIGNUP_MAIL_FAILED_COPY)
+      }
+    }, () => setPending(false))
+  }
+
+  const checkMail = async (code: string) => {
+    try {
+      const checked = await authEmailSignupCode(input?.email ?? email, code)
+      setToken(checked.token)
+      setStep('business')
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.code === 'EMAIL_TAKEN') return showTaken(caught.details?.accountType)
+      throw caught
+    }
+  }
+
+  const verifyBusiness = async (business: BusinessInput) => {
+    try {
+      await authEmailSignupBusiness(token, business)
+      setStep('phone')
+    } catch (caught) {
+      if (signupRestart(caught)) return restart(SIGNUP_RESTART)
+      throw caught
+    }
+  }
+
+  const sendPhone = async (typed: string) => {
+    try {
+      const sent = await authEmailSignupPhoneSend(token, toE164(typed))
+      setCooldown(sent.cooldownSeconds)
+      setPhone(typed)
+      setStep('phoneCode')
+    } catch (caught) {
+      if (signupRestart(caught)) return restart(SIGNUP_RESTART)
+      throw caught
+    }
+  }
+
+  const resendPhone = async () => {
+    const sent = await authEmailSignupPhoneSend(token, toE164(phone))
+    return sent.cooldownSeconds
+  }
+
+  const checkPhone = async (code: string) => {
+    try {
+      await authEmailSignupPhone(token, toE164(phone), code)
+      navigate('/auth/verify', { state: { token } })
+    } catch (caught) {
+      if (signupRestart(caught)) return restart(SIGNUP_RESTART)
+      throw caught
+    }
+  }
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    await send()
+  }
+
+  if (step === 'mail') {
+    return (
+      <CodeStep
+        key="mail"
+        target={input?.email ?? email}
+        copy={MAIL_COPY}
+        cooldownSeconds={cooldown}
+        onVerify={checkMail}
+        onResend={sendMail}
+        onChange={() => {
+          setStep('form')
+          setError(null)
+          setTaken(false)
+        }}
+      />
+    )
+  }
+  if (step === 'business') {
+    return (
+      <main className="auth-card wide">
+        <header className="auth-lead">
+          <h1>{SIGNUP_BUSINESS_TITLE}</h1>
+          <p>{SIGNUP_BUSINESS_LEAD}</p>
+        </header>
+        <BusinessForm onVerify={verifyBusiness} />
+      </main>
+    )
+  }
+  if (step === 'phone') return <RepresentativePhone initial={phone} onSend={sendPhone} />
+  if (step === 'phoneCode') {
+    return (
+      <CodeStep
+        key="phone"
+        target={phone}
+        copy={PHONE_COPY}
+        cooldownSeconds={cooldown}
+        onVerify={checkPhone}
+        onResend={resendPhone}
+        onChange={() => setStep('phone')}
+      />
+    )
+  }
+
+  return (
+    <main className="auth-card">
+      <header className="auth-lead">
+        <h1>{SIGNUP_EMPLOYER_TITLE}</h1>
+        <p>{SIGNUP_LEAD}</p>
+      </header>
+      <AccountTypeControl
+        value="EMPLOYER"
+        onChange={(next) => next === 'PERSONAL' && onPersonal()}
+      />
+      <form className="auth-stack" onSubmit={(event) => void submit(event)}>
+        <label className="auth-block">
+          <span className="auth-label">{NAME_LABEL}</span>
+          <span className="auth-control">
+            <input
+              value={displayName}
+              autoComplete="name"
+              required
+              onChange={(event) => setDisplayName(event.target.value)}
+            />
+          </span>
+        </label>
+        <label className="auth-block">
+          <span className="auth-label">{EMAIL_LABEL}</span>
+          <span className={emailError ? 'auth-control err' : 'auth-control'}>
+            <input
+              type="email"
+              value={email}
+              autoComplete="email"
+              required
+              aria-invalid={emailError ? true : undefined}
+              onChange={(event) => {
+                setEmail(event.target.value)
+                if (emailError) {
+                  setTaken(false)
+                  setError(null)
+                }
+              }}
+            />
+            {emailError ? <Icon name="warn" size={20} className="auth-warn" /> : null}
+          </span>
+          {emailError ? (
+            <span className="auth-error" role="alert">
+              {error}
+            </span>
+          ) : null}
+        </label>
+        <div className="auth-consents">
+          <AuthCheck checked={terms} onChange={setTerms}>
+            <span>
+              <span className="auth-check-title">
+                {TERMS_LABEL}
+                <span className="auth-req">{TERMS_REQUIRED}</span>
+              </span>
+            </span>
+          </AuthCheck>
+          <span className="auth-legal-links">
+            <a href="/terms" target="_blank" rel="noreferrer">
+              {TERMS_SERVICE_LINK}
+            </a>
+            <a href={TERM_VIEW.privacy} target="_blank" rel="noreferrer">
+              {TERMS_COLLECTION_LINK}
+            </a>
+            <a href="/privacy" target="_blank" rel="noreferrer">
+              {TERMS_PRIVACY_POLICY}
+            </a>
+          </span>
+        </div>
+        {error && !emailError ? (
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <button
+          type="submit"
+          className={blocked ? 'auth-btn pri dis' : 'auth-btn pri'}
+          disabled={blocked || pending}
+        >
+          {pending ? SIGNUP_SENDING_COPY : SIGNUP_SUBMIT_COPY}
+        </button>
+      </form>
+      <p className="auth-foot">
+        {SIGNUP_HAS_ACCOUNT} <Link to="/login?accountType=EMPLOYER">{LOGIN_SUBMIT_COPY}</Link>
+      </p>
+    </main>
+  )
+}
+
+export default EmployerSignup

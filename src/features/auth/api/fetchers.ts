@@ -13,7 +13,10 @@ import {
   authLogout,
   authEmailSignup as authEmailSignupOp,
   meUpdateTerms as meUpdateTermsOp,
-  authEmailResendVerify as authEmailResendVerifyOp,
+  authEmailSignupCode as authEmailSignupCodeOp,
+  authEmailSignupBusiness as authEmailSignupBusinessOp,
+  authEmailSignupPhoneSend as authEmailSignupPhoneSendOp,
+  authEmailSignupPhone as authEmailSignupPhoneOp,
   authEmailVerify as authEmailVerifyOp,
 } from '../../../shared/api/operations'
 import type { QueryClient } from '@tanstack/react-query'
@@ -65,5 +68,14 @@ export const meUpdateTerms = (...args: Parameters<typeof meUpdateTermsOp>) =>
 export const authEmailVerify = (...args: Parameters<typeof authEmailVerifyOp>) =>
   authEmailVerifyOp(...args)
 
-export const authEmailResendVerify = (...args: Parameters<typeof authEmailResendVerifyOp>) =>
-  authEmailResendVerifyOp(...args)
+export const authEmailSignupCode = (...args: Parameters<typeof authEmailSignupCodeOp>) =>
+  authEmailSignupCodeOp(...args)
+
+export const authEmailSignupBusiness = (...args: Parameters<typeof authEmailSignupBusinessOp>) =>
+  authEmailSignupBusinessOp(...args)
+
+export const authEmailSignupPhoneSend = (...args: Parameters<typeof authEmailSignupPhoneSendOp>) =>
+  authEmailSignupPhoneSendOp(...args)
+
+export const authEmailSignupPhone = (...args: Parameters<typeof authEmailSignupPhoneOp>) =>
+  authEmailSignupPhoneOp(...args)

@@ -86,29 +86,39 @@ export const TERM_VIEW = {
   marketing: '/marketing-consent',
 } as const
 
-export const VERIFY_MAIL_TITLE = '메일을 확인해 주세요'
-
-export const VERIFY_MAIL_TAIL = '으로 인증 메일을 보냈어요.'
-
-export const VERIFY_MAIL_DONE = '메일의 링크를 누르면 비밀번호를 정할 수 있어요.'
-
 export const VERIFY_MAIL_MISSING = '메일이 오지 않았나요?'
 
-export const VERIFY_MAIL_SPAM = '스팸함을 확인해 주세요. 링크는 24시간 동안 쓸 수 있어요.'
-
-export const VERIFY_MAIL_RESEND = '인증 메일 다시 보내기'
-
-export const verifyResendWait = (seconds: number) => `${VERIFY_MAIL_RESEND} (${seconds}초)`
-
-export const VERIFY_RESEND_SENT = '인증 메일을 다시 보냈어요'
-
-export const VERIFY_RESEND_LATER = '잠시 뒤에 다시 보내 주세요'
-
-export const VERIFY_RESEND_FAILED = '인증 메일을 다시 보내지 못했어요'
-
-export const VERIFY_RESEND_COOLDOWN_MS = 60_000
+export const VERIFY_MAIL_RESEND = '인증 코드 받기'
 
 export const VERIFY_MAIL_OTHER = '다른 이메일로 가입하기'
+
+export const MAIL_CODE_TITLE = '메일로 받은 인증 코드를 입력해 주세요'
+
+export const MAIL_CODE_LEAD_TAIL = '로 6자리 코드를 보냈어요. 10분 안에 입력해 주세요.'
+
+export const MAIL_CODE_PLACEHOLDER = '인증 코드 6자리'
+
+export const MAIL_CODE_RESEND = '인증 코드 다시 받기'
+
+export const MAIL_CODE_CHANGE = '이메일 바꾸기'
+
+export const MAIL_CODE_WRONG = '인증 코드가 맞지 않아요. 다시 확인해 주세요.'
+
+export const MAIL_CODE_EXPIRED = '인증 코드가 만료됐어요. 새 코드를 받아 주세요.'
+
+export const mailCodeLimitTitle = (attempts: number) => `인증 코드를 ${attempts}번 잘못 입력했어요`
+
+export const MAIL_CODE_LIMIT_DETAIL = '새 코드를 받아 다시 입력해 주세요.'
+
+export const REP_PHONE_TITLE = '대표자 휴대폰 번호를 입력해 주세요'
+
+export const REP_PHONE_LEAD = '사업자 대표자 본인 번호로 인증번호를 보내요. 다른 사람에게는 보이지 않아요.'
+
+export const SMS_UNAVAILABLE = '지금은 문자 인증을 쓸 수 없어요. 잠시 뒤 다시 시도해 주세요.'
+
+export const SIGNUP_RESTART = '가입 시간이 지났어요. 처음부터 다시 진행해 주세요.'
+
+export const CODE_CHECK_FAILED = '확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.'
 
 export const SHOW_PASSWORD = '비밀번호 보기'
 
@@ -119,11 +129,11 @@ export const LOGIN_FAILED_COPY = '로그인에 실패했어요'
 export const TERMS_READ_FAILED =
   '번호는 확인했지만 로그인을 마치지 못했어요. 새 인증번호를 받아 다시 시도해 주세요.'
 
-export const VERIFY_EXPIRED_TITLE = '인증 링크가 만료됐어요'
+export const VERIFY_EXPIRED_TITLE = '가입 시간이 지났어요'
 
-export const VERIFY_EXPIRED_WHY = '인증 메일의 링크는 24시간 동안 쓸 수 있어요.'
+export const VERIFY_EXPIRED_WHY = '메일 인증을 마친 뒤 24시간 안에 가입을 끝내야 해요.'
 
-export const VERIFY_EXPIRED_NEXT = '메일을 다시 받아 기업 계정을 만들어 주세요.'
+export const VERIFY_EXPIRED_NEXT = '인증 코드를 다시 받아 기업 계정을 만들어 주세요.'
 
 export const VERIFY_EXPIRED_TO = '받는 이메일'
 

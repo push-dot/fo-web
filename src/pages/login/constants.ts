@@ -28,7 +28,7 @@ export const EMPLOYER_WORKSPACE_REQUIRED_DETAIL = '기업 계정은 회사 Googl
 
 export const UNVERIFIED_TITLE = '메일 인증을 아직 마치지 않았어요'
 
-export const UNVERIFIED_TAIL = '으로 보낸 인증 메일의 링크를 누르면 로그인할 수 있어요.'
+export const UNVERIFIED_TAIL = ' 계정은 가입을 마치지 않았어요. 인증 코드를 받아 가입을 이어 가 주세요.'
 
 export const OTHER_METHOD = '다른 방법으로 로그인'
 
@@ -42,16 +42,20 @@ export const NAME_LABEL = '이름'
 
 export const SIGNUP_EMPLOYER_TITLE = '기업 계정 만들기'
 
-export const SIGNUP_LEAD = '이메일로 인증한 뒤 비밀번호를 정해요.'
+export const SIGNUP_LEAD = '메일 인증, 사업자 확인, 대표자 휴대폰 인증을 마치면 비밀번호를 정해요.'
 
-export const SIGNUP_SUBMIT_COPY = '인증 메일 보내기'
+export const SIGNUP_SUBMIT_COPY = '인증 코드 받기'
 
-export const SIGNUP_SENDING_COPY = '인증 메일 보내는 중…'
+export const SIGNUP_SENDING_COPY = '인증 코드 보내는 중…'
 
 export const SIGNUP_HAS_ACCOUNT = '이미 계정이 있나요?'
 
 export const FREE_MAIL_SIGNUP_COPY = '회사 메일로만 가입할 수 있어요.'
-export const SIGNUP_MAIL_FAILED_COPY = '인증 메일을 보내지 못했어요. 잠시 뒤 다시 보내 주세요.'
+export const SIGNUP_MAIL_FAILED_COPY = '인증 코드를 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.'
+
+export const SIGNUP_BUSINESS_TITLE = '사업자를 확인할게요'
+
+export const SIGNUP_BUSINESS_LEAD = '국세청 정보와 맞으면 바로 다음 단계로 넘어가요.'
 
 export const PASSWORD_HINT = '8자 이상, 영문과 숫자를 섞어 주세요'
 

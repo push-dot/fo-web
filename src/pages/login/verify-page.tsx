@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { authMe, AuthPasswordField, LOGIN_FAILED_COPY, authEmailVerify, verifyOutcome, VerifyExpired, VerifyInvalid, pathAfterAuth } from '../../features/auth'
 import { takeSignupReturnTo } from '../../shared/auth/return-path'
 import { sessionStore } from '../../shared/auth/session'
@@ -11,7 +11,8 @@ type FormError = { field: 'password' | 'confirm' | 'form'; text: string }
 
 const VerifyPage = () => {
   const [params] = useSearchParams()
-  const token = params.get('token')
+  const location = useLocation()
+  const token = (location.state as { token?: string } | null)?.token ?? params.get('token')
   const navigate = useNavigate()
   const [view, setView] = useState<'form' | 'invalid'>(token ? 'form' : 'invalid')
   const [expired, setExpired] = useState<string | null>(null)

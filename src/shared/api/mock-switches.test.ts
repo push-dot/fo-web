@@ -350,11 +350,14 @@ describe('ms= switches', () => {
 })
 
 describe('Push documents', () => {
-  it('answers a verification resend with 204 and no body', async () => {
+  it('walks the employer signup steps', async () => {
     using('personal', '')
-    const response = await call('/auth/email/verify/resend', 'POST', { email: 'a@push.app' })
-    expect(response.status).toBe(204)
-    expect(await response.text()).toBe('')
+    expect((await call('/auth/email/signup', 'POST', { email: 'employer@push.app' })).status).toBe(202)
+    const checked = await read<{ data: { token: string } }>('/auth/email/signup/code', 'POST', { email: 'employer@push.app', code: '123456' })
+    expect(checked.body.data.token).toBe('employer')
+    expect((await call('/auth/email/signup/business', 'POST', { token: 'employer', bNo: '1234567890' })).status).toBe(200)
+    expect((await call('/auth/email/signup/phone/send', 'POST', { token: 'employer', phone: '+821012345678' })).status).toBe(202)
+    expect((await call('/auth/email/signup/phone', 'POST', { token: 'employer', phone: '+821012345678', code: '123456' })).status).toBe(200)
   })
 
   it('puts an archived Push document back when it is restored', async () => {
