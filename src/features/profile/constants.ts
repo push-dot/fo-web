@@ -61,7 +61,7 @@ export const PERSONAL_ACTIVITY_MENU = [
 export const EMPLOYER_MENU = [
   { label: '회사 정보', to: '/me?tab=company', icon: 'company' },
   { label: '담당자 관리', to: '/employer/members', icon: 'people' },
-  { label: '기업 요금제', to: '/employer/plans', icon: 'card' },
+  { label: '기업 플랜', to: '/employer/plans', icon: 'card' },
 ] as const
 
 export const EMPLOYER_ACTIVITY_MENU = [

@@ -61,7 +61,7 @@ export const handleBilling = async (method: string, pathname: string, input: Req
   }
   if (method === 'POST' && (tail === '/billing/checkout' || tail === '/billing/topup')) {
     if (!billingChangeAllowed()) {
-      return json(403, { error: { code: 'FORBIDDEN', message: '요금제 변경은 관리자만 할 수 있어요' } })
+      return json(403, { error: { code: 'FORBIDDEN', message: '플랜 변경은 관리자만 할 수 있어요' } })
     }
     const payload = await readJson(input, init)
     if (tail === '/billing/checkout') {
