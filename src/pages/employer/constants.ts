@@ -239,22 +239,22 @@ export const POLISH_POSTING = '공고 다듬기'
 
 export const CHAT_ASSISTANT = '에이전트'
 
-export const PLANS_TITLE = '기업 요금제'
+export const PLANS_TITLE = '기업 플랜'
 
-export const PLANS_LOADING = '요금제를 불러오고 있어요'
+export const PLANS_LOADING = '플랜을 불러오고 있어요'
 
-export const PLANS_PERSONAL = '기업 요금제는 기업 계정에서 구독해요'
+export const PLANS_PERSONAL = '기업 플랜은 기업 계정에서 구독해요'
 
 export const PLAN_CURRENT = '지금 쓰는 중'
 
 export const PLAN_SUBSCRIBE = '구독하기'
 
-export const PLAN_LEAD = '요금제마다 쓸 수 있는 양이 달라요'
+export const PLAN_LEAD = '플랜마다 쓸 수 있는 양이 달라요'
 
 export const planMonthly = (price: number) => `월 ${formatKrw(price)}`
 
 export const PLAN_NOTE =
-  '요금제는 에이전트에만 적용돼요. 공고 등록과 지원자 관리는 요금제 없이도 쓸 수 있어요. 결제와 변경은 관리자만 해요.'
+  '플랜은 에이전트에만 적용돼요. 공고 등록과 지원자 관리는 플랜 없이도 쓸 수 있어요. 결제와 변경은 관리자만 해요.'
 
 export const PLAN_SECURE = '토스페이먼츠로 안전하게 결제돼요'
 
@@ -288,7 +288,7 @@ export const PLAN_UNSUBSCRIBE_DONE = '구독을 해지했어요'
 
 export const PLAN_UNSUBSCRIBE_FAILED = '구독을 해지하지 못했어요. 잠시 후 다시 해 주세요.'
 
-export const PLAN_VIEWER_TITLE = '요금제는 관리자만 바꿀 수 있어요'
+export const PLAN_VIEWER_TITLE = '플랜은 관리자만 바꿀 수 있어요'
 
 export const planViewerBody = (admin?: string) =>
   admin
@@ -332,11 +332,11 @@ export const PLAN_FEATURES = {
 
 export const MEMBERS_PERM_TITLE = '권한'
 
-export const MEMBERS_ADMIN_CAN = '결제, 요금제 변경, 담당자 초대·내보내기'
+export const MEMBERS_ADMIN_CAN = '결제, 플랜 변경, 담당자 초대·내보내기'
 
 export const MEMBERS_MEMBER_CAN = '공고, 지원자, 에이전트 대화를 함께 써요'
 
-export const SEAT_FULL_PLANS = '요금제 보기'
+export const SEAT_FULL_PLANS = '플랜 보기'
 
 export const TRANSFER_CONFIRM = '넘기기'
 
@@ -371,7 +371,7 @@ export const removeBody = (company: string, name: string) =>
 export const transferTitle = (name: string) => `${name} 님에게 관리자를 넘길까요?`
 
 export const transferBody = (name: string, self: string) =>
-  `넘기면 결제, 요금제 변경, 담당자 초대·내보내기는 ${name} 님만 할 수 있어요. ${self} 님은 담당자가 돼요.`
+  `넘기면 결제, 플랜 변경, 담당자 초대·내보내기는 ${name} 님만 할 수 있어요. ${self} 님은 담당자가 돼요.`
 
 export const planSwitchLabel = (
   name: string,

@@ -4,7 +4,7 @@ import type { ChatIntent, PostingDraft } from './employer-chat'
 
 export const CHAT_LIST_LABEL = '대화 목록'
 export const CHAT_BUY = '크레딧 구매'
-export const CHAT_UPGRADE = '요금제 올리기'
+export const CHAT_UPGRADE = '플랜 올리기'
 export const usedText = (percent: number) => `이번 달 ${percent}% 썼어요`
 
 export const ATTACH_MENU = '첨부'
@@ -55,16 +55,16 @@ export const QUEUE_TITLE = '지금 요청이 많아 순서를 기다리고 있�
 export const QUEUE_BODY = '차례가 되면 바로 시작해요. 이 화면을 나가도 이어서 진행돼요.'
 export const queueAhead = (ahead: number) => `앞에 대기 ${ahead}건`
 
-export const LIMIT_TITLE = '이번 달 사용량을 다 썼어요. 요금제를 올리거나 크레딧을 구매할 수 있어요.'
+export const LIMIT_TITLE = '이번 달 사용량을 다 썼어요. 플랜을 올리거나 크레딧을 구매할 수 있어요.'
 export const LIMIT_TITLE_ULTRA = '이번 달 사용량을 다 썼어요. 크레딧을 구매하면 바로 이어서 쓸 수 있어요.'
 export const LIMIT_REFILL = '매월 1일에 사용량이 다시 채워져요.'
-export const LIMIT_ADMIN_ONLY = '요금제 변경과 구매는 관리자만 할 수 있어요'
+export const LIMIT_ADMIN_ONLY = '플랜 변경과 구매는 관리자만 할 수 있어요'
 
 export const LOCK_TITLE = '면접 준비는 Pro부터 쓸 수 있어요'
 const LOCK_BODY = '서류 검토에서 짚은 부분을 이어받아, 검증 질문과 확인할 점을 만들어 드려요.'
 export const lockBody = (plan: string | null) => (plan ? `${LOCK_BODY} 지금은 ${plan}이에요.` : LOCK_BODY)
 export const LOCK_REVIEW_ONLY = '서류 검토만 하기'
-export const LOCK_ADMIN_ONLY = '요금제는 관리자만 바꿀 수 있어요'
+export const LOCK_ADMIN_ONLY = '플랜은 관리자만 바꿀 수 있어요'
 
 export const PDF_NOTE = 'Push 밖에서 받은 서류도 올려서 검토할 수 있어요. 올린 PDF는 이 대화에만 붙고, 대화를 지우면 함께 지워져요.'
 

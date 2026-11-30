@@ -47,7 +47,7 @@ describe('chat chips and lock note', () => {
   })
 
   it('tells only a member, and only while payments are open, that the admin changes the plan', () => {
-    expect(lockAdminNote(false, true)).toBe('요금제는 관리자만 바꿀 수 있어요')
+    expect(lockAdminNote(false, true)).toBe('플랜은 관리자만 바꿀 수 있어요')
     expect(lockAdminNote(true, true)).toBeNull()
     expect(lockAdminNote(false, false)).toBeNull()
   })

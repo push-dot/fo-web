@@ -4,7 +4,7 @@ import { retryAfterSec } from '../../shared/api/retry-after'
 
 export const VERIFY_LINK = '사업자 인증'
 
-export const PLANS_LINK = '요금제 보기'
+export const PLANS_LINK = '플랜 보기'
 
 export const INVITE_ADMIN_ONLY = '담당자 초대는 관리자만 할 수 있어요'
 

@@ -22,7 +22,9 @@ export const EMPLOYER_INVITE_NOTE = '담당자 초대를 받았다면 초대 메
 
 export const SOCIAL_FAIL_TAIL = ' 로그인에 실패했어요'
 
-export const SOCIAL_FAIL_DETAIL = '잠시 후 다시 시도하거나 다른 방법으로 계속해 주세요.'
+export const SOCIAL_FAIL_DETAIL = '잠시 후 다시 시도해 주세요.'
+
+export const SOCIAL_FAIL_CONFIRM = '확인'
 
 export const EMPLOYER_WORKSPACE_REQUIRED_DETAIL = '기업 계정은 회사 Google Workspace 계정으로만 로그인할 수 있어요.'
 

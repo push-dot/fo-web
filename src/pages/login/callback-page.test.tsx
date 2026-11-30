@@ -36,6 +36,7 @@ describe('callback page', () => {
       )
     })
     expect(host.querySelector('output')?.textContent).toBe('?accountType=EMPLOYER')
+    expect(host.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Google 로그인에 실패했어요')
     expect(host.textContent).toContain('Google 로그인에 실패했어요')
     expect(host.textContent).toContain('기업 계정은 회사 Google Workspace 계정으로만 로그인할 수 있어요.')
     act(() => root.unmount())

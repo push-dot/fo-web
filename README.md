@@ -9,7 +9,7 @@ Push의 웹 앱입니다. 개인 사용자는 공고를 찾고 지원하며, 허
 ## 주요 기능
 
 - 개인: 홈·공고 목록·검색, 공고 상세·북마크·지원, 허브 프로필·팔로우, 소셜 게시물·댓글, 제안함, 알림, 마이(서류·이력서·프로필), 설정·차단 목록
-- 기업: 사업자 확인, 공고 작성·수정, 지원자 목록·단계 변경, 담당자 초대, 요금제, 기업 AI 채팅, 회사 정보 수정
+- 기업: 사업자 확인, 공고 작성·수정, 지원자 목록·단계 변경, 담당자 초대, 플랜, 기업 AI 채팅, 회사 정보 수정
 - 로그인: 개인은 Google, Apple, GitHub, 휴대폰 번호. 기업은 Google과 이메일. 계정 종류는 `PERSONAL`과 `EMPLOYER`입니다. 이메일 가입·인증·비밀번호 재설정 경로는 `/signup`, `/auth/verify`, `/auth/reset`입니다.
 - 로그인 없이 열리는 경로: `/`, `/jobs`, `/search`, `/postings/:id`, 로그인·가입·인증 경로, 약관 경로(`/terms`, `/privacy`, `/privacy-consent`, `/marketing-consent`)
 - WebView에서는 `/postings/:id`와 `/profiles/:id`만 제공합니다.
@@ -65,7 +65,7 @@ package.json
 | `/employer/postings`, `…/new`, `…/:id/edit` | 공고 관리 |
 | `/employer/postings/:id/applicants`, `…/:applicationId` | 지원자 |
 | `/employer/chat`, `…/new`, `…/:id` | 기업 AI 채팅 |
-| `/employer/members`, `/employer/plans` | 담당자, 요금제 |
+| `/employer/members`, `/employer/plans` | 담당자, 플랜 |
 | `/invites/:token` | 초대 수락 |
 
 WebView에서는 `/postings/:id`와 `/profiles/:id`만 있습니다.

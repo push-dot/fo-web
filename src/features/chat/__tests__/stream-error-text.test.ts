@@ -20,7 +20,7 @@ describe('streamErrorText', () => {
   })
 
   it('maps PLAN_REQUIRED', () => {
-    expect(streamErrorText(new ApiError('plan', 'PLAN_REQUIRED', 403))).toBe('요금제를 올리면 쓸 수 있어요.')
+    expect(streamErrorText(new ApiError('plan', 'PLAN_REQUIRED', 403))).toBe('플랜을 올리면 쓸 수 있어요.')
   })
 
   it('maps FEATURE_DISABLED to the credit top-up line', () => {

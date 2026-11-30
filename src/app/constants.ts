@@ -27,7 +27,7 @@ export const ACCOUNT_MENU = {
   logout: '로그아웃',
   company: '회사 정보',
   members: '담당자 관리',
-  plans: '기업 요금제',
+  plans: '기업 플랜',
 } as const
 export const FOOTER_LINKS = [
   { label: '이용약관', to: '/terms' },
