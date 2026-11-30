@@ -6,8 +6,9 @@ import { withCleanup } from '../../shared/lib/with-cleanup'
 import { takeReturnTo } from '../../shared/auth/return-path'
 import { sessionStore } from '../../shared/auth/session'
 import { loginProviders } from '../../features/auth'
+import Dialog from '../../shared/ui/dialog'
 import GoogleMark from '../../shared/ui/google-mark'
-import { BAD_CREDENTIALS_COPY, EMAIL_OR, EMPLOYER_EMAIL_LABEL, EMPLOYER_INVITE_NOTE, FORGOT_COPY, GOOGLE_CONTINUE, LOGIN_EMPLOYER_LEAD, LOGIN_EMPLOYER_TITLE, LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_METHOD, PASSWORD_LABEL, SIGNUP_LINK_COPY, SOCIAL_FAIL_DETAIL, SOCIAL_FAIL_TAIL, UNVERIFIED_TAIL, UNVERIFIED_TITLE } from './constants'
+import { BAD_CREDENTIALS_COPY, EMAIL_OR, EMPLOYER_EMAIL_LABEL, EMPLOYER_INVITE_NOTE, FORGOT_COPY, GOOGLE_CONTINUE, LOGIN_EMPLOYER_LEAD, LOGIN_EMPLOYER_TITLE, LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_METHOD, PASSWORD_LABEL, SIGNUP_LINK_COPY, SOCIAL_FAIL_CONFIRM, SOCIAL_FAIL_DETAIL, SOCIAL_FAIL_TAIL, UNVERIFIED_TAIL, UNVERIFIED_TITLE } from './constants'
 
 const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
   const navigate = useNavigate()
@@ -87,12 +88,21 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
   }
 
   const busy = pending || oauth.pending
-  const alert = failed ? (
-    <AuthAlert
-      title={`${PROVIDER_NAME[failed]}${SOCIAL_FAIL_TAIL}`}
-      detail={(location.state as LoginState)?.detail ?? SOCIAL_FAIL_DETAIL}
-    />
-  ) : unverified ? (
+  const failTitle = failed ? `${PROVIDER_NAME[failed]}${SOCIAL_FAIL_TAIL}` : ''
+  const failDialog = failed ? (
+    <Dialog label={failTitle} onClose={clearNotes} className="confirm">
+      <div className="confirm-copy">
+        <h2 className="h3">{failTitle}</h2>
+        <p className="b2 t3">{(location.state as LoginState)?.detail ?? SOCIAL_FAIL_DETAIL}</p>
+      </div>
+      <div className="sheet-actions">
+        <button type="button" className="btn pri" onClick={clearNotes}>
+          {SOCIAL_FAIL_CONFIRM}
+        </button>
+      </div>
+    </Dialog>
+  ) : null
+  const alert = unverified ? (
     <AuthAlert
       tone="orange"
       title={UNVERIFIED_TITLE}
@@ -124,6 +134,7 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
         }}
       />
       {alert}
+      {failDialog}
       {employer ? (
         <>
           <div className="auth-providers">

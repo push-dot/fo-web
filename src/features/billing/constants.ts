@@ -32,8 +32,8 @@ export const PLAN_UNSUBSCRIBE_TITLE = '구독을 해지할까요?'
 
 export const planUnsubscribeBody = (date: string | null) =>
   date
-    ? `${date}까지는 지금 요금제를 쓸 수 있어요. 그 뒤로는 요금이 나가지 않아요.`
-    : '이미 결제한 기간이 끝날 때까지는 지금 요금제를 쓸 수 있어요. 그 뒤로는 요금이 나가지 않아요.'
+    ? `${date}까지는 지금 플랜을 쓸 수 있어요. 그 뒤로는 요금이 나가지 않아요.`
+    : '이미 결제한 기간이 끝날 때까지는 지금 플랜을 쓸 수 있어요. 그 뒤로는 요금이 나가지 않아요.'
 
 export const PLAN_UNSUBSCRIBE_CONFIRM = '해지하기'
 
@@ -134,7 +134,7 @@ export const ledgerShowsMore = (paymentCount: number, hasNextPage: boolean) =>
 export const ledgerUsd = (amountUsd: number) =>
   amountUsd < 0 ? `-${usd(-amountUsd)}` : usd(amountUsd)
 
-export const PLAN_ACTION_FAILED = '요금제 변경을 시작하지 못했어요'
+export const PLAN_ACTION_FAILED = '플랜 변경을 시작하지 못했어요'
 
 export const planActionError = (error: unknown) =>
   error instanceof ApiError && error.code === 'PAYMENTS_DISABLED'
