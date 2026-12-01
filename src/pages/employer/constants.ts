@@ -174,6 +174,10 @@ export const APPLICANT_FAILED = '지원 내용을 불러오지 못했어요'
 
 export const STAGE_ENDED = '이미 끝난 지원이에요'
 
+export const STAGE_POSTING_CLOSED = '마감된 공고는 불합격으로만 바꿀 수 있어요'
+
+export const STAGE_CONFLICT = '그사이 지원 정보가 바뀌어서 다시 불러왔어요'
+
 export const EDITOR_TITLE = '공고 편집'
 
 export const EDITOR_LOADING = '공고를 불러오고 있어요'

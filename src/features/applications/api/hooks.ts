@@ -68,14 +68,14 @@ export const useApplicantCounts = (postingId: string | undefined) =>
     enabled: Boolean(postingId),
   })
 
-type Move = { applicationId: string; stage: EmployerStage }
+type Move = { applicationId: string; stage: EmployerStage; expectedRevision: number }
 
 export const useStageMove = (postingId: string | undefined) => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ applicationId, stage }: Move) =>
-      postingsSetApplicantStage(postingId ?? '', applicationId, stage),
-    onSuccess: async () => {
+    mutationFn: ({ applicationId, stage, expectedRevision }: Move) =>
+      postingsSetApplicantStage(postingId ?? '', applicationId, stage, expectedRevision),
+    onSettled: async () => {
       await Promise.all(
         ['employer-applicants', 'employer-applicant-counts', 'employer-applicant'].map((key) =>
           queryClient.invalidateQueries({ queryKey: [key, postingId] }),

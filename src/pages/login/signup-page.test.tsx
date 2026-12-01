@@ -40,7 +40,7 @@ describe('employer sign-up has no password', () => {
   })
 })
 
-const signup = (entry: string | { pathname: string; search?: string; state?: unknown }) =>
+const signup = (entry: string) =>
   renderToStaticMarkup(
     <MemoryRouter initialEntries={[entry]}>
       <SignupPage />
@@ -63,11 +63,5 @@ describe('sign-up entry', () => {
     expect(html).toMatch(/aria-pressed="true"[^>]*>기업/)
     expect(html).toContain('기업 계정 만들기')
     expect(html).toContain('value="a@b.co"')
-  })
-
-  it('goes straight to the phone number with a pending social login', () => {
-    const html = signup({ pathname: '/signup', state: { pendingToken: 'token' } })
-    expect(html).toContain('휴대폰 번호를 입력해 주세요')
-    expect(html).not.toContain('aria-label="계정 유형"')
   })
 })

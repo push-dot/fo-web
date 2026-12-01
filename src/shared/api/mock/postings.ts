@@ -43,12 +43,19 @@ export const handleEmployerPostings = async (method: string, url: URL, pathname:
     const record = (applicantsByPosting.get(postingId) ?? []).find((item) => item.application.id === applicationId)
     if (!record) return json(404, { error: { code: 'NOT_FOUND', message: '지원자를 찾지 못했어요' } })
     if (method === 'PATCH') {
+      const payload = await readJson(input, init)
+      if (payload.expectedRevision !== undefined && payload.expectedRevision !== record.application.revision) {
+        return revisionConflict(record.application.revision)
+      }
       if (TERMINAL_APPLICANT_STAGES.has(record.application.stage)) {
         return json(409, { error: { code: 'INVALID_TRANSITION', message: '이미 끝난 지원이에요' } })
       }
-      const payload = await readJson(input, init)
       const stage = asStage(payload.stage)
+      if (stage && stage !== 'REJECTED' && companyPostings.find((item) => item.id === postingId)?.closedAt) {
+        return json(409, { error: { code: 'INVALID_TRANSITION', message: 'posting is closed', details: { reason: 'POSTING_CLOSED' } } })
+      }
       if (stage) record.application.stage = stage
+      record.application.revision += 1
       return json(200, { data: record.application })
     }
     record.seen = true
