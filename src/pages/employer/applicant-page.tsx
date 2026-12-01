@@ -1,5 +1,5 @@
 import type { EmployerStage } from '@push/api-client'
-import { ApiError, employerStageLabel, postingsApplicantFile, useEmployerApplicant, useEmployerApplicants, ApplicantAi, ApplicantDocument, applicantProfileLine, applicantSub, docChips, STAGE_APPLIED, STAGE_TITLE, StageMenu, useStageMove } from '../../features/applications'
+import { ApiError, employerStageLabel, postingsApplicantFile, useEmployerApplicant, useEmployerApplicants, ApplicantAi, ApplicantDocument, applicantProfileLine, applicantSub, docChips, STAGE_APPLIED, STAGE_TITLE, StageMenu, stageConflict, stagePostingClosed, useStageMove } from '../../features/applications'
 import { brandColor } from '@push/shared'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -12,10 +12,13 @@ import AgentMark from '../../shared/ui/agent-mark'
 import Icon from '../../shared/ui/icon'
 import ErrorState from '../../shared/ui/error-state'
 import Toast, { useToast } from '../../shared/ui/toast'
-import { AI_INTERVIEW, AI_REVIEW, APPLICANT_FAILED, APPLICANT_LOADING, DOCS_NONE, HUB_PROFILE, POSTINGS_TITLE, STAGE_ENDED, STAGE_RETRY, STAGE_RETRY_NOTE, APPLICANTS_TITLE, FILE_FAILED, stageFailed, stageMoved, stageNotice } from './constants'
+import { AI_INTERVIEW, AI_REVIEW, APPLICANT_FAILED, APPLICANT_LOADING, DOCS_NONE, HUB_PROFILE, POSTINGS_TITLE, STAGE_CONFLICT, STAGE_ENDED, STAGE_POSTING_CLOSED, STAGE_RETRY, STAGE_RETRY_NOTE, APPLICANTS_TITLE, FILE_FAILED, stageFailed, stageMoved, stageNotice } from './constants'
 import { memberInitials, dateLabel } from '../../shared/lib/format'
 
-type Failure = { stage: EmployerStage; ended: boolean }
+type Failure = { stage: EmployerStage; final: string | null }
+
+const finalFailure = (error: unknown): string | null =>
+  stagePostingClosed(error) ? STAGE_POSTING_CLOSED : error instanceof ApiError && error.code === 'INVALID_TRANSITION' ? STAGE_ENDED : null
 
 const ApplicantPage = () => {
   const { id, applicationId } = useParams()
@@ -58,10 +61,13 @@ const ApplicantPage = () => {
   const change = (stage: EmployerStage) => {
     setFailure(null)
     move.mutate(
-      { applicationId, stage },
+      { applicationId, stage, expectedRevision: application.revision },
       {
         onSuccess: () => toast.show(stageMoved(name, employerStageLabel(stage))),
-        onError: (error) => setFailure({ stage, ended: error instanceof ApiError && error.code === 'INVALID_TRANSITION' }),
+        onError: (error) =>
+          stageConflict(error)
+            ? toast.show(STAGE_CONFLICT, { tone: 'err' })
+            : setFailure({ stage, final: finalFailure(error) }),
       },
     )
   }
@@ -150,10 +156,10 @@ const ApplicantPage = () => {
                 <Icon name="warn" size={18} />
                 <span>
                   <span className="t2">
-                    <b className="w7">{failure.ended ? STAGE_ENDED : stageFailed(failure.stage)}</b>
-                    {failure.ended ? null : ` ${STAGE_RETRY_NOTE}`}
+                    <b className="w7">{failure.final ?? stageFailed(failure.stage)}</b>
+                    {failure.final ? null : ` ${STAGE_RETRY_NOTE}`}
                   </span>
-                  {failure.ended ? null : (
+                  {failure.final ? null : (
                     <button type="button" className="w7 red" onClick={() => change(failure.stage)}>
                       {STAGE_RETRY}
                     </button>

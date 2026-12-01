@@ -1,3 +1,4 @@
+import { applicantsByPosting, companyPostings } from './mock/core'
 import { describe, expect, it } from 'vitest'
 import { GENERAL_REPLY, REVIEW_REPLY, parsePostingDraft } from '../../features/chat/utils/employer-chat'
 import { mockFetch, setMockPersona } from './mock'
@@ -11,31 +12,65 @@ const postJson = (url: string, body: unknown) =>
     body: JSON.stringify(body),
   })
 
+const applicantRevision = async (applicationId: string) => {
+  const list = await read<{ data: { applicationId: string; revision: number }[] }>(await mockFetch('http://localhost/api/v1/postings/job-1/applicants?limit=100'))
+  const row = list.data.find((item) => item.applicationId === applicationId)
+  if (!row) throw new Error(`no applicant ${applicationId}`)
+  return row.revision
+}
+
+const patchStage = async (applicationId: string, stage: string, expectedRevision?: number) =>
+  mockFetch(`http://localhost/api/v1/postings/job-1/applicants/${applicationId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ stage, expectedRevision: expectedRevision ?? (await applicantRevision(applicationId)) }),
+  })
+
 describe('employer applicant stage mock', () => {
   it('moves an open application to screening and refuses a change after rejection', async () => {
     setMockPersona('employer')
-    const moved = await mockFetch('http://localhost/api/v1/postings/job-1/applicants/app-1', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stage: 'SCREENING' }),
-    })
+    const moved = await patchStage('app-1', 'SCREENING')
     expect(moved.status).toBe(200)
     expect(((await moved.json()) as { data: { stage: string } }).data.stage).toBe('SCREENING')
 
-    const rejected = await mockFetch('http://localhost/api/v1/postings/job-1/applicants/app-1', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stage: 'REJECTED' }),
-    })
-    expect(rejected.status).toBe(200)
+    expect((await patchStage('app-1', 'REJECTED')).status).toBe(200)
 
-    const blocked = await mockFetch('http://localhost/api/v1/postings/job-1/applicants/app-1', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stage: 'INTERVIEW' }),
-    })
+    const blocked = await patchStage('app-1', 'INTERVIEW')
     expect(blocked.status).toBe(409)
     expect(((await blocked.json()) as { error: { code: string } }).error.code).toBe('INVALID_TRANSITION')
+  })
+
+  it('refuses a stale applicant revision and bumps the revision on a move', async () => {
+    setMockPersona('employer')
+    const revision = await applicantRevision('app-4')
+    const stale = await patchStage('app-4', 'OFFER', revision - 1)
+    expect(stale.status).toBe(409)
+    expect(((await stale.json()) as { error: { code: string; details: { currentRevision: number } } }).error).toMatchObject({
+      code: 'REVISION_CONFLICT',
+      details: { currentRevision: revision },
+    })
+    const moved = await patchStage('app-4', 'OFFER', revision)
+    expect(moved.status).toBe(200)
+    expect(((await moved.json()) as { data: { revision: number } }).data.revision).toBe(revision + 1)
+    expect(await applicantRevision('app-4')).toBe(revision + 1)
+  })
+
+  it('on a closed posting refuses a forward move with POSTING_CLOSED but still allows a rejection', async () => {
+    setMockPersona('employer')
+    const posting = companyPostings.find((item) => item.id === 'job-1')
+    const before = posting?.closedAt
+    const record = applicantsByPosting.get('job-1')?.find((item) => item.application.id === 'app-3')
+    const saved = record ? { ...record.application } : null
+    if (posting) posting.closedAt = '2026-12-01T00:00:00Z'
+    try {
+      const blocked = await patchStage('app-3', 'INTERVIEW')
+      expect(blocked.status).toBe(409)
+      expect(((await blocked.json()) as { error: { details: { reason: string } } }).error.details.reason).toBe('POSTING_CLOSED')
+      expect((await patchStage('app-3', 'REJECTED')).status).toBe(200)
+    } finally {
+      if (posting) posting.closedAt = before ?? null
+      if (record && saved) record.application = saved
+    }
   })
 
   it('serves the stage counts and moves one between stages when an applicant moves', async () => {
@@ -43,11 +78,7 @@ describe('employer applicant stage mock', () => {
     const counts = async () => ((await (await mockFetch('http://localhost/api/v1/postings/job-1/applicant-counts')).json()) as { data: Record<string, number> }).data
     const before = await counts()
     expect(before.total).toBe(38)
-    await mockFetch('http://localhost/api/v1/postings/job-1/applicants/app-3', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stage: 'INTERVIEW' }),
-    })
+    await patchStage('app-3', 'INTERVIEW')
     const after = await counts()
     expect([after.applied! - before.applied!, after.interview! - before.interview!, after.total]).toEqual([-1, 1, 38])
   })

@@ -46,9 +46,13 @@ describe('phoneFailure', () => {
     expect(phoneFailure(error('RATE_LIMITED', { reason: 'TOO_MANY_ATTEMPTS', maxAttempts: 5 }))).toEqual({ kind: 'limit', maxAttempts: 5 })
   })
 
-  it('names the linked social provider only for PHONE_ALREADY_REGISTERED', () => {
-    expect(phoneFailure(error('PHONE_ALREADY_REGISTERED', { existingProviders: ['phone', 'google'] }))).toEqual({ kind: 'taken', provider: 'google' })
+  it('reads PHONE_TAKEN as taken with no social provider to offer', () => {
     expect(phoneFailure(error('PHONE_TAKEN', { conflict: 'PHONE', provider: 'phone' }))).toEqual({ kind: 'taken', provider: null })
+  })
+
+  it('reads PHONE_TAKEN from a social account as taken with that provider to offer', () => {
+    expect(phoneFailure(error('PHONE_TAKEN', { conflict: 'IDENTITY', provider: 'google' }))).toEqual({ kind: 'taken', provider: 'google' })
+    expect(phoneFailure(error('PHONE_ALREADY_REGISTERED', { existingProviders: ['google'] }))).toEqual({ kind: 'failed' })
   })
 
   it('treats a send cooldown 429 and anything else as a plain failure', () => {

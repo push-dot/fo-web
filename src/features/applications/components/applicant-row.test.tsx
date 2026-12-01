@@ -10,6 +10,7 @@ const applicant = (isNew: boolean): ApplicantSummary => ({
   applicationId: 'app-3',
   applicant: { displayName: '정민재', headline: null, jobCategory: 'dev', tenureYears: 5 },
   stage: 'APPLIED',
+  revision: 1,
   appliedAt: '2026-10-19T01:00:00.000Z',
   isNew,
 })

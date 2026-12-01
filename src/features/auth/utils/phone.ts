@@ -42,11 +42,7 @@ export const phoneFailure = (caught: unknown): PhoneFailure => {
   if (code === 'RATE_LIMITED' && details?.reason === 'TOO_MANY_ATTEMPTS') {
     return { kind: 'limit', maxAttempts: typeof details.maxAttempts === 'number' ? details.maxAttempts : 5 }
   }
-  if (code === 'PHONE_ALREADY_REGISTERED') {
-    const providers = Array.isArray(details?.existingProviders) ? details.existingProviders : []
-    return { kind: 'taken', provider: providers.map(linkedProvider).find(Boolean) ?? null }
-  }
-  if (code === 'PHONE_TAKEN') return { kind: 'taken', provider: null }
+  if (code === 'PHONE_TAKEN') return { kind: 'taken', provider: linkedProvider(details?.provider) }
   return { kind: 'failed' }
 }
 

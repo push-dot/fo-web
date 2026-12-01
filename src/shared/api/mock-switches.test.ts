@@ -75,8 +75,8 @@ describe('ms= switches', () => {
     using(null, 'login-phone-taken')
     expect((await call('/auth/phone/send', 'POST', { phone: '01012345678' })).status).toBe(202)
     expect(await errorCode('/auth/phone/verify', 'POST', { phone: '01012345678', code: '482913' })).toMatchObject({
-      code: 'PHONE_ALREADY_REGISTERED',
-      details: { existingProviders: ['google'] },
+      code: 'PHONE_TAKEN',
+      details: { conflict: 'PHONE', provider: 'phone' },
     })
     using(null, 'signup-consent')
     expect((await read<{ data: { created: boolean } }>('/auth/phone/verify', 'POST', { phone: '01012345678', code: '482913' })).body.data.created).toBe(true)

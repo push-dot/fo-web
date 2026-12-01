@@ -448,6 +448,7 @@ export const applicantSummary = ({ application, seed, seen }: ApplicantRecord) =
   applicationId: application.id,
   applicant: { displayName: seed.displayName, headline: seed.headline, jobCategory: seed.jobCategory, tenureYears: seed.tenureYears, avatarUrl: null },
   stage: application.stage,
+  revision: application.revision,
   appliedAt: application.appliedAt ?? application.createdAt,
   documentKinds: documentKinds(seed),
   documents: seed.documents.map((item) => ({ title: item.title, pages: item.pages ?? null })),

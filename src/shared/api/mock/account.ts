@@ -101,7 +101,7 @@ export const handlePhone = (method: string, tail: string) => {
     return phoneSent(PHONE_CODE_TTL_S)
   }
   if (tail === '/auth/phone/verify') {
-    if (mockSwitch('login-phone-taken')) return failure(409, 'PHONE_ALREADY_REGISTERED', '이미 가입된 번호예요', { existingProviders: ['google'] })
+    if (mockSwitch('login-phone-taken')) return failure(409, 'PHONE_TAKEN', '이미 다른 계정에 연결된 번호예요', { conflict: 'PHONE', provider: 'phone' })
     if (mockSwitch('login-code-wrong')) return failure(400, 'PHONE_CODE_INVALID', '인증번호가 맞지 않아요', { attemptsLeft: 4 })
     if (mockSwitch('login-code-expired')) return failure(400, 'PHONE_CODE_EXPIRED', '인증번호가 만료됐어요')
     if (mockSwitch('login-code-limit')) {
@@ -115,6 +115,7 @@ export const handlePhone = (method: string, tail: string) => {
 export const CONTACT_LOGIN_EMAIL = 'me@push.app'
 
 export const TAKEN_CONTACT_PHONE = '+821099999999'
+export const TAKEN_SOCIAL_CONTACT_PHONE = '+821099998888'
 
 export const contact: { phone: string | null; email: string | null; loginEmail: string | null } = { phone: null, email: null, loginEmail: CONTACT_LOGIN_EMAIL }
 
@@ -124,11 +125,13 @@ export const handleContact = async (method: string, tail: string, input: Request
   const body = await readJson(input, init)
   if (tail === '/me/contact/phone') {
     const phone = String(body.phone ?? '')
-    if (phone === TAKEN_CONTACT_PHONE && body.moveDocuments !== true) {
-      return failure(409, 'PHONE_TAKEN', '다른 계정이 쓰는 번호예요', { canMoveDocuments: true })
+    const canMoveDocuments = phone === TAKEN_CONTACT_PHONE
+    if ((canMoveDocuments || phone === TAKEN_SOCIAL_CONTACT_PHONE) && body.moveDocuments !== true) {
+      return failure(409, 'PHONE_TAKEN', '다른 계정이 쓰는 번호예요', { conflict: 'PHONE', provider: 'phone', canMoveDocuments })
     }
     contact.phone = phone
-    return json(200, { data: { phone, ...(body.moveDocuments === true ? { moved: { documents: 2, files: 1 } } : {}) } })
+    const moved = canMoveDocuments ? { documents: 2, files: 1 } : { documents: 0, files: 0 }
+    return json(200, { data: { phone, ...(body.moveDocuments === true ? { moved } : {}) } })
   }
   const email = String(body.email ?? '')
   if (tail === '/me/contact/email/send') {
