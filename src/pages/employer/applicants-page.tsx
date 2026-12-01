@@ -2,13 +2,13 @@ import type { ApplicantSummary, ApplicationStage, EmployerStage } from '@push/ap
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-import { useApplicantCounts, employerStageLabel, useEmployerApplicants, ApplicantRow, stageTabs, APPLICANTS_HEAD, useStageMove } from '../../features/applications'
+import { useApplicantCounts, employerStageLabel, useEmployerApplicants, ApplicantRow, stageConflict, stagePostingClosed, stageTabs, APPLICANTS_HEAD, useStageMove } from '../../features/applications'
 import { useEmployerPosting, STATUS_BADGE, statusOf } from '../../features/postings'
 import Icon from '../../shared/ui/icon'
 import StateBlock from '../../shared/ui/state-block'
 import ErrorState from '../../shared/ui/error-state'
 import Toast, { useToast } from '../../shared/ui/toast'
-import { APPLICANTS_EMPTY, APPLICANTS_EMPTY_BODY, APPLICANTS_FAILED, APPLICANTS_LOADING, APPLICANTS_NOTE, APPLICANTS_TITLE, POSTINGS_TITLE, STAGE_RETRY, VIEW_POSTING, stageEmpty, stageMoved, stageNotMoved } from './constants'
+import { APPLICANTS_EMPTY, APPLICANTS_EMPTY_BODY, APPLICANTS_FAILED, APPLICANTS_LOADING, APPLICANTS_NOTE, APPLICANTS_TITLE, POSTINGS_TITLE, STAGE_CONFLICT, STAGE_POSTING_CLOSED, STAGE_RETRY, VIEW_POSTING, stageEmpty, stageMoved, stageNotMoved } from './constants'
 
 const ApplicantsPage = () => {
   const { id } = useParams()
@@ -24,10 +24,15 @@ const ApplicantsPage = () => {
     const name = row.applicant.displayName
     const label = employerStageLabel(next)
     move.mutate(
-      { applicationId: row.applicationId, stage: next },
+      { applicationId: row.applicationId, stage: next, expectedRevision: row.revision },
       {
         onSuccess: () => toast.show(stageMoved(name, label)),
-        onError: () => toast.show(stageNotMoved(name, label), { tone: 'err', action: { label: STAGE_RETRY, onClick: () => moveTo(row, next) } }),
+        onError: (error) =>
+          stageConflict(error)
+            ? toast.show(STAGE_CONFLICT, { tone: 'err' })
+            : stagePostingClosed(error)
+              ? toast.show(STAGE_POSTING_CLOSED, { tone: 'err' })
+              : toast.show(stageNotMoved(name, label), { tone: 'err', action: { label: STAGE_RETRY, onClick: () => moveTo(row, next) } }),
       },
     )
   }

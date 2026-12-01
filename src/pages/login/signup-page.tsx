@@ -1,7 +1,7 @@
 import type { Session } from '@push/api-client'
 import { AccountTypeControl, AuthProviderButton, loginProviders, useOAuthStart, PhoneFlow, pathAfterAuth } from '../../features/auth'
 import { useState } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { takeReturnTo } from '../../shared/auth/return-path'
 import { sessionStore } from '../../shared/auth/session'
@@ -10,19 +10,16 @@ import { LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_SIG
 
 const SignupPage = () => {
   const [params] = useSearchParams()
-  const location = useLocation()
   const navigate = useNavigate()
   const oauth = useOAuthStart()
   const [employer, setEmployer] = useState(params.get('accountType') === 'EMPLOYER')
-  const pendingToken = (location.state as { pendingToken?: string } | null)?.pendingToken
-  const [phone, setPhone] = useState(Boolean(pendingToken))
+  const [phone, setPhone] = useState(false)
 
   if (phone) {
     return (
       <PhoneFlow
-        pendingToken={pendingToken}
-        backLabel={pendingToken ? undefined : OTHER_SIGNUP_METHOD}
-        onBack={pendingToken ? undefined : () => setPhone(false)}
+        backLabel={OTHER_SIGNUP_METHOD}
+        onBack={() => setPhone(false)}
         onProvider={(provider) => void oauth.start(provider, 'PERSONAL')}
         onDone={(session: Session) => {
           sessionStore.save(session)

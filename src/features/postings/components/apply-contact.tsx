@@ -7,7 +7,7 @@ import ConfirmDialog from '../../../shared/ui/confirm-dialog'
 import Dialog from '../../../shared/ui/dialog'
 import Icon from '../../../shared/ui/icon'
 import { APPLY_CLOSE } from '../utils/apply-copy'
-import { CONTACT_CODE, CONTACT_CONFIRM, CONTACT_CTA, CONTACT_DONE, CONTACT_EMAIL, CONTACT_LEAD, CONTACT_PHONE, CONTACT_SEND, CONTACT_TAKEN_BODY, CONTACT_TAKEN_CLOSE, CONTACT_TAKEN_MOVE, CONTACT_TAKEN_TITLE, CONTACT_TITLE, CONTACT_USE_EMAIL, contactFailure, emailCodeSent, emailVerified, localPhone, movedToast, phoneMovable, validEmail } from '../utils/apply-contact'
+import { CONTACT_CODE, CONTACT_CONFIRM, CONTACT_CTA, CONTACT_DONE, CONTACT_EMAIL, CONTACT_LEAD, CONTACT_PHONE, CONTACT_SEND, CONTACT_TAKEN_CLOSE, CONTACT_TAKEN_TITLE, CONTACT_TITLE, CONTACT_USE_EMAIL, contactFailure, emailCodeSent, emailVerified, localPhone, movedToast, phoneTaken, takenCopy, validEmail } from '../utils/apply-contact'
 
 type PartProps = {
   label: string
@@ -129,7 +129,7 @@ const ApplyContact = ({
 }) => {
   const [phone, setPhone] = useState(missing.includes('PHONE') ? null : localPhone(contact?.phone ?? ''))
   const [email, setEmail] = useState(missing.includes('EMAIL') ? null : (contact?.email ?? ''))
-  const [taken, setTaken] = useState<{ phone: string; code: string } | null>(null)
+  const [taken, setTaken] = useState<{ phone: string; code: string; canMoveDocuments: boolean } | null>(null)
   const [moving, setMoving] = useState(false)
   const [moveError, setMoveError] = useState<string | null>(null)
   const [leaving, setLeaving] = useState(false)
@@ -139,8 +139,9 @@ const ApplyContact = ({
       const result = await meVerifyContactPhone({ phone: toE164(value), code })
       setPhone(localPhone(result.phone))
     } catch (caught) {
-      if (!phoneMovable(caught)) throw caught
-      setTaken({ phone: value, code })
+      const conflict = phoneTaken(caught)
+      if (!conflict) throw caught
+      setTaken({ phone: value, code, ...conflict })
     }
   }
   const move = async () => {
@@ -226,9 +227,9 @@ const ApplyContact = ({
       {taken ? (
         <ConfirmDialog
           title={CONTACT_TAKEN_TITLE}
-          body={CONTACT_TAKEN_BODY}
+          body={takenCopy(taken.canMoveDocuments).body}
           cancelLabel={CONTACT_TAKEN_CLOSE}
-          confirmLabel={CONTACT_TAKEN_MOVE}
+          confirmLabel={takenCopy(taken.canMoveDocuments).confirm}
           busy={moving}
           onConfirm={() => void move()}
           onClose={() => {

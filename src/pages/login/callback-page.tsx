@@ -52,12 +52,8 @@ const CallbackPage = () => {
       try {
         const result = await authExchange({ code, codeVerifier: verifier })
         clearPendingLogin()
-        if ('accessToken' in result) {
-          if (await termsPending(result)) setConsent(result)
-          else finish(result)
-          return
-        }
-        navigate('/signup', { replace: true, state: { pendingToken: result.pendingToken } })
+        if (await termsPending(result)) setConsent(result)
+        else finish(result)
       } catch (caught) {
         fail(failureDetail(caught))
       }

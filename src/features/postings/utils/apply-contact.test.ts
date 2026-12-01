@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CONTACT_CODE_EXPIRED, CONTACT_CODE_WRONG, CONTACT_FAILED, contactFailure, emailVerified, localPhone, missingContact, movedToast, phoneMovable, validEmail } from './apply-contact'
+import { CONTACT_CODE_EXPIRED, CONTACT_CODE_WRONG, CONTACT_FAILED, contactFailure, emailVerified, localPhone, missingContact, CONTACT_TAKEN_BODY, CONTACT_TAKEN_PHONE_BODY, movedToast, phoneTaken, takenCopy, validEmail } from './apply-contact'
 
 describe('apply contact', () => {
   it('prefers the parts a 403 named over the loaded contact', () => {
@@ -17,10 +17,15 @@ describe('apply contact', () => {
     expect(contactFailure(new Error('x'))).toBe(CONTACT_FAILED)
   })
 
-  it('offers the move only when the server allows it', () => {
-    expect(phoneMovable({ code: 'PHONE_TAKEN', details: { canMoveDocuments: true } })).toBe(true)
-    expect(phoneMovable({ code: 'PHONE_TAKEN' })).toBe(false)
-    expect(phoneMovable(null)).toBe(false)
+  it('offers moving documents only when the server allows it, and the number alone otherwise', () => {
+    expect(phoneTaken({ code: 'PHONE_TAKEN', details: { canMoveDocuments: true } })).toEqual({ canMoveDocuments: true })
+    expect(phoneTaken({ code: 'PHONE_TAKEN', details: { canMoveDocuments: false } })).toEqual({ canMoveDocuments: false })
+    expect(phoneTaken({ code: 'PHONE_CODE_INVALID' })).toBeNull()
+    expect(phoneTaken(null)).toBeNull()
+    expect(takenCopy(true).body).toBe(CONTACT_TAKEN_BODY)
+    expect(takenCopy(true).body).toContain('그 계정은 탈퇴돼요')
+    expect(takenCopy(false).body).not.toContain('탈퇴')
+    expect(takenCopy(false).body).toBe(CONTACT_TAKEN_PHONE_BODY)
   })
 
   it('says what moved, or only that the number is linked', () => {

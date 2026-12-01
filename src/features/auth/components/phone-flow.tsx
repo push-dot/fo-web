@@ -19,13 +19,11 @@ const sendFailureCopy = (caught: unknown) =>
   (caught as { code?: string } | null)?.code === 'RATE_LIMITED' ? CODE_SEND_LATER : LOGIN_FAILED_COPY
 
 const PhoneFlow = ({
-  pendingToken,
   backLabel,
   onBack,
   onProvider,
   onDone,
 }: {
-  pendingToken?: string
   backLabel?: string
   onBack?: () => void
   onProvider: (provider: OAuthProvider) => void
@@ -98,11 +96,11 @@ const PhoneFlow = ({
   const verify = async () => {
     setError(null)
     setPending(true)
-    const credentials = { phone: toE164(phone), code, ...(pendingToken ? { pendingToken } : {}) }
+    const credentials = { phone: toE164(phone), code }
     await withCleanup(async () => {
       try {
         const result = await authPhoneVerify(credentials)
-        const { created: _created, linked: _linked, provider: _provider, ...session } = result
+        const { created: _created, ...session } = result
         const pendingTerms = await termsPending(session).catch(() => null)
         if (pendingTerms === null) {
           setCode('')
