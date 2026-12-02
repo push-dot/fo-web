@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { dDay } from '../lib/format'
+import { dDay } from '../utils/format'
 import { mockFetch, setMockPersona } from './mock'
 
 const API = 'http://localhost/api/v1'

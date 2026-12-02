@@ -2,9 +2,9 @@ import { CAREER_STATUSES, BrowserProfile, profilesGet, profileStats, VerifiedCom
 import { useParams } from 'react-router-dom'
 import { useAuthMe } from '../../features/auth'
 import { assetUrl } from '../../shared/api/client'
-import { isWebView, send, webViewFrom } from '../../shared/lib/bridge'
-import { initials, periodLabel, roleLabel } from '../../shared/lib/format'
-import { useDetail } from '../../shared/lib/use-detail'
+import { isWebView, send, webViewFrom } from '../../shared/utils/bridge'
+import { initials, periodLabel, roleLabel } from '../../shared/utils/format'
+import { useDetail } from '../../shared/utils/use-detail'
 import Status from '../../shared/ui/status'
 
 const ProfilePage = () => {

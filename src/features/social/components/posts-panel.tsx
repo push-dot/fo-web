@@ -10,7 +10,7 @@ import StateBlock from '../../../shared/ui/state-block'
 import ErrorState from '../../../shared/ui/error-state'
 import { COMMENTED_EMPTY, POST_EMPTY, POST_EMPTY_ACTION, POST_EMPTY_SUB, POSTS_VIEW_LABEL, POSTS_VIEWS } from '../constants'
 import { ACTIVITY_LOAD_ERROR } from '../../../shared/ui/constants'
-import { listTotal } from '../../../shared/lib/format'
+import { listTotal } from '../../../shared/utils/format'
 import MyPostRow from './my-post-row'
 
 type PostsView = (typeof POSTS_VIEWS)[number]['key']

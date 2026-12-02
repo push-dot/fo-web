@@ -1,7 +1,7 @@
 import { ApiError, type BusinessInput } from '../api/schemas'
 import { useState, type FormEvent } from 'react'
 
-import { withCleanup } from '../../../shared/lib/with-cleanup'
+import { withCleanup } from '../../../shared/utils/with-cleanup'
 import Icon from '../../../shared/ui/icon'
 import { BNO_DIGITS, COMPANY_EXISTS_COPY, LABEL_BNM, LABEL_BNO, LABEL_PNM, LABEL_START, START_DT_DIGITS, VERIFY_MISMATCH, VERIFY_MISMATCH_DETAIL, VERIFY_NAME_HINT, VERIFY_PENDING, VERIFY_RETRY, VERIFY_STATUS_NOTE, VERIFY_SUBMIT } from '../constants'
 import { digitsOf, formatBno, formatStartDt } from '../utils/verify-input'

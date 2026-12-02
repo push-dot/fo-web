@@ -1,5 +1,5 @@
 import type { Session } from '@push/api-client'
-import { browserLocalStorage, browserSessionStorage } from '../lib/storage'
+import { browserLocalStorage, browserSessionStorage } from '../utils/storage'
 import { sanitizeReturnTo } from './return-to'
 import { RETURN_TO_KEY, SIGNUP_RETURN_TO_KEY, VERIFY_LINK_MS } from './constants'
 

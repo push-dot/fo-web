@@ -3,7 +3,7 @@ import { brandColor } from '@push/shared'
 
 import { authorLabel } from '../utils/author-label'
 import { assetUrl } from '../../../shared/api/client'
-import { initials } from '../../../shared/lib/format'
+import { initials } from '../../../shared/utils/format'
 
 const AuthorAvatar = ({ author, size }: { author: SocialAuthor; size: 36 | 40 | 48 }) => {
   const name = authorLabel(author)

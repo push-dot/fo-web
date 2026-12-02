@@ -2,7 +2,7 @@ import type { Post } from '@push/api-client'
 import { Link } from 'react-router-dom'
 
 import { postCategoryLabel } from '../utils/category-label'
-import { compactCount } from '../../../shared/lib/format'
+import { compactCount } from '../../../shared/utils/format'
 import Icon from '../../../shared/ui/icon'
 import { postAge } from '../utils/post-age'
 

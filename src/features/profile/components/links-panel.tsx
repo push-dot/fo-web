@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 import { useLinks } from '../api/hooks'
 import { meAddLink, removeLink, restoreLink } from '../api/fetchers'
-import { send } from '../../../shared/lib/bridge'
+import { send } from '../../../shared/utils/bridge'
 import Icon from '../../../shared/ui/icon'
 import type { MenuItem } from '../../../shared/ui/types'
 import Skeleton from '../../../shared/ui/skeleton'

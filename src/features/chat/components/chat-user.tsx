@@ -1,7 +1,7 @@
 import { brandColor } from '@push/shared'
 import type { Attachment } from '../utils/chat-thread'
 import { useEmployerPosting, useMyPostings } from '../../postings'
-import { displayName } from '../../../shared/lib/format'
+import { displayName } from '../../../shared/utils/format'
 import { useChatActions } from '../hooks'
 import { applicantKicker, POSTING_CLOSED_KICKER, POSTING_OPEN_KICKER, referenceKicker } from '../utils/chat-copy'
 

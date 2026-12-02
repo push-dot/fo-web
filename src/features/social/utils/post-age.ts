@@ -1,4 +1,4 @@
-import { relativeTime } from '../../../shared/lib/format'
+import { relativeTime } from '../../../shared/utils/format'
 
 const WEEK_MS = 7 * 24 * 3600 * 1000
 

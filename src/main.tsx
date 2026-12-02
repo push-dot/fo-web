@@ -8,8 +8,8 @@ import Providers from './app/providers'
 import AppRouter from './app/router'
 import { restoreSession } from './shared/api/client'
 import { sessionStore } from './shared/auth/session'
-import { isWebView } from './shared/lib/bridge'
-import { holdForFonts } from './shared/lib/hold-for-fonts'
+import { isWebView } from './shared/utils/bridge'
+import { holdForFonts } from './shared/utils/hold-for-fonts'
 
 if (isWebView()) holdForFonts()
 

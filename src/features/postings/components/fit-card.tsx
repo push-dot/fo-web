@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { usePaymentsOpen } from '../../billing'
 import { api } from '../../../shared/api/client'
 import { loadMock } from '../../../shared/api/mock-loader'
-import { isMock, isWebView, pushEnv, send, webViewFrom } from '../../../shared/lib/bridge'
+import { isMock, isWebView, pushEnv, send, webViewFrom } from '../../../shared/utils/bridge'
 import { MOCK_FIT_DELAY_MS } from '../constants'
 import {
   FIT_COMPARING,

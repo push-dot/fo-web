@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import Icon from '../../shared/ui/icon'
-import { useMedia } from '../../shared/lib/use-media'
+import { useMedia } from '../../shared/utils/use-media'
 import Popover from '../../shared/ui/popover'
 import Skeleton from '../../shared/ui/skeleton'
 import StateBlock from '../../shared/ui/state-block'

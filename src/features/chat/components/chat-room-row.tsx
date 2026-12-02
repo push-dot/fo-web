@@ -1,6 +1,6 @@
 import type { ConversationListItem } from '@push/api-client'
 import { Link } from 'react-router-dom'
-import { relativeTime } from '../../../shared/lib/format'
+import { relativeTime } from '../../../shared/utils/format'
 import { queueAhead } from '../utils/chat-copy'
 import { CHAT_NEW } from '../constants'
 import { chatListMark } from '../utils/chat-list-mark'

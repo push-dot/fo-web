@@ -1,7 +1,7 @@
 import type { Comment } from '@push/api-client'
 
 import { authorLabel } from '../utils/author-label'
-import { relativeTime } from '../../../shared/lib/format'
+import { relativeTime } from '../../../shared/utils/format'
 import AuthorAvatar from './author-avatar'
 import EmployerBadge from './employer-badge'
 

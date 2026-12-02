@@ -1,5 +1,5 @@
 import type { SourceItem } from '@push/api-client'
-import { displayName } from '../../../shared/lib/format'
+import { displayName } from '../../../shared/utils/format'
 import Icon from '../../../shared/ui/icon'
 import type { MenuItem } from '../../../shared/ui/types'
 import { DOCUMENT_VIEW } from '../constants'

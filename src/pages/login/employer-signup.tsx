@@ -7,8 +7,8 @@ import { BusinessForm } from '../../features/company'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-import { isFreeMail } from '../../shared/lib/free-mail'
-import { withCleanup } from '../../shared/lib/with-cleanup'
+import { isFreeMail } from '../../shared/utils/free-mail'
+import { withCleanup } from '../../shared/utils/with-cleanup'
 import Icon from '../../shared/ui/icon'
 import { EMAIL_LABEL, FREE_MAIL_SIGNUP_COPY, LOGIN_SUBMIT_COPY, NAME_LABEL, SIGNUP_BUSINESS_LEAD, SIGNUP_BUSINESS_TITLE, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_MAIL_FAILED_COPY, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY, TERMS_COLLECTION_LINK, TERMS_LABEL, TERMS_REQUIRED, TERMS_SERVICE_LINK } from './constants'
 

@@ -1,5 +1,5 @@
 import { brandColor } from '@push/shared'
-import { initials } from '../../../shared/lib/format'
+import { initials } from '../../../shared/utils/format'
 
 const ProfileAvatar = ({ name, src }: { name: string; src?: string }) =>
   src ? (

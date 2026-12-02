@@ -4,7 +4,7 @@ import { brandColor } from '@push/shared'
 import { Link } from 'react-router-dom'
 import { assetUrl } from '../../../shared/api/client'
 import { careerStatusTone } from '../utils/career-status'
-import { initials } from '../../../shared/lib/format'
+import { initials } from '../../../shared/utils/format'
 
 const ProfileCard = ({ profile }: { profile: Profile }) => {
   const status = CAREER_STATUSES.find((item) => item.key === profile.careerStatus)?.label

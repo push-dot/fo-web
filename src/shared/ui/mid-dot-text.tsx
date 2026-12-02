@@ -1,4 +1,4 @@
-import { splitDotWords, splitMiddleDot } from '../lib/mid-dot'
+import { splitDotWords, splitMiddleDot } from '../utils/mid-dot'
 
 const MidDotText = ({ text }: { text: string }) => (
   <>

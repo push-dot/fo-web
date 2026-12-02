@@ -5,7 +5,7 @@ import { useRef, useState } from 'react'
 
 import { COMPOSER_PROMPT, COMPOSER_ACTION, COMPOSE_CANCEL, COMPOSE_CATEGORY_HINT, COMPOSE_ERRORS, COMPOSE_SUBMIT, POST_BODY_MAX, POST_IMAGE_MAX, POST_TITLE_MAX } from '../constants'
 import { postsCreate, uploadsImage } from '../api/fetchers'
-import { displayName, lengthCount } from '../../../shared/lib/format'
+import { displayName, lengthCount } from '../../../shared/utils/format'
 import Dialog from '../../../shared/ui/dialog'
 import Icon from '../../../shared/ui/icon'
 import { invalidFields, type ComposeField } from '../utils/compose-fields'

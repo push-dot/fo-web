@@ -5,7 +5,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { assetUrl } from '../../../shared/api/client'
-import { initials, lengthCount } from '../../../shared/lib/format'
+import { initials, lengthCount } from '../../../shared/utils/format'
 import Dialog from '../../../shared/ui/dialog'
 import Icon from '../../../shared/ui/icon'
 import { OFFER_BLOCKED, OFFER_MAX, OFFER_SENT } from '../constants'

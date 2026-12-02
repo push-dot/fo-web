@@ -1,7 +1,7 @@
 import type { Application, Comment, Company, CompanyMember, Consent, EmploymentType, GoogleIntegration, JobCategory, Offer, OfferMessage, Post, Posting, PostingDetail, Profile, Session, Settings, UserLink, WebNotification } from '@push/api-client'
 import { LEGAL_VERSION } from '@push/shared'
 import { sessionStore } from '../../auth/session'
-import { isWebView } from '../../lib/bridge'
+import { isWebView } from '../../utils/bridge'
 import { APP_DEADLINE_DAYS, APP_POSTING_BODY, APPLICANT_SEEDS, APPLICATIONS, BLOCK_SEEDS, CALENDAR_EVENTS, CANT_SEND_REPLY, CATALOG_TOTALS, COMMENT_THREADS, EMPLOYER_NOTICES, FEED, HUB_PROFILES, LISTINGS, ME_PROFILE, MY_FOLLOWS, MY_POSTS, OFFER_THREADS, POPULAR_ORDER, POSTING_DETAILS, RECEIVED_OFFERS, SEED_LINKS, SEED_NOTICES, SEED_SOURCES, SENT_OFFERS, type PostingView, type SeedSource } from './fixtures'
 
 export type { PostingView }

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { NARROW, useMedia } from '../lib/use-media'
+import { NARROW, useMedia } from '../utils/use-media'
 import { useEscape } from './dialog'
 import { rememberOpener, returnFocus, trapTab } from './focus'
 
