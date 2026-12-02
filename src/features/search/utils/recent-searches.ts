@@ -1,4 +1,4 @@
-import { browserLocalStorage, type KeyValueStore } from '../../../shared/lib/storage'
+import { browserLocalStorage, type KeyValueStore } from '../../../shared/utils/storage'
 import { RECENT_SEARCH_KEY, RECENT_SEARCH_LIMIT } from '../constants'
 
 const readStored = (storage: KeyValueStore | null): string[] => {

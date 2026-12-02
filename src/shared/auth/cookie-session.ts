@@ -1,6 +1,6 @@
 import { ApiError, type Session } from '@push/api-client'
 
-import { isMock, isWebView } from '../lib/bridge'
+import { isMock, isWebView } from '../utils/bridge'
 
 export const cookieSessionOn = (flag: unknown, notWeb: boolean) => flag === '1' && !notWeb
 

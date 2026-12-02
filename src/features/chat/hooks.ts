@@ -19,7 +19,7 @@ import {
 import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import type { SurfaceHost } from '../../shared/a2ui'
-import { withCleanup } from '../../shared/lib/with-cleanup'
+import { withCleanup } from '../../shared/utils/with-cleanup'
 import type { ChatIntent } from './utils/employer-chat'
 import {
   acceptedFailure,

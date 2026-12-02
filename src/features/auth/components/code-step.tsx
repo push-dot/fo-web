@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 
-import { withCleanup } from '../../../shared/lib/with-cleanup'
+import { withCleanup } from '../../../shared/utils/with-cleanup'
 import { CODE_CHECK_FAILED, CODE_COOLDOWN_TAIL, CODE_SEND_LATER, CODE_SUBMIT } from '../constants'
 import { codeFailure, type CodeFailure } from '../utils/code-failure'
 import { clockOf, codeDigits, sendCooldown } from '../utils/phone'

@@ -1,4 +1,4 @@
-import { browserSessionStorage } from '../lib/storage'
+import { browserSessionStorage } from '../utils/storage'
 import { PKCE_VERIFIER_KEY } from './constants'
 
 const toBase64Url = (bytes: Uint8Array) => {

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate, useRouteError } from 'react-router-dom'
-import { isWebView } from '../shared/lib/bridge'
+import { isWebView } from '../shared/utils/bridge'
 import ErrorScreen from './error-screen'
 
 const RouteError = () => {

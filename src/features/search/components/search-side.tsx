@@ -1,4 +1,4 @@
-import { isMock } from '../../../shared/lib/bridge'
+import { isMock } from '../../../shared/utils/bridge'
 import Icon from '../../../shared/ui/icon'
 import { SEARCH_RECENT_CLEAR, SEARCH_RECENT_TITLE, TRENDING_SEARCHES, TRENDING_TITLE } from '../constants'
 

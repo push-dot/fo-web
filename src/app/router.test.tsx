@@ -2,7 +2,7 @@ import { isValidElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { RouterProvider, StaticRouterProvider, createMemoryRouter, createStaticHandler, createStaticRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
-import { isWebView } from '../shared/lib/bridge'
+import { isWebView } from '../shared/utils/bridge'
 import RouteError from './route-error'
 import ScrollRoot from './scroll-root'
 import { appRoutes } from './router'
@@ -12,8 +12,8 @@ vi.mock('react-router-dom', async (importOriginal) => ({
   ScrollRestoration: () => <i data-scroll-restoration="" />,
 }))
 
-vi.mock('../shared/lib/bridge', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../shared/lib/bridge')>()),
+vi.mock('../shared/utils/bridge', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../shared/utils/bridge')>()),
   isWebView: vi.fn(() => false),
 }))
 

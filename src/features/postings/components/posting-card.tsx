@@ -1,6 +1,6 @@
 import type { Posting } from '@push/api-client'
 import { brandColor, cardCareerLabel } from '@push/shared'
-import { brandGradient } from '../../../shared/lib/brand/brand'
+import { brandGradient } from '../../../shared/utils/brand/brand'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import { assetUrl } from '../../../shared/api/client'

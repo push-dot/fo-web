@@ -1,4 +1,4 @@
-import { displayName } from '../../../shared/lib/format'
+import { displayName } from '../../../shared/utils/format'
 import Icon from '../../../shared/ui/icon'
 import { DOCUMENT_UPLOAD_CANCEL } from '../constants'
 import { fileBadgeClass, fileExt, uploadingMeta } from '../utils/my-rules'

@@ -3,7 +3,7 @@ import { brandColor } from '@push/shared'
 import { Fragment, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 
-import { clockLabel } from '../../../shared/lib/format'
+import { clockLabel } from '../../../shared/utils/format'
 import Icon from '../../../shared/ui/icon'
 import { OFFER_DECLINED, OFFER_MESSAGE_FAILED, OFFER_POSTING } from '../constants'
 import { dateLabel, dividerLabel, isNewDay } from '../utils/offer-time'

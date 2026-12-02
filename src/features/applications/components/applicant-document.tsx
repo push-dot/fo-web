@@ -5,7 +5,7 @@ import { Fragment } from 'react'
 import Icon from '../../../shared/ui/icon'
 import { careerRows, type DocChip } from '../utils/applicant-view'
 import { DOCUMENT_EMPTY, FILE_DOWNLOAD, SHEET_CAREERS, SHEET_INTRO, SHEET_LIVE, SHEET_SKILLS } from '../constants'
-import { memberInitials } from '../../../shared/lib/format'
+import { memberInitials } from '../../../shared/utils/format'
 
 type Profile = NonNullable<ApplicantDetail['applicant']>
 

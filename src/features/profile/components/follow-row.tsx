@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 
 import { profilesUnfollow } from '../api/fetchers'
-import { initials } from '../../../shared/lib/format'
+import { initials } from '../../../shared/utils/format'
 import { FOLLOWING_LABEL } from '../constants'
 import { followLine } from '../utils/follow-line'
 

@@ -3,7 +3,7 @@ import { CAREER_STATUSES } from '../api'
 import { brandColor } from '@push/shared'
 import { Link } from 'react-router-dom'
 import { careerStatusTone } from '../../profile'
-import { initials } from '../../../shared/lib/format'
+import { initials } from '../../../shared/utils/format'
 import Highlight from './highlight'
 
 const PersonRow = ({ person, q }: { person: Profile; q: string }) => {

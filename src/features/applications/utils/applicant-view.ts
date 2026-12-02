@@ -1,7 +1,7 @@
 import { JOB_CATEGORIES, type ApplicantCounts, type ApplicantDetail, type ApplicantDocumentKind, type ApplicantSummary, type ApplicationStage } from '@push/api-client'
 
 import { DOC_FILE, DOC_PDF, DOC_PROFILE, FILTER_ALL, PROFILE_NOW, STAGE_APPLIED, submittedAsIs } from '../constants'
-import { displayName } from '../../../shared/lib/format'
+import { displayName } from '../../../shared/utils/format'
 import { EMPLOYER_STAGE_ACTIONS } from './applicant-stage'
 
 type Tone = 'ac' | 'red' | 'grey'

@@ -1,7 +1,7 @@
 import type { MockPersona } from '../shared/api/mock'
 import { loadMock } from '../shared/api/mock-loader'
 import { savePkceVerifier } from '../shared/auth/pkce'
-import { mockBuild } from '../shared/lib/bridge'
+import { mockBuild } from '../shared/utils/bridge'
 import type { createSessionStore } from '../shared/auth/session'
 
 type SessionStore = ReturnType<typeof createSessionStore>

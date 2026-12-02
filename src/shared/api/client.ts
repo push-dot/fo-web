@@ -3,7 +3,7 @@ import { A2UI_VERSION } from '../a2ui/version'
 import { cookieFetch, cookieSession, refreshFromCookie } from '../auth/cookie-session'
 import { readAccessToken, sessionStore } from '../auth/session'
 import { accessToken } from '../auth/token-source'
-import { isMock, isWebView, pushEnv } from '../lib/bridge'
+import { isMock, isWebView, pushEnv } from '../utils/bridge'
 import { loadMock } from './mock-loader'
 
 export const apiBaseUrl =

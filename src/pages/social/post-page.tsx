@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { assetUrl } from '../../shared/api/client'
-import { compactCount, relativeTime } from '../../shared/lib/format'
+import { compactCount, relativeTime } from '../../shared/utils/format'
 import Icon from '../../shared/ui/icon'
 import LoadFail from '../../shared/ui/load-fail'
 import PageState from '../../shared/ui/page-state'

@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 
-import { withCleanup } from '../../../shared/lib/with-cleanup'
+import { withCleanup } from '../../../shared/utils/with-cleanup'
 import { CODE_SEND_LATER, PHONE_LABEL, PHONE_SEND, REP_PHONE_LEAD, REP_PHONE_TITLE, SMS_UNAVAILABLE } from '../constants'
 import { formatPhone, validPhone } from '../utils/phone'
 

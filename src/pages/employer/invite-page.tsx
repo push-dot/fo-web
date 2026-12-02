@@ -6,7 +6,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { authMe, useAuthMe, signOut, AuthAlert, AuthResult, useOAuthStart } from '../../features/auth'
-import { withCleanup } from '../../shared/lib/with-cleanup'
+import { withCleanup } from '../../shared/utils/with-cleanup'
 import { saveReturnTo, saveSignupReturnTo } from '../../shared/auth/return-path'
 import { sessionStore } from '../../shared/auth/session'
 import { useSession } from '../../shared/auth/use-session'
