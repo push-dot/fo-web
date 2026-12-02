@@ -3,7 +3,7 @@ import { brandColor } from '@push/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { meUnblockUser } from '../api/fetchers'
-import { initials } from '../../../shared/lib/format'
+import { initials } from '../../../shared/utils/format'
 import { BLOCKED_COPY } from '../constants'
 import { blockedLine, withoutBlocked } from '../utils/blocked'
 

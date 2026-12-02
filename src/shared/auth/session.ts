@@ -1,6 +1,6 @@
 import type { Session } from '@push/api-client'
-import { mockBuild } from '../lib/bridge'
-import { browserLocalStorage, browserSessionStorage } from '../lib/storage'
+import { mockBuild } from '../utils/bridge'
+import { browserLocalStorage, browserSessionStorage } from '../utils/storage'
 import { SESSION_STORAGE_KEY } from './constants'
 import { cookieSession } from './cookie-session'
 import { usesMockSessionStorage } from './mock-session-storage'

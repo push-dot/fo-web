@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { useSources } from '../api/hooks'
 import { documentPostingId, openDocument, removeDocument, renameDocument, uploadResume } from '../api/fetchers'
-import { displayName, extensionOf } from '../../../shared/lib/format'
+import { displayName, extensionOf } from '../../../shared/utils/format'
 import ConfirmDialog from '../../../shared/ui/confirm-dialog'
 import Icon from '../../../shared/ui/icon'
 import type { MenuItem } from '../../../shared/ui/types'

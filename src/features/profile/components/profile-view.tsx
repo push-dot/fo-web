@@ -1,7 +1,7 @@
 import type { Profile } from '@push/api-client'
 import { CAREER_STATUSES } from '../api'
 import { assetUrl } from '../../../shared/api/client'
-import { roleLabel } from '../../../shared/lib/format'
+import { roleLabel } from '../../../shared/utils/format'
 import { PROFILE_EDIT, PROFILE_EDIT_BASIC, PROFILE_SECTIONS, PROFILE_STATS } from '../constants'
 import { careerSpan } from '../utils/my-rules'
 import { careerStatusTone as statusTone } from '../utils/career-status'

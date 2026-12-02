@@ -1,7 +1,7 @@
 import type { AccessMode } from '@push/api-client'
 import { fileSize } from '@push/shared'
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { displayName } from '../../../shared/lib/format'
+import { displayName } from '../../../shared/utils/format'
 import Icon from '../../../shared/ui/icon'
 import Popover from '../../../shared/ui/popover'
 import { ATTACH_MENU, AWAITING_PLACEHOLDER, PDF_BADGE, PDF_REMOVE, PDF_UPLOAD, PICK_NONE, STOP_MESSAGE } from '../utils/chat-copy'

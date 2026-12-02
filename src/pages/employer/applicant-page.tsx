@@ -6,14 +6,14 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { NAV } from '../../app/constants'
-import { saveFile } from '../../shared/lib/save-file'
+import { saveFile } from '../../shared/utils/save-file'
 import { EMPLOYER_STAGE_ACTIONS, stageChangeBlocked } from '../../features/applications'
 import AgentMark from '../../shared/ui/agent-mark'
 import Icon from '../../shared/ui/icon'
 import ErrorState from '../../shared/ui/error-state'
 import Toast, { useToast } from '../../shared/ui/toast'
 import { AI_INTERVIEW, AI_REVIEW, APPLICANT_FAILED, APPLICANT_LOADING, DOCS_NONE, HUB_PROFILE, POSTINGS_TITLE, STAGE_CONFLICT, STAGE_ENDED, STAGE_POSTING_CLOSED, STAGE_RETRY, STAGE_RETRY_NOTE, APPLICANTS_TITLE, FILE_FAILED, stageFailed, stageMoved, stageNotice } from './constants'
-import { memberInitials, dateLabel } from '../../shared/lib/format'
+import { memberInitials, dateLabel } from '../../shared/utils/format'
 
 type Failure = { stage: EmployerStage; final: string | null }
 

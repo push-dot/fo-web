@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react'
 
 import { companiesInvite } from '../api/fetchers'
 import { inviteHint } from '../utils/invite-hint'
-import { isFreeMail } from '../../../shared/lib/free-mail'
+import { isFreeMail } from '../../../shared/utils/free-mail'
 import { inviteLimitCopy, INVITE_CANCEL, INVITE_DIALOG_TITLE, INVITE_EMAIL, INVITE_FAILED_SEND, INVITE_FREE_MAIL, INVITE_SUBMIT, MEMBERS_CLOSE, inviteFullNote, inviteLead, seatPlan } from '../constants'
 import { canInvite } from '../../billing'
 import Dialog from '../../../shared/ui/dialog'

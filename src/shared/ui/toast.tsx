@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { isWebView } from '../lib/bridge'
+import { isWebView } from '../utils/bridge'
 import Icon from './icon'
 import type { ToastTone, ToastAction } from './types'
 

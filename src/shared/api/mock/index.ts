@@ -1,6 +1,6 @@
 import { searchHangul } from '@push/shared'
 import { sessionStore } from '../../auth/session'
-import { isWebView } from '../../lib/bridge'
+import { isWebView } from '../../utils/bridge'
 import { APP_PROFILES, HUB_PROFILES, LISTINGS, SEARCH_BOARDS } from './fixtures'
 import { handleBilling, handleContact, handleInvite, handleOAuth, handlePhone, setFlag, switchResponse, tokenExpired } from './account'
 import { handleEmployerChat } from './chat'

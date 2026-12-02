@@ -1,6 +1,6 @@
 import type { ApplicantAiReview, ApplicantInterviewKit } from '@push/api-client'
 import { Link } from 'react-router-dom'
-import { dateLabel } from '../../../shared/lib/format'
+import { dateLabel } from '../../../shared/utils/format'
 import { AI_PANEL } from '../constants'
 
 type Props = { review: ApplicantAiReview | null; kit: ApplicantInterviewKit | null }

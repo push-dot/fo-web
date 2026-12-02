@@ -8,7 +8,7 @@ import ErrorState from '../../../shared/ui/error-state'
 import { FOLLOW_EMPTY, FOLLOW_EMPTY_ACTION, FOLLOW_EMPTY_SUB, followCount } from '../constants'
 import FollowRow from './follow-row'
 import { ACTIVITY_LOAD_ERROR } from '../../../shared/ui/constants'
-import { listTotal } from '../../../shared/lib/format'
+import { listTotal } from '../../../shared/utils/format'
 
 const FollowPanel = () => {
   const query = useFollows()

@@ -1,6 +1,6 @@
 import type { WebNotification } from '@push/api-client'
 
-import { relativeTime } from '../../../shared/lib/format'
+import { relativeTime } from '../../../shared/utils/format'
 import { NOTIFICATION_KIND } from '../constants'
 
 type NoticeRowProps = { notice: WebNotification; onOpen: (notice: WebNotification) => void }

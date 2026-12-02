@@ -1,4 +1,4 @@
-import { relativeTime } from '../../../shared/lib/format'
+import { relativeTime } from '../../../shared/utils/format'
 
 const DAY = 86_400_000
 const WEEK_DAYS = 7

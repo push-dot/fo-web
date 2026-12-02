@@ -2,7 +2,7 @@ import type { Session } from '@push/api-client'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 
 import { authPhoneSend, authPhoneVerify } from '../api/fetchers'
-import { withCleanup } from '../../../shared/lib/with-cleanup'
+import { withCleanup } from '../../../shared/utils/with-cleanup'
 import type { OAuthProvider } from '../utils/login-providers'
 import Icon from '../../../shared/ui/icon'
 import AuthAlert from './auth-alert'

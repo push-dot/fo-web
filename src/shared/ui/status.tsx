@@ -1,4 +1,4 @@
-import { isWebView } from '../lib/bridge'
+import { isWebView } from '../utils/bridge'
 import LoadFail from './load-fail'
 
 const Status = ({ error, what }: { error: boolean; what: string }) => {

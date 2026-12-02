@@ -1,6 +1,6 @@
 import { useState, type ComponentType } from 'react'
 import { Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router-dom'
-import { isWebView } from '../shared/lib/bridge'
+import { isWebView } from '../shared/utils/bridge'
 import PostingPage from '../pages/posting/posting-page'
 import ProfilePage from '../pages/profile/profile-page'
 import type { LegalKind } from '../pages/legal/constants'
