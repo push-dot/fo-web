@@ -8,6 +8,7 @@ import RequireAuth from './require-auth'
 import RouteError from './route-error'
 import WebViewNotFound from './web-view-not-found'
 import ScrollRoot from './scroll-root'
+import { ROUTE_HANDLE } from './constants'
 
 type Loaded = Promise<{ default: ComponentType }>
 
@@ -29,47 +30,47 @@ export const appRoutes = (webView: boolean) =>
     ) : (
       <Route element={<ScrollRoot />} errorElement={<RouteError />}>
         <Route lazy={page(() => import('./shell'))}>
-          <Route path="/" lazy={page(() => import('../pages/home/home-page'))} />
-          <Route path="/jobs" lazy={page(() => import('../pages/jobs/jobs-page'))} />
-          <Route path="/search" lazy={page(() => import('../pages/search/search-page'))} />
-          <Route path="/login" lazy={page(() => import('../pages/login/login-page'))} />
-          <Route path="/signup" lazy={page(() => import('../pages/login/signup-page'))} />
-          <Route path="/auth/callback" lazy={page(() => import('../pages/login/callback-page'))} />
-          <Route path="/auth/verify" lazy={page(() => import('../pages/login/verify-page'))} />
-          <Route path="/auth/reset" lazy={page(() => import('../pages/login/reset-page'))} />
-          <Route path="/invites/:token" lazy={page(() => import('../pages/employer/invite-page'))} />
+          <Route path="/" handle={ROUTE_HANDLE.home} lazy={page(() => import('../pages/home/home-page'))} />
+          <Route path="/jobs" handle={ROUTE_HANDLE.jobs} lazy={page(() => import('../pages/jobs/jobs-page'))} />
+          <Route path="/search" handle={ROUTE_HANDLE.search} lazy={page(() => import('../pages/search/search-page'))} />
+          <Route path="/login" handle={ROUTE_HANDLE.login} lazy={page(() => import('../pages/login/login-page'))} />
+          <Route path="/signup" handle={ROUTE_HANDLE.signup} lazy={page(() => import('../pages/login/signup-page'))} />
+          <Route path="/auth/callback" handle={ROUTE_HANDLE.authCallback} lazy={page(() => import('../pages/login/callback-page'))} />
+          <Route path="/auth/verify" handle={ROUTE_HANDLE.authVerify} lazy={page(() => import('../pages/login/verify-page'))} />
+          <Route path="/auth/reset" handle={ROUTE_HANDLE.authReset} lazy={page(() => import('../pages/login/reset-page'))} />
+          <Route path="/invites/:token" handle={ROUTE_HANDLE.invite} lazy={page(() => import('../pages/employer/invite-page'))} />
           <Route path="/postings/:id" element={<PostingPage />} />
-          <Route path="/terms" lazy={legal('terms')} />
-          <Route path="/privacy" lazy={legal('privacy')} />
-          <Route path="/privacy-consent" lazy={legal('privacyConsent')} />
-          <Route path="/marketing-consent" lazy={legal('marketingConsent')} />
+          <Route path="/terms" handle={ROUTE_HANDLE.terms} lazy={legal('terms')} />
+          <Route path="/privacy" handle={ROUTE_HANDLE.privacy} lazy={legal('privacy')} />
+          <Route path="/privacy-consent" handle={ROUTE_HANDLE.privacyConsent} lazy={legal('privacyConsent')} />
+          <Route path="/marketing-consent" handle={ROUTE_HANDLE.marketingConsent} lazy={legal('marketingConsent')} />
           <Route element={<RequireAuth />}>
-            <Route path="/profiles/:id" element={<ProfilePage />} />
-            <Route path="/hub" lazy={page(() => import('../pages/hub/hub-page'))} />
-            <Route path="/social" lazy={page(() => import('../pages/social/social-page'))} />
-            <Route path="/posts/:id" lazy={page(() => import('../pages/social/post-page'))} />
-            <Route path="/me" lazy={page(() => import('../pages/my/my-page'))} />
-            <Route path="/offers" lazy={page(() => import('../pages/offers/offers-page'))} />
-            <Route path="/offers/:id" lazy={page(() => import('../pages/offers/offer-detail-page'))} />
-            <Route path="/notifications" lazy={page(() => import('../pages/notifications/notifications-page'))} />
-            <Route path="/settings" lazy={page(() => import('../pages/settings/settings-page'))} />
-            <Route path="/settings/blocked" lazy={page(() => import('../pages/settings/blocked-page'))} />
-            <Route path="/employer/verify" lazy={page(() => import('../pages/employer/verify-page'))} />
-            <Route path="/employer/postings" lazy={page(() => import('../pages/employer/postings-page'))} />
-            <Route path="/employer/postings/new" lazy={page(() => import('../pages/employer/posting-editor-page'))} />
-            <Route path="/employer/postings/:id/edit" lazy={page(() => import('../pages/employer/posting-editor-page'))} />
-            <Route path="/employer/postings/:id/applicants" lazy={page(() => import('../pages/employer/applicants-page'))} />
+            <Route path="/profiles/:id" handle={ROUTE_HANDLE.profile} element={<ProfilePage />} />
+            <Route path="/hub" handle={ROUTE_HANDLE.hub} lazy={page(() => import('../pages/hub/hub-page'))} />
+            <Route path="/social" handle={ROUTE_HANDLE.social} lazy={page(() => import('../pages/social/social-page'))} />
+            <Route path="/posts/:id" handle={ROUTE_HANDLE.post} lazy={page(() => import('../pages/social/post-page'))} />
+            <Route path="/me" handle={ROUTE_HANDLE.my} lazy={page(() => import('../pages/my/my-page'))} />
+            <Route path="/offers" handle={ROUTE_HANDLE.offers} lazy={page(() => import('../pages/offers/offers-page'))} />
+            <Route path="/offers/:id" handle={ROUTE_HANDLE.offer} lazy={page(() => import('../pages/offers/offer-detail-page'))} />
+            <Route path="/notifications" handle={ROUTE_HANDLE.notifications} lazy={page(() => import('../pages/notifications/notifications-page'))} />
+            <Route path="/settings" handle={ROUTE_HANDLE.settings} lazy={page(() => import('../pages/settings/settings-page'))} />
+            <Route path="/settings/blocked" handle={ROUTE_HANDLE.blocked} lazy={page(() => import('../pages/settings/blocked-page'))} />
+            <Route path="/employer/verify" handle={ROUTE_HANDLE.employerVerify} lazy={page(() => import('../pages/employer/verify-page'))} />
+            <Route path="/employer/postings" handle={ROUTE_HANDLE.employerPostings} lazy={page(() => import('../pages/employer/postings-page'))} />
+            <Route path="/employer/postings/new" handle={ROUTE_HANDLE.employerPostingNew} lazy={page(() => import('../pages/employer/posting-editor-page'))} />
+            <Route path="/employer/postings/:id/edit" handle={ROUTE_HANDLE.employerPostingEdit} lazy={page(() => import('../pages/employer/posting-editor-page'))} />
+            <Route path="/employer/postings/:id/applicants" handle={ROUTE_HANDLE.employerApplicants} lazy={page(() => import('../pages/employer/applicants-page'))} />
             <Route
-              path="/employer/postings/:id/applicants/:applicationId"
+              path="/employer/postings/:id/applicants/:applicationId" handle={ROUTE_HANDLE.employerApplicant}
               lazy={page(() => import('../pages/employer/applicant-page'))}
             />
-            <Route path="/employer/chat" lazy={page(() => import('../pages/employer/chat-page'))} />
-            <Route path="/employer/chat/new" lazy={page(() => import('../pages/employer/chat-new-page'))} />
-            <Route path="/employer/chat/:id" lazy={page(() => import('../pages/employer/chat-thread-page'))} />
-            <Route path="/employer/members" lazy={page(() => import('../pages/employer/members-page'))} />
-            <Route path="/employer/plans" lazy={page(() => import('../pages/employer/plans-page'))} />
+            <Route path="/employer/chat" handle={ROUTE_HANDLE.employerChat} lazy={page(() => import('../pages/employer/chat-page'))} />
+            <Route path="/employer/chat/new" handle={ROUTE_HANDLE.employerChatNew} lazy={page(() => import('../pages/employer/chat-new-page'))} />
+            <Route path="/employer/chat/:id" handle={ROUTE_HANDLE.employerChatThread} lazy={page(() => import('../pages/employer/chat-thread-page'))} />
+            <Route path="/employer/members" handle={ROUTE_HANDLE.employerMembers} lazy={page(() => import('../pages/employer/members-page'))} />
+            <Route path="/employer/plans" handle={ROUTE_HANDLE.employerPlans} lazy={page(() => import('../pages/employer/plans-page'))} />
           </Route>
-          <Route path="*" lazy={page(() => import('../pages/not-found/not-found-page'))} />
+          <Route path="*" handle={ROUTE_HANDLE.notFound} lazy={page(() => import('../pages/not-found/not-found-page'))} />
         </Route>
       </Route>
     ),
