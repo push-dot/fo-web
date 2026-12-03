@@ -15,4 +15,16 @@ describe('PostCard', () => {
     )
     expect(html).toMatch(/<span class="sr-only">댓글<\/span>3/)
   })
+
+  it('describes each attached image and loads it lazily', () => {
+    const withImages = { ...post, imageUrls: ['/a.png', '/b.png'] } as Post
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <PostCard post={withImages} />
+      </MemoryRouter>,
+    )
+    expect(html).toContain('alt="제목 첨부 이미지 1"')
+    expect(html).toContain('alt="제목 첨부 이미지 2"')
+    expect(html.match(/loading="lazy"/g)).toHaveLength(2)
+  })
 })

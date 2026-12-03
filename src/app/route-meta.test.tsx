@@ -1,0 +1,52 @@
+// @vitest-environment happy-dom
+import { RouterProvider, createMemoryRouter } from 'react-router-dom'
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { appRoutes } from './router'
+import { ROUTE_HANDLE } from './constants'
+import ScrollRoot from './scroll-root'
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+
+const visit = async (path: string, handle: unknown) => {
+  const router = createMemoryRouter(
+    [{ element: <ScrollRoot />, children: [{ path: '*', handle, element: <p>page</p> }] }],
+    { initialEntries: [path] },
+  )
+  const root = createRoot(document.createElement('div'))
+  await act(async () => root.render(<RouterProvider router={router} />))
+  return root
+}
+
+describe('route meta', () => {
+  beforeEach(() => {
+    document.head.innerHTML = ''
+    document.title = ''
+  })
+
+  it('sets the tab title and canonical for a public route', async () => {
+    await visit('/jobs', ROUTE_HANDLE.jobs)
+    expect(document.title).toBe('채용 공고 · Push')
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toMatch(/\/jobs$/)
+    expect(document.head.querySelector('meta[name="robots"]')).toBeNull()
+  })
+
+  it('marks the 404 page noindex', async () => {
+    await visit('/nowhere', ROUTE_HANDLE.notFound)
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex')
+  })
+
+  it('gives every route a title so no page shows the bare site name by accident', () => {
+    const titled = Object.values(ROUTE_HANDLE).every((handle) => handle.meta.title)
+    expect(titled).toBe(true)
+  })
+
+  it('wires a handle onto every browser route and leaves the posting page to set its own in every state', () => {
+    const routes = appRoutes(false)
+    const walk = (list: typeof routes): typeof routes => list.flatMap((r) => [r, ...walk(r.children ?? [])])
+    const leaves = walk(routes).filter((r) => r.path)
+    const unlabeled = leaves.filter((r) => !r.handle).map((r) => r.path)
+    expect(unlabeled).toEqual(['/postings/:id'])
+  })
+})

@@ -136,3 +136,15 @@ export const guestApplyAction = (
   if (mode === 'guest') return 'dialog'
   return 'ignore'
 }
+
+export const EMPLOYMENT_SCHEMA_TYPE = {
+  full_time: 'FULL_TIME',
+  contract: 'CONTRACTOR',
+  intern: 'INTERN',
+  freelance: 'CONTRACTOR',
+  dispatch: 'TEMPORARY',
+} as const
+
+export const POSTING_MISSING_TITLE = '공고를 찾을 수 없어요'
+export const REMOTE_LOCATION = /원격|재택|remote/i
+export const KST_END_OF_DAY = 'T23:59:59+09:00'
