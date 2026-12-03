@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { authorLabel } from '../utils/author-label'
 import { postCategoryLabel } from '../utils/category-label'
+import { postImageAlt } from '../utils/post-image-alt'
 import { assetUrl } from '../../../shared/api/client'
 import { relativeTime } from '../../../shared/utils/format'
 import Icon from '../../../shared/ui/icon'
@@ -28,8 +29,8 @@ const PostCard = ({ post }: { post: Post }) => {
       <p className="b2 t2 post-excerpt">{post.body}</p>
       {post.imageUrls.length > 0 ? (
         <span className="post-thumbs">
-          {post.imageUrls.slice(0, POST_THUMBS).map((url) => (
-            <img key={url} src={assetUrl(url)} alt="" loading="lazy" decoding="async" />
+          {post.imageUrls.slice(0, POST_THUMBS).map((url, index) => (
+            <img key={url} src={assetUrl(url)} alt={postImageAlt(post.title, index)} loading="lazy" decoding="async" />
           ))}
         </span>
       ) : null}

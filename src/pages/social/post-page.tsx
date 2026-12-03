@@ -1,5 +1,5 @@
 import type { Comment } from '@push/api-client'
-import { ApiError, authorLabel, postCategoryLabel, usePost, usePostComments, postsComment, AuthorAvatar, CommentItem, COMMENT_MAX, EmployerBadge, ReplyRow, threadComments, useViewerAuthor } from '../../features/social'
+import { ApiError, authorLabel, postCategoryLabel, postImageAlt, usePost, usePostComments, postsComment, AuthorAvatar, CommentItem, COMMENT_MAX, EmployerBadge, ReplyRow, threadComments, useViewerAuthor } from '../../features/social'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -121,8 +121,8 @@ const PostPage = () => {
         <p className="b1 t2 post-body">{post.body}</p>
         {post.imageUrls.length > 0 ? (
           <div className="post-images">
-            {post.imageUrls.map((url) => (
-              <img key={url} src={assetUrl(url)} alt="" />
+            {post.imageUrls.map((url, index) => (
+              <img key={url} src={assetUrl(url)} alt={postImageAlt(post.title, index)} loading="lazy" decoding="async" />
             ))}
           </div>
         ) : null}
