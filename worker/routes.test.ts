@@ -1,0 +1,30 @@
+// @vitest-environment happy-dom
+import type { RouteObject } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import { appRoutes } from '../src/app/router'
+import { APP_ROUTES, matchRoute } from './routes'
+
+const flatten = (routes: RouteObject[]): { path: string; meta: unknown }[] =>
+  routes.flatMap((route) => [
+    ...(route.path && route.path !== '*' ? [{ path: route.path, meta: (route.handle as { meta?: unknown } | undefined)?.meta ?? null }] : []),
+    ...flatten(route.children ?? []),
+  ])
+
+describe('worker routes', () => {
+  it('lists the same browser routes and page meta as the app router', () => {
+    const fromRouter = flatten(appRoutes(false)).sort((a, b) => a.path.localeCompare(b.path))
+    const fromWorker = APP_ROUTES.map(({ path, meta }) => ({ path, meta })).sort((a, b) => a.path.localeCompare(b.path))
+
+    expect(fromWorker).toEqual(fromRouter)
+  })
+
+  it('covers every WebView route', () => {
+    for (const { path } of flatten(appRoutes(true))) expect(matchRoute(path.replace(/:[^/]+/g, 'x'))).not.toBeNull()
+  })
+
+  it('matches params and a trailing slash but not deeper paths', () => {
+    expect(matchRoute('/postings/p1/')?.params).toEqual(['p1'])
+    expect(matchRoute('/postings/p1/edit')).toBeNull()
+    expect(matchRoute('/nope')).toBeNull()
+  })
+})

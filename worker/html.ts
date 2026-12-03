@@ -1,6 +1,8 @@
-export type PageMeta = { title: string; description: string; url: string; image: string | null }
+import { DEFAULT_DESCRIPTION, JSON_LD_ID, SHARE_IMAGE_PATH, SITE_ORIGIN } from '../src/shared/seo/constants'
+import { jsonLdText } from '../src/shared/seo/json-ld'
+import { pageTitle, type PageMeta } from '../src/shared/seo/page-meta'
 
-export type PageContent = { status?: number; meta: PageMeta | null; noindex?: boolean; body: string }
+export type PageContent = { status?: number; meta: PageMeta; body: string }
 
 type HeadTag = { existing: RegExp; html: string }
 
@@ -13,30 +15,36 @@ const metaTag = (attribute: 'name' | 'property', key: string, content: string): 
   html: `<meta ${attribute}="${key}" content="${escapeHtml(content)}" />`,
 })
 
-const metaTags = ({ title, description, url, image }: PageMeta): HeadTag[] => [
-  { existing: /<title>[\s\S]*?<\/title>\s*/g, html: `<title>${escapeHtml(title)}</title>` },
-  metaTag('name', 'description', description),
-  { existing: /<link\b[^>]*\brel="canonical"[^>]*>\s*/g, html: `<link rel="canonical" href="${escapeHtml(url)}" />` },
-  metaTag('property', 'og:type', 'website'),
-  metaTag('property', 'og:title', title),
-  metaTag('property', 'og:description', description),
-  metaTag('property', 'og:url', url),
-  ...(image ? [metaTag('property', 'og:image', image), metaTag('name', 'twitter:card', 'summary_large_image')] : []),
-  metaTag('name', 'twitter:title', title),
-  metaTag('name', 'twitter:description', description),
-]
+const headTags = (meta: PageMeta): HeadTag[] => {
+  const title = pageTitle(meta.title)
+  const description = meta.description ?? DEFAULT_DESCRIPTION
+  const url = `${SITE_ORIGIN}${meta.path ?? '/'}`
+  return [
+    { existing: /<title>[\s\S]*?<\/title>\s*/g, html: `<title>${escapeHtml(title)}</title>` },
+    metaTag('name', 'description', description),
+    metaTag('property', 'og:title', title),
+    metaTag('property', 'og:description', description),
+    metaTag('property', 'og:url', url),
+    metaTag('property', 'og:image', `${SITE_ORIGIN}${SHARE_IMAGE_PATH}`),
+    metaTag('name', 'twitter:title', title),
+    metaTag('name', 'twitter:description', description),
+    { existing: /<link\b[^>]*\brel="canonical"[^>]*>\s*/g, html: `<link rel="canonical" href="${escapeHtml(url)}" />` },
+    { ...metaTag('name', 'robots', 'noindex'), html: meta.noindex ? metaTag('name', 'robots', 'noindex').html : '' },
+    {
+      existing: new RegExp(`<script\\b[^>]*\\bid="${JSON_LD_ID}"[^>]*>[\\s\\S]*?<\\/script>\\s*`, 'g'),
+      html: meta.jsonLd ? `<script type="application/ld+json" id="${JSON_LD_ID}">${jsonLdText(meta.jsonLd)}</script>` : '',
+    },
+  ]
+}
 
-const headTags = ({ meta, noindex }: PageContent) => [
-  ...(meta ? metaTags(meta) : []),
-  ...(noindex ? [metaTag('name', 'robots', 'noindex')] : []),
-]
-
-export const withContent = (html: string, content: PageContent) => {
-  const tags = headTags(content)
-  const head = tags.length
-    ? tags
-        .reduce((text, tag) => text.replace(tag.existing, ''), html)
-        .replace('</head>', () => `  ${tags.map((tag) => tag.html).join('\n    ')}\n  </head>`)
-    : html
-  return content.body ? head.replace(/<body([^>]*)>/, (open) => `${open}\n    <noscript>${content.body}</noscript>`) : head
+export const withContent = (html: string, { meta, body }: PageContent) => {
+  const tags = headTags(meta)
+  const head = tags
+    .reduce((text, tag) => text.replace(tag.existing, ''), html)
+    .replace('</head>', () => `  ${tags.map((tag) => tag.html).filter(Boolean).join('\n    ')}\n  </head>`)
+  if (!body) return head
+  const noscript = `<noscript>${body}</noscript>`
+  return /<noscript>[\s\S]*?<\/noscript>/.test(head)
+    ? head.replace(/<noscript>[\s\S]*?<\/noscript>/, () => noscript)
+    : head.replace(/<body([^>]*)>/, (open) => `${open}\n    ${noscript}`)
 }

@@ -1,17 +1,23 @@
+import type { EmploymentType } from '@push/api-client'
 import { z } from 'zod'
-import { API_BASE_URL, API_TIMEOUT_MS, JOBS_LIMIT } from './constants'
+import { EMPLOYMENT_SCHEMA_TYPE } from '../src/features/postings/constants'
+import { API_BASE_URL, API_TIMEOUT_MS } from './constants'
 
 const postingSummary = z.object({
   id: z.string(),
   title: z.string(),
   company: z.string(),
   location: z.string().catch(''),
-  imageUrl: z.string().nullable().catch(null),
+  deadline: z.string().nullable().catch(null),
+  status: z.enum(['DRAFT', 'OPEN', 'CLOSED']).optional().catch(undefined),
+  closedAt: z.string().nullable().optional().catch(null),
 })
 
 const postingDetail = postingSummary.extend({
   description: z.string().catch(''),
   requirements: z.array(z.string()).catch([]),
+  createdAt: z.string(),
+  employmentType: z.custom<EmploymentType>((value) => typeof value === 'string' && value in EMPLOYMENT_SCHEMA_TYPE),
 })
 
 export type PostingSummary = z.infer<typeof postingSummary>
@@ -36,4 +42,4 @@ const getData = async <S extends z.ZodTypeAny>(path: string, schema: S): Promise
 
 export const fetchPosting = (id: string) => getData(`postings/${encodeURIComponent(id)}`, postingDetail)
 
-export const fetchPostings = () => getData(`postings?limit=${JOBS_LIMIT}`, z.array(postingSummary))
+export const fetchPostings = (limit: number) => getData(`postings?limit=${limit}`, z.array(postingSummary))
