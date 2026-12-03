@@ -18,17 +18,19 @@ export type PostingSummary = z.infer<typeof postingSummary>
 
 export type PostingDetail = z.infer<typeof postingDetail>
 
-const getData = async <S extends z.ZodTypeAny>(path: string, schema: S): Promise<z.infer<S> | null> => {
+export type ApiResult<T> = { status: number; data: T | null }
+
+const getData = async <S extends z.ZodTypeAny>(path: string, schema: S): Promise<ApiResult<z.infer<S>>> => {
   try {
     const response = await fetch(`${API_BASE_URL}/${path}`, {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(API_TIMEOUT_MS),
     })
-    if (!response.ok) return null
+    if (!response.ok) return { status: response.status, data: null }
     const body = z.object({ data: schema }).safeParse(await response.json())
-    return body.success ? body.data.data : null
+    return { status: response.status, data: body.success ? body.data.data : null }
   } catch {
-    return null
+    return { status: 0, data: null }
   }
 }
 

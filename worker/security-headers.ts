@@ -1,11 +1,16 @@
+const isSkipped = (line: string) => !line.trim() || line.trim().startsWith('#')
+
 export const headersFor = (file: string, pattern: string) => {
-  const lines = file.split('\n')
-  const start = lines.indexOf(pattern)
-  if (start === -1) return []
-  const block = lines.slice(start + 1)
-  const end = block.findIndex((line) => !/^\s+\S/.test(line))
-  return block.slice(0, end === -1 ? undefined : end).map((line) => {
-    const [name = '', ...value] = line.trim().split(':')
-    return [name, value.join(':').trim()] as const
-  })
+  const rules: (readonly [string, string])[] = []
+  let current = ''
+  for (const line of file.split(/\r?\n/)) {
+    if (isSkipped(line)) continue
+    if (!/^\s/.test(line)) {
+      current = line.trim()
+      continue
+    }
+    const colon = line.indexOf(':')
+    if (current === pattern && colon > 0) rules.push([line.slice(0, colon).trim(), line.slice(colon + 1).trim()])
+  }
+  return rules
 }

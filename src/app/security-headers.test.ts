@@ -2,22 +2,14 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { headersFor as parseHeaders } from '../../worker/security-headers'
 
 const root = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url))
 
 const headersFor = (pattern: string) => {
   const file = root('public/_headers')
   if (!existsSync(file)) return new Map<string, string>()
-  const lines = readFileSync(file, 'utf8').split('\n')
-  const start = lines.indexOf(pattern)
-  const block = start === -1 ? [] : lines.slice(start + 1)
-  const end = block.findIndex((line) => !/^\s+\S/.test(line))
-  return new Map(
-    block.slice(0, end === -1 ? undefined : end).map((line) => {
-      const [name, ...value] = line.trim().split(':')
-      return [name!.toLowerCase(), value.join(':').trim()] as const
-    }),
-  )
+  return new Map(parseHeaders(readFileSync(file, 'utf8'), pattern).map(([name, value]) => [name.toLowerCase(), value]))
 }
 
 const directives = (csp: string) => new Map(csp.split(';').map((d) => d.trim().split(/\s+/)).filter((d) => d[0]).map(([name, ...v]) => [name!, v]))

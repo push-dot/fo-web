@@ -1,4 +1,4 @@
-import { API_BASE_URL, DESCRIPTION_LENGTH, JOBS_HEADING, SITE_NAME } from './constants'
+import { API_BASE_URL, DESCRIPTION_LENGTH, JOBS_HEADING, JOBS_META, NOT_FOUND, SITE_NAME, SITE_ORIGIN } from './constants'
 import { escapeHtml, type PageContent } from './html'
 import type { PostingDetail, PostingSummary } from './postings'
 
@@ -19,11 +19,11 @@ const imageUrl = (url: string | null) => {
 
 const postingLine = ({ company, location }: PostingSummary) => [company, location].filter(Boolean).join(' · ')
 
-export const postingPage = (posting: PostingDetail, url: URL): PageContent => ({
+export const postingPage = (posting: PostingDetail): PageContent => ({
   meta: {
     title: `${posting.title} - ${posting.company} | ${SITE_NAME}`,
     description: summarize(posting.description) || postingLine(posting),
-    url: `${url.origin}${url.pathname}`,
+    url: `${SITE_ORIGIN}/postings/${encodeURIComponent(posting.id)}`,
     image: imageUrl(posting.imageUrl),
   },
   body: [
@@ -36,15 +36,19 @@ export const postingPage = (posting: PostingDetail, url: URL): PageContent => ({
   ].join(''),
 })
 
+export const missingPage: PageContent = { status: NOT_FOUND, meta: null, noindex: true, body: '' }
+
 export const jobsPage = (postings: PostingSummary[]): PageContent => ({
-  meta: null,
-  body: [
-    `<h1>${JOBS_HEADING}</h1>`,
-    '<ul>',
-    ...postings.map(
-      (posting) =>
-        `<li><a href="/postings/${encodeURIComponent(posting.id)}">${escapeHtml(posting.title)}</a> ${escapeHtml(postingLine(posting))}</li>`,
-    ),
-    '</ul>',
-  ].join(''),
+  meta: { title: JOBS_META.title, description: JOBS_META.description, url: `${SITE_ORIGIN}${JOBS_META.path}`, image: null },
+  body: postings.length
+    ? [
+        `<h1>${JOBS_HEADING}</h1>`,
+        '<ul>',
+        ...postings.map(
+          (posting) =>
+            `<li><a href="/postings/${encodeURIComponent(posting.id)}">${escapeHtml(posting.title)}</a> ${escapeHtml(postingLine(posting))}</li>`,
+        ),
+        '</ul>',
+      ].join('')
+    : '',
 })
