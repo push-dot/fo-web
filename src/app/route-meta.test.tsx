@@ -42,7 +42,7 @@ describe('route meta', () => {
     expect(titled).toBe(true)
   })
 
-  it('wires a handle onto every browser route and leaves the posting page to set its own', () => {
+  it('wires a handle onto every browser route and leaves the posting page to set its own in every state', () => {
     const routes = appRoutes(false)
     const walk = (list: typeof routes): typeof routes => list.flatMap((r) => [r, ...walk(r.children ?? [])])
     const leaves = walk(routes).filter((r) => r.path)

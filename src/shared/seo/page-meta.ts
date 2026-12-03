@@ -6,6 +6,7 @@ import {
   SITE_ORIGIN,
   TITLE_SEPARATOR,
 } from './constants'
+import { jsonLdText } from './json-ld'
 
 export type PageMeta = {
   title?: string
@@ -63,6 +64,6 @@ export const applyPageMeta = (doc: Document, meta: PageMeta) => {
   const script = doc.createElement('script')
   script.id = JSON_LD_ID
   script.type = 'application/ld+json'
-  script.textContent = JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')
+  script.textContent = jsonLdText(meta.jsonLd)
   doc.head.appendChild(script)
 }

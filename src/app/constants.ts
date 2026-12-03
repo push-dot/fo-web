@@ -43,7 +43,7 @@ const meta = (title: string, description?: string, noindex = false) => ({ meta: 
 export const ROUTE_HANDLE = {
   home: meta('채용 공고와 이력서'),
   jobs: meta('채용 공고', '개발자·디자이너·기획자 채용 공고를 직무, 경력, 지역별로 모아 봐요.'),
-  search: meta('공고 검색', '관심 있는 채용 공고를 키워드로 찾아요.'),
+  search: meta('공고 검색', '관심 있는 채용 공고를 키워드로 찾아요.', true),
   terms: meta('이용약관'),
   privacy: meta('개인정보 처리방침'),
   privacyConsent: meta('개인정보 수집·이용 동의'),
@@ -77,3 +77,5 @@ export const ROUTE_HANDLE = {
   employerPlans: meta('요금제', undefined, true),
   notFound: meta('페이지를 찾을 수 없어요', undefined, true),
 } as const
+
+export const ROUTE_ERROR_META = { title: '문제가 생겼어요', noindex: true } as const

@@ -19,6 +19,10 @@ describe('index.html head', () => {
     for (const [, href] of html.matchAll(/rel="(?:icon|apple-touch-icon|manifest)"[^>]*href="\/([^"]+)"/g)) expect(exists(`public/${href}`)).toBe(true)
   })
 
+  it('serves the share image from the site origin', () => {
+    expect(html).toContain(`content="${SITE_ORIGIN}/icon-512.png"`)
+  })
+
   it('tells people without JavaScript why the page is empty', () => {
     expect(html).toMatch(/<noscript>[^<]+<\/noscript>/)
   })
@@ -33,9 +37,9 @@ describe('web app manifest', () => {
 })
 
 describe('robots.txt and sitemap.xml', () => {
-  it('robots.txt keeps signed-in screens out and names the sitemap', () => {
+  it('robots.txt lets crawlers read every page, so noindex tags are seen, and names the sitemap', () => {
     const robots = read('public/robots.txt')
-    expect(robots).toContain('Disallow: /employer/')
+    expect(robots).not.toContain('Disallow')
     expect(robots).toContain(`Sitemap: ${SITE_ORIGIN}/sitemap.xml`)
     expect(robots).not.toMatch(/Disallow: \/$/m)
   })

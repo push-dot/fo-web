@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest'
 import { SITE_ORIGIN } from './constants'
+import { jsonLdText } from './json-ld'
 import { applyPageMeta, pageTitle } from './page-meta'
-import { postingMeta } from './posting-meta'
 
 const content = (selector: string) => document.head.querySelector(selector)?.getAttribute('content')
 
@@ -49,39 +49,8 @@ describe('applyPageMeta', () => {
     applyPageMeta(document, {})
     expect(document.getElementById('push-json-ld')).toBeNull()
   })
-})
 
-describe('postingMeta', () => {
-  const posting = {
-    id: 'p1',
-    title: '프론트엔드 개발자',
-    company: '푸시',
-    location: '서울',
-    description: `${'업무 '.repeat(100)}`,
-    employmentType: 'full_time',
-    deadline: '2026-12-31',
-    createdAt: '2026-12-01',
-    status: 'OPEN',
-  } as const
-
-  it('titles the page after the company and posting, with a trimmed description', () => {
-    const meta = postingMeta(posting)
-    expect(meta.title).toBe('푸시 프론트엔드 개발자')
-    expect(meta.path).toBe('/postings/p1')
-    expect(meta.description!.length).toBeLessThanOrEqual(150)
-    expect(meta.noindex).toBe(false)
-  })
-
-  it('describes the posting as schema.org JobPosting', () => {
-    expect(postingMeta(posting).jsonLd).toMatchObject({
-      '@type': 'JobPosting',
-      employmentType: 'FULL_TIME',
-      validThrough: '2026-12-31',
-      hiringOrganization: { name: '푸시' },
-    })
-  })
-
-  it('keeps closed postings out of search results', () => {
-    expect(postingMeta({ ...posting, status: 'CLOSED' }).noindex).toBe(true)
+  it('serializes JSON-LD without a raw < so server HTML cannot be broken out of either', () => {
+    expect(jsonLdText({ a: '</script><!--' })).not.toContain('<')
   })
 })

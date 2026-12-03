@@ -1,17 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /login
-Disallow: /signup
-Disallow: /auth/
-Disallow: /invites/
-Disallow: /me
-Disallow: /hub
-Disallow: /social
-Disallow: /posts/
-Disallow: /profiles/
-Disallow: /offers
-Disallow: /notifications
-Disallow: /settings
-Disallow: /employer/
 
 Sitemap: https://push-fo-web.youngjoon568.workers.dev/sitemap.xml

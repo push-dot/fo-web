@@ -5,11 +5,4 @@ export const DEFAULT_DESCRIPTION = 'Push에서 채용 공고를 찾고, 이력�
 export const SHARE_IMAGE_PATH = '/icon-512.png'
 export const JSON_LD_ID = 'push-json-ld'
 export const DESCRIPTION_LIMIT = 150
-
-export const EMPLOYMENT_SCHEMA_TYPE = {
-  full_time: 'FULL_TIME',
-  contract: 'CONTRACTOR',
-  intern: 'INTERN',
-  freelance: 'CONTRACTOR',
-  dispatch: 'TEMPORARY',
-} as const
+export const LOADING_TITLE = '채용 공고'
