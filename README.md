@@ -142,6 +142,8 @@ pnpm --filter @push/fo-web build
 
 Worker 이름은 `push-fo-web`이고, 공개 주소는 `workers.dev`입니다. 커스텀 도메인은 없습니다.
 
+`/postings/*`와 `/jobs`는 `worker/index.ts`가 먼저 받습니다. 공고 상세는 push-be에서 공고를 읽어 `index.html`에 제목·설명·Open Graph·canonical을 넣고, `<noscript>`에 본문을 넣습니다. `/jobs`는 `<noscript>`에 공고 링크 목록을 넣습니다. API가 1.5초 안에 답하지 않거나 실패하면 원래 `index.html`을 그대로 줍니다. 이 경로는 Worker가 응답하므로 `public/_headers`의 `/*` 헤더를 Worker가 직접 붙입니다. 나머지 경로는 지금처럼 정적 자산으로 나갑니다.
+
 필요한 GitHub Actions 시크릿은 `CLOUDFLARE_API_TOKEN`과 `CLOUDFLARE_ACCOUNT_ID`입니다.
 
 ## 브랜치 규칙
