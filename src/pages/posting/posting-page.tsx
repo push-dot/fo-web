@@ -8,6 +8,7 @@ import { dDay } from '../../shared/utils/format'
 import type { PostingView } from '../../shared/api/mock'
 import { showFitCard } from '../../features/postings'
 import Toast, { useToast } from '../../shared/ui/toast'
+import { postingMeta, usePageMeta } from '../../shared/seo'
 import { useDetail } from '../../shared/utils/use-detail'
 import MidDotText from '../../shared/ui/mid-dot-text'
 import Section from '../../shared/ui/section'
@@ -17,6 +18,7 @@ const PostingPage = () => {
   const { id = '' } = useParams()
   const toast = useToast()
   const { data: p, error } = useDetail(['posting', id], () => postingsGet(id) as Promise<PostingView>, (item) => item.company)
+  usePageMeta(p && !isWebView() ? postingMeta(p) : undefined)
   if (!p) return <Status error={!!error} what="공고" />
   if (!isWebView()) return <BrowserPosting posting={p} message={toast.message} onToast={toast.show} />
   const dday = dDay(p.deadline)
