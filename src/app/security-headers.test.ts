@@ -61,9 +61,10 @@ describe('security headers on every page', () => {
     expect(headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin')
   })
 
-  it('turns off sensors the app never uses and lets only Toss ask for the camera', () => {
+  it('turns off sensors the app never uses without naming wildcard origins that only some browsers honor', () => {
     const policy = headers.get('permissions-policy') ?? ''
     for (const feature of ['microphone=()', 'geolocation=()', 'usb=()']) expect(policy).toContain(feature)
-    expect(policy).toMatch(/camera=\(self "https:\/\/\*\.tosspayments\.com" "https:\/\/\*\.toss\.im"\)/)
+    expect(policy).not.toContain('*')
+    expect(policy).not.toContain('camera')
   })
 })

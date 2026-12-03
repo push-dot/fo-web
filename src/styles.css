@@ -1780,10 +1780,3 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 @media (max-width:600px){.browser .chat-row{padding-left:16px;padding-right:16px}}
 .browser .chat-rooms{flex:1;min-height:0}
 .browser .chat-rooms-list{flex:1;min-height:0;overscroll-behavior:contain}
-
-@media print{
-  .skip-link,.hd,.auth-bar,.ft,.mtab,.toast{display:none!important}
-  html,body,.shell{background:#fff;color:#000}
-  .shell,.browser:not(.auth-shell){min-height:0}
-  a[href^="http"]:after{content:" (" attr(href) ")";font-size:.85em}
-}

@@ -1,6 +1,7 @@
 import '@fontsource-variable/noto-sans-kr'
 import '@push/design-system/tokens.css'
 import './styles.css'
+import './print.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { applyMockSearch } from './app/mock-bootstrap'
