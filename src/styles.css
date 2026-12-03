@@ -1784,5 +1784,5 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .skip-link{position:absolute;left:12px;top:-64px;z-index:100;padding:10px 16px;border-radius:12px;background:var(--t1);color:var(--bg);font-size:15px;font-weight:700;text-decoration:none}
 .skip-link:focus-visible{top:12px}
 .shell-main:focus{outline:none}
-.browser :is(.search-field,.sbox,.comment-pill):focus-within{box-shadow:inset 0 0 0 1.5px var(--ac)}
-.browser .chat-compose:focus-within{box-shadow:0 0 0 1.5px var(--ac),var(--shadow)}
+.browser :is(.search-field,.sbox,.comment-pill):has(:focus-visible){box-shadow:inset 0 0 0 1.5px var(--ac)}
+.browser .chat-compose:has(:focus-visible){box-shadow:0 0 0 1.5px var(--ac),var(--shadow)}
