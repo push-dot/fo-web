@@ -5,8 +5,9 @@ import AgentMark from '../shared/ui/agent-mark'
 import Icon from '../shared/ui/icon'
 import { useSession } from '../shared/auth/use-session'
 import { isAuthChrome } from './auth-chrome'
-import { AUTH_BIZ, AUTH_LOGOUT, BRAND, FOOTER_BUSINESS, FOOTER_LINKS, FOOTER_MARK, NAV, SEARCH_PLACEHOLDER } from './constants'
+import { AUTH_BIZ, AUTH_LOGOUT, BRAND, CONTENT_ID, FOOTER_BUSINESS, FOOTER_LINKS, FOOTER_MARK, NAV, SEARCH_PLACEHOLDER } from './constants'
 import AccountMenu from './account-menu'
+import SkipLink from './skip-link'
 import { EMPLOYER_LINKS, topEndLinks } from './shell-links'
 import TabBar from './tab-bar'
 import { tabBarShown } from './tab-items'
@@ -62,6 +63,7 @@ const Shell = () => {
   const shellClass = ['shell', 'browser', auth ? 'auth-shell' : '', chatScreen ? 'chat-screen' : '', tabs ? 'has-tabs' : ''].filter(Boolean).join(' ')
   return (
     <div className={shellClass}>
+      {auth ? null : <SkipLink />}
       {auth ? (
         <header className="auth-bar">
           <NavLink to="/" end className="auth-logo">
@@ -155,7 +157,7 @@ const Shell = () => {
           </div>
         </header>
       )}
-      <div className="shell-main">
+      <div className="shell-main" id={CONTENT_ID} tabIndex={-1}>
         <Outlet />
       </div>
       {!footer ? null : (

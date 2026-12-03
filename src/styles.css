@@ -103,7 +103,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .tl-desc{margin-top:4px}
 .profile .section:not(.timeline) .badges{margin-top:4px}
 
-@media (prefers-reduced-motion:reduce){*,*:after{animation:none!important}.shim{color:var(--acText);background:none}}
+@media (prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}.shim{color:var(--acText);background:none}}
 
 .shell{min-height:100vh;background:var(--bg);color:var(--t1)}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;height:64px;padding:0 24px;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -1780,3 +1780,9 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 @media (max-width:600px){.browser .chat-row{padding-left:16px;padding-right:16px}}
 .browser .chat-rooms{flex:1;min-height:0}
 .browser .chat-rooms-list{flex:1;min-height:0;overscroll-behavior:contain}
+
+.skip-link{position:absolute;left:12px;top:-64px;z-index:100;padding:10px 16px;border-radius:12px;background:var(--t1);color:var(--bg);font-size:15px;font-weight:700;text-decoration:none}
+.skip-link:focus-visible{top:12px}
+.shell-main:focus{outline:none}
+.browser :is(.search-field,.sbox,.comment-pill):focus-within{box-shadow:inset 0 0 0 1.5px var(--ac)}
+.browser .chat-compose:focus-within{box-shadow:0 0 0 1.5px var(--ac),var(--shadow)}

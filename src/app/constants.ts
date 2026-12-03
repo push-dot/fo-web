@@ -3,6 +3,8 @@ import { LEGAL_OPERATOR, businessLines } from '@push/shared'
 export const BRAND = 'Push.'
 export const AUTH_BIZ = '기업'
 export const AUTH_LOGOUT = '로그아웃'
+export const CONTENT_ID = 'content'
+export const SKIP_TO_CONTENT = '본문으로 건너뛰기'
 
 export const NAV = {
   home: '홈',
