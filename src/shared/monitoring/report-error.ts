@@ -10,16 +10,20 @@ const describe = (error: unknown) =>
 export const reportError = (error: unknown) => {
   if (import.meta.env.DEV || sent >= REPORT_LIMIT) return
   sent += 1
-  const { message, stack } = describe(error)
-  const body = JSON.stringify({
-    message: message.slice(0, MESSAGE_MAX),
-    stack: stack.slice(0, STACK_MAX),
-    path: window.location.pathname,
-  })
-  navigator.sendBeacon(REPORT_PATH, new Blob([body], { type: 'application/json' }))
+  try {
+    const { message, stack } = describe(error)
+    const body = JSON.stringify({
+      message: message.slice(0, MESSAGE_MAX),
+      stack: stack.slice(0, STACK_MAX),
+      path: window.location.pathname,
+    })
+    navigator.sendBeacon(REPORT_PATH, new Blob([body], { type: 'application/json' }))
+  } catch {
+    return
+  }
 }
 
 export const watchErrors = () => {
-  window.addEventListener('error', (event) => reportError(event.error ?? event.message))
+  window.addEventListener('error', (event) => { if (event.error) reportError(event.error) })
   window.addEventListener('unhandledrejection', (event) => reportError(event.reason))
 }

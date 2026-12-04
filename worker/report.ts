@@ -6,12 +6,15 @@ import {
   REPORT_RATE_WINDOW_MS,
 } from './constants'
 
+const SECRET_PAIR = /\b(token|id_token|access_token|refresh_token|code|paymentKey|authKey|customerKey|secret)(["']?\s*[:=]\s*["']?)[^\s"'&,}]+/gi
+
 const hits = new Map<string, { count: number; resetAt: number }>()
 
 const limited = (key: string, now: number) => {
   const hit = hits.get(key)
   if (!hit || hit.resetAt <= now) {
-    if (hits.size >= REPORT_RATE_KEYS_MAX) hits.clear()
+    hits.delete(key)
+    if (hits.size >= REPORT_RATE_KEYS_MAX) hits.delete(hits.keys().next().value as string)
     hits.set(key, { count: 1, resetAt: now + REPORT_RATE_WINDOW_MS })
     return false
   }
@@ -38,9 +41,21 @@ const readCapped = async (request: Request) => {
   return new TextDecoder().decode(await new Blob(chunks).arrayBuffer())
 }
 
+const decoded = (text: string) => {
+  try {
+    return decodeURIComponent(text)
+  } catch {
+    return text
+  }
+}
+
 const scrub = (value: unknown) =>
-  (typeof value === 'string' ? value : '')
+  decoded(typeof value === 'string' ? value : '')
     .replace(/([\w/.:-])[?#][^\s"')\]]*/g, '$1')
+    .replace(/(^|\s)[?#]\S*/g, '$1')
+    .replace(SECRET_PAIR, '$1$2[redacted]')
+    .replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g, '[jwt]')
+    .replace(/\bBearer\s+\S+/gi, 'Bearer [redacted]')
     .replace(/[^\s@/]+@[^\s@/]+\.[^\s@/]+/g, '[email]')
     .slice(0, REPORT_FIELD_MAX)
 
@@ -49,12 +64,13 @@ export const logReport = async (request: Request, now = Date.now()) => {
   if (limited(request.headers.get('CF-Connecting-IP') ?? 'unknown', now)) return new Response(null, { status: 429 })
   const text = await readCapped(request)
   if (text === null) return new Response(null, { status: 413 })
-  let body: Record<string, unknown>
+  let body: Record<string, unknown> | null
   try {
     body = JSON.parse(text)
   } catch {
     return new Response(null, { status: 400 })
   }
+  if (!body || typeof body !== 'object') return new Response(null, { status: 400 })
   console.error('client-error', JSON.stringify({ message: scrub(body.message), stack: scrub(body.stack), path: scrub(body.path) }))
   return new Response(null, { status: 204 })
 }

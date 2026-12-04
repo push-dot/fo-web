@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { REPORT_BODY_MAX, REPORT_RATE_LIMIT } from './constants'
+import { REPORT_BODY_MAX, REPORT_RATE_KEYS_MAX, REPORT_RATE_LIMIT } from './constants'
 import { logReport } from './report'
 
 const ORIGIN = 'https://push-fo-web.youngjoon568.workers.dev'
@@ -64,5 +64,32 @@ describe('logReport', () => {
     for (let i = 0; i < REPORT_RATE_LIMIT; i += 1) expect((await logReport(post('{}', ip), 1000)).status).toBe(204)
     expect((await logReport(post('{}', ip), 1000)).status).toBe(429)
     expect((await logReport(post('{}', ip), 1000 + 61_000)).status).toBe(204)
+  })
+
+  it.each([
+    ['paymentKey=tgen_abc&authKey=bln_def', /tgen_abc|bln_def/],
+    ['{"paymentKey":"tgen_abc","authKey":"bln_def"}', /tgen_abc|bln_def/],
+    ['Invalid token: eyJhbGci.eyJzdWIi.sigpart', /eyJhbGci/],
+    ['Bearer sk_live_abc123', /sk_live_abc123/],
+    ['redirect to ?token=abc999', /abc999/],
+    ['%3Ftoken%3Dabc999', /abc999/],
+    ['id_token=xyz777 code=ok123', /xyz777|ok123/],
+  ])('hides secrets in %s', async (message, leaked) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect((await logReport(post(JSON.stringify({ message })))).status).toBe(204)
+    expect(String(log.mock.calls[0]?.[1])).not.toMatch(leaked)
+  })
+
+  it('answers 400 for a JSON body that is null or not an object', async () => {
+    expect((await logReport(post('null'))).status).toBe(400)
+    expect((await logReport(post('42'))).status).toBe(400)
+  })
+
+  it('drops the oldest client when the table is full instead of resetting everyone', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const victim = { 'CF-Connecting-IP': '198.51.100.1' }
+    for (let i = 0; i < REPORT_RATE_LIMIT; i += 1) await logReport(post('{}', victim), 5000)
+    for (let i = 0; i < REPORT_RATE_KEYS_MAX - 1; i += 1) await logReport(post('{}', { 'CF-Connecting-IP': `ip-${i}` }), 5000)
+    expect((await logReport(post('{}', victim), 5000)).status).toBe(429)
   })
 })

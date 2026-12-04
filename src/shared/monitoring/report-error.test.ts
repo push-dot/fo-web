@@ -43,4 +43,12 @@ describe('reportError', () => {
     reportError(new Error('dev'))
     expect(beacon).not.toHaveBeenCalled()
   })
+
+  it('never throws when the beacon or the value fails', async () => {
+    const { reportError } = await load()
+    Object.defineProperty(navigator, 'sendBeacon', { value: undefined, configurable: true })
+    expect(() => reportError(new Error('no beacon'))).not.toThrow()
+    Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true })
+    expect(() => reportError(Object.create(null))).not.toThrow()
+  })
 })
