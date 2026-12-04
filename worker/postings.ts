@@ -1,7 +1,7 @@
 import type { EmploymentType } from '@push/api-client'
-import { z } from 'zod'
+import { z } from 'zod/v4'
 import { EMPLOYMENT_SCHEMA_TYPE } from '../src/features/postings/constants'
-import { API_BASE_URL, API_TIMEOUT_MS } from './constants'
+import { API_BASE_URL, API_TIMEOUT_MS, POSTINGS_MAX, REQUIREMENTS_MAX } from './constants'
 
 const postingSummary = z.object({
   id: z.string(),
@@ -15,7 +15,7 @@ const postingSummary = z.object({
 
 const postingDetail = postingSummary.extend({
   description: z.string().catch(''),
-  requirements: z.array(z.string()).catch([]),
+  requirements: z.array(z.string()).max(REQUIREMENTS_MAX).catch([]),
   createdAt: z.string(),
   employmentType: z.custom<EmploymentType>((value) => typeof value === 'string' && value in EMPLOYMENT_SCHEMA_TYPE),
 })
@@ -26,7 +26,7 @@ export type PostingDetail = z.infer<typeof postingDetail>
 
 export type ApiResult<T> = { status: number; data: T | null }
 
-const getData = async <S extends z.ZodTypeAny>(path: string, schema: S): Promise<ApiResult<z.infer<S>>> => {
+const getData = async <T>(path: string, schema: z.ZodType<T>): Promise<ApiResult<T>> => {
   try {
     const response = await fetch(`${API_BASE_URL}/${path}`, {
       headers: { Accept: 'application/json' },
@@ -42,4 +42,4 @@ const getData = async <S extends z.ZodTypeAny>(path: string, schema: S): Promise
 
 export const fetchPosting = (id: string) => getData(`postings/${encodeURIComponent(id)}`, postingDetail)
 
-export const fetchPostings = (limit: number) => getData(`postings?limit=${limit}`, z.array(postingSummary))
+export const fetchPostings = (limit: number) => getData(`postings?limit=${limit}`, z.array(postingSummary).max(POSTINGS_MAX))

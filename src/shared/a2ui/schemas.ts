@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { SCHEMA_LINES_MAX, SCHEMA_LIST_MAX } from './constants'
 import type { A2uiProtocol } from './protocol'
 
 export const pushSchemas = ({ bindingKey }: Pick<A2uiProtocol, 'bindingKey'>) => {
@@ -22,33 +23,33 @@ export const pushSchemas = ({ bindingKey }: Pick<A2uiProtocol, 'bindingKey'>) =>
       detail: z.string().optional(),
       multiple: z.boolean().optional(),
       answerable: z.boolean().optional(),
-      choices: z.array(choice).min(1),
+      choices: z.array(choice).min(1).max(SCHEMA_LIST_MAX),
     })
 
   return {
     PushChoice: props({
       form: z.enum(['list', 'buttons']).optional(),
-      questions: z.array(question).min(1),
+      questions: z.array(question).min(1).max(SCHEMA_LIST_MAX),
       answer: z.enum(['pick', 'submit']),
       submit: z
         .object({ label: z.string(), labels: z.record(z.string()).optional() })
         .optional(),
       secondary: z.object({ id: z.string(), label: z.string() }).optional(),
       open: bound(z.boolean()),
-      picked: bound(z.array(z.string())),
-      selected: bound(z.record(z.array(z.string()))).optional(),
+      picked: bound(z.array(z.string()).max(SCHEMA_LIST_MAX)),
+      selected: bound(z.record(z.array(z.string()).max(SCHEMA_LIST_MAX))).optional(),
     }),
     PushTodo: props({
       items: bound(
         z.array(
           z.object({ text: z.string(), state: z.enum(['done', 'running', 'waiting']) }),
-        ),
+        ).max(SCHEMA_LIST_MAX),
       ),
     }),
     PushDiff: props({
       caption: z.string().optional(),
       title: z.string(),
-      lines: z.array(z.object({ sign: z.enum(['+', '-', '']), text: z.string() })),
+      lines: z.array(z.object({ sign: z.enum(['+', '-', '']), text: z.string() })).max(SCHEMA_LINES_MAX),
       documentId: z.string().optional(),
     }),
     PushPlan: props({
@@ -64,16 +65,17 @@ export const pushSchemas = ({ bindingKey }: Pick<A2uiProtocol, 'bindingKey'>) =>
               note: z.string(),
             }),
         )
-        .min(1),
-      keywords: z.array(z.string()).optional(),
+        .min(1)
+        .max(SCHEMA_LIST_MAX),
+      keywords: z.array(z.string()).max(SCHEMA_LIST_MAX).optional(),
     }),
     PushFit: props({
       score: z.string(),
       sentence: z.string(),
       summary: z.string().optional(),
-      items: z.array(z.object({ label: z.string(), score: z.number() })).optional(),
-      missing: z.array(z.string()).optional(),
-      rounds: z.array(z.string()).optional(),
+      items: z.array(z.object({ label: z.string(), score: z.number() })).max(SCHEMA_LIST_MAX).optional(),
+      missing: z.array(z.string()).max(SCHEMA_LIST_MAX).optional(),
+      rounds: z.array(z.string()).max(SCHEMA_LIST_MAX).optional(),
       locked: z.boolean().optional(),
     }),
     PushDocument: props({
@@ -81,7 +83,7 @@ export const pushSchemas = ({ bindingKey }: Pick<A2uiProtocol, 'bindingKey'>) =>
       title: z.string(),
       name: z.string(),
       meta: z.string().optional(),
-      lines: z.array(z.string()).optional(),
+      lines: z.array(z.string()).max(SCHEMA_LINES_MAX).optional(),
       documentId: z.string().optional(),
       share: z.boolean().optional(),
       actions: z
@@ -94,6 +96,7 @@ export const pushSchemas = ({ bindingKey }: Pick<A2uiProtocol, 'bindingKey'>) =>
               path: z.string().optional(),
             }),
         )
+        .max(SCHEMA_LIST_MAX)
         .optional(),
     }),
     PushJobCard: props({
