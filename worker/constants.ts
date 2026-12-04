@@ -1,0 +1,24 @@
+export const API_BASE_URL = 'https://push-be.youngjoon568.workers.dev/api/v1'
+
+export const API_TIMEOUT_MS = 1500
+
+export const JOBS_LIMIT = 30
+
+export const SITEMAP_LIMIT = 100
+
+export const SITEMAP_PATH = '/sitemap.xml'
+
+export const CRAWLER_AGENT =
+  /bot|crawl|spider|slurp|facebookexternalhit|kakaotalk-scrap|yeti|daum|whatsapp|embedly|vkshare|pinterest|skypeuripreview|bitlybot|nuzzel|quora link preview|redditbot|outbrain|flipboard|tumblr|w3c_validator|google-inspectiontool|lighthouse/i
+
+export const SHELL_PATH = '/'
+
+export const ALL_PAGES = '/*'
+
+export const HTML_TYPE = 'text/html; charset=utf-8'
+
+export const XML_TYPE = 'application/xml; charset=utf-8'
+
+export const NOT_FOUND = 404
+
+export const ASSETS_PREFIX = '/assets/'

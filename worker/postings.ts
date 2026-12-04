@@ -1,0 +1,45 @@
+import type { EmploymentType } from '@push/api-client'
+import { z } from 'zod'
+import { EMPLOYMENT_SCHEMA_TYPE } from '../src/features/postings/constants'
+import { API_BASE_URL, API_TIMEOUT_MS } from './constants'
+
+const postingSummary = z.object({
+  id: z.string(),
+  title: z.string(),
+  company: z.string(),
+  location: z.string().catch(''),
+  deadline: z.string().nullable().catch(null),
+  status: z.enum(['DRAFT', 'OPEN', 'CLOSED']).optional().catch(undefined),
+  closedAt: z.string().nullable().optional().catch(null),
+})
+
+const postingDetail = postingSummary.extend({
+  description: z.string().catch(''),
+  requirements: z.array(z.string()).catch([]),
+  createdAt: z.string(),
+  employmentType: z.custom<EmploymentType>((value) => typeof value === 'string' && value in EMPLOYMENT_SCHEMA_TYPE),
+})
+
+export type PostingSummary = z.infer<typeof postingSummary>
+
+export type PostingDetail = z.infer<typeof postingDetail>
+
+export type ApiResult<T> = { status: number; data: T | null }
+
+const getData = async <S extends z.ZodTypeAny>(path: string, schema: S): Promise<ApiResult<z.infer<S>>> => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/${path}`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(API_TIMEOUT_MS),
+    })
+    if (!response.ok) return { status: response.status, data: null }
+    const body = z.object({ data: schema }).safeParse(await response.json())
+    return { status: response.status, data: body.success ? body.data.data : null }
+  } catch {
+    return { status: 0, data: null }
+  }
+}
+
+export const fetchPosting = (id: string) => getData(`postings/${encodeURIComponent(id)}`, postingDetail)
+
+export const fetchPostings = (limit: number) => getData(`postings?limit=${limit}`, z.array(postingSummary))
