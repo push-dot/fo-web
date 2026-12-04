@@ -3,6 +3,8 @@ import { z } from 'zod/v4'
 import { EMPLOYMENT_SCHEMA_TYPE } from '../src/features/postings/constants'
 import { API_BASE_URL, API_TIMEOUT_MS, POSTINGS_MAX, REQUIREMENTS_MAX } from './constants'
 
+const capped = <T extends z.ZodType>(item: T, max: number) => z.array(item).transform((items) => items.slice(0, max))
+
 const postingSummary = z.object({
   id: z.string(),
   title: z.string(),
@@ -15,7 +17,7 @@ const postingSummary = z.object({
 
 const postingDetail = postingSummary.extend({
   description: z.string().catch(''),
-  requirements: z.array(z.string()).max(REQUIREMENTS_MAX).catch([]),
+  requirements: capped(z.string(), REQUIREMENTS_MAX).catch([]),
   createdAt: z.string(),
   employmentType: z.custom<EmploymentType>((value) => typeof value === 'string' && value in EMPLOYMENT_SCHEMA_TYPE),
 })
@@ -42,4 +44,4 @@ const getData = async <T>(path: string, schema: z.ZodType<T>): Promise<ApiResult
 
 export const fetchPosting = (id: string) => getData(`postings/${encodeURIComponent(id)}`, postingDetail)
 
-export const fetchPostings = (limit: number) => getData(`postings?limit=${limit}`, z.array(postingSummary).max(POSTINGS_MAX))
+export const fetchPostings = (limit: number) => getData(`postings?limit=${limit}`, capped(postingSummary, POSTINGS_MAX))
