@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { REQUIREMENTS_MAX } from './constants'
 import { createHandler, type Env } from './handler'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -276,5 +277,14 @@ describe('people in a browser or the app WebView', () => {
     const response = await handler.fetch(new Request('https://push.example/postings/p1', { method: 'POST' }), env)
 
     expect(await response.text()).toBe('asset')
+  })
+
+  it('keeps the first requirements when a posting lists more than the cap', async () => {
+    const requirements = Array.from({ length: REQUIREMENTS_MAX + 5 }, (_, index) => `조건${index}`)
+    api({ 'postings/p1': { ...posting, requirements } })
+    const html = await (await get('/postings/p1')).text()
+
+    expect(html).toContain(`<li>조건${REQUIREMENTS_MAX - 1}</li>`)
+    expect(html).not.toContain(`<li>조건${REQUIREMENTS_MAX}</li>`)
   })
 })
