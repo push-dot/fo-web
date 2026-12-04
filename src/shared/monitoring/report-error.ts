@@ -1,0 +1,25 @@
+import { MESSAGE_MAX, REPORT_LIMIT, REPORT_PATH, STACK_MAX } from './constants'
+
+let sent = 0
+
+const describe = (error: unknown) =>
+  error instanceof Error
+    ? { message: error.message, stack: error.stack ?? '' }
+    : { message: String(error), stack: '' }
+
+export const reportError = (error: unknown) => {
+  if (import.meta.env.DEV || sent >= REPORT_LIMIT) return
+  sent += 1
+  const { message, stack } = describe(error)
+  const body = JSON.stringify({
+    message: message.slice(0, MESSAGE_MAX),
+    stack: stack.slice(0, STACK_MAX),
+    path: window.location.pathname,
+  })
+  navigator.sendBeacon(REPORT_PATH, new Blob([body], { type: 'application/json' }))
+}
+
+export const watchErrors = () => {
+  window.addEventListener('error', (event) => reportError(event.error ?? event.message))
+  window.addEventListener('unhandledrejection', (event) => reportError(event.reason))
+}

@@ -4,10 +4,11 @@
   "workers_dev": true,
   "main": "./worker/index.ts",
   "rules": [{ "type": "Text", "globs": ["**/_headers"], "fallthrough": true }],
+  "observability": { "enabled": true },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "none",
-    "run_worker_first": ["/postings/*", "/jobs", "/jobs/", "/sitemap.xml"]
+    "run_worker_first": ["/postings/*", "/jobs", "/jobs/", "/sitemap.xml", "/_report"]
   }
 }

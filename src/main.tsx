@@ -8,9 +8,12 @@ import { applyMockSearch } from './app/mock-bootstrap'
 import Providers from './app/providers'
 import AppRouter from './app/router'
 import { restoreSession } from './shared/api/client'
+import { watchErrors } from './shared/monitoring'
 import { sessionStore } from './shared/auth/session'
 import { isWebView } from './shared/utils/bridge'
 import { holdForFonts } from './shared/utils/hold-for-fonts'
+
+watchErrors()
 
 if (isWebView()) holdForFonts()
 

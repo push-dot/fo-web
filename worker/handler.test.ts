@@ -277,4 +277,13 @@ describe('people in a browser or the app WebView', () => {
 
     expect(await response.text()).toBe('asset')
   })
+
+  it('logs a posted client error and answers 204', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const env = assets()
+    const response = await handler.fetch(new Request(`${ORIGIN}/_report`, { method: 'POST', body: '{"message":"boom"}' }), env)
+    expect(response.status).toBe(204)
+    expect(log).toHaveBeenCalledWith('client-error', '{"message":"boom"}')
+    expect(env.ASSETS.fetch).not.toHaveBeenCalled()
+  })
 })

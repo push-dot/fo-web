@@ -6,6 +6,10 @@ export const JOBS_LIMIT = 30
 
 export const SITEMAP_LIMIT = 100
 
+export const REPORT_PATH = '/_report'
+
+export const REPORT_BODY_MAX = 4000
+
 export const SITEMAP_PATH = '/sitemap.xml'
 
 export const CRAWLER_AGENT =
