@@ -1,7 +1,8 @@
-import { ALL_PAGES, ASSETS_PREFIX, CRAWLER_AGENT, HTML_TYPE, JOBS_LIMIT, NOT_FOUND, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
+import { ALL_PAGES, ASSETS_PREFIX, CRAWLER_AGENT, HTML_TYPE, JOBS_LIMIT, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
 import { withContent, type PageContent } from './html'
 import { jobsPage, missingPostingPage, postingPage, routePage, withPostingUrls } from './pages'
 import { fetchPosting, fetchPostings } from './postings'
+import { logReport } from './report'
 import { matchRoute, NOT_FOUND_META } from './routes'
 import { headersFor } from './security-headers'
 
@@ -38,6 +39,7 @@ export const createHandler = (headersFile: string) => {
   const pageHeaders = headersFor(headersFile, ALL_PAGES)
   return {
     fetch: async (request: Request, env: Env) => {
+      if (request.method === 'POST' && new URL(request.url).pathname === REPORT_PATH) return logReport(request)
       if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request)
       const url = new URL(request.url)
       if (url.pathname.startsWith(ASSETS_PREFIX)) return new Response(null, { status: NOT_FOUND })

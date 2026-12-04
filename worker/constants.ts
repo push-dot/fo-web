@@ -6,6 +6,18 @@ export const JOBS_LIMIT = 30
 
 export const SITEMAP_LIMIT = 100
 
+export const REPORT_PATH = '/_report'
+
+export const REPORT_BODY_MAX = 4000
+
+export const REPORT_FIELD_MAX = 1500
+
+export const REPORT_RATE_LIMIT = 20
+
+export const REPORT_RATE_WINDOW_MS = 60_000
+
+export const REPORT_RATE_KEYS_MAX = 1000
+
 export const POSTINGS_MAX = 100
 
 export const REQUIREMENTS_MAX = 50
