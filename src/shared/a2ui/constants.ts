@@ -29,3 +29,7 @@ export const A2UI_ACTION = {
   change: 'change',
   openPosting: 'open_posting',
 } as const
+
+export const SCHEMA_LIST_MAX = 100
+
+export const SCHEMA_LINES_MAX = 2000
