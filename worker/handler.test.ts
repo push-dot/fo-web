@@ -180,6 +180,33 @@ describe('other pages', () => {
     expect((await get('/postings/p1/edit')).status).toBe(404)
   })
 
+  it('answers a broken percent-encoded path with 404 and noindex instead of an error', async () => {
+    const response = await get('/profiles/%ZZ', BROWSER)
+
+    expect(response.status).toBe(404)
+    expect(meta(await response.text(), 'robots')).toBe('noindex')
+  })
+
+  it('serves paths the app opens with other letter case or trailing slashes, with the canonical URL', async () => {
+    for (const path of ['/Jobs', '/jobs//']) {
+      const response = await get(path, BROWSER)
+      const html = await response.text()
+
+      expect(response.status).toBe(200)
+      expect(html).toContain('<title>채용 공고 · Push</title>')
+      expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/jobs" />`)
+    }
+  })
+
+  it('answers a missing build file with a bare 404 and no app shell', async () => {
+    const env = assets()
+    const response = await get('/assets/old-chunk.js', BROWSER, env)
+
+    expect(response.status).toBe(404)
+    expect(await response.text()).toBe('')
+    expect(env.ASSETS.fetch).not.toHaveBeenCalled()
+  })
+
   it('adds noindex to a private page that the static HTML would leave indexable', async () => {
     const response = await get('/settings', BROWSER)
     const html = await response.text()

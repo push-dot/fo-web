@@ -20,3 +20,5 @@ export const HTML_TYPE = 'text/html; charset=utf-8'
 export const XML_TYPE = 'application/xml; charset=utf-8'
 
 export const NOT_FOUND = 404
+
+export const ASSETS_PREFIX = '/assets/'

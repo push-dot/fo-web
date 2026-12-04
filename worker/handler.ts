@@ -1,4 +1,4 @@
-import { ALL_PAGES, CRAWLER_AGENT, HTML_TYPE, JOBS_LIMIT, NOT_FOUND, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
+import { ALL_PAGES, ASSETS_PREFIX, CRAWLER_AGENT, HTML_TYPE, JOBS_LIMIT, NOT_FOUND, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
 import { withContent, type PageContent } from './html'
 import { jobsPage, missingPostingPage, postingPage, routePage, withPostingUrls } from './pages'
 import { fetchPosting, fetchPostings } from './postings'
@@ -12,10 +12,9 @@ const isCrawler = (request: Request) => CRAWLER_AGENT.test(request.headers.get('
 const canonicalPath = (pathname: string) => (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname)
 
 const pageContent = async (pathname: string, crawler: boolean): Promise<PageContent> => {
-  const path = canonicalPath(pathname)
   const matched = matchRoute(pathname)
-  if (!matched) return routePage(NOT_FOUND_META, path, NOT_FOUND)
-  const { route, params } = matched
+  if (!matched) return routePage(NOT_FOUND_META, canonicalPath(pathname), NOT_FOUND)
+  const { route, params, path } = matched
   if (route.kind === 'posting' && crawler) {
     const { status, data } = await fetchPosting(params[0] ?? '')
     if (data) return postingPage(data)
@@ -41,6 +40,7 @@ export const createHandler = (headersFile: string) => {
     fetch: async (request: Request, env: Env) => {
       if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request)
       const url = new URL(request.url)
+      if (url.pathname.startsWith(ASSETS_PREFIX)) return new Response(null, { status: NOT_FOUND })
       if (url.pathname === SITEMAP_PATH) return request.method === 'GET' ? sitemap(request, env) : env.ASSETS.fetch(request)
       const crawler = request.method === 'GET' && isCrawler(request)
       const [shell, content] = await Promise.all([env.ASSETS.fetch(new URL(SHELL_PATH, url).href), pageContent(url.pathname, crawler)])

@@ -27,4 +27,15 @@ describe('worker routes', () => {
     expect(matchRoute('/postings/p1/edit')).toBeNull()
     expect(matchRoute('/nope')).toBeNull()
   })
+
+  it('matches like the app router: any letter case and repeated trailing slashes', () => {
+    expect(matchRoute('/Jobs')?.path).toBe('/jobs')
+    expect(matchRoute('/jobs//')?.path).toBe('/jobs')
+    expect(matchRoute('/POSTINGS/AbC/')).toMatchObject({ path: '/postings/AbC', params: ['AbC'] })
+  })
+
+  it('treats a broken percent encoding as no match', () => {
+    expect(matchRoute('/profiles/%ZZ')).toBeNull()
+    expect(matchRoute('/profiles/%E3%85%8E')?.params).toEqual(['ㅎ'])
+  })
 })

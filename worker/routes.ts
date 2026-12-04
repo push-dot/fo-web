@@ -51,14 +51,27 @@ export const APP_ROUTES: AppRoute[] = [
 
 export const NOT_FOUND_META: PageMeta = ROUTE_HANDLE.notFound.meta
 
-const pattern = (path: string) => new RegExp(`^${path.replace(/:[^/]+/g, '([^/]+)')}/?$`)
+const pattern = (path: string) => new RegExp(`^${path.replace(/:[^/]+/g, '([^/]+)')}/*$`, 'i')
+
+const decode = (segment: string) => {
+  try {
+    return [decodeURIComponent(segment)]
+  } catch {
+    return []
+  }
+}
 
 const MATCHERS = APP_ROUTES.map((appRoute) => ({ appRoute, pattern: pattern(appRoute.path) }))
 
 export const matchRoute = (pathname: string) => {
   for (const { appRoute, pattern: matcher } of MATCHERS) {
     const found = matcher.exec(pathname)
-    if (found) return { route: appRoute, params: found.slice(1).map(decodeURIComponent) }
+    if (!found) continue
+    const segments = found.slice(1)
+    const params = segments.flatMap(decode)
+    if (params.length !== segments.length) return null
+    const values = [...segments]
+    return { route: appRoute, params, path: appRoute.path.replace(/:[^/]+/g, () => values.shift() ?? '') }
   }
   return null
 }
