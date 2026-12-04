@@ -4,7 +4,7 @@
   "workers_dev": true,
   "main": "./worker/index.ts",
   "rules": [{ "type": "Text", "globs": ["**/_headers"], "fallthrough": true }],
-  "observability": { "enabled": true },
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
