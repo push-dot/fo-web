@@ -135,3 +135,9 @@ jobs:
           set -euo pipefail
           pnpm --filter @push/fo-web build
           test -f apps/fo-web/dist/index.html
+
+      - name: Install e2e browser
+        run: pnpm --filter @push/fo-web exec playwright install --with-deps chromium
+
+      - name: E2E and axe
+        run: pnpm --filter @push/fo-web test:e2e

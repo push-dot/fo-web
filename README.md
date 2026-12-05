@@ -142,6 +142,8 @@ pnpm --filter @push/fo-web build
 
 Worker 이름은 `push-fo-web`이고, 공개 주소는 `workers.dev`입니다. 커스텀 도메인은 없습니다.
 
+브라우저 경로는 `worker/index.ts`가 답합니다(`not_found_handling: none`이라 정적 파일이 없는 경로는 Worker로 갑니다). 라우터에 있는 경로는 `index.html`에 그 경로의 제목·설명·canonical·`noindex`를 넣어 200으로, 없는 경로는 `noindex`와 함께 404로 답합니다. 경로 목록은 `worker/routes.ts`이고, 테스트가 `src/app/router.tsx`와 같은지 확인합니다. `/postings/*`, `/jobs`, `/sitemap.xml`은 Worker가 먼저 받습니다. User-Agent가 검색 크롤러나 링크 미리보기 봇(Googlebot, Yeti, kakaotalk-scrap 등)이면 push-be에서 공고를 읽어 앱과 같은 메타(`postingMeta`)와 JSON-LD를 넣고 `<noscript>`에 본문을 넣습니다. 없는 공고는 404와 `noindex`로 답합니다. `/sitemap.xml`은 정적 사이트맵에 게시 중인 공고 URL을 더합니다. API가 1.5초 안에 답하지 않거나 실패하면 공고 없이 셸이나 정적 사이트맵을 줍니다. 브라우저와 앱 WebView는 push-be를 기다리지 않습니다. Worker 응답에는 `public/_headers`의 `/*` 헤더를 Worker가 직접 붙입니다.
+
 필요한 GitHub Actions 시크릿은 `CLOUDFLARE_API_TOKEN`과 `CLOUDFLARE_ACCOUNT_ID`입니다.
 
 ## 브랜치 규칙

@@ -9,6 +9,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PUSH_CATALOG } from './catalog'
+import { SCHEMA_LIST_MAX } from './constants'
 import { createSurfaceHost, type SurfaceAction } from './surface-host'
 
 const dir = dirname(
@@ -238,6 +239,20 @@ describe('frame data', () => {
     ])
     expect(new MessageProcessor([PUSH_CATALOG]).processMessagesWithErrors(extra.messages)).toEqual([])
     expect((await draw(extra)).el.textContent).toContain('이력서 읽기')
+  })
+
+  it('a list over the cap is rejected by the catalog schema', () => {
+    const todo = (count: number) =>
+      made([{ id: 'root', component: 'PushTodo', items: Array.from({ length: count }, () => ({ text: '일', state: 'done' })) }])
+    const errors = (frame: A2uiFrame) => new MessageProcessor([PUSH_CATALOG]).processMessagesWithErrors(frame.messages)
+    expect(errors(todo(SCHEMA_LIST_MAX))).toEqual([])
+    expect(JSON.stringify(errors(todo(SCHEMA_LIST_MAX + 1)))).toContain('at most')
+  })
+
+  it('a list over the cap draws nothing', async () => {
+    const items = Array.from({ length: SCHEMA_LIST_MAX + 1 }, () => ({ text: '일줄', state: 'done' }))
+    const view = await draw(made([{ id: 'root', component: 'PushTodo', items }]))
+    expect(view.el.textContent).not.toContain('일줄')
   })
 
   it('text from a surface is literal: no Markdown and no HTML', async () => {

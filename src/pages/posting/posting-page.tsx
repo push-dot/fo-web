@@ -1,4 +1,4 @@
-import { EMPLOYMENT_TYPES, workConditionLines, FitCard, BrowserPosting, PostingActions, postingsGet, postingTitleLines } from '../../features/postings'
+import { EMPLOYMENT_TYPES, postingPageMeta, workConditionLines, FitCard, BrowserPosting, PostingActions, postingsGet, postingTitleLines } from '../../features/postings'
 import { brandColor, careerLabel } from '@push/shared'
 import { Fragment } from 'react'
 import { useParams } from 'react-router-dom'
@@ -8,6 +8,7 @@ import { dDay } from '../../shared/utils/format'
 import type { PostingView } from '../../shared/api/mock'
 import { showFitCard } from '../../features/postings'
 import Toast, { useToast } from '../../shared/ui/toast'
+import { usePageMeta } from '../../shared/seo/use-page-meta'
 import { useDetail } from '../../shared/utils/use-detail'
 import MidDotText from '../../shared/ui/mid-dot-text'
 import Section from '../../shared/ui/section'
@@ -17,6 +18,7 @@ const PostingPage = () => {
   const { id = '' } = useParams()
   const toast = useToast()
   const { data: p, error } = useDetail(['posting', id], () => postingsGet(id) as Promise<PostingView>, (item) => item.company)
+  usePageMeta(isWebView() ? undefined : postingPageMeta({ posting: p, failed: !!error }))
   if (!p) return <Status error={!!error} what="공고" />
   if (!isWebView()) return <BrowserPosting posting={p} message={toast.message} onToast={toast.show} />
   const dday = dDay(p.deadline)

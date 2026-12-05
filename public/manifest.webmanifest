@@ -1,0 +1,15 @@
+{
+  "name": "Push",
+  "short_name": "Push",
+  "description": "Push에서 채용 공고를 찾고, 이력서를 만들고, 기업과 바로 연결돼요.",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#5B4CF0",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
