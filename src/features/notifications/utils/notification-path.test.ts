@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { notificationPath } from './notification-path'
 
 describe('notificationPath', () => {
+  it('opens the terms for an operator notice', () => {
+    expect(notificationPath({ type: 'NOTICE', target: { kind: 'notice', id: 'terms-1.1' } })).toBe('/terms')
+  })
+
   it('opens 지원활동 for an application stage or an activity target', () => {
     expect(
       notificationPath({
