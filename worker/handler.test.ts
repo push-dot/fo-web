@@ -232,6 +232,7 @@ describe('sitemap', () => {
 
     expect(response.headers.get('Content-Type')).toBe('application/xml; charset=utf-8')
     expect(xml).toContain(`<url><loc>${ORIGIN}/jobs</loc></url>`)
+    expect(xml).toContain(`<url><loc>${ORIGIN}/support</loc></url>`)
     expect(xml).toContain(`<url><loc>${ORIGIN}/postings/p1</loc></url>`)
     expect(xml).not.toContain('/postings/closed')
     expect(xml).not.toContain('/postings/expired')
