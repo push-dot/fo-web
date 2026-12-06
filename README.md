@@ -4,31 +4,6 @@ Push의 개인·기업 웹 앱이에요. 공고 탐색부터 지원 관리, 기�
 
 Push는 채용 공고를 찾는 개인과 공고를 올리는 기업을 잇는 서비스예요. 이 저장소는 그중 웹 클라이언트로, 개인은 공고·허브·소셜·지원 관리를, 기업은 공고·지원자·담당자·요금제·AI 에이전트를 써요. 모바일 앱(fo-mobile)의 WebView도 이 앱의 공고 상세와 프로필 상세를 열어요. 화면 문구는 한국어이고 글꼴은 Noto Sans KR이에요. Vite 6, React 19, React Router 7, TanStack Query 5, TypeScript 5.8로 만들었어요.
 
-## 화면
-
-- 홈(`/`): 새로 올라온·마감 임박·이번 주 많이 본 공고, 바로가기, 알림
-- 채용공고(`/jobs`): 공고 목록, 필터·정렬, 공고 상세, 적합도, 북마크·공유·지원
-- 허브(`/hub`): 추천 프로필, 필터, 사람 검색, 프로필 상세, 팔로우
-- 소셜(`/social`): 카테고리별 글, 이번 주 인기글, 글쓰기, 게시글 상세, 댓글·답글
-- 마이(`/me`): 프로필, 서류, 내 활동(지원활동·캘린더·북마크·팔로우·게시글), 프로필 편집, 내 링크, 설정, 차단 목록
-
-기업 계정은 여기에 에이전트(`/employer/chat`)와 공고 관리(`/employer/postings`) 탭이 더 있어요. 에이전트는 대화 목록·새 대화·대화 상세, 공고 관리는 공고 목록·등록·수정·지원자 목록·지원자 상세를 담아요. 비로그인은 홈과 채용공고만 열려요.
-
-## 기능
-
-- `postings`: 공고 목록·필터·정렬, 공고 상세·적합도, 북마크·공유·지원, 기업 공고 에디터.
-- `search`: 공고·사람·게시글 통합 검색, 최근·인기 검색어, 결과 하이라이트.
-- `applications`: 지원 활동과 캘린더, 기업 지원자 목록·상세·단계 변경, 지원서 서류.
-- `profile`: 프로필·경력·기술 편집, 서류 업로드와 AI 생성 문서, 링크, 팔로우, 허브 필터.
-- `offers`: 받은·보낸·보관 제안함, 제안 대화 스레드와 답장.
-- `social`: 글 목록·카테고리·인기글, 글쓰기, 댓글·답글.
-- `notifications`: 알림 목록, 운영자 공지 배너, 읽음 처리와 알림별 이동 경로.
-- `company`: 사업자 인증, 회사 정보, 담당자 초대·권한·좌석 관리.
-- `chat`: 기업 AI 에이전트 대화, 스트리밍 응답, 공고 초안·서류 검토·면접 질문 도구, 승인 모드, PDF 첨부.
-- `billing`: Basic·Pro·Ultra 플랜, 월 크레딧과 사용량, 크레딧 팩 구매, 토스페이먼츠 결제·해지·결제 내역.
-- `auth`: 로그인·회원가입, Google·Apple·GitHub·휴대폰 인증, 비밀번호 재설정, 계정 유형·약관 게이트.
-- `settings`: 알림·언어·테마 설정, 프로필 공개 범위, 차단 목록, 회원 탈퇴.
-
 ## 요구 사항
 
 - Node.js 22
@@ -55,15 +30,17 @@ pnpm --filter @push/fo-web test:e2e   # Playwright
 ## 구조
 
 ```text
-src/
-  app/          라우터, 셸, 인증 가드, 테마
-  pages/        라우트별 화면 (개인·기업)
-  features/     applications·auth·billing·chat·company·notifications·offers·postings·profile·search·settings·social
-  shared/       API 클라이언트, 인증, A2UI, UI, SEO
-  main.tsx      앱 진입점
-worker/         Cloudflare Worker: 라우트 메타, 공고 SEO, 오류 수집
-e2e/            Playwright 공개 화면·axe 접근성 테스트
-public/         정적 자산, sitemap, 보안 헤더
+src/app/              라우터, 하단 탭, 셸, 인증 가드
+src/pages/            home, jobs, hub, social, my, employer, offers, notifications, settings, search, posting, profile, login, legal, support, not-found
+src/features/         applications, auth, billing, chat, company, notifications, offers, postings, profile, search, settings, social
+src/shared/           API 클라이언트, 인증, A2UI, UI, SEO
+worker/               Cloudflare Worker: 메타, 공고 SEO, 오류 수집
+e2e/                  Playwright 화면과 axe 접근성 테스트
+public/               정적 자산, sitemap, 보안 헤더
+package.json          워크스페이스 의존성과 실행 스크립트 정의
+vite.config.ts        Vite 빌드와 개발 서버 설정
+wrangler.jsonc        Cloudflare Worker 배포와 정적 자산 설정
+playwright.config.ts  Playwright e2e 실행 환경 설정
 ```
 
 화면과 기능을 `app → pages → features → shared`로 나눠요. `features/`는 도메인마다 `api`, `components`, `utils`를 두고, 화면은 `pages/`에서 조립해요. 검색 엔진과 링크 미리보기 봇에는 Worker가 공고 메타·JSON-LD·`sitemap.xml`을 내려줘요.
