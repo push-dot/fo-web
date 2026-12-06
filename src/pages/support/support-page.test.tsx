@@ -19,6 +19,13 @@ describe('SupportPage', () => {
     expect(SUPPORT.faq.items).toHaveLength(4)
   })
 
+  it('states the owner decisions without promising a reply deadline', () => {
+    expect(markup).toContain('확인한 뒤 메일로 답변드려요')
+    expect(markup).not.toMatch(/영업일|일 안에 답/)
+    for (const fact of ['선착순 200명', '2명까지 초대', '휴대폰 인증을 마친', '유료 구독 중이면 초대 없이', '운영자가 정한 시점']) expect(markup).toContain(fact)
+    expect(markup).toContain('Apple에 환불을 요청할 수 있어요')
+  })
+
   it('links to the terms and the privacy policy', () => {
     expect(markup).toContain('href="/terms"')
     expect(markup).toContain('href="/privacy"')
