@@ -30,17 +30,45 @@ pnpm --filter @push/fo-web test:e2e   # Playwright
 ## 구조
 
 ```text
-src/app/              라우터, 하단 탭, 셸, 인증 가드
-src/pages/            home, jobs, hub, social, my, employer, offers, notifications, settings, search, posting, profile, login, legal, support, not-found
-src/features/         applications, auth, billing, chat, company, notifications, offers, postings, profile, search, settings, social
-src/shared/           API 클라이언트, 인증, A2UI, UI, SEO
-worker/               Cloudflare Worker: 메타, 공고 SEO, 오류 수집
-e2e/                  Playwright 화면과 axe 접근성 테스트
-public/               정적 자산, sitemap, 보안 헤더
-package.json          워크스페이스 의존성과 실행 스크립트 정의
-vite.config.ts        Vite 빌드와 개발 서버 설정
-wrangler.jsonc        Cloudflare Worker 배포와 정적 자산 설정
-playwright.config.ts  Playwright e2e 실행 환경 설정
+src/app/               라우터, 하단 탭, 셸, 인증 가드
+src/pages/
+  employer/            기업 인증, 공고, 지원자, 에이전트 화면
+  home/                홈의 공고 섹션과 바로가기
+  hub/                 추천 프로필과 필터, 사람 검색
+  jobs/                채용공고 목록과 필터, 정렬
+  legal/               약관, 개인정보, 동의 화면
+  login/               로그인, 회원가입, 인증, 재설정
+  my/                  프로필, 서류, 내 활동
+  not-found/           없는 주소를 안내하는 화면
+  notifications/       알림 목록과 모두 읽음
+  offers/              받은 제안, 보낸 제안, 제안 상세
+  posting/             공고 상세와 지원, 북마크
+  profile/             프로필 상세, 경력, 기술, 팔로우
+  search/              공고, 사람, 글 통합 검색
+  settings/            알림, 테마, 공개 범위, 차단 목록
+  social/              글 목록, 인기글, 게시글 상세
+  support/             고객 지원 안내와 FAQ
+src/features/
+  applications/        지원 활동, 캘린더, 지원자 관리
+  auth/                로그인, 회원가입, 인증, 계정 게이트
+  billing/             플랜, 크레딧, 토스 결제
+  chat/                기업 AI 에이전트 대화와 도구
+  company/             사업자 인증, 회사 정보, 담당자 관리
+  notifications/       알림, 운영자 공지, 읽음 처리
+  offers/              받은 제안, 보낸 제안, 스레드 답장
+  postings/            공고 목록, 상세, 지원, 에디터
+  profile/             프로필, 경력, 서류, 팔로우
+  search/              공고, 사람, 글 통합 검색
+  settings/            알림, 테마, 차단, 탈퇴 설정
+  social/              글, 댓글, 인기글, 글쓰기
+src/shared/            API 클라이언트, 인증, A2UI, UI, SEO
+worker/                Cloudflare Worker: 메타, 공고 SEO, 오류 수집
+e2e/                   Playwright 화면과 axe 접근성 테스트
+public/                정적 자산, sitemap, 보안 헤더
+package.json           워크스페이스 의존성과 실행 스크립트 정의
+vite.config.ts         Vite 빌드와 개발 서버 설정
+wrangler.jsonc         Cloudflare Worker 배포와 정적 자산 설정
+playwright.config.ts   Playwright e2e 실행 환경 설정
 ```
 
 화면과 기능을 `app → pages → features → shared`로 나눠요. `features/`는 도메인마다 `api`, `components`, `utils`를 두고, 화면은 `pages/`에서 조립해요. 검색 엔진과 링크 미리보기 봇에는 Worker가 공고 메타·JSON-LD·`sitemap.xml`을 내려줘요.
