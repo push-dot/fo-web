@@ -10,7 +10,7 @@ const sitemapXml = read('public/sitemap.xml')
 
 const handler = createHandler(read('public/_headers'))
 
-const ORIGIN = 'https://push-fo-web.youngjoon568.workers.dev'
+const ORIGIN = 'https://push.devcyjoon.tech'
 const GOOGLEBOT = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
 const KAKAOTALK_PREVIEW = 'facebookexternalhit/1.1; kakaotalk-scrap/1.0'
 const BROWSER = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148'

@@ -2,7 +2,7 @@
 
 Push의 웹 앱입니다. 개인 사용자는 공고를 찾고 지원하며, 허브와 소셜을 이용합니다. 기업 사용자는 공고를 올리고 지원자를 관리하며, 기업 AI 채팅을 사용합니다. 모바일 앱의 WebView도 이 앱의 공고·프로필 상세를 엽니다.
 
-배포 주소: https://push-fo-web.youngjoon568.workers.dev (Cloudflare Workers, `workers.dev`)
+배포 주소: https://push.devcyjoon.tech (Cloudflare Workers 커스텀 도메인)
 
 개발 서버 포트는 5174입니다. 화면 문구는 한국어이고, 글꼴은 Noto Sans KR입니다.
 
@@ -140,7 +140,7 @@ pnpm --filter @push/fo-web build
 
 `.github/workflows/deploy.yml`은 `main`에 push되거나 `workflow_dispatch`로 실행될 때 Cloudflare Workers Static Assets로 올립니다. 체크아웃과 설치는 CI와 같습니다. 프로덕션 빌드는 `VITE_API_BASE_URL=https://push-be.youngjoon568.workers.dev/api/v1`로 하고, `VITE_PUSH_MOCK`은 넣지 않습니다. 이어서 앱 디렉터리에서 `npx wrangler@4.158.0 deploy`를 실행합니다.
 
-Worker 이름은 `push-fo-web`이고, 공개 주소는 `workers.dev`입니다. 커스텀 도메인은 없습니다.
+Worker 이름은 `push-fo-web`이고, 공개 주소는 커스텀 도메인 `push.devcyjoon.tech`입니다(`push-fo-web.youngjoon568.workers.dev`도 계속 열립니다).
 
 브라우저 경로는 `worker/index.ts`가 답합니다(`not_found_handling: none`이라 정적 파일이 없는 경로는 Worker로 갑니다). 라우터에 있는 경로는 `index.html`에 그 경로의 제목·설명·canonical·`noindex`를 넣어 200으로, 없는 경로는 `noindex`와 함께 404로 답합니다. 경로 목록은 `worker/routes.ts`이고, 테스트가 `src/app/router.tsx`와 같은지 확인합니다. `/postings/*`, `/jobs`, `/sitemap.xml`은 Worker가 먼저 받습니다. User-Agent가 검색 크롤러나 링크 미리보기 봇(Googlebot, Yeti, kakaotalk-scrap 등)이면 push-be에서 공고를 읽어 앱과 같은 메타(`postingMeta`)와 JSON-LD를 넣고 `<noscript>`에 본문을 넣습니다. 없는 공고는 404와 `noindex`로 답합니다. `/sitemap.xml`은 정적 사이트맵에 게시 중인 공고 URL을 더합니다. API가 1.5초 안에 답하지 않거나 실패하면 공고 없이 셸이나 정적 사이트맵을 줍니다. 브라우저와 앱 WebView는 push-be를 기다리지 않습니다. Worker 응답에는 `public/_headers`의 `/*` 헤더를 Worker가 직접 붙입니다.
 
