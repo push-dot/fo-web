@@ -31,23 +31,7 @@ pnpm --filter @push/fo-web test:e2e   # Playwright
 
 ```text
 src/app/               라우터, 하단 탭, 셸, 인증 가드
-src/pages/
-  employer/            기업 인증, 공고, 지원자, 에이전트 화면
-  home/                홈의 공고 섹션과 바로가기
-  hub/                 추천 프로필과 필터, 사람 검색
-  jobs/                채용공고 목록과 필터, 정렬
-  legal/               약관, 개인정보, 동의 화면
-  login/               로그인, 회원가입, 인증, 재설정
-  my/                  프로필, 서류, 내 활동
-  not-found/           없는 주소를 안내하는 화면
-  notifications/       알림 목록과 모두 읽음
-  offers/              받은 제안, 보낸 제안, 제안 상세
-  posting/             공고 상세와 지원, 북마크
-  profile/             프로필 상세, 경력, 기술, 팔로우
-  search/              공고, 사람, 글 통합 검색
-  settings/            알림, 테마, 공개 범위, 차단 목록
-  social/              글 목록, 인기글, 게시글 상세
-  support/             고객 지원 안내와 FAQ
+src/pages/             라우트별 화면 컴포넌트
 src/features/
   applications/        지원 활동, 캘린더, 지원자 관리
   auth/                로그인, 회원가입, 인증, 계정 게이트
