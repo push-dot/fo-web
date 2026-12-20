@@ -16,7 +16,7 @@ const metaTag = (attribute: 'name' | 'property', key: string, content: string): 
 })
 
 const headTags = (meta: PageMeta): HeadTag[] => {
-  const title = pageTitle(meta.title)
+  const title = pageTitle(meta.title, meta.absoluteTitle)
   const description = meta.description ?? DEFAULT_DESCRIPTION
   const url = `${SITE_ORIGIN}${meta.path ?? '/'}`
   return [
@@ -25,7 +25,7 @@ const headTags = (meta: PageMeta): HeadTag[] => {
     metaTag('property', 'og:title', title),
     metaTag('property', 'og:description', description),
     metaTag('property', 'og:url', url),
-    metaTag('property', 'og:image', `${SITE_ORIGIN}${SHARE_IMAGE_PATH}`),
+    metaTag('property', 'og:image', `${SITE_ORIGIN}${meta.image ?? SHARE_IMAGE_PATH}`),
     metaTag('name', 'twitter:title', title),
     metaTag('name', 'twitter:description', description),
     { existing: /<link\b[^>]*\brel="canonical"[^>]*>\s*/g, html: `<link rel="canonical" href="${escapeHtml(url)}" />` },

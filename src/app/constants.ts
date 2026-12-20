@@ -43,7 +43,14 @@ export const FOOTER_BUSINESS = businessLines(LEGAL_OPERATOR)
 const meta = (title: string, description?: string, noindex = false) => ({ meta: { title, description, noindex } })
 
 export const ROUTE_HANDLE = {
-  home: meta('채용 공고와 이력서'),
+  home: {
+    meta: {
+      title: 'Push Bot — 취업 준비를 맡기는 AI 비서',
+      absoluteTitle: true,
+      description: '공고 분석부터 서류 수정, 지원 관리까지. 취업 준비를 맡기는 AI 비서 Push Bot을 iPhone에서 만나 보세요.',
+      image: '/images/push-bot/shot-home.png',
+    },
+  },
   jobs: meta('채용 공고', '개발자·디자이너·기획자 채용 공고를 직무, 경력, 지역별로 모아 봐요.'),
   search: meta('공고 검색', '관심 있는 채용 공고를 키워드로 찾아요.', true),
   terms: meta('이용약관'),

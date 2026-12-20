@@ -10,7 +10,9 @@ import { jsonLdText } from './json-ld'
 
 export type PageMeta = {
   title?: string
+  absoluteTitle?: boolean
   description?: string
+  image?: string
   path?: string
   noindex?: boolean
   jsonLd?: Record<string, unknown>
@@ -42,10 +44,11 @@ const setLink = (doc: Document, rel: string, href: string) => {
   element.setAttribute('href', href)
 }
 
-export const pageTitle = (title?: string) => (title ? `${title}${TITLE_SEPARATOR}${SITE_NAME}` : SITE_NAME)
+export const pageTitle = (title?: string, absolute = false) =>
+  title && absolute ? title : title ? `${title}${TITLE_SEPARATOR}${SITE_NAME}` : SITE_NAME
 
 export const applyPageMeta = (doc: Document, meta: PageMeta) => {
-  const title = pageTitle(meta.title)
+  const title = pageTitle(meta.title, meta.absoluteTitle)
   const description = meta.description ?? DEFAULT_DESCRIPTION
   const url = `${SITE_ORIGIN}${meta.path ?? '/'}`
   doc.title = title
@@ -53,7 +56,7 @@ export const applyPageMeta = (doc: Document, meta: PageMeta) => {
   setMeta(doc, 'property', 'og:title', title)
   setMeta(doc, 'property', 'og:description', description)
   setMeta(doc, 'property', 'og:url', url)
-  setMeta(doc, 'property', 'og:image', `${SITE_ORIGIN}${SHARE_IMAGE_PATH}`)
+  setMeta(doc, 'property', 'og:image', `${SITE_ORIGIN}${meta.image ?? SHARE_IMAGE_PATH}`)
   setMeta(doc, 'name', 'twitter:title', title)
   setMeta(doc, 'name', 'twitter:description', description)
   setLink(doc, 'canonical', url)
