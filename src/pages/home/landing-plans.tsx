@@ -1,5 +1,4 @@
-import { LANDING_PLANS, PLANS_SHOT } from './constants'
-import PhoneShot from './phone-shot'
+import { LANDING_PLANS } from './constants'
 
 const LandingPlans = () => (
   <section className="pb-section pb-wrap pb-reveal" aria-labelledby="pb-plans-title">
@@ -8,7 +7,6 @@ const LandingPlans = () => (
       <p>무료로 시작하고, 필요할 때 더 쓸 수 있어요.</p>
     </div>
     <div className="pb-plans-layout">
-      <PhoneShot {...PLANS_SHOT} className="pb-phone-plans" />
       <div>
         <ul className="pb-plan-list">
           {LANDING_PLANS.map((plan) => (

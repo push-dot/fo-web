@@ -46,7 +46,7 @@ describe('HomePage landing', () => {
 
   it('gives every screenshot its size and Korean alt, and lazy-loads all but the hero', () => {
     const images = [...markup.matchAll(/<img[^>]+>/g)].map((match) => match[0])
-    expect(images).toHaveLength(6)
+    expect(images).toHaveLength(5)
     for (const image of images) {
       expect(image).toContain('width="1320"')
       expect(image).toContain('height="2868"')

@@ -150,11 +150,6 @@ export const LANDING_PLANS: readonly LandingPlan[] = [
   },
 ]
 
-export const PLANS_SHOT: LandingShot = {
-  src: '/images/push-bot/shot-plans.png',
-  alt: 'FREE, PRO, ULTRA 플랜과 사용량을 보여 주는 Push Bot 화면',
-}
-
 export const LANDING_FAQS: readonly LandingFaq[] = [
   {
     question: '무료로 쓸 수 있나요',
