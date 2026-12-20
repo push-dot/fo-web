@@ -155,6 +155,18 @@ describe('posting pages for crawlers and link previews', () => {
 })
 
 describe('other pages', () => {
+  it('gives the landing page its own title, description, share image and canonical', async () => {
+    const html = await (await get('/')).text()
+
+    expect(html).toContain('<title>Push Bot — 취업 준비를 맡기는 AI 비서</title>')
+    expect(meta(html, 'description')).toBe(
+      '공고 분석부터 서류 수정, 지원 관리까지. 취업 준비를 맡기는 AI 비서 Push Bot을 iPhone에서 만나 보세요.',
+    )
+    expect(meta(html, 'og:title')).toBe('Push Bot — 취업 준비를 맡기는 AI 비서')
+    expect(meta(html, 'og:image')).toBe(`${ORIGIN}/images/push-bot/shot-home.png`)
+    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/" />`)
+  })
+
   it('gives the jobs page its title, description, canonical and posting links', async () => {
     api({ postings: [posting, { ...posting, id: 'p2', title: '백엔드 개발자' }] })
     const html = await (await get('/jobs/')).text()

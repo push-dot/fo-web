@@ -41,6 +41,19 @@ describe('applyPageMeta', () => {
     expect(pageTitle()).toBe('Push')
   })
 
+  it('keeps an absolute landing title and uses a page share image when given one', () => {
+    applyPageMeta(document, {
+      title: 'Push Bot — 취업 준비를 맡기는 AI 비서',
+      absoluteTitle: true,
+      image: '/images/push-bot/shot-home.png',
+      path: '/',
+    })
+    expect(document.title).toBe('Push Bot — 취업 준비를 맡기는 AI 비서')
+    expect(content('meta[property="og:title"]')).toBe('Push Bot — 취업 준비를 맡기는 AI 비서')
+    expect(content('meta[property="og:image"]')).toBe(`${SITE_ORIGIN}/images/push-bot/shot-home.png`)
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/`)
+  })
+
   it('escapes < in JSON-LD so posting text cannot close the script tag', () => {
     applyPageMeta(document, { jsonLd: { description: '</script><b>' } })
     const script = document.getElementById('push-json-ld')!

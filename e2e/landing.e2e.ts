@@ -1,0 +1,30 @@
+import { expect, test } from '@playwright/test'
+import { violationsOf } from './axe'
+
+const WIDTHS = [375, 768, 1440] as const
+
+const SECTIONS = ['이런 일을 맡길 수 있어요', '이렇게 써요', '플랜', '자주 묻는 질문'] as const
+
+test('landing has no axe violations in dark mode', async ({ page }) => {
+  await page.goto('/?theme=dark')
+  await page.getByRole('main').waitFor()
+  expect(await violationsOf(page)).toEqual([])
+})
+
+for (const width of WIDTHS) {
+  test(`landing fits ${width}px without horizontal scroll`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1, name: 'Push Bot' })).toBeVisible()
+    for (const name of SECTIONS) {
+      await expect(page.getByRole('heading', { level: 2, name })).toHaveCount(1)
+    }
+    await expect(page.getByRole('link', { name: 'App Store에서 받기' })).toHaveCount(2)
+    await page.locator('footer').scrollIntoViewIfNeeded()
+    await expect(page.getByRole('heading', { level: 2, name: '자주 묻는 질문' })).toBeVisible()
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+  })
+}
