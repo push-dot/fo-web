@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { appRoutes } from './router'
 import { ROUTE_HANDLE } from './constants'
+import { SITE_ORIGIN } from '../shared/seo'
 import ScrollRoot from './scroll-root'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
@@ -30,6 +31,15 @@ describe('route meta', () => {
     expect(document.title).toBe('채용 공고 · Push')
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toMatch(/\/jobs$/)
     expect(document.head.querySelector('meta[name="robots"]')).toBeNull()
+  })
+
+  it('gives the landing page its own title, share image and canonical', async () => {
+    await visit('/', ROUTE_HANDLE.home)
+    expect(document.title).toBe('Push Bot — 취업 준비를 맡기는 AI 비서')
+    expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(
+      `${SITE_ORIGIN}/images/push-bot/shot-home.png`,
+    )
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/`)
   })
 
   it('marks the 404 page noindex', async () => {
