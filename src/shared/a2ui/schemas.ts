@@ -109,5 +109,3 @@ export const pushSchemas = ({ bindingKey }: Pick<A2uiProtocol, 'bindingKey'>) =>
     }),
   }
 }
-
-export type PushSchemas = ReturnType<typeof pushSchemas>

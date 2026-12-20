@@ -42,6 +42,7 @@ export const appRoutes = (webView: boolean) =>
           <Route path="/postings/:id" element={<PostingPage />} />
           <Route path="/terms" handle={ROUTE_HANDLE.terms} lazy={legal('terms')} />
           <Route path="/privacy" handle={ROUTE_HANDLE.privacy} lazy={legal('privacy')} />
+          <Route path="/support" handle={ROUTE_HANDLE.support} lazy={page(() => import('../pages/support/support-page'))} />
           <Route path="/privacy-consent" handle={ROUTE_HANDLE.privacyConsent} lazy={legal('privacyConsent')} />
           <Route path="/marketing-consent" handle={ROUTE_HANDLE.marketingConsent} lazy={legal('marketingConsent')} />
           <Route element={<RequireAuth />}>

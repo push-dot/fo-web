@@ -11,7 +11,7 @@ import SkipLink from './skip-link'
 import { EMPLOYER_LINKS, topEndLinks } from './shell-links'
 import TabBar from './tab-bar'
 import { tabBarShown } from './tab-items'
-import { useNotifications, NotificationBell } from '../features/notifications'
+import { useNotifications, NotificationBell, NoticeBanner } from '../features/notifications'
 import { useOffers } from '../features/offers'
 import { useAuthMe, useSignOut } from '../features/auth'
 
@@ -158,6 +158,7 @@ const Shell = () => {
         </header>
       )}
       <div className="shell-main" id={CONTENT_ID} tabIndex={-1}>
+        {live ? <NoticeBanner /> : null}
         <Outlet />
       </div>
       {!footer ? null : (

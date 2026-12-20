@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { REPORT_BODY_MAX, REPORT_RATE_KEYS_MAX, REPORT_RATE_LIMIT } from './constants'
 import { logReport } from './report'
 
-const ORIGIN = 'https://push-fo-web.youngjoon568.workers.dev'
+const ORIGIN = 'https://push.devcyjoon.tech'
 
 let seq = 0
 

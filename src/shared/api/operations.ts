@@ -162,6 +162,7 @@ export const meUpdateSettings = (...args: Parameters<Api['me']['updateSettings']
 
 export const meUnblockUser = (...args: Parameters<Api['me']['unblockUser']>) => api.me.unblockUser(...args)
 
+export const meNotice = (...args: Parameters<Api['me']['notice']>) => api.me.notice(...args)
 export const meWebNotifications = (...args: Parameters<Api['me']['webNotifications']>) => api.me.webNotifications(...args)
 
 export const postingsApplicant = (...args: Parameters<Api['postings']['applicant']>) => api.postings.applicant(...args)

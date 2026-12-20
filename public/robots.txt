@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://push-fo-web.youngjoon568.workers.dev/sitemap.xml
+Sitemap: https://push.devcyjoon.tech/sitemap.xml

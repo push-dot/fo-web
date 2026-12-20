@@ -24,6 +24,7 @@ export const APP_ROUTES: AppRoute[] = [
   route('/postings/:id', null, 'posting'),
   route('/terms', ROUTE_HANDLE.terms),
   route('/privacy', ROUTE_HANDLE.privacy),
+  route('/support', ROUTE_HANDLE.support),
   route('/privacy-consent', ROUTE_HANDLE.privacyConsent),
   route('/marketing-consent', ROUTE_HANDLE.marketingConsent),
   route('/profiles/:id', ROUTE_HANDLE.profile),

@@ -34,7 +34,7 @@ export const ACCOUNT_MENU = {
 export const FOOTER_LINKS = [
   { label: '이용약관', to: '/terms' },
   { label: '개인정보 처리방침', to: '/privacy' },
-  { label: '고객센터' },
+  { label: '고객센터', to: '/support' },
   { label: '기업 서비스' },
 ] as const
 export const FOOTER_MARK = '© 2026 Push'
@@ -48,6 +48,7 @@ export const ROUTE_HANDLE = {
   search: meta('공고 검색', '관심 있는 채용 공고를 키워드로 찾아요.', true),
   terms: meta('이용약관'),
   privacy: meta('개인정보 처리방침'),
+  support: meta('고객 지원', 'Push와 Push Bot 문의 방법과 자주 묻는 질문이에요.'),
   privacyConsent: meta('개인정보 수집·이용 동의'),
   marketingConsent: meta('마케팅 정보 수신 동의'),
   login: meta('로그인', undefined, true),

@@ -8,6 +8,14 @@ export const NOTIFICATION_READ_ALL = '모두 읽음'
 
 export const NOTIFICATION_TITLE = '알림'
 
+export const NOTICE_PATH = '/terms'
+
+export const NOTICE_DISMISSED_KEY = 'push-notice-dismissed'
+
+export const NOTICE_ACTION = '변경 내용 보기'
+
+export const NOTICE_CLOSE = '공지 닫기'
+
 export const NOTIFICATION_KIND = {
   APPLICATION_STAGE: {
     color: 'var(--notifStage)',
@@ -24,6 +32,10 @@ export const NOTIFICATION_KIND = {
   DEADLINE: {
     color: 'var(--notifDeadline)',
     path: 'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0ZM12 7.5V12l3 2',
+  },
+  NOTICE: {
+    color: 'var(--t3)',
+    path: 'M4 10v4h3l6 4V6L7 10H4ZM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11',
   },
   AI_DONE: {
     color: 'var(--notifAi)',
