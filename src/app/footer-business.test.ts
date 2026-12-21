@@ -13,6 +13,7 @@ describe('FOOTER_BUSINESS', () => {
       LEGAL_OPERATOR.businessNumber,
       LEGAL_OPERATOR.address,
       LEGAL_OPERATOR.phone,
+      'Cloudflare, Inc.',
     ]) {
       expect(text).toContain(value)
     }
