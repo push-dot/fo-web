@@ -54,6 +54,7 @@ export const ROUTE_HANDLE = {
   jobs: meta('채용 공고', '개발자·디자이너·기획자 채용 공고를 직무, 경력, 지역별로 모아 봐요.'),
   search: meta('공고 검색', '관심 있는 채용 공고를 키워드로 찾아요.', true),
   terms: meta('이용약관'),
+  paidTerms: meta('유료 서비스 이용약관'),
   privacy: meta('개인정보 처리방침'),
   support: meta('고객 지원', 'Push와 Push Bot 문의 방법과 자주 묻는 질문이에요.'),
   privacyConsent: meta('개인정보 수집·이용 동의'),
