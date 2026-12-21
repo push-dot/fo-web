@@ -17,6 +17,7 @@ const CASES = [
   { kind: 'privacy', doc: LEGAL_DOCUMENTS.privacyPolicy },
   { kind: 'privacyConsent', doc: LEGAL_DOCUMENTS.privacyConsent },
   { kind: 'marketingConsent', doc: LEGAL_DOCUMENTS.marketingConsent },
+  { kind: 'paidTerms', doc: LEGAL_DOCUMENTS.paidTerms },
 ] as const
 
 const esc = (text: string) =>

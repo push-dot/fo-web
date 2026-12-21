@@ -23,6 +23,7 @@ export const APP_ROUTES: AppRoute[] = [
   route('/invites/:token', ROUTE_HANDLE.invite),
   route('/postings/:id', null, 'posting'),
   route('/terms', ROUTE_HANDLE.terms),
+  route('/paid-terms', ROUTE_HANDLE.paidTerms),
   route('/privacy', ROUTE_HANDLE.privacy),
   route('/support', ROUTE_HANDLE.support),
   route('/privacy-consent', ROUTE_HANDLE.privacyConsent),
