@@ -915,7 +915,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .msg-send:disabled{opacity:.45;cursor:default}
 .browser .offer-block-note{display:flex;align-items:center;gap:8px;margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--fill)}
 .browser .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:44px;padding:4px;border-radius:22px;background:var(--fill)}
-.browser .seg button{padding:0 18px;border-radius:18px;font-size:15px;line-height:22px;font-weight:600;color:var(--t3)}
+.browser .seg button{padding:0 18px;border-radius:18px;font-size:15px;line-height:22px;font-weight:600;color:var(--t3);white-space:nowrap}
 .browser .seg button[aria-selected="true"],.browser .seg button[aria-pressed="true"]{background:var(--acSoft);color:var(--acText);box-shadow:inset 0 0 0 1.5px var(--ac)}
 .browser .browser-profile{gap:24px;padding-top:28px}
 .browser .browser-profile .back{color:var(--t1)}
