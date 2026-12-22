@@ -43,6 +43,8 @@ export const CHAT_NEW = '새 대화'
 
 export const CHAT_SHARED = '회사 대화 · 담당자 모두 볼 수 있어요'
 
+export const UPLOAD_STOPPED_NOTICE = '파일은 이미 이 대화에 올라갔어요. 지우려면 대화를 지워 주세요.'
+
 export const COMPOSER_PLACEHOLDER = '메시지를 입력하세요'
 
 export const ATTACH_LABEL = '공고·지원자'

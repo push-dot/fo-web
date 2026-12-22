@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { CONTACT_CODE_EXPIRED, CONTACT_CODE_WRONG, CONTACT_FAILED, contactFailure, emailVerified, localPhone, missingContact, CONTACT_TAKEN_BODY, CONTACT_TAKEN_PHONE_BODY, movedToast, phoneTaken, takenCopy, validEmail } from './apply-contact'
+import { CONTACT_CODE_EXPIRED, CONTACT_CODE_WRONG, CONTACT_FAILED, CONTACT_LEAD, contactFailure, emailVerified, localPhone, missingContact, CONTACT_TAKEN_BODY, CONTACT_TAKEN_PHONE_BODY, movedToast, phoneTaken, takenCopy, validEmail } from './apply-contact'
 
 describe('apply contact', () => {
+  it('separates the result email from phone verification', () => {
+    expect(CONTACT_LEAD).toBe('기업이 지원 결과를 이메일로 알려 줘요. 휴대폰 번호는 본인을 확인할 때 써요.')
+  })
+
   it('prefers the parts a 403 named over the loaded contact', () => {
     expect(missingContact({ phone: null, email: null, loginEmail: 'a@b.co' }, null)).toEqual(['PHONE', 'EMAIL'])
     expect(missingContact({ phone: '+821012345678', email: 'a@b.co', loginEmail: null }, ['EMAIL'])).toEqual(['EMAIL'])
