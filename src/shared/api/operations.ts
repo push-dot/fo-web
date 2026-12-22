@@ -126,6 +126,8 @@ export const meVerifyContactEmail = (...args: Parameters<Api['me']['verifyContac
 
 export const meConsents = (...args: Parameters<Api['me']['consents']>) => api.me.consents(...args)
 
+export const mePatchConsents = (...args: Parameters<Api['me']['patchConsents']>) => api.me.patchConsents(...args)
+
 export const meDeclineOffer = (...args: Parameters<Api['me']['declineOffer']>) => api.me.declineOffer(...args)
 
 export const meDeleteAccount = (...args: Parameters<Api['me']['deleteAccount']>) => api.me.deleteAccount(...args)

@@ -4,6 +4,7 @@ export const settingsSections = (accountType: 'PERSONAL' | 'EMPLOYER' | undefine
   const personal = accountType !== 'EMPLOYER'
   return {
     notify: NOTIFY_ROWS.filter((row) => personal || !row.personal),
+    agent: personal,
     hub: personal,
     subscriptionNote: personal,
   }

@@ -1439,6 +1439,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .plan-card .btn.now:disabled{opacity:1}
 .browser .plan-secure{display:flex;align-items:center;gap:6px;margin-top:-16px}
 .browser .plan-dialog{gap:8px}
+.browser .plan-dialog-terms{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 .browser .plan-dialog-head{display:flex;align-items:flex-start;gap:0;margin-bottom:4px}
 .browser .plan-dialog-head>div{flex:1;display:flex;flex-direction:column;gap:4px}
 .browser .plan-close{background:var(--fill)}
@@ -1689,6 +1690,11 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .sheet-actions>.btn{flex:1}
 }
 /* agent: the page is one viewport tall, only the message area scrolls and the composer stays at the bottom (board thread) */
+.browser .chat-notice{display:flex;flex-direction:column;align-items:flex-start;gap:16px;width:min(640px,100%);margin:0 auto;padding:32px 24px}
+.browser .chat-notice dl{display:flex;flex-direction:column;gap:12px;margin:0}
+.browser .chat-notice dl>div{display:grid;grid-template-columns:96px 1fr;gap:12px}
+.browser .chat-notice dt{font-weight:600}
+.browser .chat-notice dd{margin:0;color:var(--t2)}
 .browser.chat-screen{display:flex;flex-direction:column;height:100vh;height:100dvh;box-sizing:border-box;overflow:hidden}
 .browser.chat-screen>.shell-main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:none;padding:0}
 .browser .chat-app-main{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}

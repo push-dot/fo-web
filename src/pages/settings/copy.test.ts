@@ -18,6 +18,7 @@ describe('settingsSections', () => {
   it('keeps every row for a personal account', () => {
     const personal = settingsSections('PERSONAL')
     expect(personal.notify).toHaveLength(4)
+    expect(personal.agent).toBe(true)
     expect(personal.hub).toBe(true)
     expect(personal.subscriptionNote).toBe(true)
   })
@@ -25,6 +26,7 @@ describe('settingsSections', () => {
   it('hides personal-only rows on the employer page', () => {
     const employer = settingsSections('EMPLOYER')
     expect(employer.notify.map((row) => row.label)).toEqual(['마감 임박 공고', '댓글과 답글'])
+    expect(employer.agent).toBe(false)
     expect(employer.hub).toBe(false)
     expect(employer.subscriptionNote).toBe(false)
   })

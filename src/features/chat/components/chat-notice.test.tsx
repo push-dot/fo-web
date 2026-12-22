@@ -1,0 +1,152 @@
+// @vitest-environment happy-dom
+import type { ReactNode } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { MemoryRouter } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { AI_NOTICE_CONFIRM, AI_NOTICE_FAILED, AI_NOTICE_ROWS, AI_NOTICE_TITLE, AI_NOTICE_VERSION } from '../constants'
+import ChatRoom from './chat-room'
+
+const operations = vi.hoisted(() => ({
+  meConsents: vi.fn(),
+  mePatchConsents: vi.fn(),
+}))
+
+vi.mock('../../../shared/api/operations', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../shared/api/operations')>()),
+  meConsents: operations.meConsents,
+  mePatchConsents: operations.mePatchConsents,
+}))
+
+vi.mock('./chat-app', () => ({
+  default: ({ children, dock }: { children: ReactNode; dock?: ReactNode }) => (
+    <div>
+      {children}
+      {dock}
+    </div>
+  ),
+}))
+
+vi.mock('../../applications', () => ({ useApplicantsByPosting: () => ({ data: [] }) }))
+
+vi.mock('../../billing', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../billing')>()),
+  usePaymentsOpen: () => true,
+}))
+
+vi.mock('../../company', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../company')>()),
+  useEmployerPlan: () => ({ plan: 'ULTRA', settled: true }),
+  useMyCompany: () => ({ data: { role: 'ADMIN' } }),
+}))
+
+vi.mock('../../postings', () => ({ useMyPostings: () => ({ data: { data: [] } }) }))
+
+vi.mock('../hooks', async () => {
+  const { createContext } = await import('react')
+  const store = {
+    subscribe: () => () => undefined,
+    has: () => false,
+    surfaceId: () => undefined,
+  }
+  return {
+    ChatActionsContext: createContext(null),
+    useChatUsage: () => null,
+    useChatSession: () => ({
+      store,
+      shell: null,
+      sending: false,
+      gate: 'ok',
+      announce: '',
+      answerFailure: null,
+      alert: null,
+      sent: false,
+      send: vi.fn(),
+      answer: vi.fn(),
+      stop: vi.fn(),
+    }),
+  }
+})
+
+vi.mock('../api/hooks', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../api/hooks')>()),
+  useAccessMode: () => ({ accessMode: 'AUTO', pick: vi.fn() }),
+  useEmployerConversations: () => ({ data: { data: [] } }),
+  useEmployerMessages: () => ({ data: undefined, isError: false, isFetchingNextPage: false, hasNextPage: false, fetchNextPage: vi.fn() }),
+  useEmployerTurns: () => ({ data: undefined, isError: false, isFetchingNextPage: false, hasNextPage: false, fetchNextPage: vi.fn() }),
+}))
+
+const flush = async () => {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+  }
+}
+
+describe('chat AI notice', () => {
+  let container: HTMLDivElement
+  let root: Root
+
+  const render = async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    container = document.createElement('div')
+    document.body.appendChild(container)
+    root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={client}>
+          <MemoryRouter>
+            <ChatRoom screen="new" />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      )
+    })
+    await flush()
+  }
+
+  beforeEach(() => {
+    operations.meConsents.mockResolvedValue({ referenceData: false, updatedAt: null, aiTransfer: { version: null, at: null } })
+    operations.mePatchConsents.mockImplementation(async (patch: { aiTransferVersion: string }) => ({
+      referenceData: false,
+      updatedAt: '2026-12-23T00:00:00.000Z',
+      aiTransfer: { version: patch.aiTransferVersion, at: '2026-12-23T00:00:00.000Z' },
+    }))
+  })
+
+  afterEach(() => {
+    act(() => root.unmount())
+    container.remove()
+    vi.clearAllMocks()
+  })
+
+  it('shows the notice without a composer until the transfer is confirmed', async () => {
+    await render()
+    expect(container.textContent).toContain(AI_NOTICE_TITLE)
+    for (const row of AI_NOTICE_ROWS) expect(container.textContent).toContain(row.text)
+    expect(container.querySelector('textarea')).toBeNull()
+    const confirm = [...container.querySelectorAll('button')].find((item) => item.textContent === AI_NOTICE_CONFIRM)
+    await act(async () => {
+      confirm?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+    await flush()
+    expect(operations.mePatchConsents).toHaveBeenCalledWith({ aiTransfer: true, aiTransferVersion: AI_NOTICE_VERSION })
+    expect(container.querySelector('textarea')).not.toBeNull()
+    expect(container.textContent).not.toContain(AI_NOTICE_TITLE)
+  })
+
+  it('keeps the notice when saving the confirmation fails', async () => {
+    operations.mePatchConsents.mockRejectedValue(new Error('offline'))
+    await render()
+    const confirm = [...container.querySelectorAll('button')].find((item) => item.textContent === AI_NOTICE_CONFIRM)
+    await act(async () => {
+      confirm?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+    await flush()
+    expect(container.textContent).toContain(AI_NOTICE_FAILED)
+    expect(container.textContent).toContain(AI_NOTICE_TITLE)
+    expect(container.querySelector('textarea')).toBeNull()
+  })
+})

@@ -1,7 +1,7 @@
 import type { EmployerStage } from '@push/api-client'
 import { formatKrw } from '../../features/billing'
 import { PLAN_NAME, seatLimit } from '../../features/billing'
-import { endsWithVowel } from '../../features/billing'
+import { endsWithVowel, REFUND_TERMS } from '../../features/billing'
 import type { SeatPlan } from '../../features/company'
 
 export const VERIFY_TITLE = '사업자를 확인할게요'
@@ -267,7 +267,7 @@ export const PLAN_TERMS_TITLE = '결제 전에 확인해 주세요'
 export const PLAN_TERMS = [
   '구독하면 매달 같은 날, 등록한 카드로 요금이 자동 결제돼요.',
   '언제든 이 화면의 ‘구독 해지’에서 해지할 수 있어요. 해지해도 이미 결제한 기간이 끝날 때까지는 쓸 수 있어요.',
-  '결제한 날부터 7일 안에, 받은 크레딧을 쓰지 않았다면 전액 환불받을 수 있어요.',
+  ...REFUND_TERMS,
 ] as const
 
 export const PLAN_PAY_FAILED_TITLE = '결제를 마치지 못했어요'

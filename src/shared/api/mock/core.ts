@@ -702,6 +702,7 @@ export let consent: Consent = {
     marketing: false,
     marketingAt: null,
   },
+  aiTransfer: { version: null, at: null },
 }
 export const consentNow = (): Consent => (mockSwitch('signup-consent') ? { ...consent, terms: undefined } : consent)
 

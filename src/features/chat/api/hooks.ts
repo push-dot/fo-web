@@ -8,8 +8,8 @@ import {
 import { conversationsList, conversationsMessages, conversationsTurns } from './fetchers'
 import type { AccessMode, Settings } from '@push/api-client'
 import { useSettings } from '../../auth'
-import { meUpdateSettings } from '../../../shared/api/operations'
-import { shownAccessMode } from '../constants'
+import { meConsents, mePatchConsents, meUpdateSettings } from '../../../shared/api/operations'
+import { AI_NOTICE_VERSION, shownAccessMode } from '../constants'
 
 export const useEmployerConversations = () =>
   useQuery({
@@ -65,4 +65,14 @@ export const useAccessMode = () => {
   )
   const accessMode = shownAccessMode(settings.data?.aiAccessMode)
   return { accessMode, pick: save.mutate }
+}
+
+export const useAiNotice = () => {
+  const client = useQueryClient()
+  const consent = useQuery({ queryKey: ['consents'], queryFn: () => meConsents() })
+  const confirm = useMutation({
+    mutationFn: () => mePatchConsents({ aiTransfer: true, aiTransferVersion: AI_NOTICE_VERSION }),
+    onSuccess: (next) => client.setQueryData(['consents'], next),
+  })
+  return { consent, confirm }
 }
