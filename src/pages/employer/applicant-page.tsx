@@ -72,6 +72,7 @@ const ApplicantPage = () => {
     )
   }
   const stages = [{ label: STAGE_APPLIED, stage: null }, ...EMPLOYER_STAGE_ACTIONS]
+  const withdrawn = application.stage === 'WITHDRAWN'
   return (
     <main className="page biz-page">
       <header className="head">
@@ -135,39 +136,45 @@ const ApplicantPage = () => {
             ) : null}
             <div className="biz-hr" />
             <span className="b2 w7">{STAGE_TITLE}</span>
-            <div className="stage-list" role="radiogroup" aria-label={STAGE_TITLE} aria-busy={move.isPending}>
-              {stages.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  role="radio"
-                  aria-checked={label === item.label}
-                  className="stage-radio b2 w7"
-                  disabled={blocked || !item.stage || label === item.label}
-                  onClick={() => item.stage && change(item.stage)}
-                >
-                  <i className="stage-rd" />
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            {failure ? (
-              <div className="stage-fail c1" role="alert">
-                <Icon name="warn" size={18} />
-                <span>
-                  <span className="t2">
-                    <b className="w7">{failure.final ?? stageFailed(failure.stage)}</b>
-                    {failure.final ? null : ` ${STAGE_RETRY_NOTE}`}
-                  </span>
-                  {failure.final ? null : (
-                    <button type="button" className="w7 red" onClick={() => change(failure.stage)}>
-                      {STAGE_RETRY}
-                    </button>
-                  )}
-                </span>
-              </div>
+            {withdrawn ? (
+              <span className="b2 w7">{label}</span>
             ) : (
-              <p className="c1 t3">{stageNotice(name)}</p>
+              <>
+                <div className="stage-list" role="radiogroup" aria-label={STAGE_TITLE} aria-busy={move.isPending}>
+                  {stages.map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      role="radio"
+                      aria-checked={label === item.label}
+                      className="stage-radio b2 w7"
+                      disabled={blocked || !item.stage || label === item.label}
+                      onClick={() => item.stage && change(item.stage)}
+                    >
+                      <i className="stage-rd" />
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                {failure ? (
+                  <div className="stage-fail c1" role="alert">
+                    <Icon name="warn" size={18} />
+                    <span>
+                      <span className="t2">
+                        <b className="w7">{failure.final ?? stageFailed(failure.stage)}</b>
+                        {failure.final ? null : ` ${STAGE_RETRY_NOTE}`}
+                      </span>
+                      {failure.final ? null : (
+                        <button type="button" className="w7 red" onClick={() => change(failure.stage)}>
+                          {STAGE_RETRY}
+                        </button>
+                      )}
+                    </span>
+                  </div>
+                ) : (
+                  <p className="c1 t3">{stageNotice(name)}</p>
+                )}
+              </>
             )}
           </div>
           <div className="box agent-card">
@@ -187,13 +194,17 @@ const ApplicantPage = () => {
       </div>
       <div className="bottom-bar biz-sticky">
         <span className="c1 t3 w7">{STAGE_TITLE}</span>
-        <span className="stage-pick">
-          <button type="button" className="btn sec lg" aria-haspopup="menu" aria-expanded={menu} disabled={blocked} onClick={() => setMenu((value) => !value)}>
-            {label}
-            <Icon name="down" size={20} width={2.2} />
-          </button>
-          {menu ? <StageMenu stage={application.stage} onPick={change} onClose={() => setMenu(false)} /> : null}
-        </span>
+        {withdrawn ? (
+          <span className="stage-pick b2 w7">{label}</span>
+        ) : (
+          <span className="stage-pick">
+            <button type="button" className="btn sec lg" aria-haspopup="menu" aria-expanded={menu} disabled={blocked} onClick={() => setMenu((value) => !value)}>
+              {label}
+              <Icon name="down" size={20} width={2.2} />
+            </button>
+            {menu ? <StageMenu stage={application.stage} onPick={change} onClose={() => setMenu(false)} /> : null}
+          </span>
+        )}
       </div>
       <Toast message={toast.message} tone={toast.tone} action={toast.action} />
     </main>

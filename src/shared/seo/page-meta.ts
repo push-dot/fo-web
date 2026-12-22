@@ -13,6 +13,8 @@ export type PageMeta = {
   absoluteTitle?: boolean
   description?: string
   image?: string
+  imageWidth?: number
+  imageHeight?: number
   path?: string
   noindex?: boolean
   jsonLd?: Record<string, unknown>
@@ -57,6 +59,13 @@ export const applyPageMeta = (doc: Document, meta: PageMeta) => {
   setMeta(doc, 'property', 'og:description', description)
   setMeta(doc, 'property', 'og:url', url)
   setMeta(doc, 'property', 'og:image', `${SITE_ORIGIN}${meta.image ?? SHARE_IMAGE_PATH}`)
+  if (meta.imageWidth && meta.imageHeight) {
+    setMeta(doc, 'property', 'og:image:width', String(meta.imageWidth))
+    setMeta(doc, 'property', 'og:image:height', String(meta.imageHeight))
+  } else {
+    doc.head.querySelector('meta[property="og:image:width"]')?.remove()
+    doc.head.querySelector('meta[property="og:image:height"]')?.remove()
+  }
   setMeta(doc, 'name', 'twitter:title', title)
   setMeta(doc, 'name', 'twitter:description', description)
   setLink(doc, 'canonical', url)

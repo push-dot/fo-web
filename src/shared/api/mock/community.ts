@@ -378,8 +378,12 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
             aiTransfer: {
               version: typeof payload.aiTransferVersion === 'string' ? payload.aiTransferVersion : null,
               at,
+              aiTransferValid: true,
             },
           }
+        : {}),
+      ...(payload.aiTransfer === false
+        ? { aiTransfer: { version: null, at: null, aiTransferValid: false } }
         : {}),
     })
     return json(200, { data: consentNow() })

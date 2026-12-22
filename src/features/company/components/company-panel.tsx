@@ -1,6 +1,6 @@
 import { brandColor } from '@push/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useRef, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useMyCompany } from '../api/hooks'
@@ -10,6 +10,7 @@ import { useSession } from '../../../shared/auth/use-session'
 import { formatBno } from '../utils/verify-input'
 import Icon from '../../../shared/ui/icon'
 import Toast, { useToast } from '../../../shared/ui/toast'
+import UploadNote from '../../../shared/ui/upload-note'
 import { COMPANY_INDUSTRY, COMPANY_INTRO, COMPANY_LOCKED, COMPANY_LOGO, COMPANY_LOGO_FAILED, COMPANY_NO_HUB, COMPANY_REPRESENTATIVE, COMPANY_UNVERIFIED, COMPANY_VERIFIED, COMPANY_WEBSITE } from '../constants'
 
 const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
@@ -25,6 +26,7 @@ const CompanyPanel = () => {
   const query = useMyCompany({ enabled: Boolean(companyId) })
   const queryClient = useQueryClient()
   const toast = useToast()
+  const noteId = useId()
   const file = useRef<HTMLInputElement>(null)
   const logo = useMutation({
     mutationFn: changeCompanyLogo,
@@ -62,15 +64,19 @@ const CompanyPanel = () => {
         </span>
         {company.role === 'ADMIN' ? (
           <>
-            <button type="button" className="btn sec sm" disabled={logo.isPending} onClick={() => file.current?.click()}>
-              <Icon name="image" size={16} />
-              {COMPANY_LOGO}
-            </button>
+            <span className="company-logo-action">
+              <button type="button" className="btn sec sm" disabled={logo.isPending} aria-describedby={noteId} onClick={() => file.current?.click()}>
+                <Icon name="image" size={16} />
+                {COMPANY_LOGO}
+              </button>
+              <UploadNote id={noteId} className="c1 t3" />
+            </span>
             <input
               ref={file}
               type="file"
               accept="image/png,image/jpeg,image/webp"
               hidden
+              aria-describedby={noteId}
               onChange={(event) => {
                 const picked = event.target.files?.[0]
                 event.target.value = ''

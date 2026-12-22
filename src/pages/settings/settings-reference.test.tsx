@@ -117,7 +117,7 @@ describe('settings reference data consent', () => {
     vi.clearAllMocks()
   })
 
-  it('shows the agent group only for a personal account', async () => {
+  it('shows the agent group for both account types and the reference row only for personal', async () => {
     const agentHeading = () =>
       [...container.querySelectorAll('h2')].some((heading) => heading.textContent === SETTINGS_GROUPS.agent)
     await render()
@@ -127,7 +127,7 @@ describe('settings reference data consent', () => {
     container.remove()
     session.accountType = 'EMPLOYER'
     await render()
-    expect(agentHeading()).toBe(false)
+    expect(agentHeading()).toBe(true)
     expect(container.textContent).not.toContain(SETTINGS_LABELS.reference)
   })
 

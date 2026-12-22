@@ -1,4 +1,3 @@
-import { stageBadge } from '../api'
 import { brandColor } from '@push/shared'
 import { useState } from 'react'
 
@@ -10,7 +9,7 @@ import ErrorState from '../../../shared/ui/error-state'
 import { APPLICATION_EMPTY, APPLY_FILTERS, APPLY_HEAD, FIT_NOTE } from '../constants'
 import { applyCounts, appliedLine, filterApplications, type ApplyFilter } from '../utils/apply-filter'
 import { ACTIVITY_LOAD_ERROR } from '../../../shared/ui/constants'
-import { applicationStageTone as stageTone } from '../utils/stage-label'
+import { applicationStageLabel, applicationStageTone as stageTone } from '../utils/stage-label'
 
 const ApplyPanel = () => {
   const query = useApplications()
@@ -56,7 +55,7 @@ const ApplyPanel = () => {
               </span>
             )}
             <span className={`my-apply-stage badge ${stageTone(item.stage)}`} role="cell">
-              {stageBadge(item.stage)}
+              {applicationStageLabel(item.stage)}
             </span>
           </div>
         ))}

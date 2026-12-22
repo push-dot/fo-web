@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { useSources } from '../api/hooks'
 import { documentPostingId, openDocument, removeDocument, renameDocument, uploadResume } from '../api/fetchers'
+import { SOURCE_POLL_INTERVAL_MS, SOURCE_POLL_LIMIT_MS } from '../../../shared/config/documents'
 import { displayName, extensionOf } from '../../../shared/utils/format'
 import ConfirmDialog from '../../../shared/ui/confirm-dialog'
 import Icon from '../../../shared/ui/icon'
@@ -13,6 +14,7 @@ import Skeleton from '../../../shared/ui/skeleton'
 import StateBlock from '../../../shared/ui/state-block'
 import ErrorState from '../../../shared/ui/error-state'
 import Toast, { useToast } from '../../../shared/ui/toast'
+import UploadNote from '../../../shared/ui/upload-note'
 import { DELETE_LABEL, DOCUMENT_AI_LABEL, DOCUMENT_COUNT, DOCUMENT_DELETE, DOCUMENT_EMPTY, DOCUMENT_LOAD_FAILED, DOCUMENT_OPEN_FAILED, DOCUMENT_REGISTER, DOCUMENT_RENAME, DOCUMENT_UPLOAD, DOCUMENT_UPLOAD_FAILED, DOCUMENT_UPLOADED, DROP_HINT, DROP_TITLE, FILE_MENU, FRESH_MS, POSTING_NOT_FOUND, PUSH_DOC_MENU, PUSH_DOCS_TITLE, RETRY_LABEL, UNDO_LABEL, UPLOADS_GROUP } from '../constants'
 import DocumentErrorRow from './document-error-row'
 import DocumentFileRow from './document-file-row'
@@ -21,6 +23,8 @@ import DocumentPushRow from './document-push-row'
 import DocumentRenameDialog from './document-rename-dialog'
 import DocumentUploadingRow from './document-uploading-row'
 import { documentDeleteNotice, pushDocGroups, referencedByEvidence, splitDocuments, uploadProblem, type PushDocAction } from '../utils/my-rules'
+import { isRepeatRemoved, rememberRemovedOriginals } from '../utils/removed-original'
+import { sourcePollActive } from '../utils/source-polling'
 import { useUndoDelete } from '../hooks'
 
 const ACCEPT =
@@ -29,17 +33,23 @@ const SOURCES_KEY = ['sources']
 
 const DocumentsPanel = () => {
   const inputId = useId()
+  const noteId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const cancelledRef = useRef<File | null>(null)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const toast = useToast()
   const query = useSources()
+  const sources = query.data ?? []
   const [problem, setProblem] = useState<{ name: string; text: string } | null>(null)
   const [cancelled, setCancelled] = useState<File | null>(null)
   const [fresh, setFresh] = useState<string | null>(null)
   const [renaming, setRenaming] = useState<SourceItem | null>(null)
   const [deleting, setDeleting] = useState<SourceItem | null>(null)
+  const [pollStartedAt, setPollStartedAt] = useState<number | null>(null)
+  const removedMemory = useRef(new Map<string, string>())
+  const hasUnknown = sources.some((item) => item.origin !== 'AI' && item.textQuality === 'UNKNOWN')
+  const refetch = query.refetch
   const refresh = () => queryClient.invalidateQueries({ queryKey: SOURCES_KEY })
   const { hidden, start, undo } = useUndoDelete<SourceItem>({
     remove: removeDocument,
@@ -67,6 +77,49 @@ const DocumentsPanel = () => {
     return () => window.clearTimeout(timer)
   }, [fresh])
 
+  useEffect(() => {
+    rememberRemovedOriginals(removedMemory.current, sources)
+  }, [sources])
+
+  useEffect(() => {
+    if (pollStartedAt === null || !hasUnknown) return
+    let timer: number | undefined
+    const stop = () => {
+      if (timer === undefined) return
+      window.clearInterval(timer)
+      timer = undefined
+    }
+    const start = () => {
+      if (timer !== undefined) return
+      if (!sourcePollActive(pollStartedAt, hasUnknown, document.visibilityState === 'hidden')) {
+        if (Date.now() - pollStartedAt >= SOURCE_POLL_LIMIT_MS) setPollStartedAt(null)
+        return
+      }
+      timer = window.setInterval(() => {
+        if (!sourcePollActive(pollStartedAt, hasUnknown, false)) {
+          stop()
+          if (Date.now() - pollStartedAt >= SOURCE_POLL_LIMIT_MS) setPollStartedAt(null)
+          return
+        }
+        void refetch()
+      }, SOURCE_POLL_INTERVAL_MS)
+    }
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') stop()
+      else start()
+    }
+    start()
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      stop()
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [pollStartedAt, hasUnknown, refetch])
+
+  useEffect(() => {
+    if (pollStartedAt !== null && !hasUnknown) setPollStartedAt(null)
+  }, [pollStartedAt, hasUnknown])
+
   const take = (file: File | undefined) => {
     if (!file || upload.isPending) return
     const text = uploadProblem(file)
@@ -81,6 +134,7 @@ const DocumentsPanel = () => {
           return
         }
         setFresh(source.id)
+        setPollStartedAt(Date.now())
         toast.show(DOCUMENT_UPLOADED)
         await refresh()
       },
@@ -164,12 +218,14 @@ const DocumentsPanel = () => {
         className="file-input"
         type="file"
         accept={ACCEPT}
+        aria-describedby={noteId}
         onChange={(event) => {
           const file = event.target.files?.[0]
           event.target.value = ''
           take(file)
         }}
       />
+      <UploadNote id={noteId} className="c1 t3" />
       {query.isLoading ? <Skeleton rows={4} /> : null}
       {query.isError ? (
         <ErrorState boxed title={DOCUMENT_LOAD_FAILED} onRetry={() => void query.refetch()} />
@@ -181,7 +237,7 @@ const DocumentsPanel = () => {
           title={DOCUMENT_EMPTY}
           description={DROP_HINT}
           action={
-            <button type="button" className="btn pri sm" onClick={pick}>
+            <button type="button" className="btn pri sm" aria-describedby={noteId} onClick={pick}>
               <Icon name="upload" size={16} width={2.2} />
               {DOCUMENT_REGISTER}
             </button>
@@ -192,7 +248,7 @@ const DocumentsPanel = () => {
         <>
           <div className="doc-head">
             <span className="b2 t3">{DOCUMENT_COUNT(items.length)}</span>
-            <button type="button" className="btn pri sm" disabled={upload.isPending} onClick={pick}>
+            <button type="button" className="btn pri sm" disabled={upload.isPending} aria-describedby={noteId} onClick={pick}>
               <Icon name="upload" size={16} width={2.2} />
               {DOCUMENT_UPLOAD}
             </button>
@@ -226,6 +282,7 @@ const DocumentsPanel = () => {
                   key={item.id}
                   file={item}
                   fresh={item.id === fresh}
+                  removedAgain={isRepeatRemoved(item, sources, removedMemory.current)}
                   menu={fileMenu(item)}
                   onView={() => void view(item)}
                 />
@@ -235,6 +292,7 @@ const DocumentsPanel = () => {
           <label
             htmlFor={inputId}
             className="drop"
+            aria-describedby={noteId}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => {
               event.preventDefault()

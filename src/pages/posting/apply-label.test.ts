@@ -9,4 +9,16 @@ describe('guest apply', () => {
     expect(guestApplyAction('personal', true)).toBe('done')
     expect(guestApplyAction('employer', false)).toBe('ignore')
   })
+
+  it('never starts an application for a sample posting, including after returning from login', () => {
+    expect(guestApplyAction('guest', false, true)).toBe('ignore')
+    expect(guestApplyAction('personal', false, true)).toBe('ignore')
+    expect(guestApplyAction('personal', true, true)).toBe('done')
+  })
+
+  it('never starts an application after a withdrawal', () => {
+    expect(guestApplyAction('personal', true, false, true)).toBe('done')
+    expect(guestApplyAction('personal', false, false, true)).toBe('ignore')
+    expect(guestApplyAction('guest', false, false, true)).toBe('ignore')
+  })
 })

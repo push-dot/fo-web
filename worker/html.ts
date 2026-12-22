@@ -26,6 +26,12 @@ const headTags = (meta: PageMeta): HeadTag[] => {
     metaTag('property', 'og:description', description),
     metaTag('property', 'og:url', url),
     metaTag('property', 'og:image', `${SITE_ORIGIN}${meta.image ?? SHARE_IMAGE_PATH}`),
+    ...(meta.imageWidth && meta.imageHeight
+      ? [
+          metaTag('property', 'og:image:width', String(meta.imageWidth)),
+          metaTag('property', 'og:image:height', String(meta.imageHeight)),
+        ]
+      : []),
     metaTag('name', 'twitter:title', title),
     metaTag('name', 'twitter:description', description),
     { existing: /<link\b[^>]*\brel="canonical"[^>]*>\s*/g, html: `<link rel="canonical" href="${escapeHtml(url)}" />` },

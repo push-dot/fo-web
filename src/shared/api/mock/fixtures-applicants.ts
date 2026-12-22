@@ -87,6 +87,16 @@ export const APPLICANT_SEEDS: ApplicantSeed[] = [
       { id: 'doc-8', title: '포트폴리오.pdf', content: '' },
     ],
   },
+  {
+    id: 'app-withdrawn',
+    stage: 'WITHDRAWN',
+    displayName: '최지원',
+    headline: null,
+    jobCategory: 'dev',
+    tenureYears: 4,
+    appliedAt: '2026-10-15T01:00:00.000Z',
+    documents: [{ id: 'doc-9', title: '이력서.pdf', content: '' }],
+  },
 ]
 
 export const DRAFT = {

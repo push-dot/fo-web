@@ -1,3 +1,4 @@
+import { redactInviteCode } from '../src/shared/utils/redact-invite'
 import {
   REPORT_BODY_MAX,
   REPORT_FIELD_MAX,
@@ -71,6 +72,13 @@ export const logReport = async (request: Request, now = Date.now()) => {
     return new Response(null, { status: 400 })
   }
   if (!body || typeof body !== 'object') return new Response(null, { status: 400 })
-  console.error('client-error', JSON.stringify({ message: scrub(body.message), stack: scrub(body.stack), path: scrub(body.path) }))
+  console.error(
+    'client-error',
+    JSON.stringify({
+      message: redactInviteCode(scrub(body.message)),
+      stack: redactInviteCode(scrub(body.stack)),
+      path: redactInviteCode(scrub(body.path)),
+    }),
+  )
   return new Response(null, { status: 204 })
 }
