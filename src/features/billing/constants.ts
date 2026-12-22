@@ -1,4 +1,5 @@
 import { ApiError, type LedgerEntry } from '@push/api-client'
+import { LEGAL_OPERATOR } from '@push/shared'
 
 export const MICRO_PER_CREDIT = 6000
 
@@ -6,7 +7,7 @@ export const PAYMENTS_CLOSED = '결제는 아직 준비 중이에요'
 
 export const PLAN_USAGE_TITLE = '이번 달 사용량'
 
-export const PLAN_USAGE_RESET = '매월 1일에 사용량이 다시 채워져요.'
+export const PLAN_USAGE_RESET = '결제일마다 사용량이 채워져요.'
 
 export const PLAN_BUY_TITLE = '크레딧 구매'
 
@@ -16,8 +17,37 @@ export const PLAN_BUY = '구매'
 
 export const PLAN_BUY_PACKS = '구매할 팩 수'
 
-export const BUY_TERMS =
-  '크레딧은 한 번만 결제돼요. 자동으로 다시 결제되지 않아요. 결제한 날부터 7일 안에 쓰지 않았다면 환불받을 수 있어요.'
+export const REFUND_TERMS = [
+  `결제한 날부터 7일 안에 ${LEGAL_OPERATOR.contactEmail}로 환불을 요청할 수 있어요. 받은 크레딧을 쓰지 않았다면 전액, 일부를 썼다면 쓰지 않은 만큼 돌려받아요. 이미 쓴 크레딧은 환불되지 않아요.`,
+  '미성년자가 법정대리인의 동의 없이 결제하면 본인이나 법정대리인이 결제를 취소할 수 있어요.',
+] as const
+
+export const BUY_TERMS = ['크레딧은 한 번만 결제돼요. 자동으로 다시 결제되지 않아요.', ...REFUND_TERMS] as const
+
+export const SUBSCRIBE_TITLE = '구독을 시작할까요?'
+
+export const CHANGE_TITLE = '플랜을 바꿀까요?'
+
+export const PAY_NOW_LABEL = '지금 결제할 금액'
+
+export const CHANGE_DATE_LABEL = '플랜이 바뀌는 날'
+
+export const START_DATE_LABEL = '플랜을 시작하는 날'
+
+export const CARD_FIRST = '다음 화면에서 카드를 등록하면 바로 결제해요.'
+
+export const CARD_AGAIN = '다음 화면에서 카드를 다시 등록하면 바로 결제해요.'
+
+export const START_TERMS = ['결제한 날부터 매달 자동 결제돼요.'] as const
+
+export const CHANGE_TERMS = [
+  '새 플랜 요금을 전액 결제해요. 지금 플랜의 남은 기간만큼 빼 주지 않아요. 남은 크레딧은 그대로 쓸 수 있어요.',
+  '결제일은 바꾼 날로 바뀌고, 그날부터 매달 자동 결제돼요.',
+] as const
+
+export const payAmount = (amount: string) => `${amount} 결제하기`
+
+export const DOWNGRADE_SEATS = '담당자가 새 플랜의 한도보다 많으면 새로 초대할 수 없어요. 기존 담당자는 관리자가 직접 내보내야 해요.'
 
 export const PLAN_HISTORY = '결제 내역'
 

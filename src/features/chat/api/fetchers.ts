@@ -5,6 +5,7 @@ import {
   conversationsAttach,
   conversationsCancel,
   conversationsCreateEmployer,
+  conversationsDelete,
   conversationsFollow,
   conversationsResolveApproval,
   conversationsStream,
@@ -19,7 +20,7 @@ export const conversationsMessages = (...args: Parameters<typeof fetchMessages>)
 
 export const conversationsTurns = (...args: Parameters<typeof fetchTurns>) => fetchTurns(...args)
 
-export { conversationsAttach, conversationsCreateEmployer }
+export { conversationsAttach, conversationsCreateEmployer, conversationsDelete }
 
 export const chatTurnDeps: TurnDeps = {
   stream: conversationsStream,

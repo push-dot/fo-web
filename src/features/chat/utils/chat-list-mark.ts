@@ -1,4 +1,4 @@
-import type { ConversationStatus } from '@push/api-client'
+import type { ConversationListItem, ConversationStatus } from '@push/api-client'
 
 export const chatListMark = (
   status: ConversationStatus,
@@ -7,3 +7,6 @@ export const chatListMark = (
   if (status === 'NEEDS_APPROVAL') return { label: '확인 필요', tone: 'orange' }
   return null
 }
+
+export const conversationBusy = (conversation: Pick<ConversationListItem, 'status' | 'queuePosition'>) =>
+  conversation.status === 'RUNNING' || (conversation.queuePosition ?? 0) > 0

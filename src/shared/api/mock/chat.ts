@@ -316,6 +316,22 @@ export const conversationListItem = (bucket: ChatBucket, conversation: Conversat
 export const handleEmployerChat = async (method: string, url: URL, pathname: string, input: RequestInfo | URL, init?: RequestInit) => {
   const tail = routeTail(pathname)
   if (!tail.startsWith('/conversations')) return null
+  const deletePath = tail.match(/^\/conversations\/([^/]+)$/)
+  if (deletePath && method === 'DELETE') {
+    if (companyMe()?.role !== 'ADMIN') {
+      return json(403, { error: { code: 'FORBIDDEN', message: '관리자만 대화를 지울 수 있어요' } })
+    }
+    const id = decodeURIComponent(deletePath[1] ?? '')
+    const bucket = chatBucket()
+    const index = bucket.conversations.findIndex((item) => item.id === id)
+    if (index < 0) return json(404, { error: { code: 'NOT_FOUND', message: '대화를 찾지 못했어요' } })
+    bucket.conversations.splice(index, 1)
+    bucket.messages.delete(id)
+    bucket.turns.delete(id)
+    bucket.postingIds.delete(id)
+    bucket.listMeta.delete(id)
+    return new Response(null, { status: 204 })
+  }
   const attachment = tail.match(/^\/conversations\/([^/]+)\/attachments$/)
   if (attachment && method === 'POST') {
     if ((companyMe()?.plan ?? null) !== 'ULTRA') return planRequired('ULTRA', 'Ultra에서 외부 PDF를 올릴 수 있어요')

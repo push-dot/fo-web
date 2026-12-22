@@ -6,9 +6,9 @@ const FORBIDDEN_MODEL_NAMES = ['Sonnet', 'Opus', 'Fable']
 describe('employer plan cards', () => {
   it('lists Basic, Pro and Ultra with their credits', () => {
     expect(EMPLOYER_PLAN_CARDS).toEqual([
-      { id: 'BASIC', name: 'Basic', credits: '3,000', blurb: '사용량 · 공고 생성 · 서류 검토' },
-      { id: 'PRO', name: 'Pro', credits: '15,000', blurb: '사용량 ↑ · 더 깊이 분석 · 면접 준비 · 담당자 2명' },
-      { id: 'ULTRA', name: 'Ultra', credits: '30,000', blurb: '사용량 ↑ · 더 깊이 분석 · 외부 PDF · 담당자 5명' },
+      { id: 'BASIC', name: 'Basic', credits: '3,000', blurb: '크레딧 · 공고 생성 · 서류 검토' },
+      { id: 'PRO', name: 'Pro', credits: '15,000', blurb: '크레딧 ↑ · 더 깊이 분석 · 면접 준비 · 담당자 2명' },
+      { id: 'ULTRA', name: 'Ultra', credits: '30,000', blurb: '크레딧 ↑ · 더 깊이 분석 · 외부 PDF · 담당자 5명' },
     ])
   })
 

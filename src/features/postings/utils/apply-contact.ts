@@ -5,7 +5,7 @@ import type { Contact, ContactEmailSent, ContactMissing } from '@push/api-client
 export { contactRequired } from '@push/api-client'
 
 export const CONTACT_TITLE = '연락받을 정보를 확인해 주세요'
-export const CONTACT_LEAD = '기업이 지원 결과를 이 번호와 이메일로 알려 줘요.'
+export const CONTACT_LEAD = '기업이 지원 결과를 이메일로 알려 줘요. 휴대폰 번호는 본인을 확인할 때 써요.'
 export const CONTACT_PHONE = '휴대폰 번호'
 export const CONTACT_EMAIL = '이메일'
 export const CONTACT_SEND = '인증번호 받기'

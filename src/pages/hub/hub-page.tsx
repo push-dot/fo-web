@@ -82,7 +82,7 @@ const HubPage = () => {
           <h2 className="h2">추천 프로필</h2>
           {summary ? <span className="b2 t3">{summary}</span> : null}
         </div>
-        <div className="hub-grid">
+        <div className="hub-items">
           <LegendList
             useWindowScroll
             recycleItems

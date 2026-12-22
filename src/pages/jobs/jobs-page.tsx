@@ -171,7 +171,7 @@ const JobsPage = () => {
           }
         />
       ) : null}
-      <div className="job-grid">
+      <div className="job-list">
         <LegendList
           useWindowScroll
           recycleItems

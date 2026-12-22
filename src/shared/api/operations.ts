@@ -1,6 +1,8 @@
 import { atDocumentRevision, type Api } from '@push/api-client'
 import { api } from './client'
 
+export const legalStatus = (...args: Parameters<Api['legal']>) => api.legal(...args)
+
 export const searchCatalog = (...args: Parameters<Api['search']>) => api.search(...args)
 
 export const applicationsList = (...args: Parameters<Api['applications']['list']>) => api.applications.list(...args)
@@ -87,6 +89,8 @@ export const conversationsAttach = (...args: Parameters<Api['conversations']['at
 
 export const conversationsCreateEmployer = (...args: Parameters<Api['conversations']['createEmployer']>) => api.conversations.createEmployer(...args)
 
+export const conversationsDelete = (...args: Parameters<Api['conversations']['delete']>) => api.conversations.delete(...args)
+
 export const conversationsList = (...args: Parameters<Api['conversations']['list']>) => api.conversations.list(...args)
 
 export const conversationsMessages = (...args: Parameters<Api['conversations']['messages']>) => api.conversations.messages(...args)
@@ -125,6 +129,8 @@ export const meSendContactEmail = (...args: Parameters<Api['me']['sendContactEma
 export const meVerifyContactEmail = (...args: Parameters<Api['me']['verifyContactEmail']>) => api.me.verifyContactEmail(...args)
 
 export const meConsents = (...args: Parameters<Api['me']['consents']>) => api.me.consents(...args)
+
+export const mePatchConsents = (...args: Parameters<Api['me']['patchConsents']>) => api.me.patchConsents(...args)
 
 export const meDeclineOffer = (...args: Parameters<Api['me']['declineOffer']>) => api.me.declineOffer(...args)
 

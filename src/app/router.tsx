@@ -1,5 +1,6 @@
 import { useState, type ComponentType } from 'react'
 import { Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router-dom'
+import { LEGAL_PAGE_VERSIONS } from '../shared/api/legal-versions'
 import { isWebView } from '../shared/utils/bridge'
 import PostingPage from '../pages/posting/posting-page'
 import ProfilePage from '../pages/profile/profile-page'
@@ -14,9 +15,9 @@ type Loaded = Promise<{ default: ComponentType }>
 
 const page = (load: () => Loaded) => async () => ({ Component: (await load()).default })
 
-const legal = (kind: LegalKind) => async () => {
+const legal = (kind: LegalKind, version?: string) => async () => {
   const { default: LegalPage } = await import('../pages/legal/legal-page')
-  return { Component: () => <LegalPage kind={kind} /> }
+  return { Component: () => <LegalPage kind={kind} version={version} /> }
 }
 
 export const appRoutes = (webView: boolean) =>
@@ -46,6 +47,13 @@ export const appRoutes = (webView: boolean) =>
           <Route path="/support" handle={ROUTE_HANDLE.support} lazy={page(() => import('../pages/support/support-page'))} />
           <Route path="/privacy-consent" handle={ROUTE_HANDLE.privacyConsent} lazy={legal('privacyConsent')} />
           <Route path="/marketing-consent" handle={ROUTE_HANDLE.marketingConsent} lazy={legal('marketingConsent')} />
+          {LEGAL_PAGE_VERSIONS.flatMap((version) => [
+            <Route key={`/terms/${version}`} path={`/terms/${version}`} handle={ROUTE_HANDLE.terms} lazy={legal('terms', version)} />,
+            <Route key={`/privacy/${version}`} path={`/privacy/${version}`} handle={ROUTE_HANDLE.privacy} lazy={legal('privacy', version)} />,
+            <Route key={`/privacy-consent/${version}`} path={`/privacy-consent/${version}`} handle={ROUTE_HANDLE.privacyConsent} lazy={legal('privacyConsent', version)} />,
+            <Route key={`/marketing-consent/${version}`} path={`/marketing-consent/${version}`} handle={ROUTE_HANDLE.marketingConsent} lazy={legal('marketingConsent', version)} />,
+            <Route key={`/paid-terms/${version}`} path={`/paid-terms/${version}`} handle={ROUTE_HANDLE.paidTerms} lazy={legal('paidTerms', version)} />,
+          ])}
           <Route element={<RequireAuth />}>
             <Route path="/profiles/:id" handle={ROUTE_HANDLE.profile} element={<ProfilePage />} />
             <Route path="/hub" handle={ROUTE_HANDLE.hub} lazy={page(() => import('../pages/hub/hub-page'))} />

@@ -1,7 +1,7 @@
 import type { Session } from '@push/api-client'
-import { LEGAL_VERSION } from '@push/shared'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
+import { shownVersion, useLegalStatus } from '../../../shared/api/legal'
 import { meUpdateTerms } from '../api/fetchers'
 import Icon from '../../../shared/ui/icon'
 import AuthCheck from './auth-check'
@@ -23,6 +23,7 @@ const PhoneConsent = ({ session, onDone }: { session: Session; onDone: (session:
   const [terms, setTerms] = useState<Terms>(NONE)
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
+  const version = shownVersion(useLegalStatus().data)
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => title.current?.focus(), [])
   const all = ROWS.every((row) => terms[row.key])
@@ -35,7 +36,7 @@ const PhoneConsent = ({ session, onDone }: { session: Session; onDone: (session:
     setPending(true)
     try {
       await meUpdateTerms(
-        { age14: true, serviceTerms: true, privacy: true, marketing: terms.marketing, termsVersion: LEGAL_VERSION },
+        { age14: true, serviceTerms: true, privacy: true, marketing: terms.marketing, termsVersion: version },
         session.accessToken,
       )
       onDone(session)
@@ -73,7 +74,7 @@ const PhoneConsent = ({ session, onDone }: { session: Session; onDone: (session:
                 </span>
               </AuthCheck>
               {row.view ? (
-                <a className="auth-term-view" href={row.view} target="_blank" rel="noreferrer">
+                <a className="auth-term-view" href={`${row.view}/${version}`} target="_blank" rel="noreferrer">
                   {TERMS_VIEW}
                   <Icon name="next" size={16} />
                 </a>
@@ -81,7 +82,7 @@ const PhoneConsent = ({ session, onDone }: { session: Session; onDone: (session:
             </div>
           ))}
         </div>
-        <a className="auth-policy" href="/privacy" target="_blank" rel="noreferrer">
+        <a className="auth-policy" href={`/privacy/${version}`} target="_blank" rel="noreferrer">
           {TERMS_PRIVACY_POLICY}
         </a>
         {failed ? (

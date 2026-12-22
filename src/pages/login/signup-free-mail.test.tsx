@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 import { ApiError } from '@push/api-client'
+import { LEGAL_VERSION } from '@push/shared'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
@@ -11,10 +13,16 @@ import { FREE_MAIL_SIGNUP_COPY, SIGNUP_MAIL_FAILED_COPY } from './constants'
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const signup = vi.hoisted(() => vi.fn())
+const legal = vi.hoisted(() => ({ status: vi.fn() }))
 
 vi.mock('../../features/auth', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../features/auth')>()),
   authEmailSignup: signup,
+}))
+
+vi.mock('../../shared/api/operations', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../shared/api/operations')>()),
+  legalStatus: legal.status,
 }))
 
 const type = (input: HTMLInputElement, value: string) => {
@@ -28,14 +36,17 @@ describe('employer sign-up with free mail', () => {
 
   beforeEach(() => {
     signup.mockReset()
+    legal.status.mockReset().mockRejectedValue(new Error('down'))
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
     act(() => {
       root?.render(
-        <MemoryRouter initialEntries={['/signup?accountType=EMPLOYER']}>
-          <SignupPage />
-        </MemoryRouter>,
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter initialEntries={['/signup?accountType=EMPLOYER']}>
+            <SignupPage />
+          </MemoryRouter>
+        </QueryClientProvider>,
       )
     })
   })
@@ -81,5 +92,16 @@ describe('employer sign-up with free mail', () => {
     await fill('hr@acme.kr')
     expect(container?.textContent).toContain(SIGNUP_MAIL_FAILED_COPY)
     expect(container?.textContent).not.toContain('로그인에 실패했어요')
+  })
+
+  it('links to the built version and sends it with the employer sign-up while /legal fails', async () => {
+    const hrefs = [...(container?.querySelectorAll('a') ?? [])].map((link) => link.getAttribute('href'))
+    expect(hrefs).toContain(`/terms/${LEGAL_VERSION}`)
+    expect(hrefs).toContain(`/privacy-consent/${LEGAL_VERSION}`)
+    expect(hrefs).toContain(`/privacy/${LEGAL_VERSION}`)
+
+    signup.mockResolvedValueOnce({ cooldownSeconds: 60, expiresAt: '2027-01-20T00:00:00.000Z' })
+    await fill('hr@acme.kr')
+    expect(signup).toHaveBeenCalledWith(expect.objectContaining({ termsVersion: LEGAL_VERSION }))
   })
 })

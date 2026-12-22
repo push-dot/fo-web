@@ -72,6 +72,7 @@ export type LandingPlan = {
   name: string
   price: string
   body: string
+  note?: string
   highlight?: boolean
 }
 
@@ -131,29 +132,34 @@ export const LANDING_STEPS: readonly LandingStep[] = [
   },
 ]
 
+export const LANDING_PLAN_CREDIT_NOTE = '더 좋은 AI 모델을 써서 대화 한 번에 크레딧이 더 들어요.'
+
 export const LANDING_PLANS: readonly LandingPlan[] = [
   {
     name: 'FREE',
     price: '0원',
-    body: '기본 사용량으로 Bot을 써요.',
+    body: '매달 기본 크레딧으로 Bot을 써요.',
   },
   {
     name: 'PRO',
     price: '월 44,000원',
-    body: 'FREE의 15배 사용량이에요.',
+    body: '매달 FREE의 15배 크레딧을 받아요.',
+    note: LANDING_PLAN_CREDIT_NOTE,
     highlight: true,
   },
   {
     name: 'ULTRA',
     price: '월 149,000원',
-    body: 'PRO의 4배 사용량이에요.',
+    body: '매달 FREE의 60배 크레딧을 받아요.',
+    note: LANDING_PLAN_CREDIT_NOTE,
   },
 ]
 
 export const LANDING_FAQS: readonly LandingFaq[] = [
   {
     question: '무료로 쓸 수 있나요',
-    answer: 'FREE 플랜으로 기본 사용량을 쓸 수 있어요. 더 많이 쓰고 싶으면 PRO나 ULTRA를 구독하면 돼요.',
+    answer:
+      'FREE 플랜으로 매달 기본 크레딧을 받아 쓸 수 있어요. 크레딧이 더 필요하면 PRO나 ULTRA를 구독하면 돼요. 두 플랜은 더 좋은 AI 모델을 써서 대화 한 번에 크레딧이 더 들어요.',
   },
   {
     question: 'Android도 있나요',

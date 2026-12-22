@@ -7,6 +7,7 @@ import { BusinessForm } from '../../features/company'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
+import { shownVersion, useLegalStatus } from '../../shared/api/legal'
 import { isFreeMail } from '../../shared/utils/free-mail'
 import { withCleanup } from '../../shared/utils/with-cleanup'
 import Icon from '../../shared/ui/icon'
@@ -56,11 +57,12 @@ const EmployerSignup = ({
   const [cooldown, setCooldown] = useState(0)
   const [token, setToken] = useState('')
   const [phone, setPhone] = useState('')
+  const version = shownVersion(useLegalStatus().data)
   const emailTaken = error === EMAIL_TAKEN_PERSONAL_COPY || error === EMAIL_TAKEN_EMPLOYER_COPY
   const freeMail = error === FREE_MAIL_SIGNUP_COPY
   const emailError = emailTaken || freeMail
   const blocked = !terms || taken
-  const input = emailSignupInput({ email, accountType: 'EMPLOYER', displayName, terms })
+  const input = emailSignupInput({ email, accountType: 'EMPLOYER', displayName, terms, termsVersion: version })
 
   const restart = (copy: string) => {
     setToken('')
@@ -265,13 +267,13 @@ const EmployerSignup = ({
             </span>
           </AuthCheck>
           <span className="auth-legal-links">
-            <a href="/terms" target="_blank" rel="noreferrer">
+            <a href={`/terms/${version}`} target="_blank" rel="noreferrer">
               {TERMS_SERVICE_LINK}
             </a>
-            <a href={TERM_VIEW.privacy} target="_blank" rel="noreferrer">
+            <a href={`${TERM_VIEW.privacy}/${version}`} target="_blank" rel="noreferrer">
               {TERMS_COLLECTION_LINK}
             </a>
-            <a href="/privacy" target="_blank" rel="noreferrer">
+            <a href={`/privacy/${version}`} target="_blank" rel="noreferrer">
               {TERMS_PRIVACY_POLICY}
             </a>
           </span>

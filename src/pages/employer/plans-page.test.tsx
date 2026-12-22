@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import PlansPage from './plans-page'
 import { PAYMENTS_CLOSED } from '../../features/billing'
-import { PLAN_TERMS, PLAN_UNSUBSCRIBE, PLAN_VIEWER_TITLE } from './constants'
+import { PLAN_BLURB, PLAN_CREDIT_NOTE, PLAN_TERMS, PLAN_UNSUBSCRIBE, PLAN_VIEWER_TITLE } from './constants'
 
 const billing = (paymentsEnabled?: boolean, extra: Partial<CompanyBillingStatus> = {}): CompanyBillingStatus => ({
   plan: 'PRO',
@@ -78,6 +78,18 @@ describe('plans page canPay = canManage && paymentsOpen', () => {
     expect(html).toContain('월 280,000원')
     expect(html).not.toContain('$')
     expect(html).not.toContain('Stripe')
+  })
+
+  it('shows the credit note directly under the blurb on Pro and Ultra only', () => {
+    const html = render('ADMIN', true)
+    const cards = html.split('<li class="plan-card').slice(1)
+    const card = (name: string) => cards.find((item) => item.includes(`<h3 class="h2">${name}</h3>`)) ?? ''
+    expect(cards).toHaveLength(3)
+    expect(card('Basic')).not.toContain(PLAN_CREDIT_NOTE)
+    expect(card('Pro')).toContain(PLAN_CREDIT_NOTE)
+    expect(card('Ultra')).toContain(PLAN_CREDIT_NOTE)
+    expect(card('Pro').indexOf(PLAN_BLURB.PRO)).toBeLessThan(card('Pro').indexOf(PLAN_CREDIT_NOTE))
+    expect(card('Ultra').indexOf(PLAN_BLURB.ULTRA)).toBeLessThan(card('Ultra').indexOf(PLAN_CREDIT_NOTE))
   })
 
   it('shows the server prices when billing sends them', () => {

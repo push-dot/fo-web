@@ -50,6 +50,7 @@ import { useCompanyBilling, usePaymentsOpen } from '../billing'
 import { useEmployerPlan } from '../company'
 import { PLAN_NAME } from '../billing'
 import { usedPercent } from './utils/chat-usage'
+import { UPLOAD_STOPPED_NOTICE } from './constants'
 
 const idle: ChatActions = {
   busy: true,
@@ -270,6 +271,7 @@ export const useChatSession = ({
             form.append('file', out.file)
             await conversationsAttach(conversationId, form)
             composer.setFile(null)
+            if (current.stopped) setAlert(UPLOAD_STOPPED_NOTICE)
           }
           if (current.stopped) {
             composer.setText((typed) => composerAfterVanish(typed, out.text))
