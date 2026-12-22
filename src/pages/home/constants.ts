@@ -139,7 +139,7 @@ export const LANDING_PLANS: readonly LandingPlan[] = [
   },
   {
     name: 'PRO',
-    price: '월 49,000원',
+    price: '월 44,000원',
     body: 'FREE의 15배 사용량이에요.',
     highlight: true,
   },
