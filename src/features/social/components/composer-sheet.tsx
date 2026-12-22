@@ -1,19 +1,21 @@
 import type { PostCategory } from '@push/api-client'
 import { POST_CATEGORIES } from '../api'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 
 import { COMPOSER_PROMPT, COMPOSER_ACTION, COMPOSE_CANCEL, COMPOSE_CATEGORY_HINT, COMPOSE_ERRORS, COMPOSE_SUBMIT, POST_BODY_MAX, POST_IMAGE_MAX, POST_TITLE_MAX } from '../constants'
 import { postsCreate, uploadsImage } from '../api/fetchers'
 import { displayName, lengthCount } from '../../../shared/utils/format'
 import Dialog from '../../../shared/ui/dialog'
 import Icon from '../../../shared/ui/icon'
+import UploadNote from '../../../shared/ui/upload-note'
 import { invalidFields, type ComposeField } from '../utils/compose-fields'
 
 const CATEGORY_OPTIONS = POST_CATEGORIES.filter((item) => item.key)
 
 const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCategory | null; onClose: () => void }) => {
   const queryClient = useQueryClient()
+  const noteId = useId()
   const fileInput = useRef<HTMLInputElement>(null)
   const [category, setCategory] = useState<PostCategory | ''>(initialCategory ?? '')
   const [title, setTitle] = useState('')
@@ -92,6 +94,7 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
       </label>
       {files.length > 0 ? <p className="c1 t3">{files.map((file) => displayName(file.name)).join(', ')}</p> : null}
       {error ? <p className="auth-error">{error}</p> : null}
+      <UploadNote id={noteId} className="c1 t3" />
       <div className="cmp-foot">
         <input
           ref={fileInput}
@@ -100,13 +103,14 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
           accept="image/*"
           multiple
           tabIndex={-1}
+          aria-describedby={noteId}
           onChange={(event) => {
             const picked = [...(event.target.files ?? [])]
             setFiles(picked.slice(0, POST_IMAGE_MAX))
             setError(picked.length > POST_IMAGE_MAX ? `이미지는 ${POST_IMAGE_MAX}장까지 올릴 수 있어요.` : null)
           }}
         />
-        <button type="button" className="hbtn cmp-image" aria-label="사진 추가" onClick={() => fileInput.current?.click()}>
+        <button type="button" className="hbtn cmp-image" aria-label="사진 추가" aria-describedby={noteId} onClick={() => fileInput.current?.click()}>
           <Icon name="image" size={20} />
         </button>
         <span className="c1 t3 num cmp-count">{lengthCount(body.length, POST_BODY_MAX)}</span>
