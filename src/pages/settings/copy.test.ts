@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import type { BlockedUser, ListEnvelope } from '@push/api-client'
 
-import { LOCALE_NOTE } from './constants'
+import { HIDE_COMPANY_LABEL, LOCALE_NOTE } from './constants'
 import { NOTIFY_ROWS, blockedCount, blockedLine, settingsSections, withoutBlocked } from '../../features/settings'
 
 describe('settings copy', () => {
   it('reads the board language hint', () => {
     expect(LOCALE_NOTE).toBe('화면과 에이전트 답변 언어가 함께 바뀌어요')
+  })
+
+  it('says that hiding from the current company applies to career status', () => {
+    expect(HIDE_COMPANY_LABEL).toBe('현재 회사 사람에게 커리어 상태 숨기기')
   })
 
   it('has no app-only agent row on the web', () => {

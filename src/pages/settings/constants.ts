@@ -9,7 +9,7 @@ export const SETTINGS_CHANNEL_NOTE = '웹에서는 알림함에 쌓여요. 푸�
 
 export const LOCALE_NOTE = '화면과 에이전트 답변 언어가 함께 바뀌어요'
 
-export const HIDE_COMPANY_LABEL = '현재 회사 사람에게 숨기기'
+export const HIDE_COMPANY_LABEL = '현재 회사 사람에게 커리어 상태 숨기기'
 
 export const SETTINGS_LOAD_ERROR = '설정을 불러오지 못했어요.'
 
