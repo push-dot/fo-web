@@ -142,6 +142,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .bookmark[aria-pressed="true"]{color:var(--ac)}
 .bookmark[aria-pressed="true"] .ic{fill:currentColor}
 .job-grid{display:grid;grid-template-columns:1fr;gap:12px;padding:0 20px 24px}
+.job-list{padding:0 20px 24px}
 .jobs-meta{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .chips{display:flex;gap:8px;overflow-x:auto}
 .chips{padding:0 20px}
@@ -447,6 +448,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .h-scroll,.browser .job-grid{display:grid;gap:28px 20px;overflow:visible;padding-bottom:0}
 .browser .h-scroll{grid-template-columns:repeat(5,minmax(0,1fr))}
 .browser .job-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px}
+.browser .job-list{padding:0}
 .browser .h-scroll .jc,.browser .job-grid .jc{width:auto}
 .browser .jc{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;color:inherit}
 .browser .jc .ph{position:relative;aspect-ratio:1.47;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;overflow:hidden;color:#fff}
@@ -948,7 +950,6 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .sbox input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--t1);font:inherit;padding:0}
 .browser .sbox input::placeholder{color:var(--t1)}
 .browser .sbox input:focus-visible{outline:none}
-.browser .hub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .browser .hub-search{max-width:640px;font-size:16px;line-height:24px}
 .browser .hub-card{flex-direction:column;gap:14px;padding:22px}
 .hub-top{display:flex;align-items:center;gap:12px}
@@ -1552,7 +1553,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .shortcut-art{right:8px;bottom:2px}
 .browser .shortcut-art img{width:54px;height:54px}
 .browser .h-scroll{grid-template-columns:repeat(2,minmax(0,1fr))}
-.browser .hub-grid,.browser .plan-grid{grid-template-columns:minmax(0,1fr)}
+.browser .plan-grid{grid-template-columns:minmax(0,1fr)}
 .browser .chat-top{padding:0 12px 0 8px}
 .browser .chat-start-grid{grid-template-columns:minmax(0,1fr)}
 .browser .chat-col{padding:32px 16px 24px}

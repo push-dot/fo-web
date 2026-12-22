@@ -82,22 +82,20 @@ const HubPage = () => {
           <h2 className="h2">추천 프로필</h2>
           {summary ? <span className="b2 t3">{summary}</span> : null}
         </div>
-        <div className="hub-grid">
-          <LegendList
-            useWindowScroll
-            recycleItems
-            data={items}
-            numColumns={columns}
-            columnWrapperStyle={{ gap: 16 }}
-            estimatedItemSize={HUB_CARD_HEIGHT}
-            keyExtractor={(profile) => profile.userId}
-            renderItem={({ item }) => <ProfileCard profile={item} />}
-            onEndReachedThreshold={1.5}
-            onEndReached={() => {
-              if (listQuery.hasNextPage && !listQuery.isFetchingNextPage) void listQuery.fetchNextPage()
-            }}
-          />
-        </div>
+        <LegendList
+          useWindowScroll
+          recycleItems
+          data={items}
+          numColumns={columns}
+          columnWrapperStyle={{ gap: 16 }}
+          estimatedItemSize={HUB_CARD_HEIGHT}
+          keyExtractor={(profile) => profile.userId}
+          renderItem={({ item }) => <ProfileCard profile={item} />}
+          onEndReachedThreshold={1.5}
+          onEndReached={() => {
+            if (listQuery.hasNextPage && !listQuery.isFetchingNextPage) void listQuery.fetchNextPage()
+          }}
+        />
         {listQuery.isError && items.length === 0 ? <ErrorState title={HUB_ERROR} onRetry={() => void listQuery.refetch()} /> : null}
         {listQuery.isLoading ? <Skeleton rows={5} /> : null}
         {listQuery.isSuccess && items.length === 0 ? (

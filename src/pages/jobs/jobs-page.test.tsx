@@ -11,6 +11,10 @@ vi.mock('../../features/postings/api/hooks', () => ({
   usePostingLocations: () => ({}),
 }))
 
+vi.mock('@legendapp/list/react', () => ({
+  LegendList: () => <div data-legend-list="" />,
+}))
+
 const render = () =>
   renderToStaticMarkup(
     <MemoryRouter>
@@ -21,6 +25,12 @@ const render = () =>
 describe('JobsPage states', () => {
   beforeEach(() => {
     list.current = { isLoading: false, isError: false, isSuccess: false, data: undefined, hasNextPage: false }
+  })
+
+  it('gives the card list the full page width instead of one grid cell', () => {
+    const html = render()
+    expect(html).toContain('data-legend-list')
+    expect(html).not.toMatch(/class="[^"]*job-grid[^"]*"><div data-legend-list/)
   })
 
   it('shows an error with 다시 시도, not the empty state, when the list fails', () => {
