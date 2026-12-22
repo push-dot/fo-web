@@ -99,6 +99,7 @@ export const MOCK_SWITCHES = [
   'signup-taken-employer',
   'slow',
   'social-error',
+  'terms-again',
   'verify-expired',
 ] as const
 
@@ -701,9 +702,14 @@ export let consent: Consent = {
     privacyAt: '2026-10-01T00:00:00.000Z',
     marketing: false,
     marketingAt: null,
+    termsValid: true,
   },
 }
-export const consentNow = (): Consent => (mockSwitch('signup-consent') ? { ...consent, terms: undefined } : consent)
+export const consentNow = (): Consent => {
+  if (mockSwitch('signup-consent')) return { ...consent, terms: undefined }
+  if (!consent.terms) return consent
+  return { ...consent, terms: { ...consent.terms, termsValid: !mockSwitch('terms-again') } }
+}
 
 export const applications: Application[] = APPLICATIONS.map((item) => ({ ...item }))
 

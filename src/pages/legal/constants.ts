@@ -1,4 +1,4 @@
-import { LEGAL_DOCUMENTS } from '@push/shared'
+import { LEGAL_DOCUMENTS, LEGAL_VERSION } from '@push/shared'
 
 export type LegalKind = 'terms' | 'privacy' | 'privacyConsent' | 'marketingConsent' | 'paidTerms'
 
@@ -15,3 +15,5 @@ export const LEGAL_DOC = {
   marketingConsent: LEGAL_DOCUMENTS.marketingConsent,
   paidTerms: LEGAL_DOCUMENTS.paidTerms,
 } as const
+
+export const LEGAL_DOC_BY_VERSION: Record<string, typeof LEGAL_DOC> = { [LEGAL_VERSION]: LEGAL_DOC }

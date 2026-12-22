@@ -377,7 +377,7 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
     const at = new Date().toISOString()
     setConsent({
       ...consent,
-      terms: { version: LEGAL_VERSION, age14At: at, serviceTermsAt: at, privacyAt: at, marketing: Boolean(payload.marketing), marketingAt: payload.marketing ? at : null },
+      terms: { version: LEGAL_VERSION, age14At: at, serviceTermsAt: at, privacyAt: at, marketing: Boolean(payload.marketing), marketingAt: payload.marketing ? at : null, termsValid: true },
     })
     return json(200, { data: consent })
   }

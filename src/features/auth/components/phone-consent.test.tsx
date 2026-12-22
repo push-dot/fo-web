@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import type { Session } from '@push/api-client'
 import { LEGAL_VERSION } from '@push/shared'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -9,10 +10,16 @@ import { describe, expect, it, vi } from 'vitest'
 import PhoneConsent from './phone-consent'
 
 const api = vi.hoisted(() => ({ update: vi.fn() }))
+const legal = vi.hoisted(() => ({ status: vi.fn() }))
 
 vi.mock('../api/fetchers', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api/fetchers')>()),
   meUpdateTerms: api.update,
+}))
+
+vi.mock('../../../shared/api/operations', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../shared/api/operations')>()),
+  legalStatus: legal.status,
 }))
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -23,11 +30,32 @@ const session = {
   user: { id: 'u1', accountType: 'PERSONAL' },
 } as unknown as Session
 
-const html = () => renderToStaticMarkup(<PhoneConsent session={session} onDone={() => undefined} />)
+const client = () => new QueryClient()
+
+const html = () =>
+  renderToStaticMarkup(
+    <QueryClientProvider client={client()}>
+      <PhoneConsent session={session} onDone={() => undefined} />
+    </QueryClientProvider>,
+  )
 
 const viewHref = (markup: string, label: string) => {
   const row = markup.split('class="auth-term"').find((part) => part.includes(label))
   return row?.match(/class="auth-term-view" href="([^"]+)" target="_blank"/)?.[1]
+}
+
+const mount = async () => {
+  const container = document.createElement('div')
+  document.body.appendChild(container)
+  const root = createRoot(container)
+  await act(async () => {
+    root.render(
+      <QueryClientProvider client={client()}>
+        <PhoneConsent session={session} onDone={() => undefined} />
+      </QueryClientProvider>,
+    )
+  })
+  return { container, root }
 }
 
 describe('sign-up consent screen', () => {
@@ -35,22 +63,22 @@ describe('sign-up consent screen', () => {
     expect(html()).not.toContain('[자리 표시]')
   })
 
-  it('opens the document each row agrees to, in a new tab so the choices stay', () => {
+  it('opens the versioned document each row agrees to, in a new tab so the choices stay', () => {
     const markup = html()
-    expect(viewHref(markup, '서비스 이용약관')).toBe('/terms')
-    expect(viewHref(markup, '개인정보 수집·이용')).toBe('/privacy-consent')
-    expect(viewHref(markup, '혜택·이벤트 알림 받기')).toBe('/marketing-consent')
+    expect(viewHref(markup, '서비스 이용약관')).toBe(`/terms/${LEGAL_VERSION}`)
+    expect(viewHref(markup, '개인정보 수집·이용')).toBe(`/privacy-consent/${LEGAL_VERSION}`)
+    expect(viewHref(markup, '혜택·이벤트 알림 받기')).toBe(`/marketing-consent/${LEGAL_VERSION}`)
     expect(viewHref(markup, '만 14세 이상이에요')).toBeUndefined()
   })
 
-  it('sends the current legal version with the consent', async () => {
+  it('links to the built version and sends it with the consent when /legal fails', async () => {
+    legal.status.mockRejectedValue(new Error('down'))
     api.update.mockReset().mockResolvedValue(undefined)
-    const container = document.createElement('div')
-    document.body.appendChild(container)
-    const root = createRoot(container)
-    await act(async () => {
-      root.render(<PhoneConsent session={session} onDone={() => undefined} />)
-    })
+    const { container, root } = await mount()
+    const hrefs = [...container.querySelectorAll('a')].map((link) => link.getAttribute('href'))
+    expect(hrefs).toContain(`/terms/${LEGAL_VERSION}`)
+    expect(hrefs).toContain(`/privacy/${LEGAL_VERSION}`)
+
     await act(async () => {
       container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click()
     })
@@ -64,5 +92,6 @@ describe('sign-up consent screen', () => {
     )
     act(() => root.unmount())
     container.remove()
+    legal.status.mockReset()
   })
 })

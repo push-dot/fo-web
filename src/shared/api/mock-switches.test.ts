@@ -34,9 +34,32 @@ afterEach(() => {
 })
 
 describe('ms= switches', () => {
-  it('knows the 52 switches of mock-needs-v2 plus payments-disabled, chat-multiple and chat-sections, and ignores unknown names', () => {
-    expect(MOCK_SWITCHES).toHaveLength(55)
+  it('knows the mock switches, including terms-again, and ignores unknown names', () => {
+    expect(MOCK_SWITCHES).toHaveLength(56)
+    expect(MOCK_SWITCHES).toContain('terms-again')
     using('personal', 'nope,docs-empty')
+  })
+
+  it('answers the published legal version and the server terms verdict', async () => {
+    using('personal', '')
+    const legal = await read<{ data: { version: string; effectiveOn: string; documents: Record<string, { url: string }>; previous: unknown } }>('/legal')
+    expect(legal.body.data).toMatchObject({ version: '1.3', effectiveOn: '2027-01-20', previous: null })
+    expect(Object.keys(legal.body.data.documents).sort()).toEqual(
+      ['marketingConsent', 'paidTerms', 'privacyConsent', 'privacyPolicy', 'termsOfService'].sort(),
+    )
+    expect(Object.values(legal.body.data.documents).map((doc) => doc.url)).toEqual([
+      'https://push.devcyjoon.tech/terms/1.3',
+      'https://push.devcyjoon.tech/privacy/1.3',
+      'https://push.devcyjoon.tech/privacy-consent/1.3',
+      'https://push.devcyjoon.tech/marketing-consent/1.3',
+      'https://push.devcyjoon.tech/paid-terms/1.3',
+    ])
+    const consents = await read<{ data: { terms?: { termsValid?: boolean } } }>('/me/consents')
+    expect(consents.body.data.terms?.termsValid).toBe(true)
+
+    using('personal', 'terms-again')
+    const again = await read<{ data: { terms?: { termsValid?: boolean } } }>('/me/consents')
+    expect(again.body.data.terms?.termsValid).toBe(false)
   })
 
   it('empties the lists the empty-state boards draw', async () => {

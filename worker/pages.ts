@@ -26,7 +26,11 @@ export const missingPostingPage = (path: string): PageContent => ({
   body: '',
 })
 
-export const routePage = (meta: PageMeta, path: string, status?: number): PageContent => ({ status, meta: { ...meta, path }, body: '' })
+export const routePage = (meta: PageMeta, path: string, status?: number): PageContent => ({
+  status,
+  meta: { ...meta, path: meta.path ?? path },
+  body: '',
+})
 
 export const jobsPage = (postings: PostingSummary[], path: string): PageContent => ({
   meta: { ...ROUTE_HANDLE.jobs.meta, path },
