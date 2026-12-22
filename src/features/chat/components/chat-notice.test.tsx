@@ -155,8 +155,7 @@ describe('chat AI notice', () => {
     operations.meConsents.mockResolvedValue({
       referenceData: false,
       updatedAt: null,
-      aiTransfer: { version: 'web-employer-1.0', at: '2026-12-23T00:00:00.000Z' },
-      aiTransferValid: true,
+      aiTransfer: { version: 'web-employer-1.0', at: '2026-12-23T00:00:00.000Z', aiTransferValid: true },
     })
     await render()
     expect(session.copy).not.toBeNull()

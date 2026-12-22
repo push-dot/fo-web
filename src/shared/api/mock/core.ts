@@ -706,14 +706,13 @@ export let consent: Consent = {
     marketingAt: null,
     termsValid: true,
   },
-  aiTransfer: { version: null, at: null },
-  aiTransferValid: false,
+  aiTransfer: { version: null, at: null, aiTransferValid: false },
   referenceConsent: { available: true, version: null, at: null, askAgain: false },
 }
 export const consentNow = (): Consent => {
   if (mockSwitch('signup-consent')) return { ...consent, terms: undefined }
   const current = mockSwitch('ai-transfer-on')
-    ? { ...consent, aiTransfer: { version: '1.0', at: '2026-12-23T00:00:00.000Z' }, aiTransferValid: false }
+    ? { ...consent, aiTransfer: { version: '1.0', at: '2026-12-23T00:00:00.000Z', aiTransferValid: false } }
     : consent
   if (!current.terms) return current
   return { ...current, terms: { ...current.terms, termsValid: !mockSwitch('terms-again') } }

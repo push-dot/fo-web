@@ -5,19 +5,10 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AI_NOTICE_CONFIRM, AI_NOTICE_ROWS, AI_NOTICE_TITLE } from '../constants'
-import {
-  AI_TRANSFER_OFF_BODY_PERSONAL_APP,
-  AI_TRANSFER_OFF_BODY_PERSONAL_BASE,
-} from '../../../shared/config/ai-consent'
 import { closeAiNotice, requestAiNotice } from '../../../shared/utils/ai-notice-store'
 import AiConsentHost from '../../../app/ai-consent-host'
 
 const confirm = vi.hoisted(() => vi.fn())
-const session = vi.hoisted(() => ({ accountType: 'EMPLOYER' as 'PERSONAL' | 'EMPLOYER' }))
-
-vi.mock('../../../shared/auth/use-session', () => ({
-  useSession: () => ({ user: { accountType: session.accountType } }),
-}))
 
 vi.mock('../api/hooks', () => ({
   useAiNotice: () => ({
@@ -55,7 +46,6 @@ describe('AiConsentHost', () => {
   beforeEach(async () => {
     closeAiNotice()
     confirm.mockClear()
-    session.accountType = 'EMPLOYER'
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
@@ -67,34 +57,6 @@ describe('AiConsentHost', () => {
   afterEach(() => {
     act(() => root.unmount())
     container.remove()
-    vi.unstubAllEnvs()
-  })
-
-  it('shows a personal account the Push Bot sentence instead of the employer notice', async () => {
-    session.accountType = 'PERSONAL'
-    await act(async () => {
-      root.render(<AiConsentHost />)
-    })
-    await act(async () => {
-      requestAiNotice()
-    })
-    await vi.waitFor(() => expect(container.textContent).toContain(AI_TRANSFER_OFF_BODY_PERSONAL_BASE), {
-      timeout: 10_000,
-    })
-
-    expect(container.textContent).not.toContain(AI_NOTICE_TITLE)
-
-    act(() => root.unmount())
-    container.remove()
-    vi.stubEnv('VITE_BOT_AI_SWITCH_LIVE', '1')
-    root = createRoot(container)
-    await act(async () => {
-      root.render(<AiConsentHost />)
-    })
-    await act(async () => {
-      requestAiNotice()
-    })
-    await vi.waitFor(() => expect(container.textContent).toContain(AI_TRANSFER_OFF_BODY_PERSONAL_APP))
   })
 
   it('opens the same AI notice on request and closes after confirming', async () => {

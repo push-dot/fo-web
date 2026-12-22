@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import { useParams } from 'react-router-dom'
 import { APP_STORE_URL, appStoreLive } from '../../shared/config/app-store'
 import { usePageMeta } from '../../shared/seo/use-page-meta'
@@ -8,9 +8,8 @@ import { currentDevice } from './device'
 import { appInviteUrl, inviteUrl } from './invite-code'
 import { currentLocale } from './locale'
 import { openAppStore } from './navigate'
+import QrPanel from './qr-panel'
 import { claimTabStoreJump } from './storage'
-
-const QrCode = lazy(() => import('./qr-code'))
 
 const InvitePage = () => {
   const { code = '' } = useParams()
@@ -68,10 +67,7 @@ const InvitePage = () => {
           {device === 'android' ? <p className="invite-line">{copy.android}</p> : null}
           {device === 'computer' ? (
             <div className="invite-computer">
-              <Suspense fallback={<span className="invite-qr" aria-hidden="true" />}>
-                <QrCode value={webUrl} label={copy.qrAlt} />
-              </Suspense>
-              <p className="invite-line">{copy.qrLine}</p>
+              <QrPanel value={webUrl} label={copy.qrAlt} line={copy.qrLine} linkText={webUrl} />
               <p className="invite-line">{live ? copy.installLine : copy.pendingLine}</p>
             </div>
           ) : null}

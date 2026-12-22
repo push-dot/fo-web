@@ -34,7 +34,7 @@ export const INVITE_COPY: Record<InviteLocale, InviteCopy> = {
     copied: '초대 링크를 복사했어요.',
     qrLine: 'iPhone 카메라로 QR 코드를 찍어 주세요.',
     qrAlt: '초대 링크 QR 코드',
-    android: 'Push Bot은 지금 iPhone에서만 쓸 수 없어요. iPhone에서 이 링크를 열어 주세요.',
+    android: 'Push Bot은 지금 iPhone에서만 쓸 수 있어요. iPhone에서 이 링크를 열어 주세요.',
   },
   en: {
     title: "You're invited",

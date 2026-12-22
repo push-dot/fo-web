@@ -78,14 +78,13 @@ vi.mock('../../features/auth', async (importOriginal) => ({
 const consent = (extra: Partial<Consent> = {}): Consent => ({
   referenceData: false,
   updatedAt: null,
-  aiTransfer: { version: null, at: null },
-  aiTransferValid: false,
+  aiTransfer: { version: null, at: null, aiTransferValid: false },
   referenceConsent: { available: false, version: null, at: null, askAgain: false },
   ...extra,
 })
 
 const onConsent = () =>
-  consent({ aiTransfer: { version: '1.0', at: '2026-12-23T00:00:00.000Z' }, aiTransferValid: false })
+  consent({ aiTransfer: { version: '1.0', at: '2026-12-23T00:00:00.000Z', aiTransferValid: false } })
 
 const flush = async () => {
   for (let attempt = 0; attempt < 6; attempt += 1) {
@@ -132,8 +131,8 @@ describe('settings AI transfer consent', () => {
     api.meConsents.mockResolvedValue(onConsent())
     api.mePatchConsents.mockImplementation(async (patch: { aiTransfer: boolean }) =>
       patch.aiTransfer
-        ? consent({ aiTransfer: { version: 'web-employer-1.0', at: 'now' }, aiTransferValid: true })
-        : consent({ aiTransfer: { version: null, at: null }, aiTransferValid: false }),
+        ? consent({ aiTransfer: { version: 'web-employer-1.0', at: 'now', aiTransferValid: true } })
+        : consent({ aiTransfer: { version: null, at: null, aiTransferValid: false } }),
     )
   })
 
