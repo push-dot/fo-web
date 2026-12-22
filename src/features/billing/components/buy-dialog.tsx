@@ -48,7 +48,7 @@ const BuyDialog = ({
           />
         </label>
         {ready ? <p className="b2 t2 num">{buyTotal(packs, packPrice)}</p> : null}
-        <ul className="c1 t3 plan-dialog-terms">
+        <ul className="b2 t2 plan-dialog-terms">
           {BUY_TERMS.map((term) => (
             <li key={term}>{term}</li>
           ))}

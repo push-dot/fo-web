@@ -134,6 +134,9 @@ describe('settings reference data consent', () => {
     expect(toggle).toBeDefined()
     await act(async () => toggle?.click())
     expect(container.textContent).toContain(REFERENCE_TITLE)
+    const actions = [...container.querySelectorAll('.sheet-actions .btn')]
+    expect(actions).toHaveLength(2)
+    for (const action of actions) expect(action.className).toBe('btn sec')
     expect(api.mePatchConsents).not.toHaveBeenCalled()
     await act(async () => button(container, REFERENCE_DECLINE)?.click())
     expect(api.mePatchConsents).not.toHaveBeenCalled()

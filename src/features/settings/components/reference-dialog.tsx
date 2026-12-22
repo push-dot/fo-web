@@ -31,6 +31,7 @@ const ReferenceDialog = ({
     }
     confirmLabel={agreeLabel}
     cancelLabel={declineLabel}
+    even
     onConfirm={onAgree}
     onClose={onClose}
   />

@@ -10,17 +10,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   BUY_TERMS,
   BuyDialog,
+  CARD_AGAIN,
+  CARD_FIRST,
   CHANGE_TERMS,
   CHANGE_TITLE,
   DOWNGRADE_SEATS,
   PLAN_CANCEL,
   REFUND_TERMS,
-  SUBSCRIBE_CONFIRM,
   SUBSCRIBE_TITLE,
   SubscribeDialog,
+  payAmount,
 } from '../../features/billing'
 import PlansPage from './plans-page'
-import { PLAN_TERMS } from './constants'
+import { CHECKOUT_TERMS } from './constants'
 
 const billingApi = vi.hoisted(() => ({ subscribeToPlan: vi.fn() }))
 
@@ -29,7 +31,10 @@ vi.mock('../../features/billing', async (importOriginal) => ({
   subscribeToPlan: billingApi.subscribeToPlan,
 }))
 
-const billing = (plan: CompanyBillingStatus['plan'] = 'PRO'): CompanyBillingStatus => ({
+const billing = (
+  plan: CompanyBillingStatus['plan'] = 'PRO',
+  extra: Partial<CompanyBillingStatus> = {},
+): CompanyBillingStatus => ({
   plan,
   audience: 'EMPLOYER',
   balanceMicroCredits: 5_160_000,
@@ -39,6 +44,7 @@ const billing = (plan: CompanyBillingStatus['plan'] = 'PRO'): CompanyBillingStat
   monthlyMicroCredits: 15_000_000,
   spentMicroCredits: 0,
   paymentsEnabled: true,
+  ...extra,
 })
 
 const company: Company = {
@@ -61,14 +67,18 @@ const click = async (element: Element | undefined) => {
 const button = (container: HTMLElement, label: string) =>
   [...container.querySelectorAll('button')].find((item) => item.textContent?.includes(label))
 
+const dialogText = (container: HTMLElement) =>
+  container.querySelector('[role="dialog"]')?.textContent ?? ''
+
 describe('plan payment dialogs', () => {
   let container: HTMLDivElement
   let root: Root
+  let client: QueryClient
 
   beforeEach(async () => {
     vi.stubEnv('VITE_TOSS_CLIENT_KEY', 'test_ck_placeholder')
     billingApi.subscribeToPlan.mockResolvedValue(undefined)
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
     client.setQueryData(['billing', 'company'], billing())
     client.setQueryData(['company', 'me'], company)
     client.setQueryData(['company', 'members'], [])
@@ -96,10 +106,44 @@ describe('plan payment dialogs', () => {
   it('opens the confirm dialog from a plan card and calls subscribeToPlan only after confirm', async () => {
     await click(button(container, 'Ultra로 올리기'))
     expect(container.textContent).toContain(CHANGE_TITLE)
+    const confirm = payAmount('280,000원')
+    expect(button(container, confirm)).toBeDefined()
     expect(billingApi.subscribeToPlan).not.toHaveBeenCalled()
-    await click(button(container, SUBSCRIBE_CONFIRM))
+    await click(button(container, confirm))
     expect(billingApi.subscribeToPlan).toHaveBeenCalledTimes(1)
     expect(billingApi.subscribeToPlan).toHaveBeenCalledWith('ULTRA')
+  })
+
+  it('uses the returning-card wording for a Toss subscriber', async () => {
+    await act(async () => {
+      client.setQueryData(['billing', 'company'], billing('PRO', { provider: 'toss' }))
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    await click(button(container, 'Ultra로 올리기'))
+    expect(dialogText(container)).toContain(CARD_AGAIN)
+    expect(dialogText(container)).not.toContain(CARD_FIRST)
+  })
+
+  it('uses the first-card wording when there is no plan', async () => {
+    await act(async () => {
+      client.setQueryData(['billing', 'company'], billing(null))
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    await click(button(container, '구독하기'))
+    expect(dialogText(container)).toContain(CARD_FIRST)
+    expect(dialogText(container)).not.toContain(CARD_AGAIN)
+  })
+
+  it('mentions automatic payment once in the start and change dialogs', async () => {
+    await click(button(container, 'Ultra로 올리기'))
+    expect(dialogText(container).split('자동 결제돼요')).toHaveLength(2)
+    await click(button(container, PLAN_CANCEL))
+    await act(async () => {
+      client.setQueryData(['billing', 'company'], billing(null))
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    await click(button(container, '구독하기'))
+    expect(dialogText(container).split('자동 결제돼요')).toHaveLength(2)
   })
 
   it('shows change terms when changing and downgrade seats when lowering the plan', async () => {
@@ -118,10 +162,12 @@ describe('plan payment dialogs', () => {
     const subscribe = renderToStaticMarkup(
       <SubscribeDialog
         name="Ultra"
-        price="월 280,000원"
+        amount="280,000원"
+        date="2026년 12월 23일"
         change={false}
         downgrade={false}
-        terms={PLAN_TERMS}
+        cardRegistered={false}
+        terms={CHECKOUT_TERMS}
         pending={false}
         error={null}
         onConfirm={() => undefined}

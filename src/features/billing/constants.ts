@@ -28,15 +28,24 @@ export const SUBSCRIBE_TITLE = '구독을 시작할까요?'
 
 export const CHANGE_TITLE = '플랜을 바꿀까요?'
 
-export const SUBSCRIBE_CONFIRM = '카드 등록하고 결제하기'
+export const PAY_NOW_LABEL = '지금 결제할 금액'
 
-export const SUBSCRIBE_START = '카드를 등록하면 바로 결제하고 플랜을 시작해요.'
+export const CHANGE_DATE_LABEL = '플랜이 바뀌는 날'
+
+export const START_DATE_LABEL = '플랜을 시작하는 날'
+
+export const CARD_FIRST = '다음 화면에서 카드를 등록하면 바로 결제해요.'
+
+export const CARD_AGAIN = '다음 화면에서 카드를 다시 등록하면 바로 결제해요.'
+
+export const START_TERMS = ['결제한 날부터 매달 자동 결제돼요.'] as const
 
 export const CHANGE_TERMS = [
-  '카드를 등록하면 새 플랜 요금을 바로 전액 결제하고, 플랜도 바로 바뀌어요.',
-  '지금 플랜의 남은 기간만큼 요금을 빼 주지 않아요. 남은 크레딧은 그대로 쓸 수 있어요.',
+  '새 플랜 요금을 전액 결제해요. 지금 플랜의 남은 기간만큼 빼 주지 않아요. 남은 크레딧은 그대로 쓸 수 있어요.',
   '결제일은 바꾼 날로 바뀌고, 그날부터 매달 자동 결제돼요.',
 ] as const
+
+export const payAmount = (amount: string) => `${amount} 결제하기`
 
 export const DOWNGRADE_SEATS = '담당자가 새 플랜의 한도보다 많으면 새로 초대할 수 없어요. 기존 담당자는 관리자가 직접 내보내야 해요.'
 

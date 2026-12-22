@@ -264,11 +264,12 @@ export const PLAN_SECURE = '토스페이먼츠로 안전하게 결제돼요'
 
 export const PLAN_TERMS_TITLE = '결제 전에 확인해 주세요'
 
-export const PLAN_TERMS = [
-  '구독하면 매달 같은 날, 등록한 카드로 요금이 자동 결제돼요.',
+export const CHECKOUT_TERMS = [
   '언제든 이 화면의 ‘구독 해지’에서 해지할 수 있어요. 해지해도 이미 결제한 기간이 끝날 때까지는 쓸 수 있어요.',
   ...REFUND_TERMS,
 ] as const
+
+export const PLAN_TERMS = ['구독하면 매달 같은 날, 등록한 카드로 요금이 자동 결제돼요.', ...CHECKOUT_TERMS] as const
 
 export const PLAN_PAY_FAILED_TITLE = '결제를 마치지 못했어요'
 

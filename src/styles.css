@@ -485,6 +485,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .sheet{width:min(480px,100%);max-height:none;overflow:visible;gap:16px;padding:28px;border-radius:28px;background:var(--bg);box-shadow:var(--popWeb)}
 .browser .sheet.wide{width:min(560px,100%)}
 .browser .sheet-actions{display:flex;justify-content:flex-end;gap:8px}
+.browser .sheet-actions.even>.btn{flex:1}
 .browser .back{display:inline-flex;align-items:center;gap:4px;width:fit-content;color:var(--t3);font-weight:600;text-decoration:none}
 .browser .job-detail,.browser .profile-layout,.browser .search-layout,.browser .my-layout,.browser .inbox,.browser .social-layout{display:grid;gap:48px;align-items:start}
 .browser .job-detail{grid-template-columns:minmax(0,1fr) 360px}
@@ -1440,6 +1441,9 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .plan-secure{display:flex;align-items:center;gap:6px;margin-top:-16px}
 .browser .plan-dialog{gap:8px}
 .browser .plan-dialog-terms{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.browser .plan-pay{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 8px;padding:16px;border-radius:16px;background:var(--fill)}
+.browser .plan-pay dt{font-size:14px;line-height:20px;color:var(--t2)}
+.browser .plan-pay dd{margin:4px 0 0;font-size:20px;line-height:28px;font-weight:700;color:var(--t1)}
 .browser .plan-dialog-head{display:flex;align-items:flex-start;gap:0;margin-bottom:4px}
 .browser .plan-dialog-head>div{flex:1;display:flex;flex-direction:column;gap:4px}
 .browser .plan-close{background:var(--fill)}
@@ -1693,7 +1697,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .chat-notice{display:flex;flex-direction:column;align-items:flex-start;gap:16px;width:min(640px,100%);margin:0 auto;padding:32px 24px}
 .browser .notice-rows{display:flex;flex-direction:column;gap:12px;margin:0}
 .browser .notice-rows>div{display:grid;grid-template-columns:96px 1fr;gap:12px}
-.browser .notice-rows dt{font-weight:600}
+.browser .notice-rows dt{font-weight:600;color:var(--t1)}
 .browser .notice-rows dd{margin:0;color:var(--t2)}
 .browser.chat-screen{display:flex;flex-direction:column;height:100vh;height:100dvh;box-sizing:border-box;overflow:hidden}
 .browser.chat-screen>.shell-main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:none;padding:0}

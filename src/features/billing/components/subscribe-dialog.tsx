@@ -1,20 +1,27 @@
 import Dialog from '../../../shared/ui/dialog'
 import {
+  CARD_AGAIN,
+  CARD_FIRST,
+  CHANGE_DATE_LABEL,
   CHANGE_TERMS,
   CHANGE_TITLE,
   DOWNGRADE_SEATS,
+  PAY_NOW_LABEL,
   PLAN_CANCEL,
-  SUBSCRIBE_CONFIRM,
-  SUBSCRIBE_START,
+  START_DATE_LABEL,
+  START_TERMS,
   SUBSCRIBE_TITLE,
+  payAmount,
 } from '../constants'
 import DialogHead from './dialog-head'
 
 const SubscribeDialog = ({
   name,
-  price,
+  amount,
+  date,
   change,
   downgrade,
+  cardRegistered,
   terms,
   pending,
   error,
@@ -22,9 +29,11 @@ const SubscribeDialog = ({
   onClose,
 }: {
   name: string
-  price: string
+  amount: string
+  date: string
   change: boolean
   downgrade: boolean
+  cardRegistered: boolean
   terms: readonly string[]
   pending: boolean
   error: string | null
@@ -34,9 +43,22 @@ const SubscribeDialog = ({
   const title = change ? CHANGE_TITLE : SUBSCRIBE_TITLE
   return (
     <Dialog label={title} onClose={onClose} className="plan-dialog">
-      <DialogHead title={title} subtitle={`${name} · ${price}`} onClose={onClose} />
-      <ul className="c1 t2 plan-dialog-terms">
-        {(change ? CHANGE_TERMS : [SUBSCRIBE_START]).map((term) => (
+      <DialogHead title={title} subtitle={name} onClose={onClose} />
+      <dl className="plan-pay">
+        <div>
+          <dt>{PAY_NOW_LABEL}</dt>
+          <dd>{amount}</dd>
+        </div>
+        <div>
+          <dt>{change ? CHANGE_DATE_LABEL : START_DATE_LABEL}</dt>
+          <dd>{date}</dd>
+        </div>
+      </dl>
+      <ul className="b2 t2 plan-dialog-terms">
+        {(cardRegistered ? [CARD_AGAIN] : [CARD_FIRST]).map((term) => (
+          <li key={term}>{term}</li>
+        ))}
+        {(change ? CHANGE_TERMS : START_TERMS).map((term) => (
           <li key={term}>{term}</li>
         ))}
         {downgrade ? <li>{DOWNGRADE_SEATS}</li> : null}
@@ -54,7 +76,7 @@ const SubscribeDialog = ({
           {PLAN_CANCEL}
         </button>
         <button type="button" className="btn pri" disabled={pending} onClick={onConfirm}>
-          {SUBSCRIBE_CONFIRM}
+          {payAmount(amount)}
         </button>
       </div>
     </Dialog>
