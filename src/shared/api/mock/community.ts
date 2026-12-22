@@ -369,7 +369,19 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
   if (tail === '/me/consents' && method === 'GET') return json(200, { data: consentNow() })
   if (tail === '/me/consents' && method === 'PUT') {
     const payload = await readJson(input, init)
-    setConsent({ ...consent, referenceData: Boolean(payload.referenceData), updatedAt: new Date().toISOString() })
+    const at = new Date().toISOString()
+    setConsent({
+      ...consent,
+      ...('referenceData' in payload ? { referenceData: Boolean(payload.referenceData), updatedAt: at } : {}),
+      ...(payload.aiTransfer === true
+        ? {
+            aiTransfer: {
+              version: typeof payload.aiTransferVersion === 'string' ? payload.aiTransferVersion : null,
+              at,
+            },
+          }
+        : {}),
+    })
     return json(200, { data: consentNow() })
   }
   if (tail === '/me/consents/terms' && method === 'PUT') {

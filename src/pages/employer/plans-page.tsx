@@ -1,10 +1,10 @@
 import type { EmployerPlan } from '@push/api-client'
-import { ApiError, PAYMENTS_CLOSED, ledgerDate, planActionError, PlanCard, PlanUsage, useTossReturn, BuyDialog, CancelDialog, LedgerDialog, useCompanyBilling, buyCreditPacks, cancelSubscription, subscribeToPlan, tossClientKey } from '../../features/billing'
+import { ApiError, PAYMENTS_CLOSED, ledgerDate, planActionError, PlanCard, PlanUsage, useTossReturn, BuyDialog, CancelDialog, LedgerDialog, SubscribeDialog, useCompanyBilling, buyCreditPacks, cancelSubscription, subscribeToPlan, tossClientKey } from '../../features/billing'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { EMPLOYER_PLAN_CARDS, canChangeEmployerPlan, paymentsOpen, planPrices, showEmployerCheckout } from '../../features/billing'
-import { PLAN_BLURB, PLAN_FEATURES, PLAN_LEAD, PLAN_MANAGE_TITLE, PLAN_NOTE, PLAN_PAY_FAILED_TITLE, PLAN_SECURE, PLAN_TERMS, PLAN_TERMS_TITLE, PLAN_UNSUBSCRIBE, PLAN_UNSUBSCRIBE_DONE, PLAN_UNSUBSCRIBE_FAILED, PLAN_VIEWER_TITLE, PLANS_LOADING, PLANS_PERSONAL, PLANS_TITLE, planEndsOn, planMonthly, planPayFailedBody, planRenews, planSwitchLabel, planUsedPercent, planViewerBody } from './constants'
+import { EMPLOYER_PLAN_CARDS, canChangeEmployerPlan, formatKrw, paymentsOpen, planPrices, showEmployerCheckout } from '../../features/billing'
+import { CHECKOUT_TERMS, PLAN_BLURB, PLAN_FEATURES, PLAN_LEAD, PLAN_MANAGE_TITLE, PLAN_NOTE, PLAN_PAY_FAILED_TITLE, PLAN_SECURE, PLAN_TERMS, PLAN_TERMS_TITLE, PLAN_UNSUBSCRIBE, PLAN_UNSUBSCRIBE_DONE, PLAN_UNSUBSCRIBE_FAILED, PLAN_VIEWER_TITLE, PLANS_LOADING, PLANS_PERSONAL, PLANS_TITLE, planEndsOn, planMonthly, planPayFailedBody, planRenews, planSwitchLabel, planUsedPercent, planViewerBody } from './constants'
 import { MySide } from '../../features/profile'
 import { useMyCompany, useCompanyMembers } from '../../features/company'
 import Toast, { useToast } from '../../shared/ui/toast'
@@ -28,6 +28,7 @@ const PlansPage = () => {
   const queryClient = useQueryClient()
   const [actionError, setActionError] = useState<string | null>(null)
   const [dialog, setDialog] = useState<'buy' | 'history' | 'cancel' | null>(null)
+  const [subscribePlan, setSubscribePlan] = useState<EmployerPlan | null>(null)
   const toast = useToast()
   const back = useTossReturn(toast.show)
   const billing = useCompanyBilling()
@@ -137,11 +138,15 @@ const PlansPage = () => {
               current={card.id === currentPlan}
               action={planSwitchLabel(card.name, card.id === currentPlan, currentPlan ? rank[card.id] > rank[currentPlan] : false, currentPlan !== null)}
               disabled={!canPay || checkout.isPending}
-              onSubscribe={() => subscribe(card.id)}
+              onSubscribe={() => {
+                if (!canPay || checkout.isPending) return
+                setActionError(null)
+                setSubscribePlan(card.id)
+              }}
             />
           ))}
         </ul>
-        {actionError && dialog !== 'buy' ? (
+        {actionError && dialog !== 'buy' && !subscribePlan ? (
           <p className="auth-error" role="alert">
             {actionError}
           </p>
@@ -185,6 +190,21 @@ const PlansPage = () => {
           {PLAN_SECURE}
         </p>
       </div>
+      {subscribePlan ? (
+        <SubscribeDialog
+          name={EMPLOYER_PLAN_CARDS.find((card) => card.id === subscribePlan)?.name ?? ''}
+          amount={formatKrw(prices[subscribePlan])}
+          date={ledgerDate(new Date().toISOString())}
+          change={currentPlan !== null}
+          downgrade={currentPlan !== null && rank[subscribePlan] < rank[currentPlan]}
+          cardRegistered={managed}
+          terms={CHECKOUT_TERMS}
+          pending={checkout.isPending}
+          error={actionError}
+          onConfirm={() => subscribe(subscribePlan)}
+          onClose={() => setSubscribePlan(null)}
+        />
+      ) : null}
       {dialog === 'history' ? <LedgerDialog company={company.data?.name ?? ''} onClose={() => setDialog(null)} /> : null}
       {dialog === 'buy' && canPay ? (
         <BuyDialog

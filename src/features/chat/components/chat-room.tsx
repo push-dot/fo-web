@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useApplicantsByPosting } from '../../applications'
 import { usePaymentsOpen } from '../../billing'
 import { useEmployerPlan, useMyCompany, VERIFY_LINK } from '../../company'
-import { useEmployerConversations, useEmployerMessages, useEmployerTurns, useAccessMode } from '../api/hooks'
+import { useAiNotice, useEmployerConversations, useEmployerMessages, useEmployerTurns, useAccessMode } from '../api/hooks'
 import { useMyPostings } from '../../postings'
 import { applicationTrail, threadItems, type LiveTurn } from '../utils/chat-thread'
 import { chatRouteState } from '../utils/chat-gate'
@@ -18,7 +18,9 @@ import type { ChatIntent } from '../utils/employer-chat'
 import { pdfLocked } from '../utils/plan-lock'
 import { PLAN_NAME } from '../../billing'
 import { useToast } from '../../../shared/ui/toast'
+import LoadFail from '../../../shared/ui/load-fail'
 import type { ChatActions, ChatPerson } from '../types'
+import AiNotice from './ai-notice'
 import ChatSay from './chat-say'
 import ChatApp from './chat-app'
 import ChatComposer from './chat-composer'
@@ -29,7 +31,7 @@ import ChatStarter from './chat-starter'
 import ChatThreadList from './chat-thread-list'
 import { APPROVAL_FAILURE, CHAT_BUSY, CHAT_FAILED, CHAT_LOADING, PDF_LOCK, stopFailedText, streamErrorText } from '../constants'
 
-const ChatRoom = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 'thread' }) => {
+const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 'thread' }) => {
   const location = useLocation()
   const navigate = useNavigate()
   const toast = useToast()
@@ -250,6 +252,30 @@ const ChatRoom = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 'threa
         )}
       </ChatApp>
     </ChatActionsContext.Provider>
+  )
+}
+
+const ChatRoom = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 'thread' }) => {
+  const { consent, confirm } = useAiNotice()
+  if (consent.data?.aiTransfer?.at) return <ChatRoomBody id={id} screen={screen} />
+  if (consent.data) {
+    return (
+      <ChatApp screen={screen}>
+        <AiNotice pending={confirm.isPending} failed={confirm.isError} onConfirm={() => confirm.mutate()} />
+      </ChatApp>
+    )
+  }
+  if (consent.isError) {
+    return (
+      <ChatApp screen={screen}>
+        <LoadFail onRetry={() => void consent.refetch()} />
+      </ChatApp>
+    )
+  }
+  return (
+    <ChatApp screen={screen}>
+      <p className="b2 t3">{CHAT_LOADING}</p>
+    </ChatApp>
   )
 }
 

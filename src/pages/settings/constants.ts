@@ -45,7 +45,7 @@ export const THEME_LABEL: Record<ThemeChoice, string> = {
   system: '시스템',
 }
 
-export const SETTINGS_GROUPS = { notify: '알림', general: '일반', hub: '허브 공개' } as const
+export const SETTINGS_GROUPS = { notify: '알림', general: '일반', agent: '에이전트', hub: '허브 공개' } as const
 
 export const SETTINGS_LABELS = {
   title: '설정',
@@ -56,6 +56,7 @@ export const SETTINGS_LABELS = {
   contact: '연락처 공개 범위',
   support: '고객센터',
   terms: '약관 및 정책',
+  reference: '참고 데이터 제공',
   logout: '로그아웃',
   withdraw: '회원 탈퇴',
 } as const
@@ -63,3 +64,24 @@ export const SETTINGS_LABELS = {
 export const SUPPORT_MAIL = `mailto:${LEGAL_OPERATOR.contactEmail}`
 
 export const LOGOUT_TITLE = '로그아웃할까요?'
+
+export const REFERENCE_VERSION = '2.0'
+
+export const REFERENCE_TITLE = '참고 데이터를 제공할까요?'
+
+export const REFERENCE_ROWS = [
+  { label: '쓰는 곳', text: '내 서류와 평가 결과를 가공해 다른 이용자와 기업의 AI가 서류를 쓰거나 검토할 때 참고해요.' },
+  { label: '저장하는 정보', text: '직무, 연차, 적합도 점수와 항목별 점수, 플랜, 서류의 특징(수치를 썼는지, 기술을 구체적으로 썼는지 같은 정해진 항목). 서류의 문장, 이름, 연락처는 저장하지 않아요.' },
+  { label: '보관 기간', text: '동의를 끄면 바로 지워요. 탈퇴하면 30일 뒤에 지워요.' },
+  { label: '동의하지 않아도 돼요', text: '동의하지 않아도 에이전트를 그대로 쓸 수 있어요. 대신 다른 이용자의 참고 데이터도 쓰지 않아요.' },
+] as const
+
+export const REFERENCE_AGREE = '동의하기'
+
+export const REFERENCE_DECLINE = '동의하지 않기'
+
+export const REFERENCE_ON = '참고 데이터 제공을 켰어요'
+
+export const REFERENCE_OFF = '참고 데이터 제공을 껐어요'
+
+export const REFERENCE_FAILED = '바꾸지 못했어요. 잠시 후 다시 해 주세요.'
