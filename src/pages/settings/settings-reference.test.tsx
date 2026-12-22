@@ -61,6 +61,8 @@ vi.mock('../../features/auth', async (importOriginal) => ({
   useSignOut: () => vi.fn(),
 }))
 
+const AVAILABLE = { available: true, version: null, at: null, askAgain: false }
+
 const flush = async () => {
   for (let attempt = 0; attempt < 5; attempt += 1) {
     await act(async () => {
@@ -100,11 +102,12 @@ describe('settings reference data consent', () => {
 
   beforeEach(() => {
     session.accountType = 'PERSONAL'
-    api.meConsents.mockResolvedValue({ referenceData: false, updatedAt: null, aiTransfer: { version: null, at: null } })
+    api.meConsents.mockResolvedValue({ referenceData: false, updatedAt: null, aiTransfer: { version: null, at: null }, referenceConsent: AVAILABLE })
     api.mePatchConsents.mockImplementation(async (patch: { referenceData: boolean }) => ({
       referenceData: patch.referenceData,
       updatedAt: '2026-12-23T00:00:00.000Z',
       aiTransfer: { version: null, at: null },
+      referenceConsent: AVAILABLE,
     }))
   })
 
@@ -146,6 +149,15 @@ describe('settings reference data consent', () => {
     await flush()
     expect(api.mePatchConsents).toHaveBeenCalledWith({ referenceData: true, referenceDataVersion: REFERENCE_VERSION })
     expect(container.textContent).toContain(REFERENCE_ON)
+  })
+
+  it.each([
+    ['says nothing about it', undefined],
+    ['cannot take it yet', { ...AVAILABLE, available: false }],
+  ])('hides the switch when the server %s', async (_, referenceConsent) => {
+    api.meConsents.mockResolvedValue({ referenceData: false, updatedAt: null, referenceConsent })
+    await render()
+    expect(referenceSwitch(container)).toBeUndefined()
   })
 
   it('turns the switch off immediately once it was on', async () => {

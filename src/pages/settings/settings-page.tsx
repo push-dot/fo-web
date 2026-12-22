@@ -103,7 +103,7 @@ const SettingsPage = () => {
                 </SettingsRow>
               </div>
             </section>
-            {sections.agent && consents.data ? (
+            {sections.agent && consents.data && (consents.data.referenceConsent?.available || consents.data.referenceData) ? (
               <section className="set-group">
                 <h2 className="b2 w7 t3">{SETTINGS_GROUPS.agent}</h2>
                 <div className="box">
