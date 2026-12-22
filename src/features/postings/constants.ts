@@ -119,6 +119,12 @@ export const APPLY_TITLE = '어떤 서류로 지원할까요?'
 
 export const APPLY_ASIDE = 'Push로 지원하면 고른 서류와 프로필이 회사에 전달돼요.'
 
+export const SAMPLE_APPLY_BLOCKED = '예시 공고라서 지원할 수 없어요.'
+
+export const FILE_NOT_CHECKED_RETRY_MS = 3000
+
+export const FILE_NOT_CHECKED_MAX_RETRIES = 5
+
 export const GUEST_APPLY_TITLE = '로그인하고 지원해요'
 
 export const GUEST_APPLY_BODY = '로그인하면 이 공고로 돌아와서 바로 지원할 수 있어요.'
@@ -130,8 +136,10 @@ export const applicantsLabel = (count: number) => `지원자 ${count}명`
 export const guestApplyAction = (
   mode: 'webview' | 'guest' | 'personal' | 'employer',
   applied: boolean,
+  isSample = false,
 ) => {
   if (mode === 'personal' && applied) return 'done'
+  if (isSample) return 'ignore'
   if (mode === 'personal') return 'sheet'
   if (mode === 'guest') return 'dialog'
   return 'ignore'

@@ -3,11 +3,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiError } from '@push/api-client'
 import { APPLY_CONSENT } from '@push/shared'
 import { act, createElement } from 'react'
+import type { ListedSource } from '../../../shared/api/sources'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ApplySheet from './apply-sheet'
-import { APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_LOCK, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, seoulWhen, togglePick, uploadSub } from '../utils/apply-copy'
+import { SAMPLE_APPLY_BLOCKED, SOURCE_AI } from '../constants'
+import { FILE_NOT_CHECKED_NOTICE, ORIGINAL_REMOVED_NOTICE } from '../../../shared/config/documents'
+import { APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_LOCK, APPLY_RETRY, ORIGINAL_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, seoulWhen, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -33,14 +36,16 @@ const mocks = vi.hoisted(() => ({
         createdAt: '2026-10-20T01:00:00.000Z',
         origin: 'AI',
       },
-    ],
+    ] as ListedSource[],
     isPending: false,
     isSuccess: true,
+    refetch: vi.fn(),
   },
   contact: { data: { phone: '+821012345678', email: 'a@b.co', loginEmail: null }, isPending: false },
 }))
 
-vi.mock('../../profile', () => ({
+vi.mock('../../profile', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../profile')>()),
   useMyProfile: () => mocks.profile,
   useSources: () => mocks.sources,
 }))
@@ -106,6 +111,7 @@ describe('apply sheet', () => {
 
   beforeEach(() => {
     mocks.apply.mockReset().mockResolvedValue({})
+    mocks.sources.refetch.mockReset().mockResolvedValue({})
   })
 
   afterEach(() => {
@@ -120,6 +126,12 @@ describe('apply sheet', () => {
 
   it('picks only the first Push document by default', () => {
     expect(defaultPicked([{ id: 'u1', origin: 'UPLOAD' }, { id: 'a1', origin: 'AI' }, { id: 'a2', origin: 'AI' }])).toEqual(['a1'])
+    expect(
+      defaultPicked([
+        { id: 'a1', origin: 'AI', originalRemovedReason: 'RESIDENT_NUMBER' },
+        { id: 'a2', origin: 'AI' },
+      ]),
+    ).toEqual(['a2'])
     expect(defaultPicked([{ id: 'u1', origin: 'UPLOAD' }])).toEqual([])
     expect(defaultPicked([])).toEqual([])
   })
@@ -150,6 +162,48 @@ describe('apply sheet', () => {
     expect(applyPair('모아페이', '백엔드')).toBe('모아페이 · 백엔드')
     expect(applyPair(null, '백엔드')).toBe('백엔드')
     expect(applyPair(undefined, undefined)).toBe('')
+  })
+
+  it('names the document kinds the API defines and falls back to the original badge', () => {
+    expect(sourceKindLabel('resume')).toBe('이력서')
+    expect(sourceKindLabel('RESUME')).toBe('이력서')
+    expect(sourceKindLabel('PORTFOLIO')).toBe('포트폴리오')
+    expect(sourceKindLabel('cover_letter')).toBe('자기소개서')
+    expect(sourceKindLabel('CAREER_STATEMENT')).toBe('경력기술서')
+    expect(sourceKindLabel('HUB_PROFILE')).toBe('프로필')
+    expect(sourceKindLabel('something-new')).toBe(ORIGINAL_BADGE)
+    expect(sourceKindLabel(null)).toBe(ORIGINAL_BADGE)
+    expect(sourceKindLabel('')).toBe(ORIGINAL_BADGE)
+  })
+
+  it('puts the tailored document badge under the name and keeps upload badges on the right', async () => {
+    const original = mocks.sources.data
+    mocks.sources.data = [
+      ...original,
+      {
+        id: 'u1',
+        fileName: '포트폴리오.pdf',
+        mimeType: 'application/pdf',
+        size: 1,
+        pageCount: 2,
+        createdAt: '2026-10-20T01:00:00.000Z',
+        origin: 'UPLOAD',
+      },
+    ]
+    try {
+      await renderSheet()
+
+      const rows = [...document.querySelectorAll<HTMLElement>('[role="checkbox"]')]
+      const tailored = rows.find((row) => row.textContent?.includes(SOURCE_AI))
+      const upload = rows.find((row) => row.textContent?.includes('포트폴리오'))
+      expect(tailored?.querySelector('.apply-copy .apply-name')?.textContent).toBe('이력서')
+      expect(tailored?.querySelector('.apply-copy .apply-below')?.textContent).toBe(SOURCE_AI)
+      expect(tailored?.lastElementChild?.classList.contains('apply-copy')).toBe(true)
+      expect(upload?.querySelector('.apply-copy .apply-below')).toBeNull()
+      expect(upload?.lastElementChild?.classList.contains('badge')).toBe(true)
+    } finally {
+      mocks.sources.data = original
+    }
   })
 
   it('shows the profile as information and the consent rows on screen', async () => {
@@ -219,6 +273,163 @@ describe('apply sheet', () => {
     unmountSheet()
     await renderSheet()
     expect(consentBox()?.checked).toBe(false)
+  })
+
+  it('keeps the sheet open and blocks sending when the server rejects a sample posting', async () => {
+    mocks.apply.mockRejectedValueOnce(new ApiError('sample posting', 'SAMPLE_POSTING', 409))
+    await renderSheet()
+    await click(consentBox())
+    await click(confirmButton())
+
+    expect(document.querySelector('.apply-sheet')).not.toBeNull()
+    expect(document.querySelector('.apply-error')?.textContent).toBe(SAMPLE_APPLY_BLOCKED)
+    expect(document.querySelector('.apply-error')?.textContent).not.toContain('다시')
+    expect(confirmButton()?.disabled).toBe(true)
+    expect(confirmButton()?.textContent).toBe(applyConfirmLabel(1))
+
+    await click(consentBox())
+    expect(document.querySelector('.apply-error')?.textContent).toBe(SAMPLE_APPLY_BLOCKED)
+    expect(confirmButton()?.disabled).toBe(true)
+  })
+
+  it('shows the removed-original notice on a file that cannot be chosen', async () => {
+    const original = mocks.sources.data
+    mocks.sources.data = [
+      ...original,
+      {
+        id: 'u1',
+        fileName: '주민등록번호_이력서.txt',
+        mimeType: 'text/plain',
+        size: 1,
+        pageCount: 1,
+        createdAt: '2026-10-20T01:00:00.000Z',
+        origin: 'UPLOAD',
+        originalRemovedReason: 'RESIDENT_NUMBER',
+      },
+    ]
+    try {
+      await renderSheet()
+      const row = [...document.querySelectorAll<HTMLButtonElement>('[role="checkbox"]')].find((item) =>
+        item.textContent?.includes('주민등록번호_이력서'),
+      )
+
+      expect(row?.disabled).toBe(true)
+      expect(row?.textContent).toContain(ORIGINAL_REMOVED_NOTICE)
+      expect(row?.getAttribute('aria-checked')).toBe('false')
+      await click(row)
+      expect(row?.getAttribute('aria-checked')).toBe('false')
+    } finally {
+      mocks.sources.data = original
+    }
+  })
+
+  it('unpicks a file the server reports as removed and keeps the rest of the sheet', async () => {
+    const original = mocks.sources.data
+    mocks.sources.data = [
+      ...original,
+      {
+        id: 'u1',
+        fileName: '포트폴리오.pdf',
+        mimeType: 'application/pdf',
+        size: 1,
+        pageCount: 1,
+        createdAt: '2026-10-20T01:00:00.000Z',
+        origin: 'UPLOAD',
+      },
+    ]
+    mocks.apply.mockRejectedValueOnce(
+      new ApiError('removed', 'FILE_ORIGINAL_REMOVED', 409, { sourceId: 'u1' }),
+    )
+    try {
+      await renderSheet()
+      const upload = [...document.querySelectorAll<HTMLButtonElement>('[role="checkbox"]')].find((item) =>
+        item.textContent?.includes('포트폴리오'),
+      )
+      await click(upload)
+      await click(consentBox())
+      await click(confirmButton())
+
+      expect(mocks.apply).toHaveBeenCalledWith('p1', ['a1'], ['u1'], { agreed: true, version: APPLY_CONSENT.version })
+      expect(mocks.sources.refetch).toHaveBeenCalled()
+      expect(document.querySelector('.apply-sheet')).not.toBeNull()
+      const row = [...document.querySelectorAll<HTMLButtonElement>('[role="checkbox"]')].find((item) =>
+        item.textContent?.includes('포트폴리오'),
+      )
+      expect(row?.disabled).toBe(true)
+      expect(row?.textContent).toContain(ORIGINAL_REMOVED_NOTICE)
+      expect(confirmButton()?.textContent).toBe(applyConfirmLabel(1))
+      expect(document.querySelector('.apply-error')).toBeNull()
+    } finally {
+      mocks.sources.data = original
+    }
+  })
+
+  it('retries FILE_NOT_CHECKED five times, then shows the notice and a retry button', async () => {
+    vi.useFakeTimers()
+    let inFlight = 0
+    let maxInFlight = 0
+    mocks.apply.mockImplementation(async () => {
+      inFlight += 1
+      maxInFlight = Math.max(maxInFlight, inFlight)
+      await Promise.resolve()
+      inFlight -= 1
+      throw new ApiError('checking', 'FILE_NOT_CHECKED', 409, { sourceId: 'a1' })
+    })
+    try {
+      await renderSheet()
+      await act(async () => {
+        consentBox()?.click()
+      })
+      await act(async () => {
+        confirmButton()?.click()
+      })
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0)
+      })
+      expect(mocks.apply).toHaveBeenCalledTimes(1)
+      expect(confirmButton()?.getAttribute('aria-busy')).toBe('true')
+
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(3000)
+        })
+      }
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0)
+      })
+
+      expect(mocks.apply).toHaveBeenCalledTimes(6)
+      expect(maxInFlight).toBe(1)
+      expect(document.querySelector('.apply-error')?.textContent).toBe(FILE_NOT_CHECKED_NOTICE)
+      expect(confirmButton()?.textContent).toBe(APPLY_RETRY)
+      expect(confirmButton()?.disabled).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('stops retrying when the sheet closes', async () => {
+    vi.useFakeTimers()
+    mocks.apply.mockRejectedValue(new ApiError('checking', 'FILE_NOT_CHECKED', 409, { sourceId: 'a1' }))
+    try {
+      await renderSheet()
+      await act(async () => {
+        consentBox()?.click()
+      })
+      await act(async () => {
+        confirmButton()?.click()
+      })
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0)
+      })
+      expect(mocks.apply).toHaveBeenCalledTimes(1)
+
+      unmountSheet()
+      await vi.advanceTimersByTimeAsync(20_000)
+      expect(mocks.apply).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('unchecks and explains when consent is required again', async () => {

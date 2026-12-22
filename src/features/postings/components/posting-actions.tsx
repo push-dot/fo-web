@@ -1,6 +1,6 @@
 import { brandColor, monthDay } from '@push/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { lazy, Suspense, useId, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { assetUrl } from '../../../shared/api/client'
 import { isWebView } from '../../../shared/utils/bridge'
@@ -10,8 +10,8 @@ import Icon from '../../../shared/ui/icon'
 import { useSession } from '../../../shared/auth/use-session'
 import { canUseEmployerAi } from '../../billing'
 import type { PostingView } from '../../../shared/api/mock'
-import ApplySheet from './apply-sheet'
-import { APPLIED_HINT, APPLIED_LABEL, APPLIED_TOAST, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_LABEL, BOOKMARKED_TOAST, EMPLOYER_POSTING_CTA, EMPLOYER_POSTING_NOTE, EMPLOYER_VERIFY_PATH, SHARE_LABEL, applicantsLabel, guestApplyAction } from '../constants'
+const ApplySheet = lazy(() => import('./apply-sheet'))
+import { APPLIED_HINT, APPLIED_LABEL, APPLIED_TOAST, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_LABEL, BOOKMARKED_TOAST, EMPLOYER_POSTING_CTA, EMPLOYER_POSTING_NOTE, EMPLOYER_VERIFY_PATH, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, applicantsLabel, guestApplyAction } from '../constants'
 import GuestApplyDialog from './guest-apply-dialog'
 import { postingActionMode } from '../utils/posting-mode'
 import { shareLink } from '../utils/share-link'
@@ -43,6 +43,8 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
   const queryClient = useQueryClient()
   const [applyOpen, setApplyOpen] = useState(false)
   const [guestOpen, setGuestOpen] = useState(false)
+  const sampleNoteId = useId()
+  const sample = posting.isSample === true
   const accountType = session?.user.accountType
   const mode = postingActionMode({
     webView: isWebView(),
@@ -71,7 +73,7 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
     bookmark.mutate()
   }
   const onApply = () => {
-    const next = guestApplyAction(mode, posting.applied)
+    const next = guestApplyAction(mode, posting.applied, sample)
     if (next === 'done' || next === 'ignore') return
     if (next === 'dialog') {
       setGuestOpen(true)
@@ -94,7 +96,9 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
   const when = monthDay(posting.deadline)
   const applicants = (posting as { applicantCount?: number }).applicantCount
   const applied = mode === 'personal' && posting.applied
-  const primary = (className: string) =>
+  const asideNoteId = `${sampleNoteId}-aside`
+  const barNoteId = `${sampleNoteId}-bar`
+  const primary = (className: string, noteId?: string) =>
     mode === 'employer' ? (
       <Link
         className={`btn pri lg ${className}`}
@@ -108,7 +112,13 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
         {EMPLOYER_POSTING_CTA}
       </Link>
     ) : (
-      <button type="button" className={`btn pri lg ${className}${applied ? ' dis' : ''}`} disabled={applied} onClick={onApply}>
+      <button
+        type="button"
+        className={`btn pri lg ${className}${applied || sample ? ' dis' : ''}`}
+        disabled={applied || sample}
+        aria-describedby={sample && noteId ? noteId : undefined}
+        onClick={onApply}
+      >
         {applied ? APPLIED_LABEL : APPLY_LABEL}
       </button>
     )
@@ -157,12 +167,14 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
               </span>
             ) : null}
           </div>
-          {primary('block job-cta')}
+          {primary('block job-cta', asideNoteId)}
           {applied ? <span className="job-note c1 t3">{APPLIED_HINT}</span> : null}
           {mode === 'employer' ? <span className="job-note c1 t3">{EMPLOYER_POSTING_NOTE}</span> : null}
           <div className="apply-row job-secondary">{secondary('')}</div>
         </div>
-        <p className="c1 t3 job-hint">{APPLY_ASIDE}</p>
+        <p className="c1 t3 job-hint" id={sample ? asideNoteId : undefined}>
+          {sample ? SAMPLE_APPLY_BLOCKED : APPLY_ASIDE}
+        </p>
       </aside>
       <div className="bottom-bar job-bar">
         <span className="job-sum">
@@ -170,20 +182,29 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
           <span className="b1 w7 cap">{posting.title}</span>
         </span>
         {secondary('lg job-bar-btn')}
-        {primary('job-bar-cta')}
+        <span className="job-bar-apply">
+          {primary('job-bar-cta', barNoteId)}
+          {sample ? (
+            <span className="job-bar-note c1" id={barNoteId}>
+              {SAMPLE_APPLY_BLOCKED}
+            </span>
+          ) : null}
+        </span>
       </div>
-      {applyOpen ? (
-        <ApplySheet
-          postingId={posting.id}
-          company={posting.company}
-          title={posting.title}
-          onClose={() => setApplyOpen(false)}
-          onToast={onToast}
-          onApplied={() => {
-            setApplyOpen(false)
-            onToast(APPLIED_TOAST)
-          }}
-        />
+      {applyOpen && !sample ? (
+        <Suspense fallback={null}>
+          <ApplySheet
+            postingId={posting.id}
+            company={posting.company}
+            title={posting.title}
+            onClose={() => setApplyOpen(false)}
+            onToast={onToast}
+            onApplied={() => {
+              setApplyOpen(false)
+              onToast(APPLIED_TOAST)
+            }}
+          />
+        </Suspense>
       ) : null}
       {guestOpen ? (
         <GuestApplyDialog

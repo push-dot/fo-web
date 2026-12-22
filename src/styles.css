@@ -216,6 +216,14 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .auth-card{width:100%;max-width:460px;margin:48px auto;padding:40px;border-radius:28px;background:var(--bg);box-shadow:0 1px 2px rgba(16,24,40,.04);display:flex;flex-direction:column;gap:20px}
 .browser.auth-shell .auth-card{margin:0 auto;overflow-wrap:break-word}
 .browser .auth-card.wide{max-width:520px}
+.browser .invite-card{gap:24px;text-align:center}
+.browser .invite-card .auth-lead{align-items:center}
+.browser .invite-actions,.browser .invite-computer{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.browser .invite-line{color:var(--t2);font-size:15px;line-height:24px;word-break:keep-all}
+.browser .invite-copied{color:var(--acText);font-size:15px;line-height:24px}
+.browser .invite-computer{align-items:center}
+.browser .invite-qr{display:block;width:232px;height:232px;padding:12px;background:#fff;border-radius:16px}
+.browser .invite-qr svg{display:block;width:100%;height:100%}
 .browser .auth-card h1{font-size:30px;line-height:40px;font-weight:800;letter-spacing:-.035em}
 .browser .auth-lead{display:flex;flex-direction:column;gap:6px}
 .browser .auth-lead p,.browser .auth-mail-copy{color:var(--t2);font-size:16px;line-height:24px}
@@ -529,6 +537,8 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .guest-apply-tile{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:24px;background:var(--acSoft);color:var(--ac)}
 .browser .guest-apply-actions{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px}
 .browser .sheet.apply-sheet{gap:18px}
+.browser .sheet.ai-notice-dialog{padding:0}
+.browser .ai-notice-dialog .chat-notice{width:100%;padding:28px 24px}
 .browser .apply-head{display:flex;align-items:flex-start;gap:12px}
 .browser .apply-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .browser .apply-close{flex:none;background:var(--fill)}
@@ -544,6 +554,11 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .apply-av{width:34px;height:34px;font-size:11px}
 .browser .apply-copy{flex:1;min-width:0;display:flex;flex-direction:column}
 .browser .apply-copy .c1{word-break:keep-all}
+.browser .apply-copy .apply-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal}
+.browser .apply-below{display:flex;margin-top:6px}
+.browser .apply-below .badge{flex:none}
+.browser .apply-item-note{margin-top:4px;color:var(--red);font-size:13px;line-height:19px}
+.browser .apply-item.blocked{cursor:default}
 .browser .apply-consent{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:16px;background:var(--bg2);overflow-wrap:break-word;word-break:keep-all}
 .browser .apply-consent-rows{display:flex;flex-direction:column;gap:8px;margin:0}
 .browser .apply-consent-rows>div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px}
@@ -609,6 +624,8 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .doc-line .doc-copy.loading{gap:6px}
 .browser .doc-line.fresh{background:var(--acSoft)}
 .browser .doc-line.err{background:var(--redSoft)}
+.browser .doc-removed{margin-top:4px;color:var(--red)}
+.browser :is(.doc-removed,.apply-item-note) a{text-decoration:underline;text-underline-offset:2px}
 .browser .doc-tile{width:40px;height:40px;margin:0 2px;border-radius:12px;background:var(--acSoft);color:var(--acText);display:flex;align-items:center;justify-content:center;flex:none}
 .browser .doc-bar{position:relative;display:block;height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
 .browser .doc-bar i{position:absolute;top:0;bottom:0;left:0;width:40%;border-radius:3px;background:var(--ac);animation:doc-bar 1.4s ease-in-out infinite}
@@ -1392,8 +1409,9 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .biz-aside{position:static}
 .browser .editor{grid-template-columns:minmax(0,1fr);gap:24px}
 .browser .editor-row.two{grid-template-columns:minmax(0,1fr);gap:24px}
-.browser .editor-aside .editor-actions,.browser .editor-aside .editor-image{display:none}
-.browser .biz-sticky{display:flex;align-items:center;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.browser .editor-aside .editor-actions,.browser .editor-aside .editor-image,.browser .editor-aside .editor-upload-note{display:none}
+.browser .biz-sticky{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.browser .editor-bar-note{flex:1 0 100%;order:-1;text-align:center}
 .browser .biz-sticky .btn.lg{height:52px}
 .browser:has(.biz-sticky){padding-bottom:calc(81px + env(safe-area-inset-bottom))}
 .browser .editor-bar{justify-content:flex-end}
@@ -1475,6 +1493,8 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .company-hero .av{width:72px;height:72px;border-radius:22px;font-size:28px}
 .browser .company-name{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .browser .company-hero img.av{background:var(--fill)}
+.browser .company-logo-action{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+@media (max-width:600px){.browser .company-hero{flex-wrap:wrap}.browser .company-logo-action{width:100%}}
 .browser .facts{margin:0;overflow:hidden}
 .browser .facts div{display:flex;align-items:center;min-height:58px;padding:0 20px;border-bottom:1px solid var(--line);font-size:16px;line-height:24px}
 .browser .facts dt{flex:none;width:180px;color:var(--t3)}
@@ -1724,6 +1744,9 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .job-sum{flex:1;min-width:0;display:flex;flex-direction:column}
 .browser .job-bar .job-bar-btn{padding:0 18px}
 .browser .job-bar .job-bar-cta{min-width:220px;padding:0 22px}
+.browser .job-bar-apply{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.browser .job-bar-apply .job-bar-cta{flex:none;width:100%;min-width:0}
+.browser .job-bar-note{text-align:center;color:var(--t3);word-break:keep-all}
 .browser .job-bar .btn.on{color:var(--acText)}
 }
 @media (max-width:600px){
@@ -1736,6 +1759,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .job-bar .btn.lg{height:52px}
 .browser .job-bar .job-bar-btn{flex:none;width:52px;padding:0}
 .browser .job-bar .job-bar-cta{flex:1;min-width:0}
+.browser .job-bar .job-bar-apply .job-bar-cta{flex:none}
 .browser .sheet.guest-apply,.browser .sheet.apply-empty{padding-top:36px}
 }
 /* B) hub / profile / social board sync */
@@ -1783,6 +1807,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .pb-hero-body{margin:16px 0 0;max-width:520px;font-size:clamp(16px,1.6vw,19px);line-height:1.65;color:var(--t2)}
 .pb-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 .pb-store{min-width:180px}
+.pb-store-note{font-size:16px;line-height:24px;color:var(--t2)}
 .pb-phone{box-sizing:border-box;width:100%;padding:8px;border:1px solid var(--line);border-radius:44px;background:#141518;box-shadow:var(--shadow)}
 .pb-phone img{display:block;width:100%;height:auto;border-radius:36px;background:#2A2D33}
 .pb-phone-hero{width:min(100%,320px);margin:0 auto}

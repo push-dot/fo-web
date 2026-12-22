@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { AuthCheck } from '../../auth'
@@ -8,28 +8,56 @@ import { applySourceIds } from '../utils/apply-source-ids'
 import { postingsApply } from '../api/fetchers'
 import { CONTACT_KEY, useContact } from '../api/hooks'
 import { contactRequired, missingContact } from '../utils/apply-contact'
-import { isConsentError } from '../utils/apply-consent'
+import {
+  errorSourceId,
+  isConsentError,
+  isFileNotCheckedError,
+  isOriginalRemovedError,
+  isSamplePostingError,
+} from '../utils/apply-consent'
 import ApplyContact from './apply-contact'
 import type { ContactMissing } from '@push/api-client'
 import { APPLY_CONSENT, brandColor } from '@push/shared'
+import { FILE_NOT_CHECKED_NOTICE } from '../../../shared/config/documents'
 import { displayName, initials, roleLabel } from '../../../shared/utils/format'
 import Dialog from '../../../shared/ui/dialog'
 import Icon from '../../../shared/ui/icon'
+import OriginalRemovedNotice from '../../../shared/ui/original-removed-notice'
 import type { ListedSource } from '../../../shared/api/sources'
-import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, ORIGINAL_BADGE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, togglePick, uploadSub } from '../utils/apply-copy'
-import { APPLY_TITLE, SOURCE_AI } from '../constants'
+import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
+import { APPLY_TITLE, FILE_NOT_CHECKED_MAX_RETRIES, FILE_NOT_CHECKED_RETRY_MS, SAMPLE_APPLY_BLOCKED, SOURCE_AI } from '../constants'
+import { isOriginalRemoved, isRepeatRemoved } from '../../profile'
 
-type ItemProps = { on: boolean; onToggle: () => void; lead: React.ReactNode; title: string; sub: string; badge: React.ReactNode }
+type ItemProps = {
+  on: boolean
+  onToggle: () => void
+  lead: React.ReactNode
+  title: string
+  sub: string
+  badge: React.ReactNode
+  badgeBelow?: boolean
+  disabled?: boolean
+  note?: React.ReactNode
+}
 
-const Item = ({ on, onToggle, lead, title, sub, badge }: ItemProps) => (
-  <button type="button" role="checkbox" aria-checked={on} className={on ? 'apply-item on' : 'apply-item'} onClick={onToggle}>
+const Item = ({ on, onToggle, lead, title, sub, badge, badgeBelow = false, disabled = false, note }: ItemProps) => (
+  <button
+    type="button"
+    role="checkbox"
+    aria-checked={on}
+    className={`${on ? 'apply-item on' : 'apply-item'}${disabled ? ' blocked' : ''}`}
+    disabled={disabled}
+    onClick={onToggle}
+  >
     <span className={on ? 'ck on' : 'ck'}>{on ? <Icon name="check" size={14} width={3} /> : null}</span>
     {lead}
     <span className="apply-copy">
-      <span className="b2 w7 cap">{title}</span>
+      <span className={badgeBelow ? 'b2 w7 apply-name' : 'b2 w7 cap'}>{title}</span>
       <span className="c1 t3">{sub}</span>
+      {note ? <span className="apply-item-note">{note}</span> : null}
+      {badgeBelow ? <span className="apply-below">{badge}</span> : null}
     </span>
-    {badge}
+    {badgeBelow ? null : badge}
   </button>
 )
 
@@ -56,36 +84,107 @@ const ApplySheet = ({
   const [pickedIds, setPickedIds] = useState<string[] | null>(null)
   const [consent, setConsent] = useState(false)
   const [consentError, setConsentError] = useState(false)
+  const [sampleBlocked, setSampleBlocked] = useState(false)
+  const [removedIds, setRemovedIds] = useState<string[]>([])
+  const [retrying, setRetrying] = useState(false)
+  const [notChecked, setNotChecked] = useState(false)
+  const retryTimer = useRef<number | null>(null)
+  const retries = useRef(0)
+  const sending = useRef(false)
   const list: ListedSource[] = sources.data ?? []
-  const picked = pickedIds ?? defaultPicked(list)
+  const effective = list.map((source) =>
+    removedIds.includes(source.id) && !isOriginalRemoved(source)
+      ? { ...source, originalRemovedReason: 'RESIDENT_NUMBER' as const }
+      : source,
+  )
+  const picked = pickedIds ?? defaultPicked(effective)
+  const clearRetry = () => {
+    if (retryTimer.current === null) return
+    window.clearTimeout(retryTimer.current)
+    retryTimer.current = null
+  }
   const apply = useMutation({
     mutationFn: () => {
-      const { documentIds, sourceIds } = applySourceIds(list, picked)
+      const { documentIds, sourceIds } = applySourceIds(effective, picked)
       return postingsApply(postingId, documentIds, sourceIds, { agreed: true, version: APPLY_CONSENT.version })
     },
     onSuccess: async () => {
+      sending.current = false
+      clearRetry()
+      setRetrying(false)
+      setNotChecked(false)
+      retries.current = 0
       await queryClient.invalidateQueries({ queryKey: ['posting', postingId] })
       await queryClient.invalidateQueries({ queryKey: ['postings'] })
       onApplied()
     },
     onError: (error) => {
+      sending.current = false
       setRequired(contactRequired(error))
+      if (isOriginalRemovedError(error)) {
+        const sourceId = errorSourceId(error)
+        clearRetry()
+        retries.current = 0
+        setRetrying(false)
+        setNotChecked(false)
+        if (sourceId) {
+          setRemovedIds((current) => (current.includes(sourceId) ? current : [...current, sourceId]))
+          setPickedIds((current) => (current ?? defaultPicked(effective)).filter((id) => id !== sourceId))
+        }
+        void sources.refetch()
+        apply.reset()
+        return
+      }
+      if (isFileNotCheckedError(error)) {
+        if (retries.current < FILE_NOT_CHECKED_MAX_RETRIES) {
+          retries.current += 1
+          setRetrying(true)
+          clearRetry()
+          retryTimer.current = window.setTimeout(() => {
+            retryTimer.current = null
+            startApply()
+          }, FILE_NOT_CHECKED_RETRY_MS)
+        } else {
+          setRetrying(false)
+          setNotChecked(true)
+        }
+        return
+      }
+      clearRetry()
+      setRetrying(false)
+      setNotChecked(false)
+      if (isSamplePostingError(error)) setSampleBlocked(true)
       if (isConsentError(error)) {
         setConsent(false)
         setConsentError(true)
       }
     },
   })
-  const toggle = (id: string) => {
-    if (apply.isPending) return
-    setPickedIds(togglePick(picked, id))
+  const startApply = () => {
+    if (sending.current || retryTimer.current !== null) return
+    sending.current = true
+    setNotChecked(false)
+    apply.mutate()
+  }
+  const resetApply = () => {
+    clearRetry()
+    sending.current = false
+    retries.current = 0
+    setRetrying(false)
+    setNotChecked(false)
     apply.reset()
   }
+  useEffect(() => () => clearRetry(), [])
+  const toggle = (id: string) => {
+    if (apply.isPending || retrying) return
+    setPickedIds(togglePick(picked, id))
+    resetApply()
+  }
   const changeConsent = (checked: boolean) => {
-    if (apply.isPending) return
+    if (apply.isPending || retrying) return
     setConsent(checked)
     setConsentError(false)
-    apply.reset()
+    resetApply()
   }
   const missing = missingContact(contact.data, required)
   if (missing.length > 0) {
@@ -122,8 +221,8 @@ const ApplySheet = ({
       </Dialog>
     )
   }
-  const pushDocs = list.filter((source) => source.origin === 'AI')
-  const uploads = list.filter((source) => source.origin !== 'AI')
+  const pushDocs = effective.filter((source) => source.origin === 'AI')
+  const uploads = effective.filter((source) => source.origin !== 'AI')
   const me = profile.data
   const name = me?.displayName ?? ''
   const companyName = company?.trim() ?? ''
@@ -155,29 +254,40 @@ const ApplySheet = ({
         ) : null}
         {sources.isPending ? <span className="skeleton-block" /> : null}
         {pushDocs.length ? <div className="c1 w7 t3 apply-label">{GROUP_PUSH}</div> : null}
-        {pushDocs.map((source) => (
-          <Item
-            key={source.id}
-            on={rowOn(source.id)}
-            onToggle={() => toggle(source.id)}
-            lead={<span className="badge ac">{PUSH_BADGE}</span>}
-            title={displayName(source.fileName)}
-            sub={pushDocSub(source)}
-            badge={<span className="badge ac">{SOURCE_AI}</span>}
-          />
-        ))}
+        {pushDocs.map((source) => {
+          const removed = isOriginalRemoved(source)
+          return (
+            <Item
+              key={source.id}
+              on={rowOn(source.id)}
+              onToggle={() => toggle(source.id)}
+              lead={<span className="badge ac">{PUSH_BADGE}</span>}
+              title={displayName(source.fileName)}
+              sub={pushDocSub(source)}
+              badge={<span className="badge ac">{SOURCE_AI}</span>}
+              badgeBelow
+              disabled={removed}
+              note={removed ? <OriginalRemovedNotice again={isRepeatRemoved(source, effective)} className="apply-removed-note" /> : undefined}
+            />
+          )
+        })}
         {uploads.length ? <div className="c1 w7 t3 apply-label">{GROUP_UPLOAD}</div> : null}
-        {uploads.map((source) => (
-          <Item
-            key={source.id}
-            on={rowOn(source.id)}
-            onToggle={() => toggle(source.id)}
-            lead={<span className="badge red">{fileBadge(source.fileName)}</span>}
-            title={displayName(source.fileName)}
-            sub={uploadSub(source)}
-            badge={<span className="badge grey">{source.kind || ORIGINAL_BADGE}</span>}
-          />
-        ))}
+        {uploads.map((source) => {
+          const removed = isOriginalRemoved(source)
+          return (
+            <Item
+              key={source.id}
+              on={rowOn(source.id)}
+              onToggle={() => toggle(source.id)}
+              lead={<span className="badge red">{fileBadge(source.fileName)}</span>}
+              title={displayName(source.fileName)}
+              sub={uploadSub(source)}
+              badge={<span className="badge grey">{sourceKindLabel(source.kind)}</span>}
+              disabled={removed}
+              note={removed ? <OriginalRemovedNotice again={isRepeatRemoved(source, effective)} className="apply-removed-note" /> : undefined}
+            />
+          )
+        })}
       </div>
       <div className="apply-consent">
         {companyName ? (
@@ -211,7 +321,21 @@ const ApplySheet = ({
         ) : null}
       </div>
       <p className="apply-lock b2 t2">{APPLY_LOCK}</p>
-      {apply.isError && !consentError ? (
+      {sampleBlocked ? (
+        <div className="apply-error c1" role="alert">
+          <Icon name="warn" size={18} className="red" />
+          <span>
+            <span className="t2">{SAMPLE_APPLY_BLOCKED}</span>
+          </span>
+        </div>
+      ) : notChecked ? (
+        <div className="apply-error c1" role="alert">
+          <Icon name="warn" size={18} className="red" />
+          <span>
+            <span className="t2">{FILE_NOT_CHECKED_NOTICE}</span>
+          </span>
+        </div>
+      ) : retrying ? null : apply.isError && !consentError ? (
         <div className="apply-error c1" role="alert">
           <Icon name="warn" size={18} className="red" />
           <span>
@@ -224,8 +348,14 @@ const ApplySheet = ({
         <button type="button" className="btn sec" disabled={apply.isPending} onClick={onClose}>
           {APPLY_CANCEL}
         </button>
-        <button type="button" className="btn pri" aria-busy={apply.isPending} disabled={!companyName || !consent || (picked.length === 0 && !me) || apply.isPending || contact.isPending} onClick={() => apply.mutate()}>
-          {apply.isPending ? (
+        <button
+          type="button"
+          className="btn pri"
+          aria-busy={apply.isPending || retrying}
+          disabled={!companyName || !consent || (picked.length === 0 && !me) || apply.isPending || retrying || contact.isPending || sampleBlocked}
+          onClick={startApply}
+        >
+          {apply.isPending || retrying ? (
             <>
               <svg className="apply-spin" viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="8.5" opacity=".3" />
@@ -233,7 +363,7 @@ const ApplySheet = ({
               </svg>
               {APPLY_SENDING}
             </>
-          ) : apply.isError ? (
+          ) : apply.isError && !sampleBlocked ? (
             APPLY_RETRY
           ) : (
             applyConfirmLabel(picked.length)
