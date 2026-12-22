@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PostingView } from '../../../shared/api/mock'
-import { APPLIED_LABEL, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_LABEL, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, WITHDRAWN_APPLY_BLOCKED } from '../constants'
+import { APPLIED_HINT, APPLIED_LABEL, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_LABEL, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, WITHDRAWN_APPLY_BLOCKED } from '../constants'
 import PostingActions from './posting-actions'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -124,7 +124,9 @@ describe('posting actions for a sample posting', () => {
     for (const note of notes) expect(note.textContent).toBe(WITHDRAWN_APPLY_BLOCKED)
     expect(document.querySelector(`button[aria-label="${BOOKMARK_LABEL}"]`)).not.toBeNull()
     expect(document.querySelector(`button[aria-label="${SHARE_LABEL}"]`)).not.toBeNull()
-    expect(document.querySelector('.job-hint')?.textContent).toBe(APPLY_ASIDE)
+    expect(document.querySelector('.job-hint')).toBeNull()
+    expect(document.body.textContent).not.toContain(APPLIED_HINT)
+    expect(document.body.textContent).not.toContain(APPLY_ASIDE)
   })
 
   it('keeps the sample text first when a sample is also withdrawn', async () => {

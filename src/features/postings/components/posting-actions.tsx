@@ -113,7 +113,7 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
         {EMPLOYER_POSTING_CTA}
       </Link>
     ) : withdrawn && !sample ? (
-      <span className="job-blocked" id={noteId}>
+      <span className="job-note job-blocked c1 t3" id={noteId}>
         {WITHDRAWN_APPLY_BLOCKED}
       </span>
     ) : (
@@ -173,13 +173,15 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
             ) : null}
           </div>
           {primary('block job-cta', asideNoteId)}
-          {applied ? <span className="job-note c1 t3">{APPLIED_HINT}</span> : null}
+          {applied && !withdrawn ? <span className="job-note c1 t3">{APPLIED_HINT}</span> : null}
           {mode === 'employer' ? <span className="job-note c1 t3">{EMPLOYER_POSTING_NOTE}</span> : null}
           <div className="apply-row job-secondary">{secondary('')}</div>
         </div>
-        <p className="c1 t3 job-hint" id={sample ? asideNoteId : undefined}>
-          {sample ? SAMPLE_APPLY_BLOCKED : APPLY_ASIDE}
-        </p>
+        {withdrawn && !sample ? null : (
+          <p className="c1 t3 job-hint" id={sample ? asideNoteId : undefined}>
+            {sample ? SAMPLE_APPLY_BLOCKED : APPLY_ASIDE}
+          </p>
+        )}
       </aside>
       <div className="bottom-bar job-bar">
         <span className="job-sum">
