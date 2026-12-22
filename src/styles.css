@@ -1441,7 +1441,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .plan-secure{display:flex;align-items:center;gap:6px;margin-top:-16px}
 .browser .plan-dialog{gap:8px}
 .browser .plan-dialog-terms{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
-.browser .plan-pay{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 8px;padding:16px;border-radius:16px;background:var(--fill)}
+.browser .plan-pay{display:grid;grid-template-columns:auto 1fr;gap:24px;margin:4px 0 8px;padding:16px;border-radius:16px;background:var(--fill)}
 .browser .plan-pay dt{font-size:14px;line-height:20px;color:var(--t2)}
 .browser .plan-pay dd{margin:4px 0 0;font-size:20px;line-height:28px;font-weight:700;color:var(--t1)}
 .browser .plan-dialog-head{display:flex;align-items:flex-start;gap:0;margin-bottom:4px}
