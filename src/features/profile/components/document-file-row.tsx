@@ -23,11 +23,13 @@ const DocumentFileRow = ({ file, fresh, removedAgain, menu, onView }: DocumentFi
   const state = ingestState(file.jobId, job.data)
   const removed = isOriginalRemoved(file)
   return (
-    <div className={fresh ? 'doc-line fresh' : 'doc-line'}>
+    <div className={`${fresh ? 'doc-line fresh' : 'doc-line'}${removed ? ' has-removed' : ''}`}>
       <span className={fileBadgeClass(file.fileName)}>{fileExt(file.fileName)}</span>
       <span className="doc-copy">
-        <span className="b1 w7 cap">{displayName(file.fileName)}</span>
-        <span className="c1 t3">{uploadMeta(file)}</span>
+        <span className="doc-copy-main">
+          <span className="b1 w7 cap">{displayName(file.fileName)}</span>
+          <span className="c1 t3">{uploadMeta(file)}</span>
+        </span>
         {removed ? <OriginalRemovedNotice again={removedAgain} className="c1 doc-removed" /> : null}
       </span>
       {state ? (

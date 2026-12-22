@@ -20,7 +20,7 @@ export const AI_NOTICE_LEAD = '에이전트에 보낸 내용은 미국에 있는
 
 export const AI_NOTICE_ROWS = [
   { label: '보내는 정보', text: '요청과 대화, 첨부한 PDF, 공고, 지원자의 서류와 프로필 가운데 요청에 필요한 부분' },
-  { label: '받는 곳', text: 'OpenRouter, Anthropic, Together AI, Fireworks.ai, DeepInfra(AI 처리와 글자 인식), Exa(공고를 만들 때 웹 검색)' },
+  { label: '받는 곳', text: 'OpenRouter, Anthropic, Together AI, Fireworks.ai, Exa(공고를 만들 때 웹 검색)' },
   { label: '보내는 때', text: '에이전트에 요청할 때마다 암호화된 통신으로 보내요.' },
   { label: '보관 기간', text: 'OpenRouter는 응답을 받을 때까지, 다른 업체는 각자 정한 기간 동안 보관해요.' },
   { label: '원하지 않으면', text: '에이전트를 쓰지 않으면 돼요. 공고 등록과 지원자 관리는 그대로 쓸 수 있어요.' },

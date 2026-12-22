@@ -179,6 +179,13 @@ describe('settings AI transfer consent', () => {
     expect(aiRow(container)?.textContent).toContain(AI_TRANSFER_STATE_OFF)
   })
 
+  it('says job-fit scoring stops in the personal off dialog', async () => {
+    await render()
+    await act(async () => aiSwitch(container)?.click())
+
+    expect(container.textContent).toContain('공고 적합도 평가가 멈춰요')
+  })
+
   it('shows a personal account that is off only the state, with no place to turn it on', async () => {
     api.meConsents.mockResolvedValue(consent())
     await render()
@@ -222,6 +229,17 @@ describe('settings AI transfer consent', () => {
 
     expect(aiSwitch(container)).toBeUndefined()
     expect(api.mePatchConsents).not.toHaveBeenCalled()
+  })
+
+  it('keeps an employer that stored web-employer-1.0 on without showing the notice again', async () => {
+    session.accountType = 'EMPLOYER'
+    api.meConsents.mockResolvedValue(
+      consent({ aiTransfer: { version: 'web-employer-1.0', at: '2026-12-23T00:00:00.000Z', aiTransferValid: true } }),
+    )
+    await render()
+
+    expect(aiSwitch(container)?.checked).toBe(true)
+    expect(container.textContent).not.toContain(AI_NOTICE_TITLE)
   })
 
   it('shows the employer notice before turning on and saves the employer version', async () => {

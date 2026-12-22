@@ -205,6 +205,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .field input[type="file"]:disabled{opacity:.55}
 
 .browser,.browser *,.browser *::before,.browser *::after{box-sizing:border-box}
+.browser{word-break:keep-all;overflow-wrap:anywhere}
 .browser.auth-shell{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:var(--bg2);color:var(--t1)}
 .browser.auth-shell .shell-main{max-width:none;width:100%;flex:1;display:flex;justify-content:center;padding:40px 24px 80px}
 .browser .auth-bar{display:flex;align-items:center;height:72px;padding:0 40px;background:var(--bg2)}
@@ -219,7 +220,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .invite-card{gap:24px;text-align:center;align-self:flex-start}
 .browser .invite-card .auth-lead{align-items:center}
 .browser .invite-actions,.browser .invite-computer{display:flex;flex-direction:column;align-items:stretch;gap:12px}
-.browser .invite-line{color:var(--t2);font-size:15px;line-height:24px;word-break:keep-all}
+.browser .invite-line{color:var(--t2);font-size:15px;line-height:24px}
 .browser .invite-copied{color:var(--acText);font-size:15px;line-height:24px}
 .browser .invite-computer{align-items:center}
 .browser .invite-qr{display:block;width:232px;height:232px;padding:12px;background:#fff;border-radius:16px}
@@ -370,7 +371,6 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .auth-btn:focus-visible,.browser .auth-logo:focus-visible,.browser .auth-eye:focus-visible,.browser .auth-text:focus-visible,.browser .auth-switch a:focus-visible,.browser .auth-foot a:focus-visible,.browser .auth-session button:focus-visible,.browser .auth-check input:focus-visible+.auth-tick{outline:2px solid var(--ac);outline-offset:2px}
 @media (max-width:600px){
 .browser.auth-shell .shell-main{padding:16px 16px 48px}
-.browser.auth-shell .auth-card{word-break:keep-all}
 .browser .auth-card.wide{padding:28px 20px;border-radius:24px}
 .browser .auth-step{gap:5px;font-size:12px}
 .browser .auth-step-dot{width:22px;height:22px;font-size:12px}
@@ -555,12 +555,11 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .apply-item .ck.on{background:var(--ac);box-shadow:none}
 .browser .apply-av{width:34px;height:34px;font-size:11px}
 .browser .apply-copy{flex:1;min-width:0;display:flex;flex-direction:column}
-.browser .apply-copy .c1{word-break:keep-all}
 .browser .apply-copy .apply-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal}
 .browser .apply-below{display:flex;margin-top:6px}
 .browser .apply-below .badge{flex:none}
 .browser .apply-item-note{margin-top:4px;color:var(--red);font-size:13px;line-height:19px}
-.browser .apply-consent{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:16px;background:var(--bg2);overflow-wrap:break-word;word-break:keep-all}
+.browser .apply-consent{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:16px;background:var(--bg2);overflow-wrap:break-word}
 .browser .apply-consent-rows{display:flex;flex-direction:column;gap:8px;margin:0}
 .browser .apply-consent-rows>div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px}
 .browser .apply-consent-rows dt{font-weight:600}
@@ -600,9 +599,10 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .skill-row,.browser .kind-row{display:flex;flex-wrap:wrap;gap:8px}
 .browser .notice-row{display:flex;align-items:center;gap:12px;padding:16px 18px}
 .browser .doc-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.browser .doc-copy-main{display:flex;flex-direction:column;gap:0;min-width:0}
 .browser .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:28px;border-radius:20px;border:2px dashed var(--fill2);text-align:center;cursor:pointer}
 .browser .doc-panel,.browser .links-panel{display:flex;flex-direction:column;gap:24px;margin-top:-4px}
-.browser :is(.doc-panel,.links-panel,.mp){word-break:keep-all;overflow-wrap:break-word}
+.browser :is(.doc-panel,.links-panel,.mp){overflow-wrap:break-word}
 .browser .link-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:-4px}
 .browser .link-item{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line)}
 .browser .link-item .doc-copy{gap:0}
@@ -800,7 +800,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .notif-row{display:flex;gap:12px;width:100%;padding:12px;border-radius:14px;background:var(--acSoft);text-align:left}
 .browser .notif-row.read{background:none}
 .browser .notif-ic{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:20px;color:#fff}
-.browser .notif-copy{display:flex;flex-direction:column;flex:1;min-width:0;word-break:keep-all}
+.browser .notif-copy{display:flex;flex-direction:column;flex:1;min-width:0}
 .browser .notif-head button{color:var(--t1)}
 .browser .notif-head{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 10px}
 .browser .notif-foot{margin:0;padding:10px;text-align:center}
@@ -1110,7 +1110,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .chat-top{display:none}
 .browser .chat-scroll{flex:1;display:flex;flex-direction:column}
 .browser .chat-scroll:has(.chat-start){justify-content:center}
-.browser .chat-col{width:100%;max-width:800px;margin:0 auto;padding:32px 32px 24px;display:flex;flex-direction:column;gap:22px;word-break:keep-all}
+.browser .chat-col{width:100%;max-width:800px;margin:0 auto;padding:32px 32px 24px;display:flex;flex-direction:column;gap:22px}
 .browser .chat-dock{width:100%;max-width:800px;margin:0 auto;padding:0 32px 28px}
 .browser .chat-start{display:flex;flex-direction:column;gap:28px}
 .browser .chat-hero{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
@@ -1145,7 +1145,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 @keyframes chat-spin{to{transform:rotate(360deg)}}
 .browser .chat-writing{display:flex;align-items:center;gap:8px;padding-left:20px}
 /* A2UI surfaces: Bot cards inside the thread (design system, web look; WebBizAi* boards). Drawn by @a2ui/react. */
-.browser .a2-sf{display:flex;flex-direction:column;gap:10px;max-width:560px;margin-left:20px;padding:16px;border:1px solid var(--line);border-radius:16px;word-break:keep-all}
+.browser .a2-sf{display:flex;flex-direction:column;gap:10px;max-width:560px;margin-left:20px;padding:16px;border:1px solid var(--line);border-radius:16px}
 .browser .a2-sf button{text-align:left}
 .browser .a2-sf button:focus-visible,.browser .a2-sf .a2-op:has(input:focus-visible){outline:2px solid var(--ac);outline-offset:2px}
 .browser .a2-stack,.browser .a2-choice{display:flex;flex-direction:column;gap:10px}
@@ -1336,6 +1336,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .biz-aside{position:sticky;top:100px;align-self:start;display:flex;flex-direction:column;gap:14px;min-width:0}
 .browser .resume{display:flex;flex-direction:column;gap:14px;min-width:0}
 .browser .resume-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.browser .resume-bar .chip{height:auto;min-height:36px;padding:6px 14px;white-space:normal;overflow-wrap:anywhere;text-align:left}
 .browser .resume-bar .badge{margin-left:4px}
 .browser .resume-note{margin-left:auto}
 .browser .resume-stage{display:flex;justify-content:center;padding:32px}
@@ -1354,6 +1355,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .resume-dot{flex:none;width:9px;height:9px;margin-top:8px;border-radius:5px;background:var(--ac)}
 .browser .resume-summary{margin-top:4px}
 .browser .resume-skills{display:flex;flex-wrap:wrap;gap:6px}
+.browser .resume-skills .chip{height:auto;min-height:36px;padding:6px 14px;white-space:normal;overflow-wrap:anywhere}
 .browser .stage-card{display:flex;flex-direction:column;gap:14px;padding:22px}
 .browser .stage-card .resume-who{gap:12px}
 .browser .stage-card .resume-who>span:last-child{gap:0}
@@ -1563,7 +1565,11 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .thread-head .thread-profile{display:none}
 .browser .thread-body{padding:16px}
 .browser .thread-foot{margin:0;padding:12px 16px;border-radius:0}
-.browser .bubble p{max-width:85%;word-break:keep-all}
+.browser .bubble p{max-width:85%}
+.browser .doc-line.has-removed{flex-wrap:wrap;row-gap:8px}
+.browser .doc-line.has-removed .doc-copy{display:contents}
+.browser .doc-line.has-removed .doc-copy-main{flex:1;min-width:0}
+.browser .doc-line.has-removed .doc-removed{flex:1 0 100%;max-width:100%;order:1;margin-top:0}
 .browser .inbox.is-thread{min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px)}
 .browser:not(.auth-shell) .shell-main,.browser .hd .wrap,.browser .ft .wrap{padding-left:16px;padding-right:16px}
 .browser .job-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1661,7 +1667,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .legal article{display:flex;flex-direction:column;width:100%;max-width:760px;min-width:0;margin:0 auto}
 .browser .legal .tabs{margin-bottom:32px}
 .browser .legal-date{margin-top:8px}
-.browser .legal-body{display:flex;flex-direction:column;gap:14px;margin-top:40px;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.browser .legal-body{display:flex;flex-direction:column;gap:14px;margin-top:40px;min-width:0;overflow-wrap:anywhere}
 .browser .legal-section{display:flex;flex-direction:column;gap:14px;margin-top:22px;min-width:0}
 .browser .legal-list{margin:0;padding-left:1.6em;display:flex;flex-direction:column;gap:8px}
 .browser .biz-table-wrap{max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -1747,7 +1753,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .job-bar .job-bar-cta{min-width:220px;padding:0 22px}
 .browser .job-bar-apply{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .browser .job-bar-apply .job-bar-cta{flex:none;width:100%;min-width:0}
-.browser .job-bar-note{text-align:center;color:var(--t3);word-break:keep-all}
+.browser .job-bar-note{text-align:center;color:var(--t3)}
 .browser .job-bar .btn.on{color:var(--acText)}
 }
 @media (max-width:600px){
@@ -1778,7 +1784,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .me-page .state.box .state-actions{margin-top:12px}
 /* agent thread: the message list scrolls itself; rows are the old .chat-col column, one per message */
 .browser .chat-list{flex:1;min-height:0;overscroll-behavior:contain}
-.browser .chat-row{width:100%;max-width:800px;margin:0 auto;padding:0 32px 22px;box-sizing:border-box;word-break:keep-all}
+.browser .chat-row{width:100%;max-width:800px;margin:0 auto;padding:0 32px 22px;box-sizing:border-box}
 .browser .chat-row-head,.browser .chat-row-foot{display:flex;flex-direction:column;gap:22px}
 .browser .chat-row-head{padding-top:32px}
 .browser .chat-row-head:empty{padding-bottom:0}
