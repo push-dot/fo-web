@@ -82,6 +82,21 @@ describe('employer applicant stage mock', () => {
     const after = await counts()
     expect([after.applied! - before.applied!, after.interview! - before.interview!, after.total]).toEqual([-1, 1, 38])
   })
+
+  it('counts a withdrawn applicant separately from rejected', async () => {
+    setMockPersona('employer')
+    const record = applicantsByPosting.get('job-1')?.find((item) => item.application.id === 'app-1')
+    const saved = record?.application.stage
+    if (record) record.application.stage = 'APPLIED'
+    try {
+      const response = await mockFetch('http://localhost/api/v1/postings/job-1/applicant-counts')
+      const counts = ((await response.json()) as { data: Record<string, number> }).data
+      expect(counts.rejected).toBe(1)
+      expect(counts.withdrawn).toBe(1)
+    } finally {
+      if (record && saved) record.application.stage = saved
+    }
+  })
 })
 
 describe('employer comment author', () => {

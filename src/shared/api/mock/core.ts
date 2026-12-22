@@ -483,14 +483,14 @@ export const COUNT_KEY = {
   OFFER: 'offer',
   ACCEPTED: 'offer',
   REJECTED: 'rejected',
-  WITHDRAWN: 'rejected',
+  WITHDRAWN: 'withdrawn',
 } as const
 
-export const BOARD_COUNTS = { total: 38, applied: 24, screening: 8, interview: 4, offer: 1, rejected: 1 }
+export const BOARD_COUNTS = { total: 38, applied: 24, screening: 8, interview: 4, offer: 1, rejected: 1, withdrawn: 1 }
 
 export const applicantCounts = (postingId: string) => {
   const records = applicantsByPosting.get(postingId) ?? []
-  const counts = postingId === 'job-1' ? { ...BOARD_COUNTS } : { total: records.length, applied: 0, screening: 0, interview: 0, offer: 0, rejected: 0 }
+  const counts = postingId === 'job-1' ? { ...BOARD_COUNTS } : { total: records.length, applied: 0, screening: 0, interview: 0, offer: 0, rejected: 0, withdrawn: 0 }
   for (const { application, seed } of records) {
     const from = COUNT_KEY[seed.stage as keyof typeof COUNT_KEY]
     const to = COUNT_KEY[application.stage as keyof typeof COUNT_KEY]

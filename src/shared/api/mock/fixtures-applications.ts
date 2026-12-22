@@ -7,6 +7,7 @@ export const APPLICATIONS: Application[] = [
   application('app-star', 'p8', '별빛게임즈', 'DevOps 엔지니어', 'APPLIED', '2026-10-09T01:00:00.000Z'),
   application('app-raon', 'p14', '라온헬스', '백엔드 개발자 (Java)', 'ACCEPTED', '2026-09-21T01:00:00.000Z', 7.8),
   application('app-plain', 'p9', '누리클라우드', '백엔드 개발자', 'REJECTED', '2026-09-02T01:00:00.000Z', 6.2),
+  application('app-withdrawn', 'p15', '그린티켓', '플랫폼 엔지니어', 'WITHDRAWN', '2026-10-15T01:00:00.000Z'),
 ]
 
 export const event = (
