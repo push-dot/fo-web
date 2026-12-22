@@ -77,10 +77,12 @@ const ApplySheet = ({
     },
   })
   const toggle = (id: string) => {
+    if (apply.isPending) return
     setPickedIds(togglePick(picked, id))
     apply.reset()
   }
   const changeConsent = (checked: boolean) => {
+    if (apply.isPending) return
     setConsent(checked)
     setConsentError(false)
     apply.reset()

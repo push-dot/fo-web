@@ -196,6 +196,21 @@ describe('apply sheet', () => {
     expect(mocks.apply).toHaveBeenCalledWith('p1', [], [], { agreed: true, version: APPLY_CONSENT.version })
   })
 
+  it('sends once even when the choices are touched while sending', async () => {
+    mocks.apply.mockReturnValue(new Promise(() => undefined))
+    await renderSheet()
+    await click(consentBox())
+    await click(confirmButton())
+
+    await click(consentBox())
+    await click(document.querySelector<HTMLElement>('.apply-item[role="checkbox"]'))
+    expect(consentBox()?.checked).toBe(true)
+    expect(confirmButton()?.disabled).toBe(true)
+
+    await click(confirmButton())
+    expect(mocks.apply).toHaveBeenCalledTimes(1)
+  })
+
   it('starts unchecked again after the sheet closes and reopens', async () => {
     await renderSheet()
     await click(consentBox())
