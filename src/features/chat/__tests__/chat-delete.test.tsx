@@ -226,12 +226,17 @@ describe('chat delete', () => {
 
   it.each([
     ['running', { status: 'RUNNING' }],
-    ['waiting for approval', { status: 'NEEDS_APPROVAL' }],
     ['queued', { queuePosition: 2 }],
   ] as const)('disables the delete button for a %s conversation', async (_label, patch) => {
     mocks.conversations = [conversation('c1', '대화', patch)]
     await render()
     expect(deleteButtons()[0]?.disabled).toBe(true)
+  })
+
+  it('enables the delete button for a conversation that waits for approval', async () => {
+    mocks.conversations = [conversation('c1', '대화', { status: 'NEEDS_APPROVAL' })]
+    await render()
+    expect(deleteButtons()[0]?.disabled).toBe(false)
   })
 
   it('disables confirm when the kept conversation starts running while the dialog is open', async () => {

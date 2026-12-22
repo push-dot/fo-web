@@ -9,4 +9,4 @@ export const chatListMark = (
 }
 
 export const conversationBusy = (conversation: Pick<ConversationListItem, 'status' | 'queuePosition'>) =>
-  conversation.status !== 'DONE' || (conversation.queuePosition ?? 0) > 0
+  conversation.status === 'RUNNING' || (conversation.queuePosition ?? 0) > 0
