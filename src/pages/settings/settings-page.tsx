@@ -1,6 +1,6 @@
-import type { Settings } from '@push/api-client'
+import type { ConsentPatch, Settings } from '@push/api-client'
 import { brandColor } from '@push/shared'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -9,12 +9,14 @@ import { useSession } from '../../shared/auth/use-session'
 import { useAuthMe, useBlocks, useSettings, useSignOut } from '../../features/auth'
 import { initials } from '../../shared/utils/format'
 import { THEME_CHOICES, setTheme, useTheme } from '../../shared/utils/theme'
-import { meUpdateSettings, BLOCKED_COPY, blockedCount, settingsSections, SettingsPick, SettingsRow, SettingsSwitch, WithdrawDialog } from '../../features/settings'
+import { meUpdateSettings, BLOCKED_COPY, blockedCount, settingsSections, ReferenceDialog, SettingsPick, SettingsRow, SettingsSwitch, WithdrawDialog } from '../../features/settings'
 import ConfirmDialog from '../../shared/ui/confirm-dialog'
 import Icon from '../../shared/ui/icon'
 import ErrorState from '../../shared/ui/error-state'
 import Skeleton from '../../shared/ui/skeleton'
-import { CAREER_VISIBILITY, CONTACT_VISIBILITY, HIDE_COMPANY_LABEL, LOCALES, LOCALE_NOTE, LOGIN_LABEL, LOGOUT_TITLE, SETTINGS_CHANNEL_NOTE, SETTINGS_GROUPS, SETTINGS_LABELS, SETTINGS_LOAD_ERROR, SUPPORT_MAIL, THEME_LABEL } from './constants'
+import Toast, { useToast } from '../../shared/ui/toast'
+import { meConsents, mePatchConsents } from '../../shared/api/operations'
+import { CAREER_VISIBILITY, CONSENT_COPY, CONTACT_VISIBILITY, HIDE_COMPANY_LABEL, LOCALES, LOCALE_NOTE, LOGIN_LABEL, LOGOUT_TITLE, REFERENCE_AGREE, REFERENCE_DECLINE, REFERENCE_FAILED, REFERENCE_OFF, REFERENCE_ON, REFERENCE_ROWS, REFERENCE_TITLE, REFERENCE_VERSION, SETTINGS_CHANNEL_NOTE, SETTINGS_GROUPS, SETTINGS_LABELS, SETTINGS_LOAD_ERROR, SUPPORT_MAIL, THEME_LABEL } from './constants'
 
 const SettingsPage = () => {
   const session = useSession()
@@ -23,13 +25,36 @@ const SettingsPage = () => {
   const account = useAuthMe()
   const settingsQuery = useSettings()
   const theme = useTheme()
+  const toast = useToast()
   const sections = settingsSections(session?.user.accountType)
   const blocks = useBlocks(sections.hub)
   const [dialog, setDialog] = useState<'logout' | 'withdraw' | null>(null)
+  const [referenceOpen, setReferenceOpen] = useState(false)
   const saveSettings = useMutation({
     mutationFn: (patch: Partial<Settings>) => meUpdateSettings(patch),
     onSuccess: (settings) => queryClient.setQueryData(['settings'], settings),
   })
+  const consents = useQuery({
+    queryKey: ['consents'],
+    queryFn: () => meConsents(),
+    enabled: sections.agent,
+  })
+  const saveReference = useMutation({
+    mutationFn: (patch: ConsentPatch) => mePatchConsents(patch),
+    onSuccess: (next, patch) => {
+      queryClient.setQueryData(['consents'], next)
+      toast.show('referenceData' in patch && patch.referenceData ? REFERENCE_ON : REFERENCE_OFF)
+    },
+    onError: () => toast.show(REFERENCE_FAILED, { tone: 'err' }),
+  })
+  const changeReference = (next: boolean) => {
+    if (saveReference.isPending) return
+    if (next) {
+      setReferenceOpen(true)
+      return
+    }
+    saveReference.mutate({ referenceData: false })
+  }
   const settings = settingsQuery.data
   const patch = (next: Partial<Settings>) => saveSettings.mutate(next)
   const name = session?.user.displayName ?? ''
@@ -78,6 +103,19 @@ const SettingsPage = () => {
                 </SettingsRow>
               </div>
             </section>
+            {sections.agent && consents.data && (consents.data.referenceConsent?.available || consents.data.referenceData) ? (
+              <section className="set-group">
+                <h2 className="b2 w7 t3">{SETTINGS_GROUPS.agent}</h2>
+                <div className="box">
+                  <SettingsSwitch
+                    label={SETTINGS_LABELS.reference}
+                    sub={CONSENT_COPY}
+                    checked={consents.data.referenceData}
+                    onChange={changeReference}
+                  />
+                </div>
+              </section>
+            ) : null}
             {sections.hub ? (
               <section className="set-group">
                 <h2 className="b2 w7 t3">{SETTINGS_GROUPS.hub}</h2>
@@ -142,6 +180,20 @@ const SettingsPage = () => {
         />
       ) : null}
       {dialog === 'withdraw' ? <WithdrawDialog subscriptionNote={sections.subscriptionNote} onClose={() => setDialog(null)} /> : null}
+      {referenceOpen ? (
+        <ReferenceDialog
+          title={REFERENCE_TITLE}
+          rows={REFERENCE_ROWS}
+          agreeLabel={REFERENCE_AGREE}
+          declineLabel={REFERENCE_DECLINE}
+          onAgree={() => {
+            setReferenceOpen(false)
+            saveReference.mutate({ referenceData: true, referenceDataVersion: REFERENCE_VERSION })
+          }}
+          onClose={() => setReferenceOpen(false)}
+        />
+      ) : null}
+      <Toast message={toast.message} tone={toast.tone} action={toast.action} />
     </main>
   )
 }

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import { LANDING_FAQS, LANDING_FEATURES, LANDING_PLANS, LANDING_STEPS } from './constants'
+import { LANDING_FAQS, LANDING_FEATURES, LANDING_PLAN_CREDIT_NOTE, LANDING_PLANS, LANDING_STEPS } from './constants'
 import HomePage from './home-page'
 
 const markup = renderToStaticMarkup(
@@ -37,6 +37,15 @@ describe('HomePage landing', () => {
       expect(markup).toContain(answer)
     }
     expect(markup).toContain('구독은 매월 자동으로 갱신되고, iPhone 설정에서 언제든 해지할 수 있어요.')
+  })
+
+  it('shows the credit note on PRO and ULTRA only', () => {
+    const cards = markup.split('<li class="pb-plan').slice(1)
+    const card = (name: string) => cards.find((item) => item.includes(`<h3>${name}</h3>`)) ?? ''
+    expect(cards).toHaveLength(3)
+    expect(card('FREE')).not.toContain(LANDING_PLAN_CREDIT_NOTE)
+    expect(card('PRO')).toContain(LANDING_PLAN_CREDIT_NOTE)
+    expect(card('ULTRA')).toContain(LANDING_PLAN_CREDIT_NOTE)
   })
 
   it('links the privacy answer to the policy page', () => {

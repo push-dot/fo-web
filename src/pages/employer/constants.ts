@@ -1,7 +1,7 @@
 import type { EmployerStage } from '@push/api-client'
 import { formatKrw } from '../../features/billing'
 import { PLAN_NAME, seatLimit } from '../../features/billing'
-import { endsWithVowel } from '../../features/billing'
+import { endsWithVowel, REFUND_TERMS } from '../../features/billing'
 import type { SeatPlan } from '../../features/company'
 
 export const VERIFY_TITLE = '사업자를 확인할게요'
@@ -253,7 +253,7 @@ export const PLAN_CURRENT = '지금 쓰는 중'
 
 export const PLAN_SUBSCRIBE = '구독하기'
 
-export const PLAN_LEAD = '플랜마다 쓸 수 있는 양이 달라요'
+export const PLAN_LEAD = '플랜마다 받는 크레딧이 달라요'
 
 export const planMonthly = (price: number) => `월 ${formatKrw(price)}`
 
@@ -264,11 +264,12 @@ export const PLAN_SECURE = '토스페이먼츠로 안전하게 결제돼요'
 
 export const PLAN_TERMS_TITLE = '결제 전에 확인해 주세요'
 
-export const PLAN_TERMS = [
-  '구독하면 매달 같은 날, 등록한 카드로 요금이 자동 결제돼요.',
+export const CHECKOUT_TERMS = [
   '언제든 이 화면의 ‘구독 해지’에서 해지할 수 있어요. 해지해도 이미 결제한 기간이 끝날 때까지는 쓸 수 있어요.',
-  '결제한 날부터 7일 안에, 받은 크레딧을 쓰지 않았다면 전액 환불받을 수 있어요.',
+  ...REFUND_TERMS,
 ] as const
+
+export const PLAN_TERMS = ['구독하면 매달 같은 날, 등록한 카드로 요금이 자동 결제돼요.', ...CHECKOUT_TERMS] as const
 
 export const PLAN_PAY_FAILED_TITLE = '결제를 마치지 못했어요'
 
@@ -300,10 +301,12 @@ export const planViewerBody = (admin?: string) =>
     : '바꾸거나 크레딧을 사려면 관리자에게 말해 주세요.'
 
 export const PLAN_BLURB = {
-  BASIC: '기본 사용량',
-  PRO: 'Basic의 5배 사용량',
-  ULTRA: 'Pro의 2배 사용량',
+  BASIC: '기본 크레딧',
+  PRO: 'Basic의 5배 크레딧',
+  ULTRA: 'Pro의 2배 크레딧',
 } as const
+
+export const PLAN_CREDIT_NOTE = '더 좋은 AI 모델을 써서 대화 한 번에 크레딧이 더 들어요.'
 
 export const planUsedPercent = (spentMicroCredits: number, monthlyMicroCredits: number) =>
   monthlyMicroCredits > 0

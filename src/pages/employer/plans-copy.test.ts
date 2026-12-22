@@ -118,7 +118,7 @@ describe('credit purchase', () => {
     expect(terms).toContain('자동 결제')
     expect(terms).toContain('구독 해지')
     expect(terms).toContain('7일')
-    expect(BUY_TERMS).toContain('7일')
+    expect(BUY_TERMS.join(' ')).toContain('7일')
   })
 
   it('shows Toss failure code and message, capped, and never says money left', () => {

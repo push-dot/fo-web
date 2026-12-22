@@ -42,6 +42,11 @@ describe('route meta', () => {
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/`)
   })
 
+  it('points a versioned legal page canonical at the unversioned address', async () => {
+    await visit('/terms/1.3', ROUTE_HANDLE.terms)
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/terms`)
+  })
+
   it('marks the 404 page noindex', async () => {
     await visit('/nowhere', ROUTE_HANDLE.notFound)
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex')

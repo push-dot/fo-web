@@ -1,7 +1,7 @@
 export const EMPLOYER_PLAN_CARDS = [
-  { id: 'BASIC', name: 'Basic', credits: '3,000', blurb: '사용량 · 공고 생성 · 서류 검토' },
-  { id: 'PRO', name: 'Pro', credits: '15,000', blurb: '사용량 ↑ · 더 깊이 분석 · 면접 준비 · 담당자 2명' },
-  { id: 'ULTRA', name: 'Ultra', credits: '30,000', blurb: '사용량 ↑ · 더 깊이 분석 · 외부 PDF · 담당자 5명' },
+  { id: 'BASIC', name: 'Basic', credits: '3,000', blurb: '크레딧 · 공고 생성 · 서류 검토' },
+  { id: 'PRO', name: 'Pro', credits: '15,000', blurb: '크레딧 ↑ · 더 깊이 분석 · 면접 준비 · 담당자 2명' },
+  { id: 'ULTRA', name: 'Ultra', credits: '30,000', blurb: '크레딧 ↑ · 더 깊이 분석 · 외부 PDF · 담당자 5명' },
 ] as const
 
 export type CheckoutPlanId = (typeof EMPLOYER_PLAN_CARDS)[number]['id']

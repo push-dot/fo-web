@@ -580,13 +580,29 @@ describe('mock route coverage', () => {
       },
     },
     {
-      name: 'applies to a posting',
+      name: 'refuses to apply without company consent',
       persona: 'personal',
       act: async () => {
         const response = await postJson(api('/postings/p1/apply'), { documentIds: ['src-1'] })
+        expect(response.status).toBe(403)
+        const body = await read<{ error: { code: string; details: { version: string } } }>(response)
+        expect(body.error.code).toBe('APPLY_CONSENT_REQUIRED')
+        expect(body.error.details.version).toBe('1.0')
+      },
+    },
+    {
+      name: 'applies to a posting',
+      persona: 'personal',
+      act: async () => {
+        const response = await postJson(api('/postings/p1/apply'), {
+          documentIds: ['src-1'],
+          companyConsent: { agreed: true, version: '1.0' },
+        })
         expect(response.status).toBe(200)
-        const body = await read<{ data: { stage: string } }>(response)
+        const body = await read<{ data: { stage: string; companyConsent: { version: string; agreedAt: string } } }>(response)
         expect(body.data.stage).toBe('APPLIED')
+        expect(body.data.companyConsent.version).toBe('1.0')
+        expect(body.data.companyConsent.agreedAt).toBeTruthy()
       },
     },
     {

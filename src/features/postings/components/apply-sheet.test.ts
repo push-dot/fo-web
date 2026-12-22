@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ApiError } from '@push/api-client'
+import { APPLY_CONSENT } from '@push/shared'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ApplySheet from './apply-sheet'
-import { APPLY_LOCK, APPLY_SENT, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, seoulWhen, togglePick, uploadSub } from '../utils/apply-copy'
+import { APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_LOCK, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, seoulWhen, togglePick, uploadSub } from '../utils/apply-copy'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -58,19 +60,56 @@ vi.mock('../api/fetchers', () => ({
 
 const now = new Date('2026-11-05T03:00:00.000Z')
 
+const consentBox = () => document.querySelector<HTMLInputElement>('.apply-consent input[type="checkbox"]')
+const confirmButton = () => document.querySelector<HTMLButtonElement>('.apply-actions .btn.pri')
+const consentText = () => document.querySelector('.apply-consent')?.textContent ?? ''
+
+const click = async (element: HTMLElement | null | undefined) => {
+  await act(async () => {
+    element?.click()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
+}
+
 describe('apply sheet', () => {
   let root: Root | undefined
   let container: HTMLDivElement | undefined
+
+  const unmountSheet = () => {
+    act(() => root?.unmount())
+    container?.remove()
+    root = undefined
+    container = undefined
+  }
+
+  const renderSheet = async (company: string | null = '모아페이') => {
+    const client = new QueryClient()
+    container = document.createElement('div')
+    document.body.appendChild(container)
+    root = createRoot(container)
+    await act(async () => {
+      root?.render(
+        createElement(
+          QueryClientProvider,
+          { client },
+          createElement(ApplySheet, {
+            postingId: 'p1',
+            company,
+            title: '백엔드',
+            onClose: () => undefined,
+            onApplied: () => undefined,
+          }),
+        ),
+      )
+    })
+  }
 
   beforeEach(() => {
     mocks.apply.mockReset().mockResolvedValue({})
   })
 
   afterEach(() => {
-    act(() => root?.unmount())
-    container?.remove()
-    root = undefined
-    container = undefined
+    unmountSheet()
   })
 
   it('counts only documents in the confirm label', () => {
@@ -113,26 +152,8 @@ describe('apply sheet', () => {
     expect(applyPair(undefined, undefined)).toBe('')
   })
 
-  it('shows the profile as information and applies with only the profile', async () => {
-    const client = new QueryClient()
-    container = document.createElement('div')
-    document.body.appendChild(container)
-    root = createRoot(container)
-    await act(async () => {
-      root?.render(
-        createElement(
-          QueryClientProvider,
-          { client },
-          createElement(ApplySheet, {
-            postingId: 'p1',
-            company: '모아페이',
-            title: '백엔드',
-            onClose: () => undefined,
-            onApplied: () => undefined,
-          }),
-        ),
-      )
-    })
+  it('shows the profile as information and the consent rows on screen', async () => {
+    await renderSheet()
 
     const profileRow = [...document.querySelectorAll<HTMLElement>('.apply-item')].find((row) =>
       row.textContent?.includes('내 프로필'),
@@ -145,24 +166,90 @@ describe('apply sheet', () => {
     expect(checkboxes.some((row) => row.textContent?.includes('내 프로필'))).toBe(false)
     expect(checkboxes.some((row) => row.textContent?.includes('이력서'))).toBe(true)
 
-    const hint = document.querySelector('.apply-hint')
-    expect(hint?.textContent).toContain(APPLY_SENT)
-    expect(hint?.textContent).toContain(APPLY_LOCK)
+    expect(consentBox()?.checked).toBe(false)
+    expect(document.querySelectorAll('.apply-consent dt')).toHaveLength(4)
+    expect(consentText()).toContain('모아페이')
+    expect(consentText()).toContain(APPLY_CONSENT.receiver)
+    for (const row of APPLY_CONSENT.rows) {
+      expect(consentText()).toContain(row.name)
+      expect(consentText()).toContain(row.value)
+    }
+    expect(consentText()).toContain(APPLY_CONSENT.refusal)
+    expect(document.querySelector('.apply-lock')?.textContent).toBe(APPLY_LOCK)
+    expect(confirmButton()?.disabled).toBe(true)
+  })
 
-    const documentRow = checkboxes.find((row) => row.textContent?.includes('이력서'))
-    await act(async () => {
-      documentRow?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-    })
+  it('enables apply after consent and sends the consent with the application', async () => {
+    await renderSheet()
 
-    const confirm = [...document.querySelectorAll<HTMLButtonElement>('button')].find(
-      (button) => button.textContent === '프로필로 지원하기',
+    await click(consentBox())
+    expect(consentBox()?.checked).toBe(true)
+    expect(confirmButton()?.disabled).toBe(false)
+
+    const documentRow = [...document.querySelectorAll<HTMLElement>('[role="checkbox"]')].find((row) =>
+      row.textContent?.includes('이력서'),
     )
-    expect(confirm?.disabled).toBe(false)
-    await act(async () => {
-      confirm?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-      await new Promise((resolve) => setTimeout(resolve, 0))
-    })
+    await click(documentRow)
+    expect(confirmButton()?.textContent).toBe('프로필로 지원하기')
 
-    expect(mocks.apply).toHaveBeenCalledWith('p1', [], [])
+    await click(confirmButton())
+    expect(mocks.apply).toHaveBeenCalledWith('p1', [], [], { agreed: true, version: APPLY_CONSENT.version })
+  })
+
+  it('sends once even when the choices are touched while sending', async () => {
+    mocks.apply.mockReturnValue(new Promise(() => undefined))
+    await renderSheet()
+    await click(consentBox())
+    await click(confirmButton())
+
+    await click(consentBox())
+    await click(document.querySelector<HTMLElement>('.apply-item[role="checkbox"]'))
+    expect(consentBox()?.checked).toBe(true)
+    expect(confirmButton()?.disabled).toBe(true)
+
+    await click(confirmButton())
+    expect(mocks.apply).toHaveBeenCalledTimes(1)
+  })
+
+  it('starts unchecked again after the sheet closes and reopens', async () => {
+    await renderSheet()
+    await click(consentBox())
+    expect(consentBox()?.checked).toBe(true)
+
+    unmountSheet()
+    await renderSheet()
+    expect(consentBox()?.checked).toBe(false)
+  })
+
+  it('unchecks and explains when consent is required again', async () => {
+    mocks.apply.mockRejectedValueOnce(new ApiError('consent required', 'APPLY_CONSENT_REQUIRED', 403, { version: '1.0' }))
+    await renderSheet()
+    await click(consentBox())
+    await click(confirmButton())
+
+    expect(consentBox()?.checked).toBe(false)
+    expect(consentText()).toContain(APPLY_CONSENT_ERROR)
+    expect(document.querySelector('.apply-error')).toBeNull()
+  })
+
+  it('unchecks and explains when the consent version is rejected', async () => {
+    mocks.apply.mockRejectedValueOnce(
+      new ApiError('invalid consent', 'VALIDATION_ERROR', 400, { field: 'companyConsent.version' }),
+    )
+    await renderSheet()
+    await click(consentBox())
+    await click(confirmButton())
+
+    expect(consentBox()?.checked).toBe(false)
+    expect(consentText()).toContain(APPLY_CONSENT_ERROR)
+    expect(document.querySelector('.apply-error')).toBeNull()
+  })
+
+  it('keeps apply disabled and explains when the company name is missing', async () => {
+    await renderSheet(null)
+
+    expect(consentText()).toContain(APPLY_COMPANY_MISSING)
+    expect(consentBox()).toBeNull()
+    expect(confirmButton()?.disabled).toBe(true)
   })
 })

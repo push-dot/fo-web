@@ -73,3 +73,25 @@ describe('termsOutcome', () => {
     expect(submit).not.toContain('leave(await authEmailLogin')
   })
 })
+
+describe('termsPending server verdict', () => {
+  it('lets the account through when the server says the stored terms are valid', async () => {
+    const read = async () =>
+      ({ referenceData: true, updatedAt: null, terms: { ...agreed, termsValid: true } }) as Consent
+    await expect(termsPending(session('PERSONAL'), read)).resolves.toBe(false)
+  })
+
+  it('asks again when the server says the stored terms are not valid', async () => {
+    const read = async () =>
+      ({ referenceData: true, updatedAt: null, terms: { ...agreed, termsValid: false } }) as Consent
+    await expect(termsPending(session('PERSONAL'), read)).resolves.toBe(true)
+  })
+
+  it('falls back to the stored versions when an older server omits termsValid', async () => {
+    const current = async () => ({ referenceData: true, updatedAt: null, terms: agreed }) as Consent
+    const stale = async () =>
+      ({ referenceData: true, updatedAt: null, terms: { ...agreed, version: '0.9' } }) as Consent
+    await expect(termsPending(session('PERSONAL'), current)).resolves.toBe(false)
+    await expect(termsPending(session('PERSONAL'), stale)).resolves.toBe(true)
+  })
+})
