@@ -1,7 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { openerOf, returnFocus, trapTab } from './focus'
 
-type DialogProps = { label: string; onClose: () => void; wide?: boolean; className?: string; children: ReactNode }
+type DialogProps = {
+  label: string
+  onClose: () => void
+  wide?: boolean
+  className?: string
+  lockFocus?: boolean
+  children: ReactNode
+}
 
 export const useEscape = (onClose: () => void) => {
   useEffect(() => {
@@ -13,13 +20,30 @@ export const useEscape = (onClose: () => void) => {
   }, [onClose])
 }
 
-const Dialog = ({ label, onClose, wide = false, className, children }: DialogProps) => {
+const Dialog = ({ label, onClose, wide = false, className, lockFocus = false, children }: DialogProps) => {
   const ref = useRef<HTMLDivElement>(null)
   const [opener] = useState(() => openerOf(document.activeElement))
   useEscape(onClose)
   useEffect(() => {
     if (!ref.current?.contains(document.activeElement)) ref.current?.focus()
   }, [])
+  useEffect(() => {
+    const dialog = ref.current
+    if (!lockFocus || !dialog) return
+    if (!dialog.contains(document.activeElement)) dialog.focus()
+    const onFocusIn = (event: FocusEvent) => {
+      if (!dialog.contains(event.target as Node)) dialog.focus()
+    }
+    const onFocusOut = (event: FocusEvent) => {
+      if (!dialog.contains(event.relatedTarget as Node | null)) dialog.focus()
+    }
+    document.addEventListener('focusin', onFocusIn)
+    dialog.addEventListener('focusout', onFocusOut)
+    return () => {
+      document.removeEventListener('focusin', onFocusIn)
+      dialog.removeEventListener('focusout', onFocusOut)
+    }
+  }, [lockFocus])
   useLayoutEffect(() => {
     const dialog = ref.current
     return () => returnFocus(opener, dialog)

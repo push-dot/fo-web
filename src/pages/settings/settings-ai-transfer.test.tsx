@@ -18,7 +18,9 @@ import {
   AI_TRANSFER_OFF_BODY_PERSONAL_APP,
   AI_TRANSFER_OFF_BODY_PERSONAL_BASE,
   AI_TRANSFER_OFF_CONFIRM,
+  AI_TRANSFER_OFF_PENDING,
   AI_TRANSFER_OFF_TITLE,
+  AI_TRANSFER_OFF_WAITING,
   AI_TRANSFER_STATE_OFF,
   SETTINGS_LOAD_ERROR,
 } from './constants'
@@ -94,6 +96,16 @@ const flush = async () => {
   }
 }
 
+const deferred = <T,>() => {
+  let resolve!: (value: T | PromiseLike<T>) => void
+  let reject!: (reason?: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
 const button = (container: HTMLElement, label: string) =>
   [...container.querySelectorAll('button')].find((item) => item.textContent === label)
 
@@ -137,6 +149,7 @@ describe('settings AI transfer consent', () => {
   })
 
   afterEach(() => {
+    vi.useRealTimers()
     act(() => root.unmount())
     container.remove()
     vi.clearAllMocks()
@@ -177,6 +190,176 @@ describe('settings AI transfer consent', () => {
     expect(api.mePatchConsents).toHaveBeenCalledWith({ aiTransfer: false })
     expect(aiSwitch(container)).toBeUndefined()
     expect(aiRow(container)?.textContent).toContain(AI_TRANSFER_STATE_OFF)
+  })
+
+  it('sends one off request when the confirm button is clicked twice in one tick', async () => {
+    api.mePatchConsents.mockReturnValue(new Promise(() => undefined))
+    await render()
+    await act(async () => aiSwitch(container)?.click())
+    const confirm = button(container, AI_TRANSFER_OFF_CONFIRM)
+
+    await act(async () => {
+      confirm?.click()
+      confirm?.click()
+    })
+
+    expect(api.mePatchConsents).toHaveBeenCalledTimes(1)
+    expect(api.mePatchConsents).toHaveBeenCalledWith({ aiTransfer: false })
+  })
+
+  it('shows the small spinner, busy text and aria-busy on the off button while pending', async () => {
+    api.mePatchConsents.mockReturnValue(new Promise(() => undefined))
+    await render()
+    await act(async () => aiSwitch(container)?.click())
+    await act(async () => button(container, AI_TRANSFER_OFF_CONFIRM)?.click())
+    await flush()
+
+    const confirm = button(container, AI_TRANSFER_OFF_PENDING)
+    expect(confirm).toBeDefined()
+    expect(confirm?.querySelector('.auth-spin')).not.toBeNull()
+    expect(confirm?.getAttribute('aria-busy')).toBe('true')
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('')
+    expect(button(container, '취소')?.disabled).toBe(true)
+  })
+
+  it('ignores Escape, outside clicks and cancel while the off request is pending', async () => {
+    api.mePatchConsents.mockReturnValue(new Promise(() => undefined))
+    await render()
+    await act(async () => aiSwitch(container)?.click())
+    await act(async () => button(container, AI_TRANSFER_OFF_CONFIRM)?.click())
+    await flush()
+    const dialog = container.querySelector('[role="dialog"]')
+    expect(dialog).not.toBeNull()
+
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    })
+    expect(container.querySelector('[role="dialog"]')).not.toBeNull()
+
+    await act(async () => {
+      container.querySelector('.sheet-scrim')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+    expect(container.querySelector('[role="dialog"]')).not.toBeNull()
+
+    await act(async () => button(container, '취소')?.click())
+    expect(container.querySelector('[role="dialog"]')).not.toBeNull()
+    expect(dialog?.contains(document.activeElement)).toBe(true)
+  })
+
+  it('shows the wait notice only after two seconds of waiting', async () => {
+    api.mePatchConsents.mockReturnValue(new Promise(() => undefined))
+    await render()
+    vi.useFakeTimers()
+    await act(async () => aiSwitch(container)?.click())
+    await act(async () => button(container, AI_TRANSFER_OFF_CONFIRM)?.click())
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_900)
+    })
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('')
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100)
+    })
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(AI_TRANSFER_OFF_WAITING)
+  })
+
+  it('never shows the wait notice when the off answer arrives within two seconds', async () => {
+    const answer = deferred<Consent>()
+    api.mePatchConsents.mockReturnValue(answer.promise)
+    await render()
+    vi.useFakeTimers()
+    await act(async () => aiSwitch(container)?.click())
+    await act(async () => button(container, AI_TRANSFER_OFF_CONFIRM)?.click())
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_000)
+    })
+    await act(async () => {
+      answer.resolve(consent())
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_000)
+    })
+
+    expect(container.textContent).not.toContain(AI_TRANSFER_OFF_WAITING)
+    expect(container.querySelector('[role="dialog"]')).toBeNull()
+    expect(aiRow(container)?.textContent).toContain(AI_TRANSFER_STATE_OFF)
+  })
+
+  it('starts the wait notice delay over after a failure', async () => {
+    const first = deferred<Consent>()
+    api.mePatchConsents.mockReturnValueOnce(first.promise)
+    await render()
+    vi.useFakeTimers()
+    const openAndConfirm = async () => {
+      await act(async () => aiSwitch(container)?.click())
+      await act(async () => button(container, AI_TRANSFER_OFF_CONFIRM)?.click())
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0)
+      })
+    }
+    await openAndConfirm()
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_000)
+    })
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(AI_TRANSFER_OFF_WAITING)
+
+    await act(async () => {
+      first.reject(new Error('offline'))
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(container.textContent).toContain(AI_TRANSFER_FAILED)
+    expect(container.querySelector('[role="dialog"]')).toBeNull()
+
+    api.mePatchConsents.mockReturnValueOnce(new Promise(() => undefined))
+    await openAndConfirm()
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_900)
+    })
+    expect(container.querySelector('[role="status"]')?.textContent).toBe('')
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100)
+    })
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(AI_TRANSFER_OFF_WAITING)
+  })
+
+  it('shows no error before fifteen seconds while the off request is still running', async () => {
+    api.mePatchConsents.mockReturnValue(new Promise(() => undefined))
+    await render()
+    vi.useFakeTimers()
+    await act(async () => aiSwitch(container)?.click())
+    await act(async () => button(container, AI_TRANSFER_OFF_CONFIRM)?.click())
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15_000)
+    })
+
+    expect(container.textContent).not.toContain(AI_TRANSFER_FAILED)
+    expect(container.querySelector('[role="dialog"]')).not.toBeNull()
+  })
+
+  it('refetches consents when turning off fails', async () => {
+    api.mePatchConsents.mockRejectedValue(new Error('offline'))
+    await render()
+    expect(api.meConsents).toHaveBeenCalledTimes(1)
+    await act(async () => aiSwitch(container)?.click())
+    await act(async () => button(container, AI_TRANSFER_OFF_CONFIRM)?.click())
+    await flush()
+
+    expect(container.textContent).toContain(AI_TRANSFER_FAILED)
+    expect(api.meConsents).toHaveBeenCalledTimes(2)
   })
 
   it('says job-fit scoring stops in the personal off dialog', async () => {
