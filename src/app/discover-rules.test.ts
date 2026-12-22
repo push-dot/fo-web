@@ -25,7 +25,9 @@ describe('discover styles', () => {
     expect(rule('.browser .sheet .btn.offer-send')).toBe('font-size:16px')
   })
 
-  it('keeps a count and its unit on one line in the apply rows', () => {
-    expect(rule('.browser .apply-copy .c1')).toBe('word-break:keep-all')
+  it('keeps Korean words whole from the shared browser root, including the apply rows', () => {
+    expect(rule('.browser')).toContain('word-break:keep-all')
+    expect(rule('.browser')).toContain('overflow-wrap:anywhere')
+    expect(rule('.browser .apply-copy .c1')).toBe('')
   })
 })

@@ -1,4 +1,6 @@
 export { default as AiNotice } from './ai-notice'
+export { default as AiConsentDialog } from './ai-consent-dialog'
+export { default as AiNoticeDialog } from './ai-notice-dialog'
 export { default as ChatAnswer } from './chat-answer'
 export { default as ChatApp } from './chat-app'
 export { default as ChatComposer } from './chat-composer'

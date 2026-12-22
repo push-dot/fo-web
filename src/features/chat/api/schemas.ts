@@ -1,1 +1,1 @@
-export { ApiError } from '@push/api-client'
+export { ApiError, isConsentRequired } from '@push/api-client'

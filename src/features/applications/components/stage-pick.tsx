@@ -10,6 +10,13 @@ import StageMenu from './stage-menu'
 const StagePick = ({ name, stage, busy, onPick }: { name: string; stage: ApplicationStage; busy: boolean; onPick: (next: EmployerStage) => void }) => {
   const [open, setOpen] = useState(false)
   const label = employerStageLabel(stage)
+  if (stage === 'WITHDRAWN') {
+    return (
+      <span className="stage-pick">
+        <span className="b2 w7">{label}</span>
+      </span>
+    )
+  }
   return (
     <span className="stage-pick">
       <button

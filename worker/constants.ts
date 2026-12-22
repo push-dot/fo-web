@@ -38,3 +38,12 @@ export const XML_TYPE = 'application/xml; charset=utf-8'
 export const NOT_FOUND = 404
 
 export const ASSETS_PREFIX = '/assets/'
+
+export const INVITE_PREFIX = '/invite'
+
+export const ASSOCIATION_PATH = '/.well-known/apple-app-site-association'
+
+export const ASSOCIATION_BODY =
+  '{"applinks":{"details":[{"appIDs":["ZM52Z63VNJ.app.push.bot"],"components":[{"\/":"/invite/*"}]}]}}'
+
+export const JSON_TYPE = 'application/json'

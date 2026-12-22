@@ -1,4 +1,4 @@
-import { ApiError } from '../api'
+import { ApiError, isConsentRequired } from '../api'
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
@@ -13,6 +13,8 @@ import { applicantPostings, chatPeople } from '../utils/chat-people'
 import { EMPTY_TURN, turnRunning, waitingSurface } from '../utils/chat-turn'
 import { routeSurfaceAction } from '../utils/surface-action'
 import { useChatSession, type Outgoing, ChatActionsContext } from '../hooks'
+import { requestAiNotice } from '../../../shared/utils/ai-notice-store'
+import { aiTransferAllowed } from '../utils/ai-transfer'
 import { createSurfaceHost, type SurfaceAction } from '../../../shared/a2ui'
 import type { ChatIntent } from '../utils/employer-chat'
 import { pdfLocked } from '../utils/plan-lock'
@@ -29,7 +31,7 @@ import ChatLimitCard from './chat-limit-card'
 import ChatLock from './chat-lock'
 import ChatStarter from './chat-starter'
 import ChatThreadList from './chat-thread-list'
-import { APPROVAL_FAILURE, CHAT_BUSY, CHAT_FAILED, CHAT_LOADING, PDF_LOCK, stopFailedText, streamErrorText } from '../constants'
+import { AI_NOTICE_TITLE, APPROVAL_FAILURE, CHAT_BUSY, CHAT_FAILED, CHAT_LOADING, PDF_LOCK, stopFailedText, streamErrorText } from '../constants'
 
 const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 'thread' }) => {
   const location = useLocation()
@@ -67,7 +69,11 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
       busy: CHAT_BUSY,
       approvalNeeded: APPROVAL_NEEDED,
       pollNotice: streamErrorText(new ApiError('internal error', 'INTERNAL', 0), payable),
-      streamError: (error) => streamErrorText(error, payable),
+      streamError: (error) => {
+        if (!isConsentRequired(error)) return streamErrorText(error, payable)
+        requestAiNotice()
+        return AI_NOTICE_TITLE
+      },
       stopFailed: stopFailedText,
     },
     surfaces,
@@ -257,7 +263,7 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
 
 const ChatRoom = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 'thread' }) => {
   const { consent, confirm } = useAiNotice()
-  if (consent.data?.aiTransfer?.at) return <ChatRoomBody id={id} screen={screen} />
+  if (aiTransferAllowed(consent.data)) return <ChatRoomBody id={id} screen={screen} />
   if (consent.data) {
     return (
       <ChatApp screen={screen}>

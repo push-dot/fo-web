@@ -1,9 +1,10 @@
 import type { Career, CareerStatus, JobCategory, Profile } from '@push/api-client'
 import { CAREER_STATUSES, JOB_CATEGORIES } from '../api'
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { uploadAvatar } from '../api/fetchers'
 import { assetUrl } from '../../../shared/api/client'
 import Icon from '../../../shared/ui/icon'
+import UploadNote from '../../../shared/ui/upload-note'
 import { CANCEL_LABEL, CAREER_ADD, PROFILE_EDIT, PROFILE_EDIT_SUB, PROFILE_FIELDS, PROFILE_LIMITS, PROFILE_PHOTO, SAVE_LABEL, TENURE_LABEL, TENURE_MAX } from '../constants'
 import CareerDialog from './career-dialog'
 import { careerSpan, countLabel } from '../utils/my-rules'
@@ -35,6 +36,7 @@ const ProfileEditForm = ({
   onCancel,
   onPhotoFail,
 }: ProfileEditFormProps) => {
+  const photoNoteId = useId()
   const photoRef = useRef<HTMLInputElement>(null)
   const [draft, setDraft] = useState<ProfileDraft>(() => ({
     displayName: profile.displayName,
@@ -74,16 +76,18 @@ const ProfileEditForm = ({
         <div className="mp-photo">
           <ProfileAvatar name={draft.displayName || profile.displayName} src={photo} />
           <span className="mp-photo-copy">
-            <button type="button" className="btn sec sm" onClick={() => photoRef.current?.click()}>
+            <button type="button" className="btn sec sm" aria-describedby={photoNoteId} onClick={() => photoRef.current?.click()}>
               {PROFILE_PHOTO.change}
             </button>
             <span className="c1 t3">{PROFILE_PHOTO.hint}</span>
+            <UploadNote id={photoNoteId} className="c1 t3" />
           </span>
           <input
             ref={photoRef}
             className="file-input"
             type="file"
             accept={PHOTO_ACCEPT}
+            aria-describedby={photoNoteId}
             onChange={(event) => {
               const file = event.target.files?.[0]
               event.target.value = ''

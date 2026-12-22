@@ -19,7 +19,11 @@ for (const width of WIDTHS) {
     for (const name of SECTIONS) {
       await expect(page.getByRole('heading', { level: 2, name })).toHaveCount(1)
     }
-    await expect(page.getByRole('link', { name: 'App Store에서 받기' })).toHaveCount(2)
+    await expect(page.getByRole('link', { name: 'App Store에서 받기' })).toHaveCount(0)
+    const pending = page.getByText('App Store 출시 뒤에 설치할 수 있어요.', { exact: true })
+    await expect(pending).toHaveCount(2)
+    await expect(pending.nth(0)).toBeVisible()
+    await expect(pending.nth(1)).toBeVisible()
     await page.locator('footer').scrollIntoViewIfNeeded()
     await expect(page.getByRole('heading', { level: 2, name: '자주 묻는 질문' })).toBeVisible()
     const overflow = await page.evaluate(

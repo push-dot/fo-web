@@ -68,6 +68,12 @@ export const mockFetch: typeof fetch = async (input, init) => {
   }
   const applyMatch = pathname.match(/\/postings\/([^/]+)\/apply$/)
   if (applyMatch && method === 'POST') {
+    const id = (applyMatch[1] ?? '').split(REPEAT_MARK)[0] ?? ''
+    const item = listings.find((row) => row.id === id)
+    if (item?.isSample) return failure(409, 'SAMPLE_POSTING', '예시 공고예요')
+    if (item?.applicationWithdrawn) {
+      return failure(409, 'APPLICATION_WITHDRAWN', '지원을 취소한 공고예요')
+    }
     const payload = await readJson(input, init)
     const consent = payload.companyConsent as { agreed?: unknown; version?: unknown } | undefined
     if (consent?.agreed !== true) {
@@ -76,9 +82,20 @@ export const mockFetch: typeof fetch = async (input, init) => {
     if (consent.version !== APPLY_CONSENT.version) {
       return failure(400, 'VALIDATION_ERROR', '동의 문구 버전을 확인해 주세요', { field: 'companyConsent.version' })
     }
-    const id = applyMatch[1] ?? ''
+    const sourceIds = Array.isArray(payload.sourceIds) ? payload.sourceIds.map(String) : []
+    const removed = allSources().find(
+      (source) => sourceIds.includes(source.id) && source.originalRemovedReason === 'RESIDENT_NUMBER',
+    )
+    if (removed) {
+      return failure(409, 'FILE_ORIGINAL_REMOVED', '원본 파일이 없어요', { sourceId: removed.id })
+    }
+    const unchecked = allSources().find(
+      (source) => sourceIds.includes(source.id) && source.textQuality === 'UNKNOWN',
+    )
+    if (unchecked) {
+      return failure(409, 'FILE_NOT_CHECKED', '파일을 확인하고 있어요', { sourceId: unchecked.id })
+    }
     setFlag(id, { applied: true })
-    const item = listings.find((row) => row.id === id)
     const now = new Date().toISOString()
     return json(200, {
       data: {

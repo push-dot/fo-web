@@ -21,6 +21,8 @@ export const APP_ROUTES: AppRoute[] = [
   route('/auth/callback', ROUTE_HANDLE.authCallback),
   route('/auth/verify', ROUTE_HANDLE.authVerify),
   route('/auth/reset', ROUTE_HANDLE.authReset),
+  route('/invite', null),
+  route('/invite/:code', null),
   route('/invites/:token', ROUTE_HANDLE.invite),
   route('/postings/:id', null, 'posting'),
   route('/terms', ROUTE_HANDLE.terms),

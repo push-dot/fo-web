@@ -2,12 +2,13 @@ import type { CreatePostingInput, EmploymentType, JobCategory, PostingDetail } f
 import { EMPLOYMENT_TYPES, JOB_CATEGORIES, BulletField, CAREER_RANGES, POSTING_CLOSE, careerRangeOf, stripBullets, withBullets, SkillEditor, afterPostingClose, afterPostingSave, editorFailure, postingsClose, postingsCreate, postingsUpdate, uploadsImage, conditionsFromText, draftFields, draftOverlay, useEmployerPosting } from '../../features/postings'
 import { brandColor } from '@push/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 
 import { assetUrl } from '../../shared/api/client'
 import { useSession } from '../../shared/auth/use-session'
 import Icon from '../../shared/ui/icon'
+import UploadNote from '../../shared/ui/upload-note'
 import ConfirmDialog from '../../shared/ui/confirm-dialog'
 import ErrorState from '../../shared/ui/error-state'
 import { CLOSE_POSTING, CLOSED_STATE, COMPANY_NAME_NOTE, DRAFT_CONFIRM_BODY, DRAFT_CONFIRM_TITLE, EDITOR_LOADING, EDITOR_TITLE, LABEL_CAREER, LABEL_COMPANY, LABEL_DEADLINE, LABEL_DESCRIPTION, LABEL_EMPLOYMENT_TYPE, LABEL_IMAGE, LABEL_JOB_CATEGORY, LABEL_LOCATION, LABEL_PREFERRED, LABEL_REQUIREMENTS, LABEL_SKILLS, LABEL_TITLE, AI_DRAFT_NOTE, AI_POLISH, IMAGE_CHANGE, IMAGE_FAILED, NEW_POSTING, POSTING_CLOSE_BODY, POSTING_CLOSE_TITLE, POSTINGS_FAILED, PREVIEW_POSTING, SAVE_DRAFT, SAVE_POSTING, polishAsk } from './constants'
@@ -92,6 +93,8 @@ const toInput = (form: EditorForm, create: boolean): CreatePostingInput => ({
 })
 
 const PostingEditorPage = () => {
+  const imageNoteId = useId()
+  const barNoteId = useId()
   const session = useSession()
   const { id } = useParams()
   const location = useLocation()
@@ -303,7 +306,7 @@ const PostingEditorPage = () => {
             <div className="editor-tile" style={{ background: brandColor(company.data?.name ?? 'push') }}>
               {assetUrl(form.imageUrl) ? <img src={assetUrl(form.imageUrl)} alt="" /> : <b>{[...companyName][0] ?? ''}</b>}
             </div>
-            <label className="btn sec sm editor-image">
+            <label className="btn sec sm editor-image" aria-describedby={imageNoteId}>
               <Icon name="image" size={16} />
               {IMAGE_CHANGE}
               <input
@@ -311,6 +314,7 @@ const PostingEditorPage = () => {
                 accept="image/*"
                 className="sr-only"
                 disabled={upload.isPending}
+                aria-describedby={imageNoteId}
                 onChange={(event) => {
                   const file = event.target.files?.[0]
                   if (file) upload.mutate(file)
@@ -318,6 +322,7 @@ const PostingEditorPage = () => {
                 }}
               />
             </label>
+            <UploadNote id={imageNoteId} className="c1 t3 editor-upload-note" />
             <div className="biz-hr" />
             <div className="editor-company c1 t3">
               <span>{LABEL_COMPANY}</span>
@@ -334,10 +339,11 @@ const PostingEditorPage = () => {
         </aside>
       </div>
       <div className="bottom-bar biz-sticky editor-bar">
-        <label className="btn sec lg msq editor-image" aria-label={IMAGE_CHANGE}>
+        <UploadNote id={barNoteId} className="c1 t3 editor-bar-note" />
+        <label className="btn sec lg msq editor-image" aria-label={IMAGE_CHANGE} aria-describedby={barNoteId}>
           <Icon name="image" size={20} />
           <span className="msq-text">{IMAGE_CHANGE}</span>
-          <input type="file" accept="image/*" className="sr-only" disabled={upload.isPending} onChange={(event) => event.target.files?.[0] && upload.mutate(event.target.files[0])} />
+          <input type="file" accept="image/*" className="sr-only" disabled={upload.isPending} aria-describedby={barNoteId} onChange={(event) => event.target.files?.[0] && upload.mutate(event.target.files[0])} />
         </label>
         <button type="button" className="btn sec lg" disabled={disabled || Boolean(closedAt)} onClick={saveDraft}>
           {SAVE_DRAFT}

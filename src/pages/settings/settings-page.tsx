@@ -1,7 +1,7 @@
 import type { ConsentPatch, Settings } from '@push/api-client'
 import { brandColor } from '@push/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { MySide } from '../../features/profile'
@@ -16,7 +16,12 @@ import ErrorState from '../../shared/ui/error-state'
 import Skeleton from '../../shared/ui/skeleton'
 import Toast, { useToast } from '../../shared/ui/toast'
 import { meConsents, mePatchConsents } from '../../shared/api/operations'
-import { CAREER_VISIBILITY, CONSENT_COPY, CONTACT_VISIBILITY, HIDE_COMPANY_LABEL, LOCALES, LOCALE_NOTE, LOGIN_LABEL, LOGOUT_TITLE, REFERENCE_AGREE, REFERENCE_DECLINE, REFERENCE_FAILED, REFERENCE_OFF, REFERENCE_ON, REFERENCE_ROWS, REFERENCE_TITLE, REFERENCE_VERSION, SETTINGS_CHANNEL_NOTE, SETTINGS_GROUPS, SETTINGS_LABELS, SETTINGS_LOAD_ERROR, SUPPORT_MAIL, THEME_LABEL } from './constants'
+import { AI_NOTICE_VERSION, botAiSwitchLive } from '../../shared/config/ai-consent'
+import { AI_TRANSFER_APP_ON_HINT, AI_TRANSFER_DESCRIPTION, AI_TRANSFER_DESCRIPTION_PERSONAL, AI_TRANSFER_FAILED, AI_TRANSFER_LABEL, AI_TRANSFER_OFF_BODY_EMPLOYER, AI_TRANSFER_OFF_BODY_PERSONAL_APP, AI_TRANSFER_OFF_BODY_PERSONAL_BASE, AI_TRANSFER_OFF_CONFIRM, AI_TRANSFER_OFF_TITLE, AI_TRANSFER_STATE_OFF, CAREER_VISIBILITY, CONSENT_COPY, CONTACT_VISIBILITY, HIDE_COMPANY_LABEL, LOCALES, LOCALE_NOTE, LOGIN_LABEL, LOGOUT_TITLE, REFERENCE_AGREE, REFERENCE_DECLINE, REFERENCE_FAILED, REFERENCE_OFF, REFERENCE_ON, REFERENCE_ROWS, REFERENCE_TITLE, REFERENCE_VERSION, SETTINGS_CHANNEL_NOTE, SETTINGS_GROUPS, SETTINGS_LABELS, SETTINGS_LOAD_ERROR, SUPPORT_MAIL, THEME_LABEL } from './constants'
+
+const AiNoticeDialog = lazy(() =>
+  import('../../features/chat').then((module) => ({ default: module.AiNoticeDialog })),
+)
 
 const SettingsPage = () => {
   const session = useSession()
@@ -30,6 +35,8 @@ const SettingsPage = () => {
   const blocks = useBlocks(sections.hub)
   const [dialog, setDialog] = useState<'logout' | 'withdraw' | null>(null)
   const [referenceOpen, setReferenceOpen] = useState(false)
+  const [aiOffOpen, setAiOffOpen] = useState(false)
+  const [aiNoticeOpen, setAiNoticeOpen] = useState(false)
   const saveSettings = useMutation({
     mutationFn: (patch: Partial<Settings>) => meUpdateSettings(patch),
     onSuccess: (settings) => queryClient.setQueryData(['settings'], settings),
@@ -37,7 +44,7 @@ const SettingsPage = () => {
   const consents = useQuery({
     queryKey: ['consents'],
     queryFn: () => meConsents(),
-    enabled: sections.agent,
+    enabled: sections.aiTransfer || sections.agent,
   })
   const saveReference = useMutation({
     mutationFn: (patch: ConsentPatch) => mePatchConsents(patch),
@@ -55,6 +62,48 @@ const SettingsPage = () => {
     }
     saveReference.mutate({ referenceData: false })
   }
+  const saveAiTransfer = useMutation({
+    mutationFn: (patch: ConsentPatch) => mePatchConsents(patch),
+    onSuccess: (next) => {
+      queryClient.setQueryData(['consents'], next)
+      setAiOffOpen(false)
+    },
+    onError: () => {
+      setAiOffOpen(false)
+      toast.show(AI_TRANSFER_FAILED, { tone: 'err' })
+    },
+  })
+  const saveAiNotice = useMutation({
+    mutationFn: () => mePatchConsents({ aiTransfer: true, aiTransferVersion: AI_NOTICE_VERSION }),
+    onSuccess: (next) => {
+      queryClient.setQueryData(['consents'], next)
+      setAiNoticeOpen(false)
+    },
+  })
+  const personal = session?.user.accountType !== 'EMPLOYER'
+  const aiOn = Boolean(consents.data?.aiTransfer?.at)
+  const changeAiTransfer = (next: boolean) => {
+    if (saveAiTransfer.isPending || saveAiNotice.isPending) return
+    if (next) {
+      if (personal) return
+      setAiNoticeOpen(true)
+      return
+    }
+    setAiOffOpen(true)
+  }
+  const showReference = Boolean(
+    sections.agent &&
+      consents.data &&
+      (consents.data.referenceConsent?.available || consents.data.referenceData),
+  )
+  const showAiGroup = Boolean(
+    sections.aiTransfer && (consents.isLoading || consents.isError || consents.data || showReference),
+  )
+  const aiOffBody = personal
+    ? botAiSwitchLive()
+      ? AI_TRANSFER_OFF_BODY_PERSONAL_APP
+      : AI_TRANSFER_OFF_BODY_PERSONAL_BASE
+    : AI_TRANSFER_OFF_BODY_EMPLOYER
   const settings = settingsQuery.data
   const patch = (next: Partial<Settings>) => saveSettings.mutate(next)
   const name = session?.user.displayName ?? ''
@@ -103,16 +152,52 @@ const SettingsPage = () => {
                 </SettingsRow>
               </div>
             </section>
-            {sections.agent && consents.data && (consents.data.referenceConsent?.available || consents.data.referenceData) ? (
+            {showAiGroup ? (
               <section className="set-group">
                 <h2 className="b2 w7 t3">{SETTINGS_GROUPS.agent}</h2>
                 <div className="box">
-                  <SettingsSwitch
-                    label={SETTINGS_LABELS.reference}
-                    sub={CONSENT_COPY}
-                    checked={consents.data.referenceData}
-                    onChange={changeReference}
-                  />
+                  {consents.isLoading ? <Skeleton rows={1} /> : null}
+                  {consents.isError ? (
+                    <ErrorState boxed title={SETTINGS_LOAD_ERROR} onRetry={() => void consents.refetch()} />
+                  ) : null}
+                  {consents.data ? (
+                    personal ? (
+                      aiOn ? (
+                        <SettingsSwitch
+                          label={AI_TRANSFER_LABEL}
+                          sub={AI_TRANSFER_DESCRIPTION_PERSONAL}
+                          checked={aiOn}
+                          onChange={changeAiTransfer}
+                        />
+                      ) : (
+                        <SettingsRow
+                          label={AI_TRANSFER_LABEL}
+                          sub={
+                            botAiSwitchLive()
+                              ? `${AI_TRANSFER_DESCRIPTION_PERSONAL} ${AI_TRANSFER_APP_ON_HINT}`
+                              : AI_TRANSFER_DESCRIPTION_PERSONAL
+                          }
+                        >
+                          <span className="b2 t3">{AI_TRANSFER_STATE_OFF}</span>
+                        </SettingsRow>
+                      )
+                    ) : (
+                      <SettingsSwitch
+                        label={AI_TRANSFER_LABEL}
+                        sub={AI_TRANSFER_DESCRIPTION}
+                        checked={aiOn}
+                        onChange={changeAiTransfer}
+                      />
+                    )
+                  ) : null}
+                  {showReference ? (
+                    <SettingsSwitch
+                      label={SETTINGS_LABELS.reference}
+                      sub={CONSENT_COPY}
+                      checked={consents.data?.referenceData === true}
+                      onChange={changeReference}
+                    />
+                  ) : null}
                 </div>
               </section>
             ) : null}
@@ -180,6 +265,26 @@ const SettingsPage = () => {
         />
       ) : null}
       {dialog === 'withdraw' ? <WithdrawDialog subscriptionNote={sections.subscriptionNote} onClose={() => setDialog(null)} /> : null}
+      {aiOffOpen ? (
+        <ConfirmDialog
+          title={AI_TRANSFER_OFF_TITLE}
+          body={aiOffBody}
+          confirmLabel={AI_TRANSFER_OFF_CONFIRM}
+          busy={saveAiTransfer.isPending}
+          onConfirm={() => saveAiTransfer.mutate({ aiTransfer: false })}
+          onClose={() => setAiOffOpen(false)}
+        />
+      ) : null}
+      {aiNoticeOpen ? (
+        <Suspense fallback={null}>
+          <AiNoticeDialog
+            pending={saveAiNotice.isPending}
+            failed={saveAiNotice.isError}
+            onConfirm={() => saveAiNotice.mutate()}
+            onClose={() => setAiNoticeOpen(false)}
+          />
+        </Suspense>
+      ) : null}
       {referenceOpen ? (
         <ReferenceDialog
           title={REFERENCE_TITLE}

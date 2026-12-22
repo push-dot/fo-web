@@ -9,11 +9,22 @@ const routeMeta = (handle: unknown): RouteMeta =>
 
 export const usePageMeta = (meta: PageMeta | undefined) => {
   const { pathname } = useLocation()
-  const { title, absoluteTitle, description, image, noindex, jsonLd, path } = meta ?? {}
+  const { title, absoluteTitle, description, image, imageWidth, imageHeight, noindex, jsonLd, path } = meta ?? {}
   const active = meta !== undefined
   useEffect(() => {
-    if (active) applyPageMeta(document, { title, absoluteTitle, description, image, noindex, jsonLd, path: path ?? pathname })
-  }, [active, title, absoluteTitle, description, image, noindex, jsonLd, path, pathname])
+    if (active)
+      applyPageMeta(document, {
+        title,
+        absoluteTitle,
+        description,
+        image,
+        imageWidth,
+        imageHeight,
+        noindex,
+        jsonLd,
+        path: path ?? pathname,
+      })
+  }, [active, title, absoluteTitle, description, image, imageWidth, imageHeight, noindex, jsonLd, path, pathname])
 }
 
 export const useRouteMeta = () => {

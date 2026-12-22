@@ -7,14 +7,17 @@ import { describe, expect, it } from 'vitest'
 import ApplicantPage from './applicant-page'
 import { PROFILE_NOW, submittedAsIs } from '../../features/applications'
 
-const detail = (source: 'CURRENT' | 'SUBMITTED'): ApplicantDetail => ({
+const detail = (
+  source: 'CURRENT' | 'SUBMITTED',
+  stage: ApplicantDetail['application']['stage'] = 'SCREENING',
+): ApplicantDetail => ({
   application: {
     id: 'app-2',
     revision: 1,
     jobId: 'job-1',
     company: '모아페이',
     title: '결제 승인 백엔드 엔지니어',
-    stage: 'SCREENING',
+    stage,
     appliedAt: '2026-10-20T01:00:00.000Z',
     createdAt: '2026-10-20T01:00:00.000Z',
   },
@@ -31,9 +34,12 @@ const detail = (source: 'CURRENT' | 'SUBMITTED'): ApplicantDetail => ({
   },
 })
 
-const html = (source: 'CURRENT' | 'SUBMITTED') => {
+const html = (
+  source: 'CURRENT' | 'SUBMITTED',
+  stage?: ApplicantDetail['application']['stage'],
+) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  client.setQueryData(['employer-applicant', 'job-1', 'app-2'], detail(source))
+  client.setQueryData(['employer-applicant', 'job-1', 'app-2'], detail(source, stage))
   client.setQueryData(['employer-applicants', 'job-1', null], { data: [] })
   return renderToStaticMarkup(
     <QueryClientProvider client={client}>
@@ -55,5 +61,15 @@ describe('applicant detail profile line', () => {
     expect(html('CURRENT')).not.toContain('제출한 그대로')
     expect(html('SUBMITTED')).toContain(submittedAsIs('10월 20일'))
     expect(html('SUBMITTED')).not.toContain(PROFILE_NOW)
+  })
+
+  it('shows only the text 지원 취소 for a withdrawn applicant', () => {
+    const markup = html('CURRENT', 'WITHDRAWN')
+
+    expect(markup.match(/지원 취소/g)).toHaveLength(2)
+    expect(markup).not.toContain('role="radiogroup"')
+    expect(markup).not.toContain('role="radio"')
+    expect(markup).not.toContain('aria-haspopup="menu"')
+    expect(markup).not.toContain('알림이 가요')
   })
 })

@@ -265,6 +265,75 @@ describe('sitemap', () => {
   })
 })
 
+describe('invite link page', () => {
+  it('serves the same HTML for every code without a code in the URL tags and calls no API', async () => {
+    const backend = api({})
+    const first = await get('/invite/ABCD1234', BROWSER)
+    const second = await get('/invite/other', BROWSER)
+    const html = await first.text()
+
+    expect(first.status).toBe(200)
+    expect(html).toBe(await second.text())
+    expect(html).toContain('<title>초대받았어요</title>')
+    expect(meta(html, 'og:title')).toBe('초대받았어요')
+    expect(meta(html, 'og:description')).toBe('Push Bot은 취업 준비를 맡기는 AI 비서예요.')
+    expect(meta(html, 'og:image')).toBe(`${ORIGIN}/icon-512.png`)
+    expect(meta(html, 'og:image:width')).toBe('512')
+    expect(meta(html, 'og:image:height')).toBe('512')
+    expect(meta(html, 'robots')).toBe('noindex')
+    expect(html).not.toContain('ABCD1234')
+    expect(html).not.toMatch(/rel="canonical"[^>]*invite/)
+    expect(html).not.toMatch(/property="og:url"[^>]*invite/)
+    expect(backend).not.toHaveBeenCalled()
+  })
+
+  it('sets the privacy headers on the invite HTML', async () => {
+    const response = await get('/invite/ABCD1234', BROWSER)
+
+    expect(response.headers.get('Referrer-Policy')).toBe('no-referrer')
+    expect(response.headers.get('X-Robots-Tag')).toBe('noindex')
+    expect(response.headers.get('Cache-Control')).toBe('no-store, no-transform')
+  })
+
+  it('answers /invite, an empty code and a malformed code with the same page', async () => {
+    const reference = await (await get('/invite/ABCD1234', BROWSER)).text()
+
+    for (const path of ['/invite', '/invite/', '/invite/%3Cscript%3E']) {
+      const response = await get(path, BROWSER)
+      expect(response.status).toBe(200)
+      expect(await response.text()).toBe(reference)
+    }
+  })
+
+  it('leaves the company member invite page on its own route', async () => {
+    const response = await get('/invites/token123', BROWSER)
+    const html = await response.text()
+
+    expect(response.status).toBe(200)
+    expect(html).toContain('<title>초대 수락 · Push</title>')
+    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/invites/token123" />`)
+  })
+})
+
+describe('apple-app-site-association', () => {
+  const body =
+    '{"applinks":{"details":[{"appIDs":["ZM52Z63VNJ.app.push.bot"],"components":[{"\/":"/invite/*"}]}]}}'
+
+  it('serves the exact JSON on GET and HEAD without a redirect', async () => {
+    for (const method of ['GET', 'HEAD']) {
+      const response = await handler.fetch(
+        new Request(`https://preview.push.example/.well-known/apple-app-site-association`, { method }),
+        assets(),
+      )
+
+      expect(response.status).toBe(200)
+      expect(response.headers.get('Content-Type')).toBe('application/json')
+      expect(response.headers.get('Location')).toBeNull()
+      expect(await response.text()).toBe(method === 'GET' ? body : '')
+    }
+  })
+})
+
 describe('people in a browser or the app WebView', () => {
   it('get the posting shell without waiting for push-be', async () => {
     const backend = api({ 'postings/p1': posting })

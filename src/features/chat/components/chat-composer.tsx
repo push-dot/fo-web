@@ -1,9 +1,10 @@
 import type { AccessMode } from '@push/api-client'
 import { fileSize } from '@push/shared'
-import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { displayName } from '../../../shared/utils/format'
 import Icon from '../../../shared/ui/icon'
 import Popover from '../../../shared/ui/popover'
+import UploadNote from '../../../shared/ui/upload-note'
 import { ATTACH_MENU, AWAITING_PLACEHOLDER, PDF_BADGE, PDF_REMOVE, PDF_UPLOAD, PICK_NONE, STOP_MESSAGE } from '../utils/chat-copy'
 import { ACCESS_MODE_GROUP, ACCESS_MODES, ATTACH_LABEL, COMPOSER_LABEL, COMPOSER_PLACEHOLDER, PDF_LOCK, SEND_MESSAGE } from '../constants'
 import { severalPostings } from '../utils/chat-people'
@@ -43,6 +44,7 @@ const ChatComposer = ({
   onSubmit,
 }: ChatComposerProps) => {
   const [menu, setMenu] = useState<'attach' | 'pick' | null>(null)
+  const noteId = useId()
   const input = useRef<HTMLInputElement>(null)
   const picked = people.find((person) => person.applicationId === applicationId)
   const several = severalPostings(people)
@@ -90,6 +92,7 @@ const ChatComposer = ({
             type="button"
             className="hbtn chat-attach"
             aria-label={ATTACH_MENU}
+            aria-describedby={noteId}
             aria-expanded={menu === 'attach'}
             onClick={() => setMenu(menu === 'attach' ? null : 'attach')}
           >
@@ -103,6 +106,7 @@ const ChatComposer = ({
                   role="menuitem"
                   className="mi"
                   disabled={pdfLocked}
+                  aria-describedby={noteId}
                   onClick={() => {
                     close()
                     input.current?.click()
@@ -145,6 +149,7 @@ const ChatComposer = ({
           aria-label={PDF_UPLOAD}
           type="file"
           accept="application/pdf,.pdf"
+          aria-describedby={noteId}
           disabled={pdfLocked}
           onChange={(event) => {
             const next = event.target.files?.[0]
@@ -225,6 +230,7 @@ const ChatComposer = ({
           </button>
         )}
       </div>
+      <UploadNote id={noteId} className="c1 t3 chat-upload-note" />
     </form>
   )
 }

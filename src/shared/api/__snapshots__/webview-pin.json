@@ -377,6 +377,7 @@
         "title": "백엔드 개발자 (Java)",
         "location": "서울 강남구",
         "createdAt": "2026-10-15T01:00:00Z",
+        "isSample": true,
         "description": "라온헬스에서 백엔드 개발자 (Java)를 채용해요",
         "requirements": [
           "Java",
@@ -406,6 +407,7 @@
         "title": "플랫폼 엔지니어",
         "location": "서울 중구",
         "createdAt": "2026-10-14T01:00:00Z",
+        "applicationWithdrawn": true,
         "description": "그린티켓에서 플랫폼 엔지니어를 채용해요",
         "requirements": [
           "Node.js",
@@ -1219,6 +1221,7 @@
         "title": "백엔드 개발자 (Java)",
         "location": "서울 강남구",
         "createdAt": "2026-10-15T01:00:00Z",
+        "isSample": true,
         "description": "라온헬스에서 백엔드 개발자 (Java)를 채용해요",
         "requirements": [
           "Java",
@@ -1248,6 +1251,7 @@
         "title": "플랫폼 엔지니어",
         "location": "서울 중구",
         "createdAt": "2026-10-14T01:00:00Z",
+        "applicationWithdrawn": true,
         "description": "그린티켓에서 플랫폼 엔지니어를 채용해요",
         "requirements": [
           "Node.js",

@@ -15,6 +15,20 @@ export const GROUP_UPLOAD = '올린 파일'
 export const PROFILE_TITLE = '내 프로필'
 export const PUSH_BADGE = 'Push'
 export const ORIGINAL_BADGE = '원본'
+
+const DOCUMENT_KIND_LABELS: Record<string, string> = {
+  resume: '이력서',
+  portfolio: '포트폴리오',
+  cover_letter: '자기소개서',
+  career: '경력기술서',
+  career_statement: '경력기술서',
+  hub_profile: '프로필',
+}
+
+export const sourceKindLabel = (kind?: string | null) => {
+  const key = kind?.trim().toLowerCase() ?? ''
+  return DOCUMENT_KIND_LABELS[key] ?? ORIGINAL_BADGE
+}
 export const NO_DOCS_TITLE = '지원할 서류가 없어요'
 export const NO_DOCS_BODY = 'Push 프로필을 만들거나 파일을 등록하면 바로 지원할 수 있어요.'
 export const NO_DOCS_CTA = '서류 등록하기'
@@ -52,8 +66,10 @@ export const fileBadge = (fileName: string) => fileName.split('.').pop()?.toUppe
 export const profileSub = (roleLine: string, careers: number, skills: number) =>
   [roleLine, `경력 ${careers}개`, `기술 ${skills}개`].filter(Boolean).join(' · ')
 
-export const defaultPicked = (sources: Pick<ListedSource, 'id' | 'origin'>[]) => {
-  const firstPush = sources.find((source) => source.origin === 'AI')
+export const defaultPicked = (sources: Pick<ListedSource, 'id' | 'origin' | 'originalRemovedReason'>[]) => {
+  const firstPush = sources.find(
+    (source) => source.origin === 'AI' && source.originalRemovedReason !== 'RESIDENT_NUMBER',
+  )
   return firstPush ? [firstPush.id] : []
 }
 
