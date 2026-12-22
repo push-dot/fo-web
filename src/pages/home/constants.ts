@@ -47,9 +47,6 @@ export type ShortcutKey = 'jobs' | 'bookmarks' | 'activity'
 
 export const SHORTCUT_ART: Record<ShortcutKey, string> = { jobs, bookmarks, activity }
 
-export const APP_STORE_URL = 'https://apps.apple.com/kr/app/id6843635252'
-export const APP_STORE_LABEL = 'App Store에서 받기'
-
 export const SHOT_WIDTH = 1320
 export const SHOT_HEIGHT = 2868
 

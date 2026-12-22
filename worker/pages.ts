@@ -2,7 +2,7 @@ import { ROUTE_HANDLE } from '../src/app/constants'
 import { isPostingClosed, postingMeta, postingPageMeta } from '../src/features/postings/utils/posting-meta'
 import { SITE_ORIGIN } from '../src/shared/seo/constants'
 import type { PageMeta } from '../src/shared/seo/page-meta'
-import { NOT_FOUND } from './constants'
+import { INVITE_PREFIX, NOT_FOUND } from './constants'
 import { escapeHtml, type PageContent } from './html'
 import type { PostingDetail, PostingSummary } from './postings'
 
@@ -31,6 +31,22 @@ export const routePage = (meta: PageMeta, path: string, status?: number): PageCo
   meta: { ...meta, path: meta.path ?? path },
   body: '',
 })
+
+export const INVITE_META: PageMeta = {
+  title: '초대받았어요',
+  absoluteTitle: true,
+  description: 'Push Bot은 취업 준비를 맡기는 AI 비서예요.',
+  image: '/icon-512.png',
+  imageWidth: 512,
+  imageHeight: 512,
+  noindex: true,
+  path: '/',
+}
+
+export const invitePage = (): PageContent => ({ meta: INVITE_META, body: '' })
+
+export const isInvitePath = (pathname: string) =>
+  pathname === INVITE_PREFIX || pathname.startsWith(`${INVITE_PREFIX}/`)
 
 export const jobsPage = (postings: PostingSummary[], path: string): PageContent => ({
   meta: { ...ROUTE_HANDLE.jobs.meta, path },

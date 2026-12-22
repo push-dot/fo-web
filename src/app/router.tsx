@@ -30,6 +30,8 @@ export const appRoutes = (webView: boolean) =>
       </Route>
     ) : (
       <Route element={<ScrollRoot />} errorElement={<RouteError />}>
+        <Route path="/invite" lazy={page(() => import('../pages/invite/invite-page'))} />
+        <Route path="/invite/:code" lazy={page(() => import('../pages/invite/invite-page'))} />
         <Route lazy={page(() => import('./shell'))}>
           <Route path="/" handle={ROUTE_HANDLE.home} lazy={page(() => import('../pages/home/home-page'))} />
           <Route path="/jobs" handle={ROUTE_HANDLE.jobs} lazy={page(() => import('../pages/jobs/jobs-page'))} />

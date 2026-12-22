@@ -8,5 +8,6 @@ dist-ssr
 !.env.example
 .DS_Store
 *.tsbuildinfo
+.wrangler/
 test-results
 playwright-report

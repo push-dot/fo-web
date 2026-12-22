@@ -9,6 +9,15 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "none",
-    "run_worker_first": ["/postings/*", "/jobs", "/jobs/", "/sitemap.xml", "/_report"]
+    "run_worker_first": [
+      "/postings/*",
+      "/jobs",
+      "/jobs/",
+      "/sitemap.xml",
+      "/_report",
+      "/invite",
+      "/invite/*",
+      "/.well-known/apple-app-site-association"
+    ]
   }
 }

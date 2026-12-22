@@ -1,6 +1,6 @@
-import { ALL_PAGES, ASSETS_PREFIX, CRAWLER_AGENT, HTML_TYPE, JOBS_LIMIT, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
+import { ALL_PAGES, ASSETS_PREFIX, ASSOCIATION_BODY, ASSOCIATION_PATH, CRAWLER_AGENT, HTML_TYPE, JOBS_LIMIT, JSON_TYPE, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
 import { withContent, type PageContent } from './html'
-import { jobsPage, missingPostingPage, postingPage, routePage, withPostingUrls } from './pages'
+import { invitePage, isInvitePath, jobsPage, missingPostingPage, postingPage, routePage, withPostingUrls } from './pages'
 import { fetchPosting, fetchPostings } from './postings'
 import { logReport } from './report'
 import { matchRoute, NOT_FOUND_META } from './routes'
@@ -13,6 +13,7 @@ const isCrawler = (request: Request) => CRAWLER_AGENT.test(request.headers.get('
 const canonicalPath = (pathname: string) => (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname)
 
 const pageContent = async (pathname: string, crawler: boolean): Promise<PageContent> => {
+  if (isInvitePath(pathname)) return invitePage()
   const matched = matchRoute(pathname)
   if (!matched) return routePage(NOT_FOUND_META, canonicalPath(pathname), NOT_FOUND)
   const { route, params, path } = matched
@@ -37,11 +38,18 @@ const sitemap = async (request: Request, env: Env) => {
 
 export const createHandler = (headersFile: string) => {
   const pageHeaders = headersFor(headersFile, ALL_PAGES)
+  const inviteHeaders = headersFor(headersFile, '/invite/*')
   return {
     fetch: async (request: Request, env: Env) => {
       if (request.method === 'POST' && new URL(request.url).pathname === REPORT_PATH) return logReport(request)
       if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request)
       const url = new URL(request.url)
+      if (url.pathname === ASSOCIATION_PATH) {
+        return new Response(request.method === 'HEAD' ? null : ASSOCIATION_BODY, {
+          status: 200,
+          headers: { 'Content-Type': JSON_TYPE },
+        })
+      }
       if (url.pathname.startsWith(ASSETS_PREFIX)) return new Response(null, { status: NOT_FOUND })
       if (url.pathname === SITEMAP_PATH) return request.method === 'GET' ? sitemap(request, env) : env.ASSETS.fetch(request)
       const crawler = request.method === 'GET' && isCrawler(request)
@@ -49,6 +57,9 @@ export const createHandler = (headersFile: string) => {
       if (!shell.ok) return shell
       const headers = new Headers(shell.headers)
       for (const [name, value] of pageHeaders) headers.set(name, value)
+      if (isInvitePath(url.pathname)) {
+        for (const [name, value] of inviteHeaders) headers.set(name, value)
+      }
       headers.set('Content-Type', HTML_TYPE)
       headers.set('Vary', 'User-Agent')
       headers.delete('Content-Length')

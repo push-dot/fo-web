@@ -1,3 +1,4 @@
+import { redactInviteCode } from '../utils/redact-invite'
 import { MESSAGE_MAX, REPORT_LIMIT, REPORT_PATH, STACK_MAX } from './constants'
 
 let sent = 0
@@ -13,9 +14,9 @@ export const reportError = (error: unknown) => {
   try {
     const { message, stack } = describe(error)
     const body = JSON.stringify({
-      message: message.slice(0, MESSAGE_MAX),
-      stack: stack.slice(0, STACK_MAX),
-      path: window.location.pathname,
+      message: redactInviteCode(message).slice(0, MESSAGE_MAX),
+      stack: redactInviteCode(stack).slice(0, STACK_MAX),
+      path: redactInviteCode(window.location.pathname),
     })
     navigator.sendBeacon(REPORT_PATH, new Blob([body], { type: 'application/json' }))
   } catch {

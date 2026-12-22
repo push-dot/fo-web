@@ -16,7 +16,10 @@ describe('reportError', () => {
     Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true })
   })
 
-  afterEach(() => vi.unstubAllEnvs())
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    window.history.pushState({}, '', '/')
+  })
 
   it('beacons a truncated report without the query string', async () => {
     const { reportError } = await load()
@@ -29,6 +32,19 @@ describe('reportError', () => {
     expect(body.message).toBe('boom')
     expect(body.stack).toHaveLength(STACK_MAX)
     expect(body.path).not.toContain('?')
+  })
+
+  it('replaces the invite code in the path, message and stack', async () => {
+    const { reportError } = await load()
+    window.history.pushState({}, '', '/invite/ABCD1234')
+    const error = new Error('failed https://push.devcyjoon.tech/invite/ABCD1234')
+    error.stack = 'at https://push.devcyjoon.tech/invite/ABCD1234/app.js:1:2'
+    reportError(error)
+    const [, blob] = beacon.mock.calls[0] as unknown as [string, Blob]
+    const body = JSON.parse(await blob.text())
+    expect(body.path).toBe('/invite/[code]')
+    expect(body.message).not.toContain('ABCD1234')
+    expect(body.stack).not.toContain('ABCD1234')
   })
 
   it('stops after the limit', async () => {

@@ -30,6 +30,19 @@ describe('logReport', () => {
     expect(JSON.parse(logged)).toMatchObject({ message: 'failed https://x.test/auth/verify for [email]', path: '/auth/callback' })
   })
 
+  it('replaces invite codes in every logged field', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const body = JSON.stringify({
+      message: 'open /invite/ABCD1234',
+      stack: 'at https://push.devcyjoon.tech/invite/WXYZ9876/app.js:1:2',
+      path: '/invite/ABCD1234',
+    })
+    expect((await logReport(post(body))).status).toBe(204)
+    const logged = String(log.mock.calls[0]?.[1])
+    expect(logged).not.toMatch(/ABCD1234|WXYZ9876/)
+    expect(JSON.parse(logged)).toMatchObject({ message: 'open /invite/[code]', path: '/invite/[code]' })
+  })
+
   it('rejects another origin or a missing one with 403', async () => {
     expect((await logReport(post('{}', { Origin: 'https://evil.test' }))).status).toBe(403)
     const request = new Request(`${ORIGIN}/_report`, { method: 'POST', body: '{}' })
