@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
 import { sessionStore } from '../shared/auth/session'
+import AiConsentHost from './ai-consent-host'
 
 export const shouldRetry = (failureCount: number, error: unknown) =>
   !(error instanceof ApiError && error.status < 500) && failureCount < 1
@@ -14,7 +15,10 @@ sessionStore.subscribe(() => {
 })
 
 const Providers = ({ children }: { children: ReactNode }) => (
-  <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  <QueryClientProvider client={queryClient}>
+    {children}
+    <AiConsentHost />
+  </QueryClientProvider>
 )
 
 export default Providers

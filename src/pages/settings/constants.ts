@@ -85,3 +85,21 @@ export const REFERENCE_ON = '참고 데이터 제공을 켰어요'
 export const REFERENCE_OFF = '참고 데이터 제공을 껐어요'
 
 export const REFERENCE_FAILED = '바꾸지 못했어요. 잠시 후 다시 해 주세요.'
+
+export {
+  AI_TRANSFER_APP_ON_HINT,
+  AI_TRANSFER_DESCRIPTION,
+  AI_TRANSFER_DESCRIPTION_PERSONAL,
+  AI_TRANSFER_LABEL,
+  AI_TRANSFER_LABEL_EN,
+  AI_TRANSFER_OFF_BODY_EMPLOYER,
+  AI_TRANSFER_OFF_BODY_PERSONAL_APP,
+  AI_TRANSFER_OFF_BODY_PERSONAL_BASE,
+  AI_TRANSFER_STATE_OFF,
+} from '../../shared/config/ai-consent'
+
+export const AI_TRANSFER_OFF_TITLE = 'AI 제공사에 정보를 그만 보낼까요?'
+
+export const AI_TRANSFER_OFF_CONFIRM = '끄기'
+
+export const AI_TRANSFER_FAILED = '바꾸지 못했어요. 잠시 후 다시 해 주세요.'

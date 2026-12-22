@@ -12,7 +12,7 @@ export const DEFAULT_ACCESS_MODE = 'AUTO' as const
 
 export const CHAT_LOADING = '대화를 불러오고 있어요'
 
-export const AI_NOTICE_VERSION = 'web-employer-1.0'
+export { AI_NOTICE_VERSION } from '../../shared/config/ai-consent'
 
 export const AI_NOTICE_TITLE = '에이전트를 쓰기 전에 확인해 주세요'
 

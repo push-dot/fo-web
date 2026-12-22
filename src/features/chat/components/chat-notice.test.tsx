@@ -5,8 +5,10 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ApiError } from '@push/api-client'
 
 import { AI_NOTICE_CONFIRM, AI_NOTICE_FAILED, AI_NOTICE_ROWS, AI_NOTICE_TITLE, AI_NOTICE_VERSION } from '../constants'
+import { closeAiNotice, useAiNoticeOpen } from '../../../shared/utils/ai-notice-store'
 import ChatRoom from './chat-room'
 
 const operations = vi.hoisted(() => ({
@@ -44,6 +46,10 @@ vi.mock('../../company', async (importOriginal) => ({
 
 vi.mock('../../postings', () => ({ useMyPostings: () => ({ data: { data: [] } }) }))
 
+const session = vi.hoisted(() => ({
+  copy: null as null | { streamError: (error: unknown) => string },
+}))
+
 vi.mock('../hooks', async () => {
   const { createContext } = await import('react')
   const store = {
@@ -54,7 +60,9 @@ vi.mock('../hooks', async () => {
   return {
     ChatActionsContext: createContext(null),
     useChatUsage: () => null,
-    useChatSession: () => ({
+    useChatSession: (options: { copy: { streamError: (error: unknown) => string } }) => {
+      session.copy = options.copy
+      return {
       store,
       shell: null,
       sending: false,
@@ -64,9 +72,9 @@ vi.mock('../hooks', async () => {
       alert: null,
       sent: false,
       send: vi.fn(),
-      answer: vi.fn(),
-      stop: vi.fn(),
-    }),
+        stop: vi.fn(),
+      }
+    },
   }
 })
 
@@ -86,6 +94,8 @@ const flush = async () => {
   }
 }
 
+const NoticeState = () => <span data-testid="notice-state">{useAiNoticeOpen() ? 'open' : 'closed'}</span>
+
 describe('chat AI notice', () => {
   let container: HTMLDivElement
   let root: Root
@@ -101,6 +111,7 @@ describe('chat AI notice', () => {
         <QueryClientProvider client={client}>
           <MemoryRouter>
             <ChatRoom screen="new" />
+            <NoticeState />
           </MemoryRouter>
         </QueryClientProvider>,
       )
@@ -109,6 +120,8 @@ describe('chat AI notice', () => {
   }
 
   beforeEach(() => {
+    closeAiNotice()
+    session.copy = null
     operations.meConsents.mockResolvedValue({ referenceData: false, updatedAt: null, aiTransfer: { version: null, at: null } })
     operations.mePatchConsents.mockImplementation(async (patch: { aiTransferVersion: string }) => ({
       referenceData: false,
@@ -136,6 +149,26 @@ describe('chat AI notice', () => {
     expect(operations.mePatchConsents).toHaveBeenCalledWith({ aiTransfer: true, aiTransferVersion: AI_NOTICE_VERSION })
     expect(container.querySelector('textarea')).not.toBeNull()
     expect(container.textContent).not.toContain(AI_NOTICE_TITLE)
+  })
+
+  it('opens the same notice when an open chat gets CONSENT_REQUIRED', async () => {
+    operations.meConsents.mockResolvedValue({
+      referenceData: false,
+      updatedAt: null,
+      aiTransfer: { version: 'web-employer-1.0', at: '2026-12-23T00:00:00.000Z' },
+      aiTransferValid: true,
+    })
+    await render()
+    expect(session.copy).not.toBeNull()
+
+    let text = ''
+    await act(async () => {
+      text = session.copy?.streamError(new ApiError('consent', 'CONSENT_REQUIRED', 403)) ?? ''
+    })
+    await flush()
+
+    expect(text).toBe(AI_NOTICE_TITLE)
+    expect(container.querySelector('[data-testid="notice-state"]')?.textContent).toBe('open')
   })
 
   it('keeps the conversation open when a later consent refresh fails', async () => {
