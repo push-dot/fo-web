@@ -6,12 +6,14 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ChatApp from '../components/chat-app'
+import AiNotice from '../components/ai-notice'
 import { CHAT_DELETE_BODY, CHAT_DELETE_FAILED, CHAT_DELETE_FORBIDDEN, CHAT_DELETE_LABEL, CHAT_DELETE_TITLE } from '../constants'
 
 const mocks = vi.hoisted(() => ({
   remove: vi.fn(),
   navigate: vi.fn(),
   conversations: [] as ConversationListItem[],
+  role: 'ADMIN' as 'ADMIN' | 'MEMBER',
 }))
 
 vi.mock('react-router-dom', async (importOriginal) => ({
@@ -32,6 +34,11 @@ vi.mock('../api/hooks', async (importOriginal) => ({
 vi.mock('../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../hooks')>()),
   useChatUsage: () => null,
+}))
+
+vi.mock('../../company', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../company')>()),
+  useMyCompany: () => ({ data: { role: mocks.role } }),
 }))
 
 vi.mock('@legendapp/list/react', async () => {
@@ -86,7 +93,17 @@ describe('chat delete', () => {
   let container: HTMLDivElement | undefined
   let client: QueryClient | undefined
 
-  const render = async ({ activeId, queryClient = new QueryClient() }: { activeId?: string; queryClient?: QueryClient } = {}) => {
+  const render = async ({
+    activeId,
+    screen = 'list',
+    notice = false,
+    queryClient = new QueryClient(),
+  }: {
+    activeId?: string
+    screen?: 'list' | 'new' | 'thread'
+    notice?: boolean
+    queryClient?: QueryClient
+  } = {}) => {
     client = queryClient
     container = document.createElement('div')
     document.body.appendChild(container)
@@ -95,8 +112,8 @@ describe('chat delete', () => {
       root?.render(
         <QueryClientProvider client={queryClient}>
           <MemoryRouter>
-            <ChatApp screen="list" activeId={activeId} admin>
-              <div />
+            <ChatApp screen={screen} activeId={activeId}>
+              {notice ? <AiNotice pending={false} failed={false} onConfirm={() => undefined} /> : <div />}
             </ChatApp>
           </MemoryRouter>
         </QueryClientProvider>,
@@ -104,13 +121,23 @@ describe('chat delete', () => {
     })
   }
 
-  const rerender = async ({ activeId, queryClient = client! }: { activeId?: string; queryClient?: QueryClient } = {}) => {
+  const rerender = async ({
+    activeId,
+    screen = 'list',
+    notice = false,
+    queryClient = client!,
+  }: {
+    activeId?: string
+    screen?: 'list' | 'new' | 'thread'
+    notice?: boolean
+    queryClient?: QueryClient
+  } = {}) => {
     await act(async () => {
       root?.render(
         <QueryClientProvider client={queryClient}>
           <MemoryRouter>
-            <ChatApp screen="list" activeId={activeId} admin>
-              <div />
+            <ChatApp screen={screen} activeId={activeId}>
+              {notice ? <AiNotice pending={false} failed={false} onConfirm={() => undefined} /> : <div />}
             </ChatApp>
           </MemoryRouter>
         </QueryClientProvider>,
@@ -121,6 +148,7 @@ describe('chat delete', () => {
   beforeEach(() => {
     mocks.remove.mockReset()
     mocks.navigate.mockReset()
+    mocks.role = 'ADMIN'
     mocks.conversations = [conversation('c1', '첫 대화'), conversation('c2', '둘째 대화')]
   })
 
@@ -163,6 +191,37 @@ describe('chat delete', () => {
 
     expect(mocks.remove).toHaveBeenCalledWith('c2')
     expect(mocks.navigate).not.toHaveBeenCalled()
+  })
+
+  it('lets an admin delete while the AI notice is on screen', async () => {
+    mocks.remove.mockResolvedValue(undefined)
+    await render({ screen: 'thread', notice: true })
+    expect(deleteButtons()).toHaveLength(2)
+
+    await click(deleteButtons()[0])
+    await click(button('지우기'))
+
+    expect(mocks.remove).toHaveBeenCalledWith('c1')
+  })
+
+  it('lets an admin delete on the new-conversation page', async () => {
+    mocks.remove.mockResolvedValue(undefined)
+    await render({ screen: 'new' })
+    expect(deleteButtons()).toHaveLength(2)
+
+    await click(deleteButtons()[0])
+    await click(button('지우기'))
+
+    expect(mocks.remove).toHaveBeenCalledWith('c1')
+  })
+
+  it('shows a member no delete button on the notice or the new-conversation page', async () => {
+    mocks.role = 'MEMBER'
+    await render({ screen: 'thread', notice: true })
+    expect(deleteButtons()).toHaveLength(0)
+
+    await rerender({ screen: 'new' })
+    expect(deleteButtons()).toHaveLength(0)
   })
 
   it.each([

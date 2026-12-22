@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import type { ConversationListItem } from '@push/api-client'
 
 import { useDeleteConversation, useEmployerConversations } from '../api/hooks'
+import { useMyCompany } from '../../company'
 import Icon from '../../../shared/ui/icon'
 import ConfirmDialog from '../../../shared/ui/confirm-dialog'
 import { CHAT_LIST_LABEL, usedText } from '../utils/chat-copy'
@@ -18,13 +19,13 @@ type ChatAppProps = {
   title?: string
   dock?: ReactNode
   announce?: string
-  admin?: boolean
   children: ReactNode
 }
 
-const ChatApp = ({ screen, activeId, title, dock, announce, admin = false, children }: ChatAppProps) => {
+const ChatApp = ({ screen, activeId, title, dock, announce, children }: ChatAppProps) => {
   const conversations = useEmployerConversations()
   const usage = useChatUsage()
+  const admin = useMyCompany().data?.role === 'ADMIN'
   const navigate = useNavigate()
   const remove = useDeleteConversation()
   const [pending, setPending] = useState<{ id: string; title: string } | null>(null)

@@ -1075,6 +1075,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .chat-room-item{display:flex;align-items:center;gap:4px}
 .browser .chat-room-item .chat-link{flex:1;min-width:0}
 .browser .chat-room-item .hbtn{flex:none}
+.browser .chat-room-item .hbtn:disabled{opacity:.45;cursor:default}
 .browser .chat-link{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;text-decoration:none;color:inherit;min-width:0}
 .browser .chat-link.on{background:var(--fill)}
 .browser .chat-link-title{display:flex;align-items:center;gap:8px;min-width:0}
