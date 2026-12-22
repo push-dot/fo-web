@@ -541,7 +541,13 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .apply-av{width:34px;height:34px;font-size:11px}
 .browser .apply-copy{flex:1;min-width:0;display:flex;flex-direction:column}
 .browser .apply-copy .c1{word-break:keep-all}
-.browser .apply-hint{padding:12px 14px;border-radius:12px;background:var(--bg2)}
+.browser .apply-consent{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:16px;background:var(--bg2);overflow-wrap:break-word;word-break:keep-all}
+.browser .apply-consent-rows{display:flex;flex-direction:column;gap:8px;margin:0}
+.browser .apply-consent-rows>div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px}
+.browser .apply-consent-rows dt{font-weight:600}
+.browser .apply-consent-rows dd{margin:0;min-width:0}
+.browser .apply-consent-error{color:var(--red)}
+.browser .apply-lock{padding:0 2px}
 .browser .apply-error{display:flex;gap:10px;padding:14px 16px;border-radius:14px;background:var(--redSoft)}
 .browser .apply-error>span{display:flex;flex-direction:column;gap:2px}
 .browser .apply-error .red{color:var(--red)}

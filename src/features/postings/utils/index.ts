@@ -1,3 +1,4 @@
+export * from './apply-consent'
 export * from './apply-copy'
 export * from './apply-source-ids'
 export * from './editor-failure'

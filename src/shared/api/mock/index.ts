@@ -1,11 +1,11 @@
-import { searchHangul } from '@push/shared'
+import { APPLY_CONSENT, searchHangul } from '@push/shared'
 import { sessionStore } from '../../auth/session'
 import { isWebView } from '../../utils/bridge'
 import { APP_PROFILES, HUB_PROFILES, LISTINGS, SEARCH_BOARDS } from './fixtures'
 import { handleBilling, handleContact, handleInvite, handleOAuth, handlePhone, setFlag, switchResponse, tokenExpired } from './account'
 import { handleEmployerChat } from './chat'
 import { handleCommunity } from './community'
-import { APP_VIEWER_ID, MEMBER_EMAIL, MEMBER_USER, REPEAT_MARK, TAKEN_EMAILS, allSources, catalogPage, companyRecord, detailFor, feed, filteredPostings, hubProfiles, json, libraryItem, listings, loginPersona, matches, mockSession, mockSwitch, ownedPostingResponse, persona, present, profileById, readJson, routeTail, signedOf, withFlags } from './core'
+import { APP_VIEWER_ID, MEMBER_EMAIL, MEMBER_USER, REPEAT_MARK, TAKEN_EMAILS, allSources, catalogPage, companyRecord, detailFor, failure, feed, filteredPostings, hubProfiles, json, libraryItem, listings, loginPersona, matches, mockSession, mockSwitch, ownedPostingResponse, persona, present, profileById, readJson, routeTail, signedOf, withFlags } from './core'
 import { handleEmployerPostings } from './postings'
 
 export { MOCK_SWITCHES, mockFit, mockPersona, mockSession, mockSwitch, setMockPersona, setMockSwitches } from './core'
@@ -46,6 +46,14 @@ export const mockFetch: typeof fetch = async (input, init) => {
   }
   const applyMatch = pathname.match(/\/postings\/([^/]+)\/apply$/)
   if (applyMatch && method === 'POST') {
+    const payload = await readJson(input, init)
+    const consent = payload.companyConsent as { agreed?: unknown; version?: unknown } | undefined
+    if (consent?.agreed !== true) {
+      return failure(403, 'APPLY_CONSENT_REQUIRED', '기업 제공 동의가 필요해요', { version: APPLY_CONSENT.version })
+    }
+    if (consent.version !== APPLY_CONSENT.version) {
+      return failure(400, 'VALIDATION_ERROR', '동의 문구 버전을 확인해 주세요', { field: 'companyConsent.version' })
+    }
     const id = applyMatch[1] ?? ''
     setFlag(id, { applied: true })
     const item = listings.find((row) => row.id === id)
@@ -60,6 +68,7 @@ export const mockFetch: typeof fetch = async (input, init) => {
         stage: 'APPLIED',
         appliedAt: now,
         createdAt: now,
+        companyConsent: { version: APPLY_CONSENT.version, agreedAt: now },
       },
     })
   }

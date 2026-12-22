@@ -2,19 +2,21 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { AuthCheck } from '../../auth'
 import { useMyProfile, useSources } from '../../profile'
 import { applySourceIds } from '../utils/apply-source-ids'
 import { postingsApply } from '../api/fetchers'
 import { CONTACT_KEY, useContact } from '../api/hooks'
 import { contactRequired, missingContact } from '../utils/apply-contact'
+import { isConsentError } from '../utils/apply-consent'
 import ApplyContact from './apply-contact'
 import type { ContactMissing } from '@push/api-client'
-import { brandColor } from '@push/shared'
+import { APPLY_CONSENT, brandColor } from '@push/shared'
 import { displayName, initials, roleLabel } from '../../../shared/utils/format'
 import Dialog from '../../../shared/ui/dialog'
 import Icon from '../../../shared/ui/icon'
 import type { ListedSource } from '../../../shared/api/sources'
-import { APPLY_CANCEL, APPLY_CLOSE, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENT, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, ORIGINAL_BADGE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, togglePick, uploadSub } from '../utils/apply-copy'
+import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, ORIGINAL_BADGE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, togglePick, uploadSub } from '../utils/apply-copy'
 import { APPLY_TITLE, SOURCE_AI } from '../constants'
 
 type ItemProps = { on: boolean; onToggle: () => void; lead: React.ReactNode; title: string; sub: string; badge: React.ReactNode }
@@ -52,22 +54,35 @@ const ApplySheet = ({
   const contact = useContact()
   const [required, setRequired] = useState<ContactMissing[] | null>(null)
   const [pickedIds, setPickedIds] = useState<string[] | null>(null)
+  const [consent, setConsent] = useState(false)
+  const [consentError, setConsentError] = useState(false)
   const list: ListedSource[] = sources.data ?? []
   const picked = pickedIds ?? defaultPicked(list)
   const apply = useMutation({
     mutationFn: () => {
       const { documentIds, sourceIds } = applySourceIds(list, picked)
-      return postingsApply(postingId, documentIds, sourceIds)
+      return postingsApply(postingId, documentIds, sourceIds, { agreed: true, version: APPLY_CONSENT.version })
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['posting', postingId] })
       await queryClient.invalidateQueries({ queryKey: ['postings'] })
       onApplied()
     },
-    onError: (error) => setRequired(contactRequired(error)),
+    onError: (error) => {
+      setRequired(contactRequired(error))
+      if (isConsentError(error)) {
+        setConsent(false)
+        setConsentError(true)
+      }
+    },
   })
   const toggle = (id: string) => {
     setPickedIds(togglePick(picked, id))
+    apply.reset()
+  }
+  const changeConsent = (checked: boolean) => {
+    setConsent(checked)
+    setConsentError(false)
     apply.reset()
   }
   const missing = missingContact(contact.data, required)
@@ -109,6 +124,7 @@ const ApplySheet = ({
   const uploads = list.filter((source) => source.origin !== 'AI')
   const me = profile.data
   const name = me?.displayName ?? ''
+  const companyName = company?.trim() ?? ''
   const rowOn = (id: string) => picked.includes(id)
   return (
     <Dialog label="지원 서류" onClose={apply.isPending ? () => undefined : onClose} wide className="apply-sheet">
@@ -161,12 +177,39 @@ const ApplySheet = ({
           />
         ))}
       </div>
-      <p className="apply-hint c1 t3">
-        {APPLY_SENT}
-        <br />
-        {APPLY_LOCK}
-      </p>
-      {apply.isError ? (
+      <div className="apply-consent">
+        {companyName ? (
+          <>
+            <AuthCheck checked={consent} onChange={changeConsent}>
+              <span className="b2 w6">[필수] {APPLY_CONSENT.label}</span>
+            </AuthCheck>
+            <dl className="apply-consent-rows b2 t2">
+              <div>
+                <dt>{APPLY_CONSENT.receiver}</dt>
+                <dd>{companyName}</dd>
+              </div>
+              {APPLY_CONSENT.rows.map((row) => (
+                <div key={row.name}>
+                  <dt>{row.name}</dt>
+                  <dd>{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="b2 t2">{APPLY_CONSENT.refusal}</p>
+          </>
+        ) : (
+          <p className="apply-consent-error b2" role="alert">
+            {APPLY_COMPANY_MISSING}
+          </p>
+        )}
+        {consentError ? (
+          <p className="apply-consent-error b2" role="alert">
+            {APPLY_CONSENT_ERROR}
+          </p>
+        ) : null}
+      </div>
+      <p className="apply-lock b2 t2">{APPLY_LOCK}</p>
+      {apply.isError && !consentError ? (
         <div className="apply-error c1" role="alert">
           <Icon name="warn" size={18} className="red" />
           <span>
@@ -179,7 +222,7 @@ const ApplySheet = ({
         <button type="button" className="btn sec" disabled={apply.isPending} onClick={onClose}>
           {APPLY_CANCEL}
         </button>
-        <button type="button" className="btn pri" aria-busy={apply.isPending} disabled={(picked.length === 0 && !me) || apply.isPending || contact.isPending} onClick={() => apply.mutate()}>
+        <button type="button" className="btn pri" aria-busy={apply.isPending} disabled={!companyName || !consent || (picked.length === 0 && !me) || apply.isPending || contact.isPending} onClick={() => apply.mutate()}>
           {apply.isPending ? (
             <>
               <svg className="apply-spin" viewBox="0 0 24 24" aria-hidden="true">

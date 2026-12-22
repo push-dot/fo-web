@@ -1,7 +1,8 @@
 import type { ListedSource } from '../../../shared/api/sources'
 
-export const APPLY_SENT = '지원하면 고른 서류와 함께 이름, 이메일 주소, 휴대폰 번호, 프로필 사진과 프로필의 한 줄 소개, 직무, 연차, 경력, 기술이 회사에 전달돼요.'
 export const APPLY_LOCK = '지원한 뒤에 서류나 프로필을 고쳐도 회사에는 지원할 때의 내용이 보여요.'
+export const APPLY_CONSENT_ERROR = '동의 문구가 바뀌었어요. 새로고침한 뒤 다시 확인해 주세요.'
+export const APPLY_COMPANY_MISSING = '회사 이름을 불러오지 못했어요. 새로고침해 주세요.'
 export const APPLY_SENDING = '보내는 중…'
 export const APPLY_RETRY = '다시 보내기'
 export const APPLY_ERROR_TITLE = '지원을 보내지 못했어요'
