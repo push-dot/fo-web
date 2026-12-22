@@ -1,13 +1,16 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import type { ConversationListItem } from '@push/api-client'
 
-import { useEmployerConversations } from '../api/hooks'
+import { useDeleteConversation, useEmployerConversations } from '../api/hooks'
 import Icon from '../../../shared/ui/icon'
+import ConfirmDialog from '../../../shared/ui/confirm-dialog'
 import { CHAT_LIST_LABEL, usedText } from '../utils/chat-copy'
+import { conversationBusy } from '../utils/chat-list-mark'
 import ChatSide from './chat-side'
 import UsageMeter from './usage-meter'
 import { useChatUsage } from '../hooks'
-import { CHAT_NEW } from '../constants'
+import { CHAT_DELETE_BODY, CHAT_DELETE_CONFIRM, CHAT_DELETE_TITLE, CHAT_NEW, chatDeleteError } from '../constants'
 
 type ChatAppProps = {
   screen: 'list' | 'new' | 'thread'
@@ -23,9 +26,39 @@ const ChatApp = ({ screen, activeId, title, dock, announce, admin = false, child
   const conversations = useEmployerConversations()
   const usage = useChatUsage()
   const navigate = useNavigate()
-  const onDeleted = (id: string) => {
-    if (id === activeId) navigate('/employer/chat/new')
+  const remove = useDeleteConversation()
+  const [pending, setPending] = useState<{ id: string; title: string } | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const pendingConversation = pending
+    ? conversations.data?.data.find((conversation) => conversation.id === pending.id)
+    : undefined
+  const deleteBusy = remove.isPending || (pendingConversation ? conversationBusy(pendingConversation) : false)
+
+  const requestDelete = (conversation: ConversationListItem) => {
+    setDeleteError(null)
+    setPending({ id: conversation.id, title: conversation.title })
   }
+
+  const closeDelete = () => {
+    setPending(null)
+    setDeleteError(null)
+    remove.reset()
+  }
+
+  const confirmDelete = () => {
+    if (!pending) return
+    const id = pending.id
+    setDeleteError(null)
+    remove.mutate(id, {
+      onSuccess: () => {
+        setPending(null)
+        setDeleteError(null)
+        if (id === activeId) navigate('/employer/chat/new')
+      },
+      onError: (caught) => setDeleteError(chatDeleteError(caught)),
+    })
+  }
+
   return (
     <main className={`chat-app-main ${screen}`}>
       <ChatSide
@@ -35,7 +68,7 @@ const ChatApp = ({ screen, activeId, title, dock, announce, admin = false, child
         failed={conversations.isError}
         usage={usage}
         admin={admin}
-        onDeleted={onDeleted}
+        onDelete={requestDelete}
       />
       <section className="chat-thread">
         <div className="chat-top">
@@ -62,6 +95,27 @@ const ChatApp = ({ screen, activeId, title, dock, announce, admin = false, child
         </p>
         {dock ? <div className="chat-dock">{dock}</div> : null}
       </section>
+      {pending ? (
+        <ConfirmDialog
+          title={CHAT_DELETE_TITLE}
+          body={
+            <div>
+              <p className="w7">{pending.title || CHAT_NEW}</p>
+              <p>{CHAT_DELETE_BODY}</p>
+              {deleteError ? (
+                <p className="red" role="alert">
+                  {deleteError}
+                </p>
+              ) : null}
+            </div>
+          }
+          confirmLabel={CHAT_DELETE_CONFIRM}
+          danger
+          busy={deleteBusy}
+          onConfirm={confirmDelete}
+          onClose={closeDelete}
+        />
+      ) : null}
     </main>
   )
 }
