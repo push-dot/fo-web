@@ -8,7 +8,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ApplySheet from './apply-sheet'
-import { SAMPLE_APPLY_BLOCKED, SOURCE_AI } from '../constants'
+import { SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED } from '../constants'
 import { FILE_NOT_CHECKED_NOTICE, ORIGINAL_REMOVED_NOTICE } from '../../../shared/config/documents'
 import { APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_LOCK, APPLY_RETRY, ORIGINAL_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, seoulWhen, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
 
@@ -87,8 +87,7 @@ describe('apply sheet', () => {
     container = undefined
   }
 
-  const renderSheet = async (company: string | null = '모아페이') => {
-    const client = new QueryClient()
+  const renderSheet = async (company: string | null = '모아페이', client = new QueryClient()) => {
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
@@ -430,6 +429,21 @@ describe('apply sheet', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('shows the withdrawal text and refreshes the posting without closing the sheet', async () => {
+    const client = new QueryClient()
+    const invalidate = vi.spyOn(client, 'invalidateQueries')
+    mocks.apply.mockRejectedValueOnce(new ApiError('withdrawn', 'APPLICATION_WITHDRAWN', 409))
+    await renderSheet('모아페이', client)
+    await click(consentBox())
+    await click(confirmButton())
+
+    expect(document.querySelector('.apply-sheet')).not.toBeNull()
+    expect(document.querySelector('.apply-error')?.textContent).toBe(WITHDRAWN_APPLY_BLOCKED)
+    expect(confirmButton()?.disabled).toBe(true)
+    expect(confirmButton()?.textContent).not.toContain('다시')
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['posting', 'p1'] })
   })
 
   it('unchecks and explains when consent is required again', async () => {

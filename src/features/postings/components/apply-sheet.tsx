@@ -10,6 +10,7 @@ import { CONTACT_KEY, useContact } from '../api/hooks'
 import { contactRequired, missingContact } from '../utils/apply-contact'
 import {
   errorSourceId,
+  isApplicationWithdrawnError,
   isConsentError,
   isFileNotCheckedError,
   isOriginalRemovedError,
@@ -25,7 +26,7 @@ import Icon from '../../../shared/ui/icon'
 import OriginalRemovedNotice from '../../../shared/ui/original-removed-notice'
 import type { ListedSource } from '../../../shared/api/sources'
 import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
-import { APPLY_TITLE, FILE_NOT_CHECKED_MAX_RETRIES, FILE_NOT_CHECKED_RETRY_MS, SAMPLE_APPLY_BLOCKED, SOURCE_AI } from '../constants'
+import { APPLY_TITLE, FILE_NOT_CHECKED_MAX_RETRIES, FILE_NOT_CHECKED_RETRY_MS, SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED } from '../constants'
 import { isOriginalRemoved, isRepeatRemoved } from '../../profile'
 
 type ItemProps = {
@@ -85,6 +86,7 @@ const ApplySheet = ({
   const [consent, setConsent] = useState(false)
   const [consentError, setConsentError] = useState(false)
   const [sampleBlocked, setSampleBlocked] = useState(false)
+  const [withdrawnBlocked, setWithdrawnBlocked] = useState(false)
   const [removedIds, setRemovedIds] = useState<string[]>([])
   const [retrying, setRetrying] = useState(false)
   const [notChecked, setNotChecked] = useState(false)
@@ -153,6 +155,15 @@ const ApplySheet = ({
       clearRetry()
       setRetrying(false)
       setNotChecked(false)
+      if (isApplicationWithdrawnError(error)) {
+        setWithdrawnBlocked(true)
+        clearRetry()
+        retries.current = 0
+        void queryClient.invalidateQueries({ queryKey: ['posting', postingId] })
+        void queryClient.invalidateQueries({ queryKey: ['postings'] })
+        apply.reset()
+        return
+      }
       if (isSamplePostingError(error)) setSampleBlocked(true)
       if (isConsentError(error)) {
         setConsent(false)
@@ -321,7 +332,14 @@ const ApplySheet = ({
         ) : null}
       </div>
       <p className="apply-lock b2 t2">{APPLY_LOCK}</p>
-      {sampleBlocked ? (
+      {withdrawnBlocked ? (
+        <div className="apply-error c1" role="alert">
+          <Icon name="warn" size={18} className="red" />
+          <span>
+            <span className="t2">{WITHDRAWN_APPLY_BLOCKED}</span>
+          </span>
+        </div>
+      ) : sampleBlocked ? (
         <div className="apply-error c1" role="alert">
           <Icon name="warn" size={18} className="red" />
           <span>
@@ -352,7 +370,7 @@ const ApplySheet = ({
           type="button"
           className="btn pri"
           aria-busy={apply.isPending || retrying}
-          disabled={!companyName || !consent || (picked.length === 0 && !me) || apply.isPending || retrying || contact.isPending || sampleBlocked}
+          disabled={!companyName || !consent || (picked.length === 0 && !me) || apply.isPending || retrying || contact.isPending || sampleBlocked || withdrawnBlocked}
           onClick={startApply}
         >
           {apply.isPending || retrying ? (
@@ -363,7 +381,7 @@ const ApplySheet = ({
               </svg>
               {APPLY_SENDING}
             </>
-          ) : apply.isError && !sampleBlocked ? (
+          ) : apply.isError && !sampleBlocked && !withdrawnBlocked ? (
             APPLY_RETRY
           ) : (
             applyConfirmLabel(picked.length)

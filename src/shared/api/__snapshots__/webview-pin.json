@@ -407,6 +407,7 @@
         "title": "플랫폼 엔지니어",
         "location": "서울 중구",
         "createdAt": "2026-10-14T01:00:00Z",
+        "applicationWithdrawn": true,
         "description": "그린티켓에서 플랫폼 엔지니어를 채용해요",
         "requirements": [
           "Node.js",
@@ -1250,6 +1251,7 @@
         "title": "플랫폼 엔지니어",
         "location": "서울 중구",
         "createdAt": "2026-10-14T01:00:00Z",
+        "applicationWithdrawn": true,
         "description": "그린티켓에서 플랫폼 엔지니어를 채용해요",
         "requirements": [
           "Node.js",

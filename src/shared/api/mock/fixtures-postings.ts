@@ -171,6 +171,8 @@ export const LISTINGS: Posting[] = [
     careerMax: 3,
     deadline: '2026-11-28',
     createdAt: '2026-10-14T01:00:00Z',
+    applied: true,
+    applicationWithdrawn: true,
   }),
 ]
 

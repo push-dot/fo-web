@@ -532,13 +532,14 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .job-hint{padding:0 8px}
 .browser .job-secondary{gap:8px}
 .browser .job-secondary .btn.on{color:var(--acText)}
+.browser .job-blocked{display:flex;align-items:center;justify-content:center;min-height:56px;color:var(--t2);text-align:center}
+.browser .job-bar .job-blocked{flex:1;min-width:0}
 .browser .job-bar{display:none}
 .browser .guest-apply{align-items:center;gap:16px;text-align:center}
 .browser .guest-apply-tile{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:24px;background:var(--acSoft);color:var(--ac)}
 .browser .guest-apply-actions{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:6px}
 .browser .sheet.apply-sheet{gap:18px}
 .browser .sheet.ai-notice-dialog{padding:0}
-.browser .ai-notice-dialog .chat-notice{width:100%;padding:28px 24px}
 .browser .apply-head{display:flex;align-items:flex-start;gap:12px}
 .browser .apply-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .browser .apply-close{flex:none;background:var(--fill)}
@@ -558,7 +559,6 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .apply-below{display:flex;margin-top:6px}
 .browser .apply-below .badge{flex:none}
 .browser .apply-item-note{margin-top:4px;color:var(--red);font-size:13px;line-height:19px}
-.browser .apply-item.blocked{cursor:default}
 .browser .apply-consent{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:16px;background:var(--bg2);overflow-wrap:break-word;word-break:keep-all}
 .browser .apply-consent-rows{display:flex;flex-direction:column;gap:8px;margin:0}
 .browser .apply-consent-rows>div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px}

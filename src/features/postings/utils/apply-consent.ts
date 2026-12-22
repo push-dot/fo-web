@@ -8,6 +8,9 @@ export const isConsentError = (error: unknown) =>
 export const isSamplePostingError = (error: unknown) =>
   error instanceof ApiError && error.status === 409 && error.code === 'SAMPLE_POSTING'
 
+export const isApplicationWithdrawnError = (error: unknown) =>
+  error instanceof ApiError && error.status === 409 && error.code === 'APPLICATION_WITHDRAWN'
+
 export const isOriginalRemovedError = (error: unknown) =>
   error instanceof ApiError && error.status === 409 && error.code === 'FILE_ORIGINAL_REMOVED'
 

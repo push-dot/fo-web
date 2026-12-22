@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { PostingView } from '../../../shared/api/mock'
-import { APPLIED_LABEL, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_LABEL, SAMPLE_APPLY_BLOCKED, SHARE_LABEL } from '../constants'
+import { APPLIED_LABEL, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_LABEL, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, WITHDRAWN_APPLY_BLOCKED } from '../constants'
 import PostingActions from './posting-actions'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -113,6 +113,27 @@ describe('posting actions for a sample posting', () => {
 
     for (const button of applyButtons()) await act(async () => button.click())
     expect(document.querySelector('.apply-sheet')).toBeNull()
+  })
+
+  it('replaces the apply buttons with plain text after a withdrawal', async () => {
+    await render(posting({ applied: true, applicationWithdrawn: true }))
+
+    expect(applyButtons()).toHaveLength(0)
+    const notes = [...document.querySelectorAll('.job-blocked')]
+    expect(notes).toHaveLength(2)
+    for (const note of notes) expect(note.textContent).toBe(WITHDRAWN_APPLY_BLOCKED)
+    expect(document.querySelector(`button[aria-label="${BOOKMARK_LABEL}"]`)).not.toBeNull()
+    expect(document.querySelector(`button[aria-label="${SHARE_LABEL}"]`)).not.toBeNull()
+    expect(document.querySelector('.job-hint')?.textContent).toBe(APPLY_ASIDE)
+  })
+
+  it('keeps the sample text first when a sample is also withdrawn', async () => {
+    await render(posting({ isSample: true, applied: true, applicationWithdrawn: true }))
+
+    const buttons = applyButtons()
+    expect(buttons).toHaveLength(2)
+    for (const button of buttons) expect(button.disabled).toBe(true)
+    expect(document.querySelector('.job-hint')?.textContent).toBe(SAMPLE_APPLY_BLOCKED)
   })
 
   it('keeps the normal hint and enabled apply for a posting that is not a sample', async () => {

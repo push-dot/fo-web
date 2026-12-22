@@ -36,6 +36,16 @@ describe('sample posting mock', () => {
     expect(response.status).toBe(200)
   })
 
+  it('marks a withdrawn application on the posting and refuses to apply again', async () => {
+    const response = await mockFetch(`${API}/postings/p15`, { headers: { Authorization: 'Bearer mock-access' } })
+    const detail = (await response.json()) as { data: { id: string; applied: boolean; applicationWithdrawn?: boolean } }
+    expect(detail.data).toMatchObject({ id: 'p15', applied: true, applicationWithdrawn: true })
+
+    const applyResponse = await apply('p15')
+    expect(applyResponse.status).toBe(409)
+    await expect(applyResponse.json()).resolves.toMatchObject({ error: { code: 'APPLICATION_WITHDRAWN' } })
+  })
+
   it('marks a file whose original was removed and rejects applying with it', async () => {
     setMockSwitches('docs-removed')
     try {

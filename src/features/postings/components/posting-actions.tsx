@@ -11,7 +11,7 @@ import { useSession } from '../../../shared/auth/use-session'
 import { canUseEmployerAi } from '../../billing'
 import type { PostingView } from '../../../shared/api/mock'
 const ApplySheet = lazy(() => import('./apply-sheet'))
-import { APPLIED_HINT, APPLIED_LABEL, APPLIED_TOAST, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_LABEL, BOOKMARKED_TOAST, EMPLOYER_POSTING_CTA, EMPLOYER_POSTING_NOTE, EMPLOYER_VERIFY_PATH, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, applicantsLabel, guestApplyAction } from '../constants'
+import { APPLIED_HINT, APPLIED_LABEL, APPLIED_TOAST, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_LABEL, BOOKMARKED_TOAST, EMPLOYER_POSTING_CTA, EMPLOYER_POSTING_NOTE, EMPLOYER_VERIFY_PATH, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, WITHDRAWN_APPLY_BLOCKED, applicantsLabel, guestApplyAction } from '../constants'
 import GuestApplyDialog from './guest-apply-dialog'
 import { postingActionMode } from '../utils/posting-mode'
 import { shareLink } from '../utils/share-link'
@@ -50,6 +50,7 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
     webView: isWebView(),
     accountType: accountType === 'PERSONAL' || accountType === 'EMPLOYER' ? accountType : null,
   })
+  const withdrawn = mode === 'personal' && posting.applicationWithdrawn === true
   const bookmark = useMutation({
     mutationFn: () => (posting.bookmarked ? postingsUnbookmark(posting.id) : postingsBookmark(posting.id)),
     onSuccess: async () => {
@@ -73,7 +74,7 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
     bookmark.mutate()
   }
   const onApply = () => {
-    const next = guestApplyAction(mode, posting.applied, sample)
+    const next = guestApplyAction(mode, posting.applied, sample, withdrawn)
     if (next === 'done' || next === 'ignore') return
     if (next === 'dialog') {
       setGuestOpen(true)
@@ -111,6 +112,10 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
         <Icon name="spark" size={18} filled />
         {EMPLOYER_POSTING_CTA}
       </Link>
+    ) : withdrawn && !sample ? (
+      <span className="job-blocked" id={noteId}>
+        {WITHDRAWN_APPLY_BLOCKED}
+      </span>
     ) : (
       <button
         type="button"

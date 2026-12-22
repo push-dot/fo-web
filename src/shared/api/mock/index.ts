@@ -71,6 +71,9 @@ export const mockFetch: typeof fetch = async (input, init) => {
     const id = (applyMatch[1] ?? '').split(REPEAT_MARK)[0] ?? ''
     const item = listings.find((row) => row.id === id)
     if (item?.isSample) return failure(409, 'SAMPLE_POSTING', '예시 공고예요')
+    if (item?.applicationWithdrawn) {
+      return failure(409, 'APPLICATION_WITHDRAWN', '지원을 취소한 공고예요')
+    }
     const payload = await readJson(input, init)
     const consent = payload.companyConsent as { agreed?: unknown; version?: unknown } | undefined
     if (consent?.agreed !== true) {

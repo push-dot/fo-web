@@ -15,4 +15,10 @@ describe('guest apply', () => {
     expect(guestApplyAction('personal', false, true)).toBe('ignore')
     expect(guestApplyAction('personal', true, true)).toBe('done')
   })
+
+  it('never starts an application after a withdrawal', () => {
+    expect(guestApplyAction('personal', true, false, true)).toBe('done')
+    expect(guestApplyAction('personal', false, false, true)).toBe('ignore')
+    expect(guestApplyAction('guest', false, false, true)).toBe('ignore')
+  })
 })
