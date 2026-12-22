@@ -1,6 +1,7 @@
 export { default as ChatAnswer } from './chat-answer'
 export { default as ChatApp } from './chat-app'
 export { default as ChatComposer } from './chat-composer'
+export { default as ChatDelete } from './chat-delete'
 export { default as ChatDraftCard } from './chat-draft-card'
 export { default as ChatLimitCard } from './chat-limit-card'
 export { default as ChatLock } from './chat-lock'

@@ -5,8 +5,8 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query'
-import { conversationsList, conversationsMessages, conversationsTurns } from './fetchers'
-import type { AccessMode, Settings } from '@push/api-client'
+import { conversationsDelete, conversationsList, conversationsMessages, conversationsTurns } from './fetchers'
+import { ApiError, type AccessMode, type ConversationListItem, type ListEnvelope, type Settings } from '@push/api-client'
 import { useSettings } from '../../auth'
 import { meUpdateSettings } from '../../../shared/api/operations'
 import { shownAccessMode } from '../constants'
@@ -16,6 +16,32 @@ export const useEmployerConversations = () =>
     queryKey: ['employer-conversations'],
     queryFn: () => conversationsList({ audience: 'EMPLOYER' }),
   })
+
+export const useDeleteConversation = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      try {
+        await conversationsDelete(id)
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return
+        throw error
+      }
+    },
+    onSuccess: (_, id) => {
+      queryClient.setQueryData<ListEnvelope<ConversationListItem>>(['employer-conversations'], (current) =>
+        current
+          ? {
+              ...current,
+              data: current.data.filter((item) => item.id !== id),
+              page: { ...current.page, total: Math.max(0, (current.page.total ?? current.data.length) - 1) },
+            }
+          : current,
+      )
+      void queryClient.invalidateQueries({ queryKey: ['employer-conversations'] })
+    },
+  })
+}
 
 const olderPage = (last: { page: { hasMore: boolean; nextCursor: string | null } }) =>
   last.page.hasMore ? (last.page.nextCursor ?? undefined) : undefined

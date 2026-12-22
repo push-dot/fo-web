@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { useEmployerConversations } from '../api/hooks'
 import Icon from '../../../shared/ui/icon'
@@ -15,12 +15,17 @@ type ChatAppProps = {
   title?: string
   dock?: ReactNode
   announce?: string
+  admin?: boolean
   children: ReactNode
 }
 
-const ChatApp = ({ screen, activeId, title, dock, announce, children }: ChatAppProps) => {
+const ChatApp = ({ screen, activeId, title, dock, announce, admin = false, children }: ChatAppProps) => {
   const conversations = useEmployerConversations()
   const usage = useChatUsage()
+  const navigate = useNavigate()
+  const onDeleted = (id: string) => {
+    if (id === activeId) navigate('/employer/chat/new')
+  }
   return (
     <main className={`chat-app-main ${screen}`}>
       <ChatSide
@@ -29,6 +34,8 @@ const ChatApp = ({ screen, activeId, title, dock, announce, children }: ChatAppP
         loading={!conversations.data && !conversations.isError}
         failed={conversations.isError}
         usage={usage}
+        admin={admin}
+        onDeleted={onDeleted}
       />
       <section className="chat-thread">
         <div className="chat-top">

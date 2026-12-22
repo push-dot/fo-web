@@ -43,6 +43,21 @@ export const CHAT_NEW = '새 대화'
 
 export const CHAT_SHARED = '회사 대화 · 담당자 모두 볼 수 있어요'
 
+export const CHAT_DELETE_LABEL = '대화 지우기'
+
+export const CHAT_DELETE_TITLE = '대화를 지울까요?'
+
+export const CHAT_DELETE_BODY = '이 대화와 올린 PDF가 모두 지워지고 되돌릴 수 없어요. 회사 동료도 더는 볼 수 없어요.'
+
+export const CHAT_DELETE_CONFIRM = '지우기'
+
+export const CHAT_DELETE_FORBIDDEN = '관리자만 대화를 지울 수 있어요.'
+
+export const CHAT_DELETE_FAILED = '대화를 지우지 못했어요. 다시 시도해 주세요.'
+
+export const chatDeleteError = (error: unknown) =>
+  error instanceof ApiError && error.status === 403 ? CHAT_DELETE_FORBIDDEN : CHAT_DELETE_FAILED
+
 export const UPLOAD_STOPPED_NOTICE = '파일은 이미 이 대화에 올라갔어요. 지우려면 대화를 지워 주세요.'
 
 export const COMPOSER_PLACEHOLDER = '메시지를 입력하세요'

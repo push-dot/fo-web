@@ -87,6 +87,8 @@ export const conversationsAttach = (...args: Parameters<Api['conversations']['at
 
 export const conversationsCreateEmployer = (...args: Parameters<Api['conversations']['createEmployer']>) => api.conversations.createEmployer(...args)
 
+export const conversationsDelete = (...args: Parameters<Api['conversations']['delete']>) => api.conversations.delete(...args)
+
 export const conversationsList = (...args: Parameters<Api['conversations']['list']>) => api.conversations.list(...args)
 
 export const conversationsMessages = (...args: Parameters<Api['conversations']['messages']>) => api.conversations.messages(...args)

@@ -211,6 +211,7 @@ const ChatRoom = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 'threa
         title={id ? title : undefined}
         dock={dock}
         announce={session.announce}
+        admin={admin}
       >
         {start ? (
           <div className="chat-col">
