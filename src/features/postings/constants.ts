@@ -117,7 +117,7 @@ export const SOURCE_AI = '에이전트로 맞춘 서류'
 
 export const APPLY_TITLE = '어떤 서류로 지원할까요?'
 
-export const APPLY_ASIDE = 'Push로 지원하면 고른 서류가 회사에 그대로 전달돼요.'
+export const APPLY_ASIDE = 'Push로 지원하면 고른 서류와 프로필이 회사에 전달돼요.'
 
 export const GUEST_APPLY_TITLE = '로그인하고 지원해요'
 
