@@ -142,7 +142,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .bookmark[aria-pressed="true"]{color:var(--ac)}
 .bookmark[aria-pressed="true"] .ic{fill:currentColor}
 .job-grid{display:grid;grid-template-columns:1fr;gap:12px;padding:0 20px 24px}
-.job-list{padding:0 20px 24px}
+.job-list{padding:0 20px 24px;margin:0 -10px}
 .jobs-meta{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .chips{display:flex;gap:8px;overflow-x:auto}
 .chips{padding:0 20px}
@@ -1284,7 +1284,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .biz-crumb a+svg+a{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .browser .biz-crumb:has(a+svg+a)>.biz-crumb-now{flex:none}
 /* No overflow clip (row menus open past the card), so the last row's line bends with the card's corners. */
-@media (min-width:601px){.browser .biz-card .biz-row:last-child{border-radius:0 0 20px 20px}}
+@media (min-width:601px){.browser .biz-card .biz-row:last-child{border-radius:0 0 20px 20px}.hub-items{margin:0 -8px}}
 .browser .member-list>.member-row:last-child{border-radius:0 0 20px 20px}
 .browser .biz-head{display:flex;gap:16px;padding:12px 20px;border-radius:20px 20px 0 0;background:var(--bg2)}
 .browser .biz-list{list-style:none;margin:0;padding:0}
