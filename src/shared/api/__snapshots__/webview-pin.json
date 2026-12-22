@@ -377,6 +377,7 @@
         "title": "백엔드 개발자 (Java)",
         "location": "서울 강남구",
         "createdAt": "2026-10-15T01:00:00Z",
+        "isSample": true,
         "description": "라온헬스에서 백엔드 개발자 (Java)를 채용해요",
         "requirements": [
           "Java",
@@ -1219,6 +1220,7 @@
         "title": "백엔드 개발자 (Java)",
         "location": "서울 강남구",
         "createdAt": "2026-10-15T01:00:00Z",
+        "isSample": true,
         "description": "라온헬스에서 백엔드 개발자 (Java)를 채용해요",
         "requirements": [
           "Java",

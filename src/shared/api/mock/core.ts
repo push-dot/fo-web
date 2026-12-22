@@ -45,6 +45,7 @@ export const setMockPersona = (value: string | null | undefined) => {
 }
 
 export const MOCK_SWITCHES = [
+  'ai-transfer-on',
   'applicant-move-fail',
   'apply-fail',
   'apply-no-docs',
@@ -67,6 +68,7 @@ export const MOCK_SWITCHES = [
   'chat-writing',
   'docs-delete-fail',
   'docs-deleted',
+  'docs-removed',
   'docs-empty',
   'docs-uploading',
   'follows-empty',
@@ -705,12 +707,16 @@ export let consent: Consent = {
     termsValid: true,
   },
   aiTransfer: { version: null, at: null },
+  aiTransferValid: false,
   referenceConsent: { available: true, version: null, at: null, askAgain: false },
 }
 export const consentNow = (): Consent => {
   if (mockSwitch('signup-consent')) return { ...consent, terms: undefined }
-  if (!consent.terms) return consent
-  return { ...consent, terms: { ...consent.terms, termsValid: !mockSwitch('terms-again') } }
+  const current = mockSwitch('ai-transfer-on')
+    ? { ...consent, aiTransfer: { version: '1.0', at: '2026-12-23T00:00:00.000Z' }, aiTransferValid: false }
+    : consent
+  if (!current.terms) return current
+  return { ...current, terms: { ...current.terms, termsValid: !mockSwitch('terms-again') } }
 }
 
 export const applications: Application[] = APPLICATIONS.map((item) => ({ ...item }))
@@ -724,7 +730,11 @@ export const uploadedSources: SeedSource[] = []
 export const DELETED_SOURCE_ID = 'src-ai-toss'
 
 export const allSources = () =>
-  [...uploadedSources, ...seedSources].filter((item) => !(mockSwitch('docs-deleted') && item.id === DELETED_SOURCE_ID))
+  [...uploadedSources, ...seedSources].filter(
+    (item) =>
+      !(mockSwitch('docs-deleted') && item.id === DELETED_SOURCE_ID) &&
+      (item.id !== 'src-removed' || mockSwitch('docs-removed')),
+  )
 
 export const removeSource = (id: string) => {
   for (const list of [uploadedSources, seedSources]) {
@@ -758,6 +768,9 @@ export const libraryItem = (source: SeedSource) => ({
   pageCount: null,
   createdAt: source.createdAt ?? null,
   origin: source.kind === 'AI_MADE' ? 'AI' : 'UPLOAD',
+  kind: source.kind ?? null,
+  textQuality: source.textQuality ?? 'READABLE',
+  originalRemovedReason: source.originalRemovedReason ?? null,
 })
 
 export const employerPersona = () => {

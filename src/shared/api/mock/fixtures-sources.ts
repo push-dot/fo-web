@@ -27,9 +27,23 @@ export const SEED_SOURCES: SeedSource[] = [
   pushDoc('src-ai', '모아페이_맞춤_이력서_v2', 1_900_000, '모아페이', '백엔드 엔지니어 (Kotlin·Spring)', '2026-10-20T01:00:00.000Z'),
   pushDoc('src-ai-toss', '서버 개발자 이력서', 1_600_000, '토스페이먼츠', 'Server Developer', '2026-10-14T01:00:00.000Z'),
   pushDoc('src-ai-kakao', '결제 플랫폼 경력기술서', 1_200_000, '카카오페이', '결제 서버 개발자', '2026-09-30T01:00:00.000Z'),
-  file('src-resume', '김서준_백엔드_이력서_2026.pdf', 'application/pdf', 2_400_000, '2026-10-12T01:00:00.000Z'),
-  file('src-career', '경력기술서_모아페이.docx', DOCX, 640_000, '2026-09-28T01:00:00.000Z'),
-  file('src-extra', '포트폴리오_결제시스템.pdf', 'application/pdf', 8_100_000, '2026-08-03T01:00:00.000Z'),
+  file('src-resume', '김서준_백엔드_이력서_2026.pdf', 'application/pdf', 2_400_000, '2026-10-12T01:00:00.000Z', {
+    kind: 'resume',
+    textQuality: 'READABLE',
+  }),
+  file('src-career', '경력기술서_모아페이.docx', DOCX, 640_000, '2026-09-28T01:00:00.000Z', {
+    kind: 'CAREER_STATEMENT',
+    textQuality: 'READABLE',
+  }),
+  file('src-extra', '포트폴리오_결제시스템.pdf', 'application/pdf', 8_100_000, '2026-08-03T01:00:00.000Z', {
+    kind: 'PORTFOLIO',
+    textQuality: 'READABLE',
+  }),
+  file('src-removed', '주민등록번호_이력서.txt', 'text/plain', 1200, '2026-10-13T01:00:00.000Z', {
+    kind: 'resume',
+    textQuality: 'READABLE',
+    originalRemovedReason: 'RESIDENT_NUMBER',
+  }),
 ]
 
 export const link = (id: string, kind: UserLink['kind'], title: string, url: string): UserLink => ({

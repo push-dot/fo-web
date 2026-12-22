@@ -159,6 +159,7 @@ export const LISTINGS: Posting[] = [
     careerMax: 3,
     deadline: '2026-11-25',
     createdAt: '2026-10-15T01:00:00Z',
+    isSample: true,
   }),
   listing({
     id: 'p15',
