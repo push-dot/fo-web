@@ -257,10 +257,11 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
 
 const ChatRoom = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 'thread' }) => {
   const { consent, confirm } = useAiNotice()
-  if (consent.isPending) {
+  if (consent.data?.aiTransfer?.at) return <ChatRoomBody id={id} screen={screen} />
+  if (consent.data) {
     return (
       <ChatApp screen={screen}>
-        <p className="b2 t3">{CHAT_LOADING}</p>
+        <AiNotice pending={confirm.isPending} failed={confirm.isError} onConfirm={() => confirm.mutate()} />
       </ChatApp>
     )
   }
@@ -271,14 +272,11 @@ const ChatRoom = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 'threa
       </ChatApp>
     )
   }
-  if (!consent.data?.aiTransfer?.at) {
-    return (
-      <ChatApp screen={screen}>
-        <AiNotice pending={confirm.isPending} failed={confirm.isError} onConfirm={() => confirm.mutate()} />
-      </ChatApp>
-    )
-  }
-  return <ChatRoomBody id={id} screen={screen} />
+  return (
+    <ChatApp screen={screen}>
+      <p className="b2 t3">{CHAT_LOADING}</p>
+    </ChatApp>
+  )
 }
 
 export default ChatRoom

@@ -89,9 +89,10 @@ const flush = async () => {
 describe('chat AI notice', () => {
   let container: HTMLDivElement
   let root: Root
+  let client: QueryClient
 
   const render = async () => {
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
@@ -135,6 +136,22 @@ describe('chat AI notice', () => {
     expect(operations.mePatchConsents).toHaveBeenCalledWith({ aiTransfer: true, aiTransferVersion: AI_NOTICE_VERSION })
     expect(container.querySelector('textarea')).not.toBeNull()
     expect(container.textContent).not.toContain(AI_NOTICE_TITLE)
+  })
+
+  it('keeps the conversation open when a later consent refresh fails', async () => {
+    await render()
+    const confirm = [...container.querySelectorAll('button')].find((item) => item.textContent === AI_NOTICE_CONFIRM)
+    await act(async () => {
+      confirm?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    })
+    await flush()
+    expect(container.querySelector('textarea')).not.toBeNull()
+    operations.meConsents.mockRejectedValue(new Error('offline'))
+    await act(async () => {
+      await client.refetchQueries({ queryKey: ['consents'] })
+    })
+    await flush()
+    expect(container.querySelector('textarea')).not.toBeNull()
   })
 
   it('keeps the notice when saving the confirmation fails', async () => {

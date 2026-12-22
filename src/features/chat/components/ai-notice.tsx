@@ -19,7 +19,7 @@ const AiNotice = ({
   <section className="chat-notice">
     <h1 className="h3">{AI_NOTICE_TITLE}</h1>
     <p className="b1">{AI_NOTICE_LEAD}</p>
-    <dl>
+    <dl className="notice-rows">
       {AI_NOTICE_ROWS.map((row) => (
         <div key={row.label}>
           <dt>{row.label}</dt>

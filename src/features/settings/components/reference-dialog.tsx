@@ -20,7 +20,7 @@ const ReferenceDialog = ({
   <ConfirmDialog
     title={title}
     body={
-      <dl>
+      <dl className="notice-rows">
         {rows.map((row) => (
           <div key={row.label}>
             <dt>{row.label}</dt>

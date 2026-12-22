@@ -1691,10 +1691,10 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 }
 /* agent: the page is one viewport tall, only the message area scrolls and the composer stays at the bottom (board thread) */
 .browser .chat-notice{display:flex;flex-direction:column;align-items:flex-start;gap:16px;width:min(640px,100%);margin:0 auto;padding:32px 24px}
-.browser .chat-notice dl{display:flex;flex-direction:column;gap:12px;margin:0}
-.browser .chat-notice dl>div{display:grid;grid-template-columns:96px 1fr;gap:12px}
-.browser .chat-notice dt{font-weight:600}
-.browser .chat-notice dd{margin:0;color:var(--t2)}
+.browser .notice-rows{display:flex;flex-direction:column;gap:12px;margin:0}
+.browser .notice-rows>div{display:grid;grid-template-columns:96px 1fr;gap:12px}
+.browser .notice-rows dt{font-weight:600}
+.browser .notice-rows dd{margin:0;color:var(--t2)}
 .browser.chat-screen{display:flex;flex-direction:column;height:100vh;height:100dvh;box-sizing:border-box;overflow:hidden}
 .browser.chat-screen>.shell-main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:none;padding:0}
 .browser .chat-app-main{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
