@@ -14,7 +14,7 @@ import { displayName, initials, roleLabel } from '../../../shared/utils/format'
 import Dialog from '../../../shared/ui/dialog'
 import Icon from '../../../shared/ui/icon'
 import type { ListedSource } from '../../../shared/api/sources'
-import { APPLY_CANCEL, APPLY_CLOSE, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_HINT, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, ORIGINAL_BADGE, PROFILE_ID, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, effectivePicks, fileBadge, profileSub, pushDocSub, togglePick, uploadSub } from '../utils/apply-copy'
+import { APPLY_CANCEL, APPLY_CLOSE, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENT, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, ORIGINAL_BADGE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, togglePick, uploadSub } from '../utils/apply-copy'
 import { APPLY_TITLE, SOURCE_AI } from '../constants'
 
 type ItemProps = { on: boolean; onToggle: () => void; lead: React.ReactNode; title: string; sub: string; badge: React.ReactNode }
@@ -53,7 +53,7 @@ const ApplySheet = ({
   const [required, setRequired] = useState<ContactMissing[] | null>(null)
   const [pickedIds, setPickedIds] = useState<string[] | null>(null)
   const list: ListedSource[] = sources.data ?? []
-  const picked = effectivePicks(pickedIds, list, Boolean(profile.data))
+  const picked = pickedIds ?? defaultPicked(list)
   const apply = useMutation({
     mutationFn: () => {
       const { documentIds, sourceIds } = applySourceIds(list, picked)
@@ -124,18 +124,16 @@ const ApplySheet = ({
       <div className={apply.isPending ? 'apply-groups busy' : 'apply-groups'} aria-busy={apply.isPending}>
         <div className="c1 w7 t3">{GROUP_PROFILE}</div>
         {me ? (
-          <Item
-            on={rowOn(PROFILE_ID)}
-            onToggle={() => toggle(PROFILE_ID)}
-            lead={
-              <span className="av apply-av" style={{ background: brandColor(name || 'Push') }}>
-                {initials(name)}
-              </span>
-            }
-            title={PROFILE_TITLE}
-            sub={profileSub(roleLabel(me.jobCategory, me.tenureYears), me.careers.length, me.skills.length)}
-            badge={<span className="badge ac">{GROUP_PROFILE}</span>}
-          />
+          <div className="apply-item apply-profile">
+            <span className="av apply-av" style={{ background: brandColor(name || 'Push') }}>
+              {initials(name)}
+            </span>
+            <span className="apply-copy">
+              <span className="b2 w7 cap">{PROFILE_TITLE}</span>
+              <span className="c1 t3">{profileSub(roleLabel(me.jobCategory, me.tenureYears), me.careers.length, me.skills.length)}</span>
+            </span>
+            <span className="badge ac">{GROUP_PROFILE}</span>
+          </div>
         ) : null}
         {sources.isPending ? <span className="skeleton-block" /> : null}
         {pushDocs.length ? <div className="c1 w7 t3 apply-label">{GROUP_PUSH}</div> : null}
@@ -164,7 +162,7 @@ const ApplySheet = ({
         ))}
       </div>
       <p className="apply-hint c1 t3">
-        {APPLY_HINT}
+        {APPLY_SENT}
         <br />
         {APPLY_LOCK}
       </p>
@@ -181,7 +179,7 @@ const ApplySheet = ({
         <button type="button" className="btn sec" disabled={apply.isPending} onClick={onClose}>
           {APPLY_CANCEL}
         </button>
-        <button type="button" className="btn pri" aria-busy={apply.isPending} disabled={picked.length === 0 || apply.isPending || contact.isPending} onClick={() => apply.mutate()}>
+        <button type="button" className="btn pri" aria-busy={apply.isPending} disabled={(picked.length === 0 && !me) || apply.isPending || contact.isPending} onClick={() => apply.mutate()}>
           {apply.isPending ? (
             <>
               <svg className="apply-spin" viewBox="0 0 24 24" aria-hidden="true">

@@ -1,7 +1,7 @@
 import type { ListedSource } from '../../../shared/api/sources'
 
-export const APPLY_HINT = '프로필이나 서류 중 하나만 골라도 지원할 수 있어요.'
-export const APPLY_LOCK = '지원한 뒤에는 서류를 고쳐도 회사에는 제출한 그대로 보여요.'
+export const APPLY_SENT = '지원하면 고른 서류와 함께 이름, 이메일 주소, 휴대폰 번호, 프로필 사진과 프로필의 한 줄 소개, 직무, 연차, 경력, 기술이 회사에 전달돼요.'
+export const APPLY_LOCK = '지원한 뒤에 서류나 프로필을 고쳐도 회사에는 지원할 때의 내용이 보여요.'
 export const APPLY_SENDING = '보내는 중…'
 export const APPLY_RETRY = '다시 보내기'
 export const APPLY_ERROR_TITLE = '지원을 보내지 못했어요'
@@ -18,9 +18,9 @@ export const NO_DOCS_TITLE = '지원할 서류가 없어요'
 export const NO_DOCS_BODY = 'Push 프로필을 만들거나 파일을 등록하면 바로 지원할 수 있어요.'
 export const NO_DOCS_CTA = '서류 등록하기'
 export const DOCS_PATH = '/me?tab=documents'
-export const PROFILE_ID = 'profile'
 
-export const applyConfirmLabel = (count: number) => `서류 ${count}개로 지원하기`
+export const applyConfirmLabel = (count: number) =>
+  count === 0 ? '프로필로 지원하기' : `프로필과 서류 ${count}개로 지원하기`
 
 export const applyPair = (company?: string | null, title?: string | null) =>
   [company, title].filter((part): part is string => Boolean(part)).join(' · ')
@@ -53,10 +53,7 @@ export const profileSub = (roleLine: string, careers: number, skills: number) =>
 
 export const defaultPicked = (sources: Pick<ListedSource, 'id' | 'origin'>[]) => {
   const firstPush = sources.find((source) => source.origin === 'AI')
-  return firstPush ? [PROFILE_ID, firstPush.id] : [PROFILE_ID]
+  return firstPush ? [firstPush.id] : []
 }
-
-export const effectivePicks = (picked: string[] | null, sources: Pick<ListedSource, 'id' | 'origin'>[], hasProfile: boolean) =>
-  (picked ?? defaultPicked(sources)).filter((id) => hasProfile || id !== PROFILE_ID)
 
 export const togglePick = (picked: string[], id: string) => (picked.includes(id) ? picked.filter((item) => item !== id) : [...picked, id])
