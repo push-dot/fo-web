@@ -1,4 +1,4 @@
-import { searchHangul } from '@push/shared'
+import { LEGAL_VERSION, searchHangul } from '@push/shared'
 import { sessionStore } from '../../auth/session'
 import { isWebView } from '../../utils/bridge'
 import { APP_PROFILES, HUB_PROFILES, LISTINGS, SEARCH_BOARDS } from './fixtures'
@@ -24,6 +24,28 @@ export const mockFetch: typeof fetch = async (input, init) => {
   const tail = routeTail(pathname)
   const switched = (await switchResponse(method, tail, url, input, init)) ?? handlePhone(method, tail)
   if (switched) return switched
+  if (method === 'GET' && tail === '/legal') {
+    const effectiveOn = '2027-01-20'
+    const document = (path: string) => ({
+      version: LEGAL_VERSION,
+      effectiveOn,
+      url: `https://push.devcyjoon.tech${path}/${LEGAL_VERSION}`,
+    })
+    return json(200, {
+      data: {
+        version: LEGAL_VERSION,
+        effectiveOn,
+        documents: {
+          termsOfService: document('/terms'),
+          privacyPolicy: document('/privacy'),
+          privacyConsent: document('/privacy-consent'),
+          marketingConsent: document('/marketing-consent'),
+          paidTerms: document('/paid-terms'),
+        },
+        previous: null,
+      },
+    })
+  }
   const auth = (await handleOAuth(method, tail, url)) ?? (await handleInvite(method, tail))
   if (auth) return auth
   const contactResponse = await handleContact(method, tail, input, init)

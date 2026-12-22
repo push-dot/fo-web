@@ -1,23 +1,29 @@
+import { LEGAL_VERSION } from '@push/shared'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 
 import SignupPage from './signup-page'
 
-const employerForm = () =>
+const render = (entry: string) =>
   renderToStaticMarkup(
-    <MemoryRouter initialEntries={['/signup?accountType=EMPLOYER']}>
-      <SignupPage />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[entry]}>
+        <SignupPage />
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
+
+const employerForm = () => render('/signup?accountType=EMPLOYER')
 
 describe('employer sign-up consent', () => {
   it('links the terms and the privacy policy in a new tab, so the filled form stays', () => {
     const html = employerForm()
-    expect(html).toMatch(/<a[^>]*href="\/terms"[^>]*target="_blank"/)
-    expect(html).toMatch(/<a[^>]*href="\/privacy-consent"[^>]*target="_blank"/)
+    expect(html).toMatch(new RegExp(`<a[^>]*href="\\/terms\\/${LEGAL_VERSION}"[^>]*target="_blank"`))
+    expect(html).toMatch(new RegExp(`<a[^>]*href="\\/privacy-consent\\/${LEGAL_VERSION}"[^>]*target="_blank"`))
     expect(html).toContain('개인정보 수집·이용 보기')
-    expect(html).toMatch(/<a[^>]*href="\/privacy"[^>]*target="_blank"/)
+    expect(html).toMatch(new RegExp(`<a[^>]*href="\\/privacy\\/${LEGAL_VERSION}"[^>]*target="_blank"`))
   })
 
   it('has no placeholder copy left', () => {
@@ -40,12 +46,7 @@ describe('employer sign-up has no password', () => {
   })
 })
 
-const signup = (entry: string) =>
-  renderToStaticMarkup(
-    <MemoryRouter initialEntries={[entry]}>
-      <SignupPage />
-    </MemoryRouter>,
-  )
+const signup = (entry: string) => render(entry)
 
 describe('sign-up entry', () => {
   it('asks personal or employer first and shows the personal options', () => {

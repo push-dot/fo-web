@@ -1,6 +1,6 @@
 import { isValidElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { RouterProvider, StaticRouterProvider, createMemoryRouter, createStaticHandler, createStaticRouter } from 'react-router-dom'
+import { RouterProvider, StaticRouterProvider, createMemoryRouter, createStaticHandler, createStaticRouter, matchRoutes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { isWebView } from '../shared/utils/bridge'
 import RouteError from './route-error'
@@ -32,6 +32,17 @@ describe('scroll restoration', () => {
     const markup = renderToStaticMarkup(<RouterProvider router={router} />)
     expect(markup).toContain('<i data-scroll-restoration="">')
     expect(markup).toContain('<p>page</p>')
+  })
+})
+
+describe('versioned legal routes', () => {
+  it('matches only the versions this build has', () => {
+    const routes = appRoutes(false)
+    for (const path of ['/terms/1.3', '/privacy/1.3', '/privacy-consent/1.3', '/marketing-consent/1.3', '/paid-terms/1.3']) {
+      expect(matchRoutes(routes, path)?.at(-1)?.route.path).toBe(path)
+    }
+    expect(matchRoutes(routes, '/terms/1x3')?.at(-1)?.route.path).toBe('*')
+    expect(matchRoutes(routes, '/terms/9.9')?.at(-1)?.route.path).toBe('*')
   })
 })
 

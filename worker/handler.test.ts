@@ -177,6 +177,14 @@ describe('other pages', () => {
     expect(html).toContain('<a href="/postings/p2">백엔드 개발자</a> 푸시랩 · 서울')
   })
 
+  it('points a versioned legal page canonical at the unversioned address', async () => {
+    const response = await get('/terms/1.3', BROWSER)
+    const html = await response.text()
+
+    expect(response.status).toBe(200)
+    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/terms" />`)
+  })
+
   it('answers an unknown path with a real 404 and noindex for everyone', async () => {
     const backend = api({})
     const response = await get('/no-such-page', BROWSER)

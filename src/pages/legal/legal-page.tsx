@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { legalEffectiveLabel, type LegalBlock } from '@push/shared'
-import { LEGAL_DOC, LEGAL_TABS, type LegalKind } from './constants'
+import { shownVersion, useLegalStatus } from '../../shared/api/legal'
+import { LEGAL_DOC, LEGAL_DOC_BY_VERSION, LEGAL_TABS, type LegalKind } from './constants'
 
 const Block = ({ block, label }: { block: LegalBlock; label: string }) => {
   if (block.kind === 'paragraph') return <p className="b2 t2">{block.text}</p>
@@ -45,8 +46,10 @@ const tableLabel = (heading: string, blocks: readonly LegalBlock[], block: Legal
   return tables.length > 1 ? `${heading} 표 ${tables.indexOf(block) + 1}` : `${heading} 표`
 }
 
-const LegalPage = ({ kind }: { kind: LegalKind }) => {
-  const doc = LEGAL_DOC[kind]
+const LegalPage = ({ kind, version }: { kind: LegalKind; version?: string }) => {
+  const legal = useLegalStatus(version === undefined && kind !== 'paidTerms')
+  const shown = version ?? shownVersion(legal.data)
+  const doc = LEGAL_DOC_BY_VERSION[shown]?.[kind] ?? LEGAL_DOC[kind]
   return (
     <main className="page legal">
       <article>

@@ -38,4 +38,12 @@ describe('worker routes', () => {
     expect(matchRoute('/profiles/%ZZ')).toBeNull()
     expect(matchRoute('/profiles/%E3%85%8E')?.params).toEqual(['ㅎ'])
   })
+
+  it('matches only the versioned legal pages this build has', () => {
+    for (const path of ['/terms/1.3', '/privacy/1.3', '/privacy-consent/1.3', '/marketing-consent/1.3', '/paid-terms/1.3']) {
+      expect(matchRoute(path)?.path).toBe(path)
+    }
+    expect(matchRoute('/terms/1x3')).toBeNull()
+    expect(matchRoute('/terms/9.9')).toBeNull()
+  })
 })

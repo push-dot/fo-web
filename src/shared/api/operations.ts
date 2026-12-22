@@ -1,6 +1,8 @@
 import { atDocumentRevision, type Api } from '@push/api-client'
 import { api } from './client'
 
+export const legalStatus = (...args: Parameters<Api['legal']>) => api.legal(...args)
+
 export const searchCatalog = (...args: Parameters<Api['search']>) => api.search(...args)
 
 export const applicationsList = (...args: Parameters<Api['applications']['list']>) => api.applications.list(...args)
