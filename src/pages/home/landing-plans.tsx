@@ -13,7 +13,10 @@ const LandingPlans = () => (
             <li className={plan.highlight ? 'pb-plan pb-plan-pro' : 'pb-plan'} key={plan.name}>
               <h3>{plan.name}</h3>
               <p className="pb-plan-price">{plan.price}</p>
-              <p className="pb-plan-body">{plan.body}</p>
+              <div className="pb-plan-body">
+                <p>{plan.body}</p>
+                {plan.note ? <p className="c1 t3">{plan.note}</p> : null}
+              </div>
             </li>
           ))}
         </ul>

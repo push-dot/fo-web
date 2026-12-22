@@ -253,7 +253,7 @@ export const PLAN_CURRENT = '지금 쓰는 중'
 
 export const PLAN_SUBSCRIBE = '구독하기'
 
-export const PLAN_LEAD = '플랜마다 쓸 수 있는 양이 달라요'
+export const PLAN_LEAD = '플랜마다 받는 크레딧이 달라요'
 
 export const planMonthly = (price: number) => `월 ${formatKrw(price)}`
 
@@ -301,10 +301,12 @@ export const planViewerBody = (admin?: string) =>
     : '바꾸거나 크레딧을 사려면 관리자에게 말해 주세요.'
 
 export const PLAN_BLURB = {
-  BASIC: '기본 사용량',
-  PRO: 'Basic의 5배 사용량',
-  ULTRA: 'Pro의 2배 사용량',
+  BASIC: '기본 크레딧',
+  PRO: 'Basic의 5배 크레딧',
+  ULTRA: 'Pro의 2배 크레딧',
 } as const
+
+export const PLAN_CREDIT_NOTE = '더 좋은 AI 모델을 써서 대화 한 번에 크레딧이 더 들어요.'
 
 export const planUsedPercent = (spentMicroCredits: number, monthlyMicroCredits: number) =>
   monthlyMicroCredits > 0

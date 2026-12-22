@@ -4,6 +4,7 @@ const PlanCard = ({
   name,
   price,
   blurb,
+  note,
   features,
   featured,
   current,
@@ -14,6 +15,7 @@ const PlanCard = ({
   name: string
   price: string
   blurb: string
+  note?: string
   features: readonly { label: string; on: boolean }[]
   featured: boolean
   current: boolean
@@ -27,6 +29,7 @@ const PlanCard = ({
       <b className="num">{price}</b>
     </p>
     <p className="c1 t3">{blurb}</p>
+    {note ? <p className="c2 t3">{note}</p> : null}
     <div className="plan-hr" />
     <ul className="plan-features">
       {features.map((feature) => (
