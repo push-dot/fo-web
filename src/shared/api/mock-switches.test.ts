@@ -35,7 +35,7 @@ afterEach(() => {
 
 describe('ms= switches', () => {
   it('knows the mock switches, including terms-again, and ignores unknown names', () => {
-    expect(MOCK_SWITCHES).toHaveLength(58)
+    expect(MOCK_SWITCHES).toHaveLength(59)
     expect(MOCK_SWITCHES).toContain('terms-again')
     expect(MOCK_SWITCHES).toContain('docs-removed')
     expect(MOCK_SWITCHES).toContain('ai-transfer-on')
@@ -409,5 +409,12 @@ describe('Push documents', () => {
   it('fails the archive under docs-delete-fail too', async () => {
     using('personal', 'docs-delete-fail')
     expect((await call('/documents/src-ai-toss/archive', 'POST', { expectedRevision: 1 })).status).toBe(500)
+  })
+
+  it('rejects an unreadable source upload under docs-unreadable', async () => {
+    using('personal', 'docs-unreadable')
+    const response = await read<{ error: { code: string; details?: Record<string, unknown> } }>('/sources', 'POST', {})
+    expect(response.status).toBe(422)
+    expect(response.body.error).toMatchObject({ code: 'UNREADABLE_SOURCE', details: { field: 'file' } })
   })
 })

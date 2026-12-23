@@ -2,7 +2,7 @@ import { ApiError, type Career, type LinkKind, type SourceItem } from '@push/api
 import { fileSize, monthDay } from '@push/shared'
 import { isPushDocument } from './documents'
 import { RESUME_MAX_BYTES, resumeFileError } from './resume-file'
-import { CAREER_NOW, DOCUMENT_DELETE, DOCUMENT_TOO_BIG, DOCUMENT_UPLOADING } from '../constants'
+import { CAREER_NOW, DOCUMENT_DELETE, DOCUMENT_TOO_BIG, DOCUMENT_UNREADABLE, DOCUMENT_UPLOADING } from '../constants'
 
 const MONTHS_PER_YEAR = 12
 
@@ -48,6 +48,9 @@ export const uploadProblem = (file: { name: string; type: string; size: number }
   if (typeError) return typeError
   return file.size > RESUME_MAX_BYTES ? DOCUMENT_TOO_BIG(fileSize(file.size)) : null
 }
+
+export const uploadErrorProblem = (error: unknown) =>
+  error instanceof ApiError && error.code === 'UNREADABLE_SOURCE' ? DOCUMENT_UNREADABLE : null
 
 const yearMonth = (iso: string) => ({
   year: Number(iso.slice(0, 4)),

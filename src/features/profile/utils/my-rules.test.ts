@@ -1,6 +1,6 @@
 import { ApiError } from '@push/api-client'
 import { describe, expect, it } from 'vitest'
-import { careerSpan, documentDeleteNotice, guessLinkKind, linkHost, normalizeUrl, pushDocGroups, pushDocumentMeta, splitDocuments, uploadingMeta, uploadMeta, uploadProblem } from './my-rules'
+import { careerSpan, documentDeleteNotice, guessLinkKind, linkHost, normalizeUrl, pushDocGroups, pushDocumentMeta, splitDocuments, uploadingMeta, uploadErrorProblem, uploadMeta, uploadProblem } from './my-rules'
 
 const MB = 1_000_000
 
@@ -70,6 +70,14 @@ describe('documents', () => {
       'PDF 또는 DOCX 파일만 올릴 수 있어요',
     )
     expect(uploadProblem({ name: '이력서.pdf', type: 'application/pdf', size: MB })).toBeNull()
+  })
+
+  it('sends only the unreadable-source failure to the upload problem row', () => {
+    expect(
+      uploadErrorProblem(new ApiError('unreadable', 'UNREADABLE_SOURCE', 422, { field: 'file' })),
+    ).toBe('글자를 읽을 수 없는 파일이에요. 글자를 선택할 수 있는 PDF나 Word 파일로 올려 주세요.')
+    expect(uploadErrorProblem(new ApiError('down', 'TEMPORARILY_UNAVAILABLE', 503))).toBeNull()
+    expect(uploadErrorProblem(new Error('network'))).toBeNull()
   })
 })
 
