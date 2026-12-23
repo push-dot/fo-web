@@ -22,8 +22,7 @@ export const SUPPORT = {
       },
       {
         question: '구독을 해지하고 싶어요. 환불은 어떻게 받나요?',
-        answer:
-          '앱에서 결제한 구독은 Apple ID의 구독 관리에서 해지해요. 설정 앱에서 내 이름을 누르고 구독을 선택하면 돼요. 환불 여부는 Apple이 정해요. reportaproblem.apple.com에서 Apple에 환불을 요청할 수 있어요.',
+        answer: `앱에서 결제한 구독은 Apple ID의 구독 관리에서 해지해요. 설정 앱에서 내 이름을 누르고 구독을 선택하면 돼요. 환불은 reportaproblem.apple.com에서 Apple에 요청하거나 ${LEGAL_OPERATOR.contactEmail}로 요청해 주세요. 결제한 날부터 7일 안에는 쓰지 않은 만큼 돌려받을 수 있어요.`,
       },
       {
         question: '회원 탈퇴는 어떻게 하나요?',
