@@ -157,12 +157,14 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
             </span>
           </div>
           <div className="job-meta b2 t2">
-            <span>
-              <span className="deco">
-                <ClockIcon />
+            {when || dday ? (
+              <span>
+                <span className="deco">
+                  <ClockIcon />
+                </span>
+                {[when ? `${when} 마감` : null, dday].filter(Boolean).join(' · ')}
               </span>
-              {[when ? `${when} 마감` : null, dday].filter(Boolean).join(' · ')}
-            </span>
+            ) : null}
             {applicants != null ? (
               <span>
                 <span className="deco">

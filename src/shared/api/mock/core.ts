@@ -71,6 +71,7 @@ export const MOCK_SWITCHES = [
   'docs-removed',
   'docs-empty',
   'docs-uploading',
+  'docs-unreadable',
   'follows-empty',
   'home-latest-error',
   'inbox-archive',

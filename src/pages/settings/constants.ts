@@ -102,4 +102,10 @@ export const AI_TRANSFER_OFF_TITLE = 'AI 제공사에 정보를 그만 보낼까
 
 export const AI_TRANSFER_OFF_CONFIRM = '끄기'
 
+export const AI_TRANSFER_OFF_PENDING = '끄고 있어요'
+
+export const AI_TRANSFER_OFF_WAITING = 'AI 사용을 끄고 있어요. 10초쯤 걸릴 수 있어요.'
+
+export const AI_TRANSFER_WAIT_NOTICE_MS = 2_000
+
 export const AI_TRANSFER_FAILED = '바꾸지 못했어요. 잠시 후 다시 해 주세요.'

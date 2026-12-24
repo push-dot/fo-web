@@ -1,7 +1,7 @@
 import type { ConsentPatch, Settings } from '@push/api-client'
 import { brandColor } from '@push/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { MySide } from '../../features/profile'
@@ -17,7 +17,7 @@ import Skeleton from '../../shared/ui/skeleton'
 import Toast, { useToast } from '../../shared/ui/toast'
 import { meConsents, mePatchConsents } from '../../shared/api/operations'
 import { AI_NOTICE_VERSION, botAiSwitchLive } from '../../shared/config/ai-consent'
-import { AI_TRANSFER_APP_ON_HINT, AI_TRANSFER_DESCRIPTION, AI_TRANSFER_DESCRIPTION_PERSONAL, AI_TRANSFER_FAILED, AI_TRANSFER_LABEL, AI_TRANSFER_OFF_BODY_EMPLOYER, AI_TRANSFER_OFF_BODY_PERSONAL_APP, AI_TRANSFER_OFF_BODY_PERSONAL_BASE, AI_TRANSFER_OFF_CONFIRM, AI_TRANSFER_OFF_TITLE, AI_TRANSFER_STATE_OFF, CAREER_VISIBILITY, CONSENT_COPY, CONTACT_VISIBILITY, HIDE_COMPANY_LABEL, LOCALES, LOCALE_NOTE, LOGIN_LABEL, LOGOUT_TITLE, REFERENCE_AGREE, REFERENCE_DECLINE, REFERENCE_FAILED, REFERENCE_OFF, REFERENCE_ON, REFERENCE_ROWS, REFERENCE_TITLE, REFERENCE_VERSION, SETTINGS_CHANNEL_NOTE, SETTINGS_GROUPS, SETTINGS_LABELS, SETTINGS_LOAD_ERROR, SUPPORT_MAIL, THEME_LABEL } from './constants'
+import { AI_TRANSFER_APP_ON_HINT, AI_TRANSFER_DESCRIPTION, AI_TRANSFER_DESCRIPTION_PERSONAL, AI_TRANSFER_FAILED, AI_TRANSFER_LABEL, AI_TRANSFER_OFF_BODY_EMPLOYER, AI_TRANSFER_OFF_BODY_PERSONAL_APP, AI_TRANSFER_OFF_BODY_PERSONAL_BASE, AI_TRANSFER_OFF_CONFIRM, AI_TRANSFER_OFF_PENDING, AI_TRANSFER_OFF_TITLE, AI_TRANSFER_OFF_WAITING, AI_TRANSFER_STATE_OFF, AI_TRANSFER_WAIT_NOTICE_MS, CAREER_VISIBILITY, CONSENT_COPY, CONTACT_VISIBILITY, HIDE_COMPANY_LABEL, LOCALES, LOCALE_NOTE, LOGIN_LABEL, LOGOUT_TITLE, REFERENCE_AGREE, REFERENCE_DECLINE, REFERENCE_FAILED, REFERENCE_OFF, REFERENCE_ON, REFERENCE_ROWS, REFERENCE_TITLE, REFERENCE_VERSION, SETTINGS_CHANNEL_NOTE, SETTINGS_GROUPS, SETTINGS_LABELS, SETTINGS_LOAD_ERROR, SUPPORT_MAIL, THEME_LABEL } from './constants'
 
 const AiNoticeDialog = lazy(() =>
   import('../../features/chat').then((module) => ({ default: module.AiNoticeDialog })),
@@ -36,6 +36,8 @@ const SettingsPage = () => {
   const [dialog, setDialog] = useState<'logout' | 'withdraw' | null>(null)
   const [referenceOpen, setReferenceOpen] = useState(false)
   const [aiOffOpen, setAiOffOpen] = useState(false)
+  const [aiWaitVisible, setAiWaitVisible] = useState(false)
+  const aiOffSending = useRef(false)
   const [aiNoticeOpen, setAiNoticeOpen] = useState(false)
   const saveSettings = useMutation({
     mutationFn: (patch: Partial<Settings>) => meUpdateSettings(patch),
@@ -71,8 +73,20 @@ const SettingsPage = () => {
     onError: () => {
       setAiOffOpen(false)
       toast.show(AI_TRANSFER_FAILED, { tone: 'err' })
+      void queryClient.invalidateQueries({ queryKey: ['consents'] })
+    },
+    onSettled: () => {
+      aiOffSending.current = false
     },
   })
+  useEffect(() => {
+    if (!saveAiTransfer.isPending) {
+      setAiWaitVisible(false)
+      return
+    }
+    const timer = setTimeout(() => setAiWaitVisible(true), AI_TRANSFER_WAIT_NOTICE_MS)
+    return () => clearTimeout(timer)
+  }, [saveAiTransfer.isPending])
   const saveAiNotice = useMutation({
     mutationFn: () => mePatchConsents({ aiTransfer: true, aiTransferVersion: AI_NOTICE_VERSION }),
     onSuccess: (next) => {
@@ -83,13 +97,18 @@ const SettingsPage = () => {
   const personal = session?.user.accountType !== 'EMPLOYER'
   const aiOn = Boolean(consents.data?.aiTransfer?.at)
   const changeAiTransfer = (next: boolean) => {
-    if (saveAiTransfer.isPending || saveAiNotice.isPending) return
+    if (aiOffSending.current || saveAiTransfer.isPending || saveAiNotice.isPending) return
     if (next) {
       if (personal) return
       setAiNoticeOpen(true)
       return
     }
     setAiOffOpen(true)
+  }
+  const confirmAiOff = () => {
+    if (aiOffSending.current) return
+    aiOffSending.current = true
+    saveAiTransfer.mutate({ aiTransfer: false })
   }
   const showReference = Boolean(
     sections.agent &&
@@ -271,7 +290,10 @@ const SettingsPage = () => {
           body={aiOffBody}
           confirmLabel={AI_TRANSFER_OFF_CONFIRM}
           busy={saveAiTransfer.isPending}
-          onConfirm={() => saveAiTransfer.mutate({ aiTransfer: false })}
+          busyLabel={AI_TRANSFER_OFF_PENDING}
+          busyStatus={aiWaitVisible ? AI_TRANSFER_OFF_WAITING : ''}
+          lockWhileBusy
+          onConfirm={confirmAiOff}
           onClose={() => setAiOffOpen(false)}
         />
       ) : null}

@@ -11,7 +11,7 @@ import { shownVersion, useLegalStatus } from '../../shared/api/legal'
 import { isFreeMail } from '../../shared/utils/free-mail'
 import { withCleanup } from '../../shared/utils/with-cleanup'
 import Icon from '../../shared/ui/icon'
-import { EMAIL_LABEL, FREE_MAIL_SIGNUP_COPY, LOGIN_SUBMIT_COPY, NAME_LABEL, SIGNUP_BUSINESS_LEAD, SIGNUP_BUSINESS_TITLE, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_MAIL_FAILED_COPY, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY, TERMS_COLLECTION_LINK, TERMS_LABEL, TERMS_REQUIRED, TERMS_SERVICE_LINK } from './constants'
+import { EMAIL_LABEL, FREE_MAIL_SIGNUP_COPY, LOGIN_SUBMIT_COPY, NAME_LABEL, SIGNUP_BUSINESS_LEAD, SIGNUP_BUSINESS_TITLE, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_MAIL_FAILED_COPY, SIGNUP_PHONE_NOTICE, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY, TERMS_COLLECTION_LINK, TERMS_LABEL, TERMS_REQUIRED, TERMS_SERVICE_LINK } from './constants'
 
 type Step = 'form' | 'mail' | 'business' | 'phone' | 'phoneCode'
 
@@ -264,6 +264,7 @@ const EmployerSignup = ({
                 {TERMS_LABEL}
                 <span className="auth-req">{TERMS_REQUIRED}</span>
               </span>
+              <span className="auth-hint">{SIGNUP_PHONE_NOTICE}</span>
             </span>
           </AuthCheck>
           <span className="auth-legal-links">

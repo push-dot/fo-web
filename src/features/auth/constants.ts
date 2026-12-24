@@ -110,9 +110,11 @@ export const mailCodeLimitTitle = (attempts: number) => `인증 코드를 ${atte
 
 export const MAIL_CODE_LIMIT_DETAIL = '새 코드를 받아 다시 입력해 주세요.'
 
-export const REP_PHONE_TITLE = '대표자 휴대폰 번호를 입력해 주세요'
+export const REP_PHONE_TITLE = '가입하는 분의 휴대폰 번호를 입력해 주세요'
 
-export const REP_PHONE_LEAD = '사업자 대표자 본인 번호로 인증번호를 보내요. 다른 사람에게는 보이지 않아요.'
+export const REP_PHONE_LEAD = '이 번호로 인증번호를 보내요. 다른 사람에게는 보이지 않아요.'
+
+export const REP_PHONE_LABEL = '가입하는 분의 휴대폰 번호'
 
 export const SMS_UNAVAILABLE = '지금은 문자 인증을 쓸 수 없어요. 잠시 뒤 다시 시도해 주세요.'
 
