@@ -1,5 +1,6 @@
 import { ROUTE_HANDLE } from '../src/app/constants'
-import { LEGAL_PAGE_VERSIONS } from '../src/shared/api/legal-versions'
+import { LEGAL_VERSION } from '@push/shared'
+import { LEGAL_VERSION_14 } from '../src/shared/api/legal-versions'
 import type { PageMeta } from '../src/shared/seo/page-meta'
 
 export type RouteKind = 'posting' | 'jobs' | 'static'
@@ -31,13 +32,15 @@ export const APP_ROUTES: AppRoute[] = [
   route('/support', ROUTE_HANDLE.support),
   route('/privacy-consent', ROUTE_HANDLE.privacyConsent),
   route('/marketing-consent', ROUTE_HANDLE.marketingConsent),
-  ...LEGAL_PAGE_VERSIONS.flatMap((version) => [
-    route(`/terms/${version}`, ROUTE_HANDLE.terms),
-    route(`/privacy/${version}`, ROUTE_HANDLE.privacy),
-    route(`/privacy-consent/${version}`, ROUTE_HANDLE.privacyConsent),
-    route(`/marketing-consent/${version}`, ROUTE_HANDLE.marketingConsent),
-    route(`/paid-terms/${version}`, ROUTE_HANDLE.paidTerms),
-  ]),
+  route(`/terms/${LEGAL_VERSION}`, ROUTE_HANDLE.terms),
+  route(`/privacy/${LEGAL_VERSION}`, ROUTE_HANDLE.privacy),
+  route(`/privacy-consent/${LEGAL_VERSION}`, ROUTE_HANDLE.privacyConsent),
+  route(`/marketing-consent/${LEGAL_VERSION}`, ROUTE_HANDLE.marketingConsent),
+  route(`/paid-terms/${LEGAL_VERSION}`, ROUTE_HANDLE.paidTerms),
+  route(`/terms/${LEGAL_VERSION_14}`, null),
+  route(`/privacy/${LEGAL_VERSION_14}`, null),
+  route(`/privacy-consent/${LEGAL_VERSION_14}`, null),
+  route(`/marketing-consent/${LEGAL_VERSION_14}`, null),
   route('/profiles/:id', ROUTE_HANDLE.profile),
   route('/hub', ROUTE_HANDLE.hub),
   route('/social', ROUTE_HANDLE.social),

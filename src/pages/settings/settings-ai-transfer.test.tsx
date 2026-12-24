@@ -368,7 +368,7 @@ describe('settings AI transfer consent', () => {
 
     const dialog = container.querySelector('[role="dialog"]')
     expect(dialog?.textContent).toContain('공고 적합도 평가가 멈춰요')
-    expect(dialog?.textContent).not.toContain('Code')
+    expect(dialog?.textContent).toContain('채팅과 Code, 메모리 정리')
     expect(dialog?.textContent).not.toContain('스캔 문서')
   })
 
