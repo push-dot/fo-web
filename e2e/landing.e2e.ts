@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { APP_STORE_URL } from '../src/shared/config/app-store'
 import { violationsOf } from './axe'
 
 const WIDTHS = [375, 768, 1440] as const
+
+const APP_STORE_LIVE = process.env.VITE_APP_STORE_LIVE === '1'
 
 const SECTIONS = ['이런 일을 맡길 수 있어요', '이렇게 써요', '플랜', '자주 묻는 질문'] as const
 
@@ -19,11 +22,21 @@ for (const width of WIDTHS) {
     for (const name of SECTIONS) {
       await expect(page.getByRole('heading', { level: 2, name })).toHaveCount(1)
     }
-    await expect(page.getByRole('link', { name: 'App Store에서 받기' })).toHaveCount(0)
+    const store = page.getByRole('link', { name: 'App Store에서 받기' })
     const pending = page.getByText('App Store 출시 뒤에 설치할 수 있어요.', { exact: true })
-    await expect(pending).toHaveCount(2)
-    await expect(pending.nth(0)).toBeVisible()
-    await expect(pending.nth(1)).toBeVisible()
+    if (APP_STORE_LIVE) {
+      await expect(store).toHaveCount(2)
+      for (const link of [store.nth(0), store.nth(1)]) {
+        await expect(link).toBeVisible()
+        await expect(link).toHaveAttribute('href', APP_STORE_URL)
+      }
+      await expect(pending).toHaveCount(0)
+    } else {
+      await expect(store).toHaveCount(0)
+      await expect(pending).toHaveCount(2)
+      await expect(pending.nth(0)).toBeVisible()
+      await expect(pending.nth(1)).toBeVisible()
+    }
     await page.locator('footer').scrollIntoViewIfNeeded()
     await expect(page.getByRole('heading', { level: 2, name: '자주 묻는 질문' })).toBeVisible()
     const overflow = await page.evaluate(
