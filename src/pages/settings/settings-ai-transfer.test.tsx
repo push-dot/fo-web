@@ -366,7 +366,10 @@ describe('settings AI transfer consent', () => {
     await render()
     await act(async () => aiSwitch(container)?.click())
 
-    expect(container.textContent).toContain('공고 적합도 평가가 멈춰요')
+    const dialog = container.querySelector('[role="dialog"]')
+    expect(dialog?.textContent).toContain('공고 적합도 평가가 멈춰요')
+    expect(dialog?.textContent).not.toContain('Code')
+    expect(dialog?.textContent).not.toContain('스캔 문서')
   })
 
   it('shows a personal account that is off only the state, with no place to turn it on', async () => {
