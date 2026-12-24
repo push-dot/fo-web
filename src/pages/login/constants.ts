@@ -44,7 +44,10 @@ export const NAME_LABEL = '이름'
 
 export const SIGNUP_EMPLOYER_TITLE = '기업 계정 만들기'
 
-export const SIGNUP_LEAD = '메일 인증, 사업자 확인, 대표자 휴대폰 인증을 마치면 비밀번호를 정해요.'
+export const SIGNUP_LEAD = '메일 인증, 사업자 확인, 휴대폰 인증을 마치면 비밀번호를 정해요.'
+
+export const SIGNUP_PHONE_NOTICE =
+  '가입할 때 휴대폰 번호도 받아요. 가입하는 분을 확인하는 데 써요. 번호는 탈퇴를 신청하고 30일이 지나면 지우고, 가입을 마치지 않으면 2일 안에 지워요. 인증번호를 보낸 기록은 보낸 날부터 30일 뒤에 지워요.'
 
 export const SIGNUP_SUBMIT_COPY = '인증 코드 받기'
 

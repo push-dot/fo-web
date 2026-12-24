@@ -150,4 +150,19 @@ describe('posting actions for a sample posting', () => {
     expect(document.querySelector('.job-hint')?.textContent).toBe(APPLY_ASIDE)
     expect(document.querySelector('.job-bar-note')).toBeNull()
   })
+
+  it('leaves the clock row out when the posting has no deadline', async () => {
+    await render(posting())
+
+    const paths = [...document.querySelectorAll('.job-meta svg path')].map((path) => path.getAttribute('d'))
+    expect(paths.some((d) => d?.startsWith('M20.5 12'))).toBe(false)
+  })
+
+  it('shows the clock row when the posting has a deadline', async () => {
+    await render(posting({ deadline: '2026-12-31' }))
+
+    const paths = [...document.querySelectorAll('.job-meta svg path')].map((path) => path.getAttribute('d'))
+    expect(paths.some((d) => d?.startsWith('M20.5 12'))).toBe(true)
+    expect(document.querySelector('.job-meta')?.textContent).toContain('마감')
+  })
 })

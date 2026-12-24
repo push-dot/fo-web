@@ -1,7 +1,7 @@
 import type { Comment, Offer, OfferMessage, Post, Settings, Source, UserLink } from '@push/api-client'
 import { LEGAL_VERSION } from '@push/shared'
 import { CALENDAR_EVENTS } from './fixtures'
-import { COMPANY_BRAND, type CompanyRecord, RESEND_COOLDOWN_SEC, adminMember, adminOnly, allSources, applications, archivedDocs, asCareers, asStrings, blockList, blocks, calendarEvents, cantSend, commentThreads, companyMe, companyRecord, consent, consentNow, currentUserId, documentRevisions, employerPersona, failedReply, failure, feed, googleIntegration, hubProfiles, inviteView, inviteWindow, json, links, listings, meProfile, mockPersona, myPosts, noticeBox, offerById, offerThreads, offerView, pendingInvite, postById, present, profileById, pushDocument, readForm, readJson, receivedOffers, rememberCompany, removeSource, respondedAt, routeTail, seedSources, sentOffers, setNoticeBox, settings, signedOf, slicePage, socialFlags, splitParam, uploadedSources, withFlags, setSentOffers, setFeed, setLinks, setSettings, setConsent, setMeProfile, setBlocks } from './core'
+import { COMPANY_BRAND, type CompanyRecord, RESEND_COOLDOWN_SEC, adminMember, adminOnly, allSources, applications, archivedDocs, asCareers, asStrings, blockList, blocks, calendarEvents, cantSend, commentThreads, companyMe, companyRecord, consent, consentNow, currentUserId, documentRevisions, employerPersona, failedReply, failure, feed, googleIntegration, hubProfiles, inviteView, inviteWindow, json, links, listings, meProfile, mockPersona, mockSwitch, myPosts, noticeBox, offerById, offerThreads, offerView, pendingInvite, postById, present, profileById, pushDocument, readForm, readJson, receivedOffers, rememberCompany, removeSource, respondedAt, routeTail, seedSources, sentOffers, setNoticeBox, settings, signedOf, slicePage, socialFlags, splitParam, uploadedSources, withFlags, setSentOffers, setFeed, setLinks, setSettings, setConsent, setMeProfile, setBlocks } from './core'
 
 export const handleCommunity = async (method: string, url: URL, pathname: string, input: RequestInfo | URL, init?: RequestInit) => {
   const tail = routeTail(pathname)
@@ -9,6 +9,9 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
     return json(200, { data: { key: `img-${Date.now()}`, url: '/api/v1/uploads/images/mock.png' } })
   }
   if (method === 'POST' && tail === '/sources') {
+    if (mockSwitch('docs-unreadable')) {
+      return failure(422, 'UNREADABLE_SOURCE', '글자를 읽을 수 없는 파일이에요', { field: 'file' })
+    }
     const form = await readForm(input, init)
     const file = form?.get('file')
     const named = typeof File !== 'undefined' && file instanceof File

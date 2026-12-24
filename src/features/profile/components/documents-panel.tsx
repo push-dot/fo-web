@@ -22,7 +22,7 @@ import DocumentGroup from './document-group'
 import DocumentPushRow from './document-push-row'
 import DocumentRenameDialog from './document-rename-dialog'
 import DocumentUploadingRow from './document-uploading-row'
-import { documentDeleteNotice, pushDocGroups, referencedByEvidence, splitDocuments, uploadProblem, type PushDocAction } from '../utils/my-rules'
+import { documentDeleteNotice, pushDocGroups, referencedByEvidence, splitDocuments, uploadErrorProblem, uploadProblem, type PushDocAction } from '../utils/my-rules'
 import { isRepeatRemoved, rememberRemovedOriginals } from '../utils/removed-original'
 import { sourcePollActive } from '../utils/source-polling'
 import { useUndoDelete } from '../hooks'
@@ -35,7 +35,7 @@ const DocumentsPanel = () => {
   const inputId = useId()
   const noteId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
-  const cancelledRef = useRef<File | null>(null)
+  const cancelledRef = useRef(new Set<File>())
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const toast = useToast()
@@ -125,11 +125,10 @@ const DocumentsPanel = () => {
     const text = uploadProblem(file)
     setProblem(text ? { name: file.name, text } : null)
     if (text) return
-    cancelledRef.current = null
     setCancelled(null)
     upload.mutate(file, {
       onSuccess: async (source) => {
-        if (cancelledRef.current === file) {
+        if (cancelledRef.current.delete(file)) {
           await removeDocument({ id: source.id, origin: 'UPLOAD' }).catch(() => undefined)
           return
         }
@@ -138,8 +137,11 @@ const DocumentsPanel = () => {
         toast.show(DOCUMENT_UPLOADED)
         await refresh()
       },
-      onError: () => {
-        if (cancelledRef.current !== file) toast.show(DOCUMENT_UPLOAD_FAILED, { tone: 'err' })
+      onError: (error) => {
+        if (cancelledRef.current.delete(file)) return
+        const unreadable = uploadErrorProblem(error)
+        if (unreadable) setProblem({ name: file.name, text: unreadable })
+        else toast.show(DOCUMENT_UPLOAD_FAILED, { tone: 'err' })
       },
     })
   }
@@ -147,7 +149,7 @@ const DocumentsPanel = () => {
   const pick = () => inputRef.current?.click()
 
   const cancel = (file: File) => {
-    cancelledRef.current = file
+    cancelledRef.current.add(file)
     setCancelled(file)
   }
 

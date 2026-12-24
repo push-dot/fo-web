@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 
 import { withCleanup } from '../../../shared/utils/with-cleanup'
-import { CODE_SEND_LATER, PHONE_LABEL, PHONE_SEND, REP_PHONE_LEAD, REP_PHONE_TITLE, SMS_UNAVAILABLE } from '../constants'
+import { CODE_SEND_LATER, PHONE_SEND, REP_PHONE_LABEL, REP_PHONE_LEAD, REP_PHONE_TITLE, SMS_UNAVAILABLE } from '../constants'
 import { formatPhone, validPhone } from '../utils/phone'
 
 const sendFailure = (caught: unknown) =>
@@ -47,7 +47,7 @@ const RepresentativePhone = ({
             autoComplete="tel-national"
             value={phone}
             placeholder="010-0000-0000"
-            aria-label={PHONE_LABEL}
+            aria-label={REP_PHONE_LABEL}
             aria-describedby={error ? errorId : undefined}
             onChange={(event) => setPhone(formatPhone(event.target.value))}
           />

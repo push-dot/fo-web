@@ -35,13 +35,21 @@ describe('employer sign-up consent', () => {
     expect(html).toContain('만 14세 이상이며 이용약관과 개인정보 수집·이용에 동의해요')
     expect(html).not.toContain('개인정보 처리방침에 동의해요')
   })
+
+  it('reads the phone collection notice as part of the consent check', () => {
+    const check = employerForm().match(/<label class="auth-check">[\s\S]*?<\/label>/)?.[0] ?? ''
+    expect(check).toContain('만 14세 이상이며 이용약관과 개인정보 수집·이용에 동의해요')
+    expect(check).toContain(
+      '가입할 때 휴대폰 번호도 받아요. 가입하는 분을 확인하는 데 써요. 번호는 탈퇴를 신청하고 30일이 지나면 지우고, 가입을 마치지 않으면 2일 안에 지워요. 인증번호를 보낸 기록은 보낸 날부터 30일 뒤에 지워요.',
+    )
+  })
 })
 
 describe('employer sign-up has no password', () => {
   it('leaves the password to the last step and asks for a mail code first', () => {
     const html = employerForm()
     expect(html).not.toContain('type="password"')
-    expect(html).toContain('메일 인증, 사업자 확인, 대표자 휴대폰 인증을 마치면 비밀번호를 정해요.')
+    expect(html).toContain('메일 인증, 사업자 확인, 휴대폰 인증을 마치면 비밀번호를 정해요.')
     expect(html).toContain('인증 코드 받기')
   })
 })
