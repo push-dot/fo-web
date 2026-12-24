@@ -38,6 +38,10 @@ describe('shownVersion', () => {
     expect(shownVersion(status('1.3'))).toBe('1.3')
   })
 
+  it('shows 1.4 only when the server publishes it', () => {
+    expect(shownVersion(status('1.4'))).toBe('1.4')
+  })
+
   it('falls back to the built version when the server is missing or newer than this build', () => {
     expect(shownVersion(undefined)).toBe('1.3')
     expect(shownVersion(status('9.9'))).toBe('1.3')

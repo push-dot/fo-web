@@ -104,4 +104,28 @@ describe('employer sign-up with free mail', () => {
     await fill('hr@acme.kr')
     expect(signup).toHaveBeenCalledWith(expect.objectContaining({ termsVersion: LEGAL_VERSION }))
   })
+
+  it('links to 1.4 and sends 1.4 once the server publishes it', async () => {
+    act(() => root?.unmount())
+    legal.status.mockResolvedValue({ version: '1.4', effectiveOn: '2027-02-20' })
+    root = createRoot(container!)
+    await act(async () => {
+      root?.render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter initialEntries={['/signup?accountType=EMPLOYER']}>
+            <SignupPage />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      )
+    })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    const hrefs = [...(container?.querySelectorAll('a') ?? [])].map((link) => link.getAttribute('href'))
+    expect(hrefs).toEqual(expect.arrayContaining(['/terms/1.4', '/privacy-consent/1.4', '/privacy/1.4']))
+
+    signup.mockResolvedValueOnce({ cooldownSeconds: 60, expiresAt: '2027-02-20T00:00:00.000Z' })
+    await fill('hr@acme.kr')
+    expect(signup).toHaveBeenCalledWith(expect.objectContaining({ termsVersion: '1.4' }))
+  })
 })

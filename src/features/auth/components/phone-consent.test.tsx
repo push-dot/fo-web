@@ -55,6 +55,9 @@ const mount = async () => {
       </QueryClientProvider>,
     )
   })
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
   return { container, root }
 }
 
@@ -90,6 +93,25 @@ describe('sign-up consent screen', () => {
       { age14: true, serviceTerms: true, privacy: true, marketing: true, termsVersion: LEGAL_VERSION },
       session.accessToken,
     )
+    act(() => root.unmount())
+    container.remove()
+    legal.status.mockReset()
+  })
+
+  it('links to 1.4 and sends 1.4 once the server publishes it', async () => {
+    legal.status.mockResolvedValue({ version: '1.4', effectiveOn: '2027-02-20' })
+    api.update.mockReset().mockResolvedValue(undefined)
+    const { container, root } = await mount()
+    const hrefs = [...container.querySelectorAll('a')].map((link) => link.getAttribute('href'))
+    expect(hrefs).toEqual(expect.arrayContaining(['/terms/1.4', '/privacy-consent/1.4', '/marketing-consent/1.4', '/privacy/1.4']))
+    await act(async () => {
+      container.querySelector<HTMLInputElement>('input[type="checkbox"]')?.click()
+    })
+    await act(async () => {
+      container.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(api.update).toHaveBeenCalledWith(expect.objectContaining({ termsVersion: '1.4' }), session.accessToken)
     act(() => root.unmount())
     container.remove()
     legal.status.mockReset()

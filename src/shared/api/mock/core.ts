@@ -92,6 +92,7 @@ export const MOCK_SWITCHES = [
   'login-social-fail',
   'notif-empty',
   'offer-blocked',
+  'legal-14',
   'payments-disabled',
   'phone-sent',
   'posts-empty',

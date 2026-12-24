@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 import type { LegalStatus } from '@push/api-client'
-import { LEGAL_DOCUMENTS, LEGAL_VERSION, legalEffectiveLabel } from '@push/shared'
+import { LEGAL_DOCUMENTS, LEGAL_VERSION, legalDocuments14, legalEffectiveLabel } from '@push/shared'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { LegalKind } from './constants'
+import { appliesFromNotice, previousVersionLink, type LegalKind } from './constants'
 import LegalPage from './legal-page'
 
 const legal = vi.hoisted(() => ({ status: vi.fn() }))
@@ -42,7 +42,7 @@ const status = (version: string): LegalStatus => ({
 let root: Root | undefined
 let container: HTMLDivElement | undefined
 
-const mount = async (kind: LegalKind) => {
+const mount = async (kind: LegalKind, version?: string) => {
   container = document.createElement('div')
   document.body.appendChild(container)
   root = createRoot(container)
@@ -50,10 +50,13 @@ const mount = async (kind: LegalKind) => {
     root?.render(
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter>
-          <LegalPage kind={kind} />
+          <LegalPage kind={kind} version={version} />
         </MemoryRouter>
       </QueryClientProvider>,
     )
+  })
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0))
   })
   return container
 }
@@ -154,5 +157,55 @@ describe('LegalPage version source', () => {
     expect(page.textContent).toContain(LEGAL_DOCUMENTS.termsOfService.title)
     expect(page.textContent).toContain(legalEffectiveLabel(LEGAL_DOCUMENTS.termsOfService))
     expect(LEGAL_DOCUMENTS.termsOfService.version).toBe(LEGAL_VERSION)
+  })
+})
+
+const released = (previous: boolean): LegalStatus => ({
+  ...status('1.4'),
+  effectiveOn: '2027-02-20',
+  previous: previous
+    ? { version: '1.3', effectiveOn: '2027-01-20', termsOfServiceUrl: 'https://push.devcyjoon.tech/terms/1.3', privacyPolicyUrl: 'https://push.devcyjoon.tech/privacy/1.3' }
+    : null,
+})
+
+const DOCS_14 = legalDocuments14('2027-02-20')
+
+describe('LegalPage once the server publishes 1.4', () => {
+  it.each([
+    { kind: 'terms', version: undefined, doc: DOCS_14.termsOfService },
+    { kind: 'privacy', version: undefined, doc: DOCS_14.privacyPolicy },
+    { kind: 'terms', version: '1.4', doc: DOCS_14.termsOfService },
+    { kind: 'privacy', version: '1.4', doc: DOCS_14.privacyPolicy },
+  ] as const)('shows 1.4 $kind ($version) with the server date and a link to 1.3', async ({ kind, version, doc }) => {
+    legal.status.mockResolvedValue(released(true))
+    const page = await mount(kind, version)
+    expect(page.textContent).toContain(legalEffectiveLabel(doc))
+    expect(page.textContent).toContain(appliesFromNotice('2027-02-20'))
+    const link = [...page.querySelectorAll('a')].find((item) => item.textContent === previousVersionLink('1.3'))
+    expect(link?.getAttribute('href')).toBe(`/${kind}/1.3`)
+  })
+
+  it('formats the effective date in Korean', () => {
+    expect(appliesFromNotice('2027-02-20')).toContain('2027년 2월 20일부터')
+  })
+
+  it('shows no older version notice without a previous version', async () => {
+    legal.status.mockResolvedValue(released(false))
+    const page = await mount('terms')
+    expect(page.textContent).toContain(legalEffectiveLabel(DOCS_14.termsOfService))
+    expect(page.textContent).not.toContain(appliesFromNotice('2027-02-20'))
+  })
+
+  it('keeps 1.3 on a 1.3 address', async () => {
+    legal.status.mockResolvedValue(released(true))
+    const page = await mount('terms', '1.3')
+    expect(page.textContent).toContain(legalEffectiveLabel(LEGAL_DOCUMENTS.termsOfService))
+    expect(page.textContent).not.toContain(appliesFromNotice('2027-02-20'))
+  })
+
+  it('keeps the paid terms at 1.3', async () => {
+    legal.status.mockResolvedValue(released(true))
+    const page = await mount('paidTerms')
+    expect(page.textContent).toContain(legalEffectiveLabel(LEGAL_DOCUMENTS.paidTerms))
   })
 })

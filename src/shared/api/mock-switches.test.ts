@@ -35,11 +35,20 @@ afterEach(() => {
 
 describe('ms= switches', () => {
   it('knows the mock switches, including terms-again, and ignores unknown names', () => {
-    expect(MOCK_SWITCHES).toHaveLength(59)
+    expect(MOCK_SWITCHES).toHaveLength(60)
     expect(MOCK_SWITCHES).toContain('terms-again')
     expect(MOCK_SWITCHES).toContain('docs-removed')
     expect(MOCK_SWITCHES).toContain('ai-transfer-on')
     using('personal', 'nope,docs-empty')
+  })
+
+  it('publishes 1.4 with the 1.3 paid terms and previous version under legal-14', async () => {
+    using('personal', 'legal-14')
+    const legal = await read<{ data: { version: string; documents: Record<string, { version: string }>; previous: { version: string } | null } }>('/legal')
+    expect(legal.body.data.version).toBe('1.4')
+    expect(legal.body.data.documents.termsOfService?.version).toBe('1.4')
+    expect(legal.body.data.documents.paidTerms?.version).toBe('1.3')
+    expect(legal.body.data.previous?.version).toBe('1.3')
   })
 
   it('answers the published legal version and the server terms verdict', async () => {
