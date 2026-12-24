@@ -1,4 +1,5 @@
-import { LEGAL_DOCUMENTS, LEGAL_VERSION } from '@push/shared'
+import { LEGAL_DOCUMENTS, LEGAL_VERSION, legalDocuments14, type LegalDocument, type LegalDocumentKey } from '@push/shared'
+import { LEGAL_VERSION_14 } from '../../shared/api/legal-versions'
 
 export type LegalKind = 'terms' | 'privacy' | 'privacyConsent' | 'marketingConsent' | 'paidTerms'
 
@@ -8,12 +9,24 @@ export const LEGAL_TABS = [
   { kind: 'paidTerms', to: '/paid-terms', label: '유료 서비스 이용약관' },
 ] as const
 
-export const LEGAL_DOC = {
-  terms: LEGAL_DOCUMENTS.termsOfService,
-  privacy: LEGAL_DOCUMENTS.privacyPolicy,
-  privacyConsent: LEGAL_DOCUMENTS.privacyConsent,
-  marketingConsent: LEGAL_DOCUMENTS.marketingConsent,
-  paidTerms: LEGAL_DOCUMENTS.paidTerms,
-} as const
+const byKind = (documents: Record<LegalDocumentKey, LegalDocument>) => ({
+  terms: documents.termsOfService,
+  privacy: documents.privacyPolicy,
+  privacyConsent: documents.privacyConsent,
+  marketingConsent: documents.marketingConsent,
+  paidTerms: documents.paidTerms,
+})
 
-export const LEGAL_DOC_BY_VERSION: Record<string, typeof LEGAL_DOC> = { [LEGAL_VERSION]: LEGAL_DOC }
+export const LEGAL_DOC = byKind(LEGAL_DOCUMENTS)
+
+export const LEGAL_DOC_BY_VERSION: Record<string, (effectiveOn: string | null) => typeof LEGAL_DOC> = {
+  [LEGAL_VERSION]: () => LEGAL_DOC,
+  [LEGAL_VERSION_14]: (effectiveOn) => byKind(legalDocuments14(effectiveOn)),
+}
+
+const LONG_DATE = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long', timeZone: 'UTC' })
+
+export const appliesFromNotice = (effectiveOn: string) =>
+  `이 문서는 ${LONG_DATE.format(new Date(effectiveOn))}부터 적용돼요. 새로 가입했거나 이 버전에 동의했다면 그때부터 적용돼요.`
+
+export const previousVersionLink = (version: string) => `버전 ${version} 보기`

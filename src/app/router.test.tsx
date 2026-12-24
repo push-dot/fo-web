@@ -41,6 +41,10 @@ describe('versioned legal routes', () => {
     for (const path of ['/terms/1.3', '/privacy/1.3', '/privacy-consent/1.3', '/marketing-consent/1.3', '/paid-terms/1.3']) {
       expect(matchRoutes(routes, path)?.at(-1)?.route.path).toBe(path)
     }
+    for (const path of ['/terms/1.4', '/privacy/1.4', '/privacy-consent/1.4', '/marketing-consent/1.4']) {
+      expect(matchRoutes(routes, path)?.at(-1)?.route.path).toBe(path)
+    }
+    expect(matchRoutes(routes, '/paid-terms/1.4')?.at(-1)?.route.path).toBe('*')
     expect(matchRoutes(routes, '/terms/1x3')?.at(-1)?.route.path).toBe('*')
     expect(matchRoutes(routes, '/terms/9.9')?.at(-1)?.route.path).toBe('*')
   })

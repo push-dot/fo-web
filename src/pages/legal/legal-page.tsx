@@ -1,7 +1,7 @@
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { legalEffectiveLabel, type LegalBlock } from '@push/shared'
-import { shownVersion, useLegalStatus } from '../../shared/api/legal'
-import { LEGAL_DOC, LEGAL_DOC_BY_VERSION, LEGAL_TABS, type LegalKind } from './constants'
+import { LEGAL_VERSION_14, shownVersion, useLegalStatus } from '../../shared/api/legal'
+import { LEGAL_DOC, LEGAL_DOC_BY_VERSION, LEGAL_TABS, appliesFromNotice, previousVersionLink, type LegalKind } from './constants'
 
 const Block = ({ block, label }: { block: LegalBlock; label: string }) => {
   if (block.kind === 'paragraph') return <p className="b2 t2">{block.text}</p>
@@ -47,9 +47,10 @@ const tableLabel = (heading: string, blocks: readonly LegalBlock[], block: Legal
 }
 
 const LegalPage = ({ kind, version }: { kind: LegalKind; version?: string }) => {
-  const legal = useLegalStatus(version === undefined && kind !== 'paidTerms')
+  const legal = useLegalStatus(kind !== 'paidTerms' && (version === undefined || version === LEGAL_VERSION_14))
   const shown = version ?? shownVersion(legal.data)
-  const doc = LEGAL_DOC_BY_VERSION[shown]?.[kind] ?? LEGAL_DOC[kind]
+  const doc = LEGAL_DOC_BY_VERSION[shown]?.(legal.data?.effectiveOn ?? null)[kind] ?? LEGAL_DOC[kind]
+  const release = shown === LEGAL_VERSION_14 && (kind === 'terms' || kind === 'privacy') ? legal.data : undefined
   return (
     <main className="page legal">
       <article>
@@ -64,6 +65,14 @@ const LegalPage = ({ kind, version }: { kind: LegalKind; version?: string }) => 
         ) : null}
         <h1 className="h1">{doc.title}</h1>
         <p className="b2 t3 num legal-date">{legalEffectiveLabel(doc)}</p>
+        {release?.previous ? (
+          <p className="b2 t2 legal-date">
+            {appliesFromNotice(release.effectiveOn)}{' '}
+            <Link className="w7" to={`/${kind}/${release.previous.version}`}>
+              {previousVersionLink(release.previous.version)}
+            </Link>
+          </p>
+        ) : null}
         <div className="legal-body">
           {doc.intro.map((block, index) => (
             <Block key={index} block={block} label={tableLabel(doc.title, doc.intro, block)} />

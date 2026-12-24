@@ -17,3 +17,8 @@ for (const path of PUBLIC_PATHS) {
     expect(await violationsOf(page)).toEqual([])
   })
 }
+
+test('1.4 address stays closed until the server publishes it', async ({ page }) => {
+  await page.goto('/terms/1.4')
+  await expect(page.getByText(NOT_FOUND_TITLE)).toBeVisible()
+})

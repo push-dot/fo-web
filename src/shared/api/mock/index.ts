@@ -1,6 +1,7 @@
 import { APPLY_CONSENT, LEGAL_VERSION, searchHangul } from '@push/shared'
 import { sessionStore } from '../../auth/session'
 import { isWebView } from '../../utils/bridge'
+import { LEGAL_VERSION_14 } from '../legal-versions'
 import { APP_PROFILES, HUB_PROFILES, LISTINGS, SEARCH_BOARDS } from './fixtures'
 import { handleBilling, handleContact, handleInvite, handleOAuth, handlePhone, setFlag, switchResponse, tokenExpired } from './account'
 import { handleEmployerChat } from './chat'
@@ -25,24 +26,33 @@ export const mockFetch: typeof fetch = async (input, init) => {
   const switched = (await switchResponse(method, tail, url, input, init)) ?? handlePhone(method, tail)
   if (switched) return switched
   if (method === 'GET' && tail === '/legal') {
-    const effectiveOn = '2027-01-20'
-    const document = (path: string) => ({
-      version: LEGAL_VERSION,
-      effectiveOn,
-      url: `https://push.devcyjoon.tech${path}/${LEGAL_VERSION}`,
+    const released = mockSwitch('legal-14')
+    const version = released ? LEGAL_VERSION_14 : LEGAL_VERSION
+    const effectiveOn = released ? '2027-02-20' : '2027-01-20'
+    const document = (path: string, documentVersion: string = version, documentDate: string = effectiveOn) => ({
+      version: documentVersion,
+      effectiveOn: documentDate,
+      url: `https://push.devcyjoon.tech${path}/${documentVersion}`,
     })
     return json(200, {
       data: {
-        version: LEGAL_VERSION,
+        version,
         effectiveOn,
         documents: {
           termsOfService: document('/terms'),
           privacyPolicy: document('/privacy'),
           privacyConsent: document('/privacy-consent'),
           marketingConsent: document('/marketing-consent'),
-          paidTerms: document('/paid-terms'),
+          paidTerms: document('/paid-terms', LEGAL_VERSION, '2027-01-20'),
         },
-        previous: null,
+        previous: released
+          ? {
+              version: LEGAL_VERSION,
+              effectiveOn: '2027-01-20',
+              termsOfServiceUrl: `https://push.devcyjoon.tech/terms/${LEGAL_VERSION}`,
+              privacyPolicyUrl: `https://push.devcyjoon.tech/privacy/${LEGAL_VERSION}`,
+            }
+          : null,
       },
     })
   }
