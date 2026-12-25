@@ -400,6 +400,7 @@ describe('HTML is not rewritten on the way', () => {
   const staticRules = (path: string) => headersFor(read('public/_headers'), path)
 
   it.each([
+    ['/', 200],
     ['/support', 200],
     ['/no-such-page', 404],
     ['/postings/nothing', 404],
@@ -417,12 +418,16 @@ describe('HTML is not rewritten on the way', () => {
     expect(response.headers.get('Cache-Control') ?? '').not.toContain('no-transform')
   })
 
-  it.each(['/', '/index.html'])('tells the static %s the same', (path) => {
-    expect(staticRules(path)).toEqual([['Cache-Control', PAGE_CACHE]])
+  it('tells the static /index.html the same', () => {
+    expect(staticRules('/index.html')).toEqual([['Cache-Control', PAGE_CACHE]])
   })
 
   it('lets pictures be reused for a day without pinning them', () => {
     expect(staticRules('/images/*')).toEqual([['Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800']])
+  })
+
+  it('runs the worker for the home page so it gets its own meta', () => {
+    expect(read('wrangler.jsonc')).toMatch(/"run_worker_first": \[\s*"\/",/)
   })
 
   it('keeps build files cacheable and transformable', () => {
