@@ -2,14 +2,14 @@ import { memo, useState } from 'react'
 import { copyText } from '@web/core/utils/copy-text'
 import { markdownBlocks, type MdBlock } from '../utils/markdown'
 import MarkdownLine from './markdown-line'
-import { CODE_LABEL, COPIED, COPY, TABLE_LABEL } from '../utils/chat-copy'
+import { CODE_LABEL, COPIED, COPY, COPY_FAILED, TABLE_LABEL } from '../utils/chat-copy'
 
 const Code = ({ text }: { text: string }) => {
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<boolean | null>(null)
   return (
     <div className={text.includes('\n') ? 'chat-code' : 'chat-code one'}>
       <button type="button" className="chip" onClick={() => void copyText(text).then(setCopied)}>
-        {copied ? COPIED : COPY}
+        {copied === null ? COPY : copied ? COPIED : COPY_FAILED}
       </button>
       <pre tabIndex={0} aria-label={CODE_LABEL}>
         <code>{text}</code>

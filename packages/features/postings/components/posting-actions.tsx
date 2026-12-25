@@ -12,10 +12,11 @@ import { canUseEmployerAi } from '@web/features/billing'
 import { useAcceptedOffer } from '../../offers'
 import type { PostingView } from '@web/testing/mock'
 const ApplySheet = lazy(() => import('./apply-sheet'))
-import { APPLIED_HINT, APPLIED_LABEL, APPLIED_TOAST, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_FAILED, BOOKMARK_LABEL, BOOKMARKED_TOAST, DEADLINE_PASSED_NOTE, OFFERS_UNREAD_NOTE, OFFERS_UNREAD_RETRY, EMPLOYER_POSTING_CTA, EMPLOYER_POSTING_NOTE, EMPLOYER_VERIFY_PATH, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, WITHDRAWN_APPLY_BLOCKED, applicantsLabel, guestApplyAction } from '../constants'
+import { APPLIED_HINT, APPLIED_LABEL, APPLIED_TOAST, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_FAILED, BOOKMARK_LABEL, BOOKMARKED_TOAST, DEADLINE_PASSED_NOTE, OFFERS_UNREAD_NOTE, OFFERS_UNREAD_RETRY, EMPLOYER_POSTING_CTA, EMPLOYER_POSTING_NOTE, EMPLOYER_VERIFY_PATH, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, WITHDRAWN_APPLY_BLOCKED, applicantsLabel, guestApplyAction, LINK_COPY_FAILED_TOAST } from '../constants'
 import GuestApplyDialog from './guest-apply-dialog'
 import { postingActionMode } from '../utils/posting-mode'
 import { shareLink } from '../utils/share-link'
+import { copyText } from '@web/core/utils/copy-text'
 import { postingsBookmark, postingsUnbookmark } from '../api/fetchers'
 import { serverReason } from '@web/core/utils/server-reason'
 
@@ -24,20 +25,6 @@ const ClockIcon = () => (
     <path d="M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0ZM12 7.5V12l3 2" />
   </svg>
 )
-
-const copyUrl = async (url: string) => {
-  try {
-    await navigator.clipboard.writeText(url)
-  } catch {
-    const area = document.createElement('textarea')
-    area.value = url
-    area.setAttribute('readonly', '')
-    document.body.append(area)
-    area.select()
-    document.execCommand('copy')
-    area.remove()
-  }
-}
 
 const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (message: string, options?: { tone: 'err' }) => void }) => {
   const session = useSession()
@@ -94,9 +81,9 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
       finePointer: window.matchMedia('(pointer: fine)').matches,
       canShare: typeof navigator.canShare === 'function' ? (data) => navigator.canShare(data) : undefined,
       share: typeof navigator.share === 'function' ? (data) => navigator.share(data) : undefined,
-      copy: copyUrl,
+      copy: copyText,
     })
-    if (toast) onToast(toast)
+    if (toast) onToast(toast, toast === LINK_COPY_FAILED_TOAST ? { tone: 'err' } : undefined)
   }
   const dday = dDay(posting.deadline)
   const when = monthDay(posting.deadline)

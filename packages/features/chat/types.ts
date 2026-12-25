@@ -17,7 +17,7 @@ export type ChatActions = {
   send: (text: string, intent?: ChatIntent) => void
   focus: () => void
   redraft: () => void
-  copied: () => void
+  copied: (done: boolean) => void
 }
 
 export type ComposerFile = { name: string; size: number }

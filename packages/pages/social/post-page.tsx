@@ -1,5 +1,6 @@
 import type { Comment } from '@push/api-client'
 import { copyText } from '@web/core/utils/copy-text'
+import { sharePage } from '@web/core/utils/share-page'
 import { BLOCK_COPY, BlockDialog } from '@web/features/settings'
 import { ApiError, authorLabel, postCategoryLabel, postImageAlt, usePost, usePostComments, postsComment, AuthorAvatar, CommentItem, COMMENT_MAX, EmployerBadge, ReplyRow, threadComments, useViewerAuthor, DeleteDialog, DELETE_ACTION, purgePost, postsDelete, postsDeleteComment, useOwns, ComposerSheet, EDIT_COPY, editedMark, postsEditComment, HiddenMark } from '@web/features/social'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -106,13 +107,8 @@ const PostPage = () => {
     show((await copyText(window.location.href)) ? LINK_COPIED : LINK_FAILED)
   }
   const share = async () => {
-    if (typeof navigator.share !== 'function') return copyLink()
-    const title = post?.title
-    try {
-      await navigator.share({ url: window.location.href, title })
-    } catch {
-      return
-    }
+    const copied = await sharePage({ url: window.location.href, title: post?.title })
+    if (copied !== null) show(copied ? LINK_COPIED : LINK_FAILED)
   }
   if (postQuery.error instanceof ApiError && postQuery.error.status === 404) return <NotFoundPage kept={[body, replyText, typed].filter((text) => text.trim()).join('\n\n')} />
   if (postQuery.isError && !post) return <LoadFail onRetry={() => void postQuery.refetch()} />
