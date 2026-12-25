@@ -1,4 +1,5 @@
 import { ROUTE_HANDLE } from '../src/app/constants'
+import { HERO_SHOT_NAME, HERO_SHOT_SIZES, shotSrcSet } from '../src/pages/home/shot-sources'
 import { isPostingClosed, postingMeta, postingPageMeta } from '../src/features/postings/utils/posting-meta'
 import { SITE_ORIGIN } from '../src/shared/seo/constants'
 import type { PageMeta } from '../src/shared/seo/page-meta'
@@ -31,6 +32,10 @@ export const routePage = (meta: PageMeta, path: string, status?: number): PageCo
   meta: { ...meta, path: meta.path ?? path },
   body: '',
 })
+
+const HERO_PRELOAD = `<link rel="preload" as="image" imagesrcset="${shotSrcSet(HERO_SHOT_NAME)}" imagesizes="${HERO_SHOT_SIZES}" fetchpriority="high" />`
+
+export const homePage = (path: string): PageContent => ({ ...routePage(ROUTE_HANDLE.home.meta, path), head: HERO_PRELOAD })
 
 export const INVITE_META: PageMeta = {
   title: '초대받았어요',

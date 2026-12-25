@@ -2,7 +2,7 @@ import { DEFAULT_DESCRIPTION, JSON_LD_ID, SITE_ORIGIN } from '../src/shared/seo/
 import { jsonLdText } from '../src/shared/seo/json-ld'
 import { pageTitle, shareImage, type PageMeta } from '../src/shared/seo/page-meta'
 
-export type PageContent = { status?: number; meta: PageMeta; body: string }
+export type PageContent = { status?: number; meta: PageMeta; body: string; head?: string }
 
 type HeadTag = { existing: RegExp; html: string }
 
@@ -45,11 +45,11 @@ const headTags = (meta: PageMeta): HeadTag[] => {
   ]
 }
 
-export const withContent = (html: string, { meta, body }: PageContent) => {
+export const withContent = (html: string, { meta, body, head: extra }: PageContent) => {
   const tags = headTags(meta)
   const head = tags
     .reduce((text, tag) => text.replace(tag.existing, ''), html)
-    .replace('</head>', () => `  ${tags.map((tag) => tag.html).filter(Boolean).join('\n    ')}\n  </head>`)
+    .replace('</head>', () => `  ${[...tags.map((tag) => tag.html), extra].filter(Boolean).join('\n    ')}\n  </head>`)
   if (!body) return head
   const noscript = `<noscript>${body}</noscript>`
   return /<noscript>[\s\S]*?<\/noscript>/.test(head)

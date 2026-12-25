@@ -1,7 +1,7 @@
 import { isPostingId } from '../src/features/postings/utils/posting-missing'
 import { ALL_PAGES, ASSETS_PREFIX, ASSOCIATION_BODY, ASSOCIATION_PATH, CRAWLER_AGENT, HTML_CACHE_CONTROL, HTML_TYPE, JOBS_LIMIT, JSON_TYPE, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
 import { withContent, type PageContent } from './html'
-import { invitePage, isInvitePath, jobsPage, missingPostingPage, postingPage, routePage, withPostingUrls } from './pages'
+import { homePage, invitePage, isInvitePath, jobsPage, missingPostingPage, postingPage, routePage, withPostingUrls } from './pages'
 import { fetchPosting, fetchPostings } from './postings'
 import { logReport } from './report'
 import { matchRoute, NOT_FOUND_META } from './routes'
@@ -18,6 +18,7 @@ const pageContent = async (pathname: string, crawler: boolean): Promise<PageCont
   const matched = matchRoute(pathname)
   if (!matched) return routePage(NOT_FOUND_META, canonicalPath(pathname), NOT_FOUND)
   const { route, params, path } = matched
+  if (path === '/') return homePage(path)
   if (route.kind === 'posting' && !isPostingId(params[0] ?? '')) return missingPostingPage(path)
   if (route.kind === 'posting' && crawler) {
     const { status, data } = await fetchPosting(params[0] ?? '')

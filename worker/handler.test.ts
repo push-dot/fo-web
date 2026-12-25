@@ -1,5 +1,10 @@
 import { readFileSync } from 'node:fs'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { HERO_SHOT } from '../src/pages/home/constants'
+import PhoneShot from '../src/pages/home/phone-shot'
+import { HERO_SHOT_SIZES } from '../src/pages/home/shot-sources'
 import { REQUIREMENTS_MAX } from './constants'
 import { createHandler, type Env } from './handler'
 import { headersFor } from './security-headers'
@@ -212,6 +217,20 @@ describe('other pages', () => {
     expect(meta(html, 'og:title')).toBe('Push Bot — 취업 준비를 맡기는 AI 비서')
     expect(meta(html, 'og:image')).toBe(`${ORIGIN}/share.png`)
     expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/" />`)
+  })
+
+  it('preloads the hero screen on the home page only, with the same choice the page makes', async () => {
+    api({ postings: [] })
+    const home = await (await get('/', BROWSER)).text()
+    const jobs = await (await get('/jobs', BROWSER)).text()
+    const markup = renderToStaticMarkup(createElement(PhoneShot, { ...HERO_SHOT, sizes: HERO_SHOT_SIZES, eager: true }))
+    const attribute = (text: string, name: string) => text.match(new RegExp(` ${name}="([^"]*)"`, 'i'))?.[1]
+    const preload = home.match(/<link rel="preload"[^>]*>/)?.[0] ?? ''
+
+    expect(attribute(preload, 'imagesrcset')).toBe(attribute(markup, 'srcset'))
+    expect(attribute(preload, 'imagesizes')).toBe(attribute(markup, 'sizes'))
+    expect(attribute(preload, 'fetchpriority')).toBe('high')
+    expect(jobs).not.toContain('rel="preload"')
   })
 
   it('gives the jobs page its title, description, canonical and posting links', async () => {
