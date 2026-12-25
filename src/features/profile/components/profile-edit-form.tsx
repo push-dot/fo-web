@@ -12,7 +12,7 @@ import { careerStatusTone as statusTone } from '../utils/career-status'
 import ProfileAvatar from './profile-avatar'
 import ProfileSelect from './profile-select'
 import SkillEditor from './skill-editor'
-import type { KeptProfile, ProfileDraft } from '../types'
+import type { KeptProfile, OpenedProfile, ProfileDraft } from '../types'
 import { UNSAVED_RESTORED } from '../../../shared/ui/constants'
 import { photoFailure, photoProblem } from '../utils/photo-problem'
 import LeaveDialog from '../../../shared/ui/leave-dialog'
@@ -21,7 +21,7 @@ import { useUnsavedGuard, useUnsavedStash } from '../../../shared/utils/use-unsa
 type ProfileEditFormProps = {
   profile: Profile
   busy: boolean
-  onSave: (changes: Partial<ProfileDraft>, opened: ProfileDraft) => void
+  onSave: (changes: Partial<ProfileDraft>, opened: OpenedProfile) => void
   onCancel: () => void
   onPhotoFail: (reason: string) => void
 }
@@ -53,14 +53,15 @@ const ProfileEditForm = ({
   const { key, kept } = useUnsavedStash<KeptProfile | ProfileDraft>('profile')
   const [restored] = useState(() => (!kept ? undefined : 'changes' in kept ? kept : { changes: kept, based: {} }))
   const [draft, setDraft] = useState<ProfileDraft>(() => ({ ...initial, ...restored?.changes, avatarKey: undefined }))
-  const [opened] = useState<ProfileDraft>(() => ({ ...initial, ...restored?.based }))
+  const [opened] = useState<OpenedProfile>(() => ({ ...initial, avatarUrl: profile.avatarUrl, ...restored?.based }))
   const changes = () =>
     Object.fromEntries(
       Object.entries(draft).filter(([name, value]) => value !== undefined && JSON.stringify(value) !== JSON.stringify(initial[name as keyof ProfileDraft])),
     ) as Partial<ProfileDraft>
   const toKeep = (): KeptProfile => {
     const changed = changes()
-    return { changes: changed, based: { ...(changed.careers && { careers: opened.careers }), ...(changed.skills && { skills: opened.skills }) } }
+    const based = Object.fromEntries(Object.keys(changed).filter((name) => name !== 'avatarKey').map((name) => [name, opened[name as keyof ProfileDraft]]))
+    return { changes: changed, based }
   }
   const blocker = useUnsavedGuard(key, toKeep(), JSON.stringify(draft) !== JSON.stringify(initial))
   const [photo, setPhoto] = useState(assetUrl(profile.avatarUrl))

@@ -1,1 +1,1 @@
-export const APPLICATION_PAGE_OFFERED = false
+export const APPLICATION_PAGE_OFFERED = true

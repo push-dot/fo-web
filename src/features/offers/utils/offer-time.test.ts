@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { dividerLabel, isNewDay, listTime } from './offer-time'
+import { dateLabel, dividerLabel, isNewDay, listTime } from './offer-time'
 
-const at = (month: number, day: number, hour: number, minute = 0) => new Date(2026, month - 1, day, hour, minute).toISOString()
-const now = new Date(2026, 9, 21, 16, 0).getTime()
+const at = (month: number, day: number, hour: number, minute = 0) => new Date(Date.UTC(2026, month - 1, day, hour - 9, minute)).toISOString()
+const now = Date.parse(at(10, 21, 16))
 
 describe('listTime', () => {
   it('uses hours within the same calendar day', () => {
@@ -28,5 +28,15 @@ describe('dividerLabel / isNewDay', () => {
     expect(isNewDay(at(10, 21, 13, 12), undefined)).toBe(true)
     expect(isNewDay(at(10, 21, 14, 40), at(10, 21, 13, 12))).toBe(false)
     expect(isNewDay(at(10, 22, 9, 0), at(10, 21, 14, 40))).toBe(true)
+  })
+})
+
+describe('the Korean calendar day', () => {
+  it.each([[0, 30], [8, 59], [9, 0]])('at %i:%i is today’s date and yesterday stays 어제', (hour, minute) => {
+    const moment = at(10, 21, hour, minute)
+    expect(dateLabel(moment)).toBe('10월 21일')
+    expect(listTime(at(10, 20, 23), Date.parse(moment))).toBe('어제')
+    expect(dividerLabel(at(10, 20, 23), Date.parse(moment))).toBe('어제')
+    expect(isNewDay(moment, at(10, 20, 23))).toBe(true)
   })
 })

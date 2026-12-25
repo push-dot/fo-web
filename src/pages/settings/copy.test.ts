@@ -40,8 +40,9 @@ describe('blocked people', () => {
   const now = new Date(2026, 10, 8)
 
   it('reads the blocked date, with the year only for an earlier year', () => {
-    expect(blockedLine(new Date(2026, 10, 7, 12).toISOString(), now)).toBe('11월 7일 차단')
-    expect(blockedLine(new Date(2025, 9, 3, 12).toISOString(), now)).toBe('2025년 10월 3일 차단')
+    expect(blockedLine('2026-11-07T03:00:00Z', now)).toBe('11월 7일 차단')
+    expect(blockedLine('2025-10-03T03:00:00Z', now)).toBe('2025년 10월 3일 차단')
+    expect(blockedLine('2025-12-31T15:30:00Z', new Date('2026-01-01T00:00:00Z'))).toBe('1월 1일 차단')
   })
 
   it('reads the count only once the total is known', () => {

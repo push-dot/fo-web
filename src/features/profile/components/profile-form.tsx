@@ -10,14 +10,14 @@ import ErrorState from '../../../shared/ui/error-state'
 import Toast, { useToast } from '../../../shared/ui/toast'
 import { EDIT_PARAM, PROFILE_CHANGED_ELSEWHERE, PROFILE_LOAD_FAILED, PROFILE_SAVE_FAILED, PROFILE_SAVED, RETRY_LABEL, SAVE_UNCONFIRMED } from '../constants'
 import ProfileEditForm from './profile-edit-form'
-import type { ProfileDraft } from '../types'
+import type { OpenedProfile, ProfileDraft } from '../types'
 import ProfileView from './profile-view'
-import { serverReason, unanswered } from '../../../shared/utils/server-reason'
+import { profileChanged, serverReason, unanswered } from '../../../shared/utils/server-reason'
 import { LEAVE_STATE } from '../../../shared/utils/use-unsaved'
 
 const editButtons = () => [...document.querySelectorAll<HTMLElement>('.mp button')]
 
-type Edit = { changes: Partial<ProfileDraft>; opened: ProfileDraft }
+type Edit = { changes: Partial<ProfileDraft>; opened: OpenedProfile }
 
 const ProfileForm = () => {
   const queryClient = useQueryClient()
@@ -49,28 +49,41 @@ const ProfileForm = () => {
     opener.current = Math.max(0, editButtons().indexOf(document.activeElement as HTMLElement))
     setEditing(true)
   }
-  const told = useRef<Partial<ProfileDraft>>({})
+  const told = useRef<Partial<OpenedProfile>>({})
   useEffect(() => {
     if (!editing) told.current = {}
   }, [editing])
   const save = useMutation({
     mutationFn: async ({ changes, opened }: Edit) => {
       if (!Object.keys(changes).length) return query.data!
-      if (changes.careers || changes.skills) {
-        const now = await meProfile()
-        const clashes = changedElsewhere(changes, { ...opened, ...told.current }, now)
-        if (clashes.length) {
-          told.current = { ...told.current, ...Object.fromEntries(clashes.map((name) => [name, now[name]])) }
-          throw new Error(PROFILE_CHANGED_ELSEWHERE)
-        }
-      }
       const { displayName, headline, intro } = changes
-      return meUpdateProfile({
+      const sent = {
         ...changes,
         ...(displayName === undefined ? {} : { displayName: displayName.trim() }),
         ...(headline === undefined ? {} : { headline: headline.trim() }),
         ...(intro === undefined ? {} : { intro: intro.trim() }),
-      })
+      }
+      const seen = { ...opened, ...told.current }
+      const read = async () => {
+        const profile = await meProfile()
+        queryClient.setQueryData(['me', 'profile'], profile)
+        return profile
+      }
+      let now = !query.data!.updatedAt && (changes.careers || changes.skills) ? await read() : query.data!
+      for (let attempt = 0; ; attempt++) {
+        const clashes = changedElsewhere(sent, seen, now)
+        if (clashes.length) {
+          told.current = { ...told.current, ...Object.fromEntries(clashes.map((name) => (name === 'avatarKey' ? ['avatarUrl', now.avatarUrl] : [name, now[name]]))) }
+          throw new Error(PROFILE_CHANGED_ELSEWHERE)
+        }
+        try {
+          return await meUpdateProfile({ ...sent, expectedUpdatedAt: now.updatedAt })
+        } catch (error) {
+          if (!profileChanged(error)) throw error
+          if (attempt === 2) throw new Error(PROFILE_CHANGED_ELSEWHERE)
+          now = await read()
+        }
+      }
     },
     onSuccess: (profile) => {
       queryClient.setQueryData(['me', 'profile'], profile)

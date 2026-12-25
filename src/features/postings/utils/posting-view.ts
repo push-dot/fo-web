@@ -2,7 +2,7 @@ import { EMPLOYMENT_TYPES, type CompanyPosting, type PostingStatus } from '@push
 import { careerLabel } from '@push/shared'
 
 import { AGENT_DRAFT, DEADLINE_NONE, DEADLINE_OPEN, STATUS_CLOSED, STATUS_DRAFT, STATUS_OPEN, draftBy, postedBy } from '../constants'
-import { dateLabel, isDeadlinePassed } from '../../../shared/utils/format'
+import { dateLabel, daysApart, isDeadlinePassed } from '../../../shared/utils/format'
 
 export const STATUS_BADGE: Record<PostingStatus, { label: string; tone: 'green' | 'orange' | 'grey' }> = {
   OPEN: { label: STATUS_OPEN, tone: 'green' },
@@ -20,13 +20,11 @@ const shownStatus = (posting: Pick<CompanyPosting, 'status' | 'closedAt' | 'dead
 
 export const badgeOf = (posting: Pick<CompanyPosting, 'status' | 'closedAt' | 'deadline'>, now = Date.now()) => STATUS_BADGE[shownStatus(posting, now)]
 
-const dayStart = (at: Date) => new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime()
-
 export const agoLabel = (iso: string, now: number) => {
-  const days = Math.round((dayStart(new Date(now)) - dayStart(new Date(iso))) / 86_400_000)
+  const days = daysApart(iso, now)
   if (days <= 0) return '오늘'
   if (days === 1) return '어제'
-  return days < 30 ? `${days}일 전` : `${new Date(iso).getMonth() + 1}월 ${new Date(iso).getDate()}일`
+  return days < 30 ? `${days}일 전` : dateLabel(iso)
 }
 
 export const subLine = (posting: CompanyPosting, now: number) => {

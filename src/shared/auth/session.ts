@@ -1,7 +1,7 @@
 import type { Session } from '@push/api-client'
 import { mockBuild } from '../utils/bridge'
 import { browserLocalStorage, browserSessionStorage, removeSessionKeys } from '../utils/storage'
-import { SESSION_EXPIRED_KEY, SESSION_STORAGE_KEY, UNSAVED_PREFIX } from './constants'
+import { RECENT_SEARCH_KEY, RECENT_SEARCH_OWNER_KEY, SESSION_EXPIRED_KEY, SESSION_STORAGE_KEY, UNSAVED_PREFIX } from './constants'
 import { cookieSession } from './cookie-session'
 import { usesMockSessionStorage } from './mock-session-storage'
 import { forgetSignupReturnTo } from './return-path'
@@ -43,6 +43,14 @@ export const documentUsesMockSession = (
 ) =>
   usesMockSessionStorage(build, new URLSearchParams(search).has('mock'), injected)
 
+const dropSearches = (next?: string, previous?: string) => {
+  const local = browserLocalStorage()
+  const owner = local?.getItem(RECENT_SEARCH_OWNER_KEY) ?? previous
+  if (next && (!owner || owner === next)) return
+  local?.removeItem(RECENT_SEARCH_KEY)
+  local?.removeItem(RECENT_SEARCH_OWNER_KEY)
+}
+
 export const createSessionStore = (storage: StorageLike) => {
   const listeners = new Set<() => void>()
   const expired = () => storage.getItem(SESSION_EXPIRED_KEY) !== null
@@ -81,15 +89,19 @@ export const createSessionStore = (storage: StorageLike) => {
     expired,
     expiredType: () => storage.getItem(SESSION_EXPIRED_KEY),
     save: (session: Session) => {
+      if (session.user) dropSearches(session.user.id, load()?.user?.id)
       storage.removeItem(SESSION_EXPIRED_KEY)
       storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session))
       emit()
     },
     clear: () => {
+      dropSearches()
       storage.removeItem(SESSION_EXPIRED_KEY)
       end()
     },
     expire: () => {
+      const owner = load()?.user?.id
+      if (owner) browserLocalStorage()?.setItem(RECENT_SEARCH_OWNER_KEY, owner)
       storage.setItem(SESSION_EXPIRED_KEY, load()?.user?.accountType ?? '1')
       end()
     },

@@ -49,6 +49,14 @@ describe('posting row view', () => {
     expect(agoLabel('2026-10-18T00:00:00.000Z', NOW)).toBe('3일 전')
   })
 
+  it.each(['00:30', '08:59', '09:00'])('counts Korean calendar days at %s, and keeps a deadline on its day', (clock) => {
+    const now = Date.parse(`2026-10-21T${clock}:00+09:00`)
+    expect(agoLabel(`2026-10-21T00:10:00+09:00`, now)).toBe('오늘')
+    expect(agoLabel('2026-10-20T23:00:00+09:00', now)).toBe('어제')
+    expect(deadlineLabel(posting({ deadline: '2026-10-21' }))).toBe('10월 21일')
+    expect(deadlineLabel(posting({ deadline: '2026-10-20T15:30:00Z' }))).toBe('10월 21일')
+  })
+
   it('filters by status', () => {
     const rows = [posting({ id: 'a' }), posting({ id: 'b', status: 'DRAFT' }), posting({ id: 'c', closedAt: '2026-09-30T00:00:00.000Z' })]
     expect(filterRows(rows, 'draft').map((row) => row.id)).toEqual(['b'])

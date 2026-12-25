@@ -22,6 +22,12 @@ const SearchPage = () => {
   const overview = !isSearchType(typeParam)
   const type: SearchType = isSearchType(typeParam) ? typeParam : 'postings'
   const [recent, setRecent] = useState(() => readRecentSearches())
+  const userId = session?.user?.id
+  const [seenBy, setSeenBy] = useState(userId)
+  if (seenBy !== userId) {
+    setSeenBy(userId)
+    setRecent(readRecentSearches())
+  }
   const [draft, setDraft] = useState(q)
   const input = useRef<HTMLInputElement>(null)
   const ready = q.trim().length > 0

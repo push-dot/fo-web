@@ -90,6 +90,12 @@ export class FakeServer {
     return ((await response.json()) as { data: T }).data
   }
 
+  /** A change made elsewhere: another tab or the app. */
+  async write(path: string, body: unknown) {
+    const response = await this.mock.mockFetch(`${API}${path}`, { method: 'PATCH', headers: { Authorization: 'Bearer e2e', 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    expect(response.status).toBe(200)
+  }
+
   answer<T>(key: string, data: () => T) {
     this.answers.set(key, data)
   }
