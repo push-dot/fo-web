@@ -57,6 +57,18 @@ jobs:
           printf 'sha=%s\n' "$sha" >> "$GITHUB_OUTPUT"
           printf 'push-fe ref: %s (%s)\n' "$ref" "$sha"
 
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 scripts/health.py --test
+      - run: python3 scripts/health.py ${BASE_REF:+--base "origin/$BASE_REF"}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+
   part:
     needs: ref
     runs-on: ubuntu-latest
@@ -157,6 +169,10 @@ jobs:
         if: matrix.part == 'e2e-1'
         run: node apps/fo-web/scripts/check-entry-size.mjs apps/fo-web/dist
 
+      - name: Each application holds only its own pages
+        if: matrix.part == 'e2e-1'
+        run: pnpm --filter @push/fo-web check:apps
+
       - name: Install e2e browser
         if: matrix.part != 'code'
         run: pnpm --filter @push/fo-web exec playwright install --with-deps chromium
@@ -176,7 +192,7 @@ jobs:
 
   # The one name that says all is green.
   check:
-    needs: [ref, part]
+    needs: [ref, part, health]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -185,4 +201,5 @@ jobs:
         env:
           REF: ${{ needs.ref.result }}
           PARTS: ${{ needs.part.result }}
-        run: test "$REF" = success && test "$PARTS" = success
+          HEALTH: ${{ needs.health.result }}
+        run: test "$REF" = success && test "$PARTS" = success && test "$HEALTH" = success

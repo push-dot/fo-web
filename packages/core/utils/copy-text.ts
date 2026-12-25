@@ -1,10 +1,21 @@
+import { reportError } from '../monitoring'
+
+let reported = false
+const reportUncopied = (cause: string) => {
+  if (reported) return
+  reported = true
+  reportError(new Error(`text not copied: ${cause}`))
+}
+
 export const copyText = async (text: string): Promise<boolean> => {
+  let cause = 'refused'
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text)
       return true
     }
-  } catch {
+  } catch (error) {
+    cause = (error as Error).name
   }
   const area = document.createElement('textarea')
   try {
@@ -14,10 +25,12 @@ export const copyText = async (text: string): Promise<boolean> => {
     area.style.opacity = '0'
     document.body.append(area)
     area.select()
-    return document.execCommand('copy')
-  } catch {
-    return false
+    if (document.execCommand('copy')) return true
+  } catch (error) {
+    cause = (error as Error).name
   } finally {
     area.remove()
   }
+  reportUncopied(cause)
+  return false
 }

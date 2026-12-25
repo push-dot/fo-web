@@ -11,3 +11,6 @@ dist-ssr
 .wrangler/
 test-results
 playwright-report
+dist-company
+dist-personal
+dist-*.modules.json

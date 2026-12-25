@@ -1,5 +1,6 @@
 import type { Session } from '@push/api-client'
 import { browserLocalStorage, browserSessionStorage } from '../utils/storage'
+import { reportError } from '../monitoring'
 import { sanitizeReturnTo } from './return-to'
 import { RETURN_TO_KEY, SIGNUP_RETURN_TO_KEY, VERIFY_LINK_MS } from './constants'
 
@@ -41,6 +42,7 @@ export const takeSignupReturnTo = (email: string, now = Date.now()) => {
     )
       return sanitizeReturnTo(saved.path)
   } catch {
+    reportError(new Error('signup return path unreadable'))
   }
   return inTab
 }
