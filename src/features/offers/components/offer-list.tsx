@@ -1,8 +1,10 @@
 import type { Offer } from '@push/api-client'
 import { Link, useNavigate } from 'react-router-dom'
+import ErrorState from '../../../shared/ui/error-state'
 import Icon from '../../../shared/ui/icon'
+import Skeleton from '../../../shared/ui/skeleton'
 import StateBlock from '../../../shared/ui/state-block'
-import { OFFER_ARCHIVED_NOTE, OFFER_ARCHIVED_TITLE, OFFER_EMPTY_ACTION, OFFER_EMPTY_ACTION_TO, OFFER_EMPTY_ARCHIVED, OFFER_EMPTY_RECEIVED, OFFER_EMPTY_SENT, OFFER_PUBLIC_NOTE, OFFER_TAB_RECEIVED, OFFER_TAB_SENT, OFFER_TITLE, OFFERS_PATH, offerArchiveRow } from '../constants'
+import { OFFER_ARCHIVED_NOTE, OFFER_ARCHIVED_TITLE, OFFER_EMPTY_ACTION, OFFER_EMPTY_ACTION_TO, OFFER_EMPTY_ARCHIVED, OFFER_EMPTY_RECEIVED, OFFER_EMPTY_SENT, OFFER_LOAD_ERROR, OFFER_PUBLIC_NOTE, OFFER_TAB_RECEIVED, OFFER_TAB_SENT, OFFER_TITLE, OFFERS_PATH, offerArchiveRow } from '../constants'
 import OfferRow from './offer-row'
 import type { OfferView } from '../types'
 
@@ -10,8 +12,10 @@ type OfferListProps = {
   view: OfferView
   items: Offer[]
   ready: boolean
+  failed: boolean
+  onRetry: () => void
   selectedId: string | undefined
-  counts: Record<OfferView, number>
+  counts: Record<OfferView, number | undefined>
 }
 
 const EMPTY_COPY: Record<OfferView, string> = { received: OFFER_EMPTY_RECEIVED, sent: OFFER_EMPTY_SENT, archived: OFFER_EMPTY_ARCHIVED }
@@ -21,7 +25,7 @@ const TABS: { key: 'received' | 'sent'; label: string }[] = [
   { key: 'sent', label: OFFER_TAB_SENT },
 ]
 
-const OfferList = ({ view, items, ready, selectedId, counts }: OfferListProps) => {
+const OfferList = ({ view, items, ready, failed, onRetry, selectedId, counts }: OfferListProps) => {
   const navigate = useNavigate()
   const archived = view === 'archived'
   return (
@@ -48,13 +52,15 @@ const OfferList = ({ view, items, ready, selectedId, counts }: OfferListProps) =
                   aria-selected={view === tab.key}
                   onClick={() => navigate(tab.key === 'received' ? OFFERS_PATH : `${OFFERS_PATH}?box=${tab.key}`, { preventScrollReset: true })}
                 >
-                  {`${tab.label} ${counts[tab.key]}`}
+                  {counts[tab.key] === undefined ? tab.label : `${tab.label} ${counts[tab.key]}`}
                 </button>
               ))}
             </div>
           </div>
         </>
       )}
+      {!ready && failed ? <ErrorState title={OFFER_LOAD_ERROR} onRetry={onRetry} /> : null}
+      {!ready && !failed ? <Skeleton rows={3} /> : null}
       {ready && items.length === 0 ? (
         <div className="inbox-empty">
           <StateBlock
@@ -72,7 +78,7 @@ const OfferList = ({ view, items, ready, selectedId, counts }: OfferListProps) =
       ) : (
         items.map((item) => <OfferRow key={item.id} item={item} box={view === 'sent' ? 'sent' : 'received'} archived={archived} selected={item.id === selectedId} />)
       )}
-      {view === 'received' && counts.archived > 0 ? (
+      {view === 'received' && counts.archived ? (
         <Link to={`${OFFERS_PATH}?box=archived`} className="b2 w6 t2 inbox-archive">
           <span>{offerArchiveRow(counts.archived)}</span>
           <Icon name="next" size={16} width={2.2} className="inbox-chev" />

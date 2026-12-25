@@ -56,7 +56,7 @@ const AccountMenu = () => {
         className={employer ? 'me-chip biz' : 'me-chip'}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={employer ? [name, chipSub, ACCOUNT_MENU.label].filter(Boolean).join(' · ') : `${NAV.my} · ${ACCOUNT_MENU.label}`}
+        aria-label={employer ? [name, chipSub, ACCOUNT_MENU.label].filter(Boolean).join(' · ') : `${name} · ${ACCOUNT_MENU.label}`}
         onClick={() => setOpen((value) => !value)}
       >
         <span className={employer ? 'av biz-mark' : 'av hd-av'} style={{ background: brandColor(name || 'Push') }}>

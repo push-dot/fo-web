@@ -1896,3 +1896,7 @@ html:has(.browser .mtab){scroll-padding-bottom:calc(64px + env(safe-area-inset-b
 .pb-reveal{animation:pb-fade linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
 }
 }
+.browser :is(.jobs-sort-btn,.search-clear,.recent-head button,.social-head .text-link,.back,.cm-reply,.biz-count,.editor-polish,.skill-x,.editor-close,.biz-crumb a,.chat-usage a,.chat-notice .text-link,.member-main>.text-link),.pb-faq-item a{position:relative}
+.browser :is(.jobs-sort-btn,.search-clear,.recent-head button,.social-head .text-link,.back,.cm-reply,.biz-count,.editor-polish,.skill-x,.editor-close,.biz-crumb a,.chat-usage a,.chat-notice .text-link,.member-main>.text-link)::after,.pb-faq-item a::after{content:'';position:absolute;top:50%;left:50%;width:max(100%,24px);height:max(100%,24px);transform:translate(-50%,-50%)}
+.browser .biz-crumb a+svg+a{padding-block:1px;margin-block:-1px}
+.status-load{min-height:100vh;min-height:100dvh}
