@@ -1,3 +1,4 @@
+import { everyPage } from '../../../shared/utils/every-page'
 import {
   meBookmarks as fetchBookmarks,
   postingsGet as fetchPosting,
@@ -25,8 +26,7 @@ export const postingsList = (...args: Parameters<typeof fetchPostings>) => fetch
 export const postingsLocations = (...args: Parameters<typeof fetchPostingLocations>) =>
   fetchPostingLocations(...args)
 
-export const postingsMine = (...args: Parameters<typeof fetchMyPostings>) =>
-  fetchMyPostings(...args)
+export const postingsMine = () => everyPage((page) => fetchMyPostings(page))
 
 export const meBookmarks = (...args: Parameters<typeof fetchBookmarks>) => fetchBookmarks(...args)
 

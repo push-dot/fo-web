@@ -1,3 +1,4 @@
+import { everyPage } from '../../../shared/utils/every-page'
 import {
   applicationsList as fetchApplications,
   calendarEvents as fetchCalendar,
@@ -23,8 +24,8 @@ export const postingsApplicantFile = (...args: Parameters<typeof fetchApplicantF
 export const postingsApplicantCounts = (...args: Parameters<typeof fetchApplicantCounts>) =>
   fetchApplicantCounts(...args)
 
-export const postingsApplicants = (...args: Parameters<typeof fetchApplicants>) =>
-  fetchApplicants(...args)
+export const postingsApplicants = (...[postingId, query]: Parameters<typeof fetchApplicants>) =>
+  everyPage((page) => fetchApplicants(postingId, { ...query, ...page }))
 
 export const calendarCreate = (...args: Parameters<typeof calendarCreateOp>) =>
   calendarCreateOp(...args)
