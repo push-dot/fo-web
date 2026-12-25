@@ -1,9 +1,9 @@
-import { EMPLOYMENT_TYPES, postingPageMeta, workConditionLines, FitCard, BrowserPosting, PostingActions, postingsGet, postingTitleLines } from '../../features/postings'
+import { EMPLOYMENT_TYPES, postingPageMeta, workConditionLines, FitCard, BrowserPosting, isPostingId, isPostingGone, PostingActions, postingsGet, postingTitleLines } from '../../features/postings'
 import { brandColor, careerLabel } from '@push/shared'
-import { Fragment } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
 import { assetUrl } from '../../shared/api/client'
-import { isWebView } from '../../shared/utils/bridge'
+import { isMock, isWebView } from '../../shared/utils/bridge'
 import { dDay } from '../../shared/utils/format'
 import type { PostingView } from '../../shared/api/mock'
 import { showFitCard } from '../../features/postings'
@@ -14,11 +14,15 @@ import MidDotText from '../../shared/ui/mid-dot-text'
 import Section from '../../shared/ui/section'
 import Status from '../../shared/ui/status'
 
-const PostingPage = () => {
+const PostingPage = ({ notFound }: { notFound?: ReactNode }) => {
   const { id = '' } = useParams()
   const toast = useToast()
-  const { data: p, error } = useDetail(['posting', id], () => postingsGet(id) as Promise<PostingView>, (item) => item.company)
-  usePageMeta(isWebView() ? undefined : postingPageMeta({ posting: p, failed: !!error }))
+  const askable = isWebView() || isMock() || isPostingId(id)
+  const load = () => (askable ? (postingsGet(id) as Promise<PostingView>) : Promise.reject(new Error('not a posting id')))
+  const { data: p, error } = useDetail(['posting', id], load, (item) => item.company)
+  const missing = !isWebView() && (!askable || isPostingGone(error))
+  usePageMeta(isWebView() ? undefined : postingPageMeta({ posting: missing ? undefined : p, failed: missing || !!error }))
+  if (missing) return notFound
   if (!p) return <Status error={!!error} what="공고" />
   if (!isWebView()) return <BrowserPosting posting={p} message={toast.message} onToast={toast.show} />
   const dday = dDay(p.deadline)

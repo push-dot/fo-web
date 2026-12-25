@@ -1,14 +1,15 @@
 import type { Post, Posting, Profile } from '@push/api-client'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { saveReturnTo } from '../../shared/auth/return-path'
 import { useSession } from '../../shared/auth/use-session'
+import { SEARCH_PLACEHOLDER } from '../../shared/ui/constants'
 import Icon from '../../shared/ui/icon'
 import Skeleton from '../../shared/ui/skeleton'
 import StateBlock from '../../shared/ui/state-block'
 import ErrorState from '../../shared/ui/error-state'
-import { SEARCH_CLEAR, SEARCH_EMPTY_HINT, SEARCH_ERROR, SEARCH_LOGIN_COPY, SEARCH_PEOPLE_TITLE, SEARCH_PREVIEW_PEOPLE, SEARCH_PREVIEW_POSTINGS, SEARCH_TABS, searchAllPostings, searchEmptyTitle, type SearchType } from './constants'
+import { SEARCH_CLEAR, SEARCH_EMPTY_HINT, SEARCH_ERROR, SEARCH_FORM_LABEL, SEARCH_HEADING, SEARCH_HOW_TO, SEARCH_LOGIN_COPY, SEARCH_PEOPLE_TITLE, SEARCH_PREVIEW_PEOPLE, SEARCH_PREVIEW_POSTINGS, SEARCH_TABS, searchAllPostings, searchEmptyTitle, type SearchType } from './constants'
 import { PersonRow, PostRow, PostingRow, SearchSide, clearRecentSearches, readRecentSearches, removeRecentSearch, saveRecentSearch, useSearchPeople, useSearchPostings, useSearchPosts } from '../../features/search'
 
 const isSearchType = (value: string | null): value is SearchType => SEARCH_TABS.some((tab) => tab.type === value)
@@ -22,6 +23,7 @@ const SearchPage = () => {
   const type: SearchType = isSearchType(typeParam) ? typeParam : 'postings'
   const [recent, setRecent] = useState(() => readRecentSearches())
   const [draft, setDraft] = useState(q)
+  const input = useRef<HTMLInputElement>(null)
   const ready = q.trim().length > 0
   useEffect(() => {
     setDraft(q)
@@ -170,16 +172,18 @@ const SearchPage = () => {
   return (
     <main className="page search-layout">
       <div className="search-main">
+        <h1 className="sr-only">{SEARCH_HEADING}</h1>
         <form
           className="search-field"
           role="search"
+          aria-label={SEARCH_FORM_LABEL}
           onSubmit={(event) => {
             event.preventDefault()
             submit(draft)
           }}
         >
           <Icon name="search" size={20} width={2.2} />
-          <input aria-label="검색" value={draft} onChange={(event) => setDraft(event.target.value)} />
+          <input ref={input} aria-label="검색" placeholder={SEARCH_PLACEHOLDER} value={draft} onChange={(event) => setDraft(event.target.value)} />
           {draft ? (
             <button
               type="button"
@@ -188,31 +192,37 @@ const SearchPage = () => {
               onClick={() => {
                 setDraft('')
                 clearQuery()
+                input.current?.focus()
               }}
             >
               <Icon name="close" size={18} width={2.4} />
             </button>
           ) : null}
         </form>
-        <div className="search-tabs" role="tablist">
+        <div className="search-tabs">
           {SEARCH_TABS.map((tab) => {
             const count = totalOf(tab.type)
             return (
-              <button key={tab.type} type="button" className="chip" role="tab" aria-selected={type === tab.type} onClick={() => selectType(tab.type)}>
+              <button key={tab.type} type="button" className="chip" aria-pressed={type === tab.type} onClick={() => selectType(tab.type)}>
                 {count == null ? tab.label : `${tab.label} ${count}`}
               </button>
             )
           })}
         </div>
+        {!ready && type === 'postings' ? <p className="search-note b2">{SEARCH_HOW_TO}</p> : null}
         {body}
       </div>
       <SearchSide
         recent={recent}
         onPick={submit}
-        onRemove={(term) => setRecent(removeRecentSearch(term))}
+        onRemove={(term) => {
+          setRecent(removeRecentSearch(term))
+          input.current?.focus()
+        }}
         onClear={() => {
           clearRecentSearches()
           setRecent([])
+          input.current?.focus()
         }}
       />
     </main>

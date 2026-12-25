@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { REQUIREMENTS_MAX } from './constants'
 import { createHandler, type Env } from './handler'
+import { headersFor } from './security-headers'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -25,8 +26,10 @@ const assets = () => {
   return { ASSETS: { fetch } } satisfies Env
 }
 
+const ID = '11111111-1111-4111-8111-111111111111'
+
 const posting = {
-  id: 'p1',
+  id: ID,
   title: '프런트엔드 개발자 <script>alert(1)</script>',
   company: '푸시랩',
   location: '서울',
@@ -62,8 +65,8 @@ afterEach(() => {
 
 describe('posting pages for crawlers and link previews', () => {
   it('uses the same title, description, canonical, image and JSON-LD as the app', async () => {
-    api({ 'postings/p1': posting })
-    const response = await get('/postings/p1')
+    api({ [`postings/${ID}`]: posting })
+    const response = await get(`/postings/${ID}`)
     const html = await response.text()
     const title = '푸시랩 프런트엔드 개발자 &lt;script&gt;alert(1)&lt;/script&gt; · Push'
     const description = '푸시랩 · 서울. React로 채용 화면을 만듭니다. 주 4일 근무합니다.'
@@ -76,21 +79,21 @@ describe('posting pages for crawlers and link previews', () => {
     expect(meta(html, 'og:title')).toBe(title)
     expect(meta(html, 'og:description')).toBe(description)
     expect(meta(html, 'twitter:title')).toBe(title)
-    expect(meta(html, 'og:url')).toBe(`${ORIGIN}/postings/p1`)
+    expect(meta(html, 'og:url')).toBe(`${ORIGIN}/postings/${ID}`)
     expect(meta(html, 'og:image')).toBe(`${ORIGIN}/icon-512.png`)
     expect(meta(html, 'og:site_name')).toBe('Push')
     expect(meta(html, 'robots')).toBeUndefined()
     expect(count(html, /property="og:title"/g)).toBe(1)
     expect(count(html, /rel="canonical"/g)).toBe(1)
-    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/postings/p1" />`)
+    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/postings/${ID}" />`)
     const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json" id="push-json-ld">([\s\S]*?)<\/script>/)?.[1] ?? '{}')
     expect(jsonLd).toMatchObject({ '@type': 'JobPosting', title: posting.title, hiringOrganization: { name: '푸시랩' } })
     expect(html).not.toMatch(/"title":"[^"]*<script>/)
   })
 
   it('puts the posting body in the only noscript block', async () => {
-    api({ 'postings/p1': posting })
-    const html = await (await get('/postings/p1')).text()
+    api({ [`postings/${ID}`]: posting })
+    const html = await (await get(`/postings/${ID}`)).text()
 
     expect(count(html, /<noscript>/g)).toBe(1)
     expect(html).toContain('<noscript><article><h1>프런트엔드 개발자 &lt;script&gt;')
@@ -100,30 +103,69 @@ describe('posting pages for crawlers and link previews', () => {
   })
 
   it('serves KakaoTalk link previews the same posting meta', async () => {
-    api({ 'postings/p1': posting })
-    const html = await (await get('/postings/p1', KAKAOTALK_PREVIEW)).text()
+    api({ [`postings/${ID}`]: posting })
+    const html = await (await get(`/postings/${ID}`, KAKAOTALK_PREVIEW)).text()
 
     expect(meta(html, 'og:title')).toContain('푸시랩 프런트엔드 개발자')
   })
 
   it('marks a closed posting noindex without JSON-LD', async () => {
-    api({ 'postings/p1': { ...posting, status: 'CLOSED', closedAt: '2026-11-20T00:00:00Z' } })
-    const html = await (await get('/postings/p1')).text()
+    api({ [`postings/${ID}`]: { ...posting, status: 'CLOSED', closedAt: '2026-11-20T00:00:00Z' } })
+    const html = await (await get(`/postings/${ID}`)).text()
 
     expect(meta(html, 'robots')).toBe('noindex')
     expect(html).not.toContain('application/ld+json')
   })
 
-  it('points canonical at the public origin without a trailing slash', async () => {
-    api({ 'postings/p1': posting })
-    const html = await (await get('/postings/p1/')).text()
+  it('keeps a sample posting out of search: noindex and no JSON-LD', async () => {
+    api({ [`postings/${ID}`]: { ...posting, isSample: true } })
+    const response = await get(`/postings/${ID}`)
+    const html = await response.text()
 
-    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/postings/p1" />`)
+    expect(response.status).toBe(200)
+    expect(meta(html, 'robots')).toBe('noindex')
+    expect(html).not.toContain('application/ld+json')
+  })
+
+  it('keeps a posting marked as not a sample findable with its JSON-LD', async () => {
+    api({ [`postings/${ID}`]: { ...posting, isSample: false } })
+    const html = await (await get(`/postings/${ID}`)).text()
+
+    expect(meta(html, 'robots')).toBeUndefined()
+    expect(html).toContain('"@type":"JobPosting"')
+  })
+
+  it.each([GOOGLEBOT, KAKAOTALK_PREVIEW, BROWSER])('answers an id that is no UUID with 404 for %s without asking the API', async (agent) => {
+    const backend = api({})
+    const response = await get('/postings/nothing', agent)
+    const html = await response.text()
+
+    expect(backend).not.toHaveBeenCalled()
+    expect(response.status).toBe(404)
+    expect(meta(html, 'robots')).toBe('noindex')
+    expect(html).toContain('<title>공고를 찾을 수 없어요 · Push</title>')
+  })
+
+  it('keeps /jobs findable when only sample postings exist', async () => {
+    api({ postings: [{ ...posting, isSample: true }] })
+    const response = await get('/jobs')
+    const html = await response.text()
+
+    expect(response.status).toBe(200)
+    expect(meta(html, 'robots')).toBeUndefined()
+    expect(html).not.toContain('application/ld+json')
+  })
+
+  it('points canonical at the public origin without a trailing slash', async () => {
+    api({ [`postings/${ID}`]: posting })
+    const html = await (await get(`/postings/${ID}/`)).text()
+
+    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/postings/${ID}" />`)
   })
 
   it('answers a missing posting with 404, noindex and the app missing title', async () => {
     api({})
-    const response = await get('/postings/deleted')
+    const response = await get('/postings/00000000-0000-4000-8000-000000000000')
     const html = await response.text()
 
     expect(response.status).toBe(404)
@@ -133,7 +175,7 @@ describe('posting pages for crawlers and link previews', () => {
 
   it('serves the app shell with 200 when push-be fails for a moment', async () => {
     api({}, 503)
-    const response = await get('/postings/p1')
+    const response = await get(`/postings/${ID}`)
     const html = await response.text()
 
     expect(response.status).toBe(200)
@@ -147,7 +189,7 @@ describe('posting pages for crawlers and link previews', () => {
       (_input: string, init: RequestInit) =>
         new Promise((_resolve, reject) => init.signal?.addEventListener('abort', () => reject(init.signal?.reason))),
     )
-    const response = await get('/postings/p1')
+    const response = await get(`/postings/${ID}`)
 
     expect(response.status).toBe(200)
     expect(await response.text()).toContain('<div id="root"></div>')
@@ -183,6 +225,16 @@ describe('other pages', () => {
 
     expect(response.status).toBe(200)
     expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/terms" />`)
+  })
+
+  it.each([
+    { path: '/terms/1.1', title: '이용약관 · Push' },
+    { path: '/privacy/1.1', title: '개인정보 처리방침 · Push' },
+  ])('serves $path with 200 and its title, and no version that was never published', async ({ path, title }) => {
+    const response = await get(path, BROWSER)
+    expect(response.status).toBe(200)
+    expect(await response.text()).toContain(`<title>${title}</title>`)
+    expect((await get(path.replace('1.1', '9.9'), BROWSER)).status).toBe(404)
   })
 
   it('answers an unknown path with a real 404 and noindex for everyone', async () => {
@@ -245,6 +297,8 @@ describe('sitemap', () => {
         posting,
         { ...posting, id: 'closed', status: 'CLOSED', closedAt: '2026-11-20T00:00:00Z' },
         { ...posting, id: 'expired', deadline: '2020-01-01' },
+        { ...posting, id: 'sample', isSample: true },
+        { ...posting, id: 'real', isSample: false },
       ],
     })
     const response = await get('/sitemap.xml')
@@ -253,7 +307,9 @@ describe('sitemap', () => {
     expect(response.headers.get('Content-Type')).toBe('application/xml; charset=utf-8')
     expect(xml).toContain(`<url><loc>${ORIGIN}/jobs</loc></url>`)
     expect(xml).toContain(`<url><loc>${ORIGIN}/support</loc></url>`)
-    expect(xml).toContain(`<url><loc>${ORIGIN}/postings/p1</loc></url>`)
+    expect(xml).toContain(`<url><loc>${ORIGIN}/postings/${ID}</loc></url>`)
+    expect(xml).toContain(`<url><loc>${ORIGIN}/postings/real</loc></url>`)
+    expect(xml).not.toContain('/postings/sample')
     expect(xml).not.toContain('/postings/closed')
     expect(xml).not.toContain('/postings/expired')
     expect(xml.trim().endsWith('</urlset>')).toBe(true)
@@ -315,6 +371,38 @@ describe('invite link page', () => {
   })
 })
 
+describe('HTML is not rewritten on the way', () => {
+  const PAGE_CACHE = 'public, max-age=0, must-revalidate, no-transform'
+  const staticRules = (path: string) => headersFor(read('public/_headers'), path)
+
+  it.each([
+    ['/support', 200],
+    ['/no-such-page', 404],
+    ['/postings/nothing', 404],
+  ])('sends the worker HTML of %s with no-transform and status %i', async (path, status) => {
+    const response = await get(path, BROWSER)
+
+    expect(response.status).toBe(status)
+    expect(response.headers.get('Cache-Control')).toBe(PAGE_CACHE)
+  })
+
+  it('leaves the sitemap alone', async () => {
+    api({ postings: [] })
+    const response = await get('/sitemap.xml')
+
+    expect(response.headers.get('Cache-Control') ?? '').not.toContain('no-transform')
+  })
+
+  it.each(['/', '/index.html'])('tells the static %s the same', (path) => {
+    expect(staticRules(path)).toEqual([['Cache-Control', PAGE_CACHE]])
+  })
+
+  it('keeps build files cacheable and transformable', () => {
+    expect(staticRules('/assets/*')).toEqual([['Cache-Control', 'public, max-age=31536000, immutable']])
+    expect(staticRules('/*').map(([name]) => name)).not.toContain('Cache-Control')
+  })
+})
+
 describe('apple-app-site-association', () => {
   const body =
     '{"applinks":{"details":[{"appIDs":["ZM52Z63VNJ.app.push.bot"],"components":[{"\/":"/invite/*"}]}]}}'
@@ -336,8 +424,8 @@ describe('apple-app-site-association', () => {
 
 describe('people in a browser or the app WebView', () => {
   it('get the posting shell without waiting for push-be', async () => {
-    const backend = api({ 'postings/p1': posting })
-    const response = await get('/postings/p1', BROWSER)
+    const backend = api({ [`postings/${ID}`]: posting })
+    const response = await get(`/postings/${ID}`, BROWSER)
     const html = await response.text()
 
     expect(backend).not.toHaveBeenCalled()
@@ -347,7 +435,7 @@ describe('people in a browser or the app WebView', () => {
   })
 
   it('keep the security headers and lose the shell ETag', async () => {
-    const response = await get('/postings/p1', BROWSER)
+    const response = await get(`/postings/${ID}`, BROWSER)
 
     expect(response.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'none'")
     expect(response.headers.get('X-Frame-Options')).toBe('DENY')
@@ -371,8 +459,8 @@ describe('people in a browser or the app WebView', () => {
 
   it('keeps the first requirements when a posting lists more than the cap', async () => {
     const requirements = Array.from({ length: REQUIREMENTS_MAX + 5 }, (_, index) => `조건${index}`)
-    api({ 'postings/p1': { ...posting, requirements } })
-    const html = await (await get('/postings/p1')).text()
+    api({ [`postings/${ID}`]: { ...posting, requirements } })
+    const html = await (await get(`/postings/${ID}`)).text()
 
     expect(html).toContain(`<li>조건${REQUIREMENTS_MAX - 1}</li>`)
     expect(html).not.toContain(`<li>조건${REQUIREMENTS_MAX}</li>`)

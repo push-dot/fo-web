@@ -129,11 +129,10 @@ const JobsPage = () => {
           </span>
         ))}
       </div>
-      {listQuery.isLoading ? <Skeleton rows={6} /> : null}
-      {listQuery.isLoading || failed ? null : (
+      {failed || (listQuery.isLoading && !params.has('sort')) ? null : (
         <div className="jobs-meta b2">
-          <b className="num">{`공고 ${total}개`}</b>
-          {items.length > 0 ? (
+          {listQuery.isLoading ? <span /> : <b className="num">{`공고 ${total}개`}</b>}
+          {items.length > 0 || listQuery.isLoading ? (
             <span className="jobs-sort">
               <button type="button" className="t2 w6 jobs-sort-btn" aria-haspopup="menu" aria-expanded={sortOpen} onClick={() => setSortOpen((value) => !value)}>
                 {SORT_LABEL[sort]}
@@ -155,6 +154,7 @@ const JobsPage = () => {
           ) : null}
         </div>
       )}
+      {listQuery.isLoading ? <Skeleton rows={6} /> : null}
       {failed ? <ErrorState title={JOBS_ERROR} onRetry={() => void listQuery.refetch()} /> : null}
       {listQuery.isSuccess && items.length === 0 ? (
         <StateBlock

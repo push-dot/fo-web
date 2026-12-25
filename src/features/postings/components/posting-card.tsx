@@ -32,14 +32,14 @@ const PostingCard = ({ posting }: { posting: Posting }) => {
   return (
     <article className="jc">
       <div className="ph" style={{ background: posting.imageUrl ? undefined : brandGradient(brandColor(posting.company)) }}>
-        <Link to={`/postings/${posting.id}`} className="ph-hit">
+        <Link to={`/postings/${posting.id}`} className="ph-hit" tabIndex={-1} aria-hidden="true">
           {posting.imageUrl ? <img src={assetUrl(posting.imageUrl)} alt="" loading="lazy" decoding="async" width={320} height={218} /> : <b>{letter}</b>}
         </Link>
         <button
           type="button"
           className={posting.bookmarked ? 'bm on' : 'bm'}
           aria-pressed={posting.bookmarked}
-          aria-label="북마크"
+          aria-label={`${posting.title} 북마크`}
           disabled={bookmark.isPending}
           onClick={onBookmark}
         >

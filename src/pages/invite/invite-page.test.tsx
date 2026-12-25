@@ -110,7 +110,8 @@ describe('invite page devices', () => {
     await render()
 
     expect(text()).toContain(INVITE_COPY.ko.android)
-    expect(document.querySelectorAll('a')).toHaveLength(0)
+    expect(document.querySelectorAll('main a')).toHaveLength(0)
+    expect(document.querySelector('.auth-logo')?.getAttribute('href')).toBe('/')
     expect(mocks.openAppStore).not.toHaveBeenCalled()
   })
 
@@ -123,7 +124,8 @@ describe('invite page devices', () => {
     expect(document.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(INVITE_COPY.ko.qrAlt)
     expect(text()).toContain(INVITE_COPY.ko.qrLine)
     expect(text()).toContain(INVITE_COPY.ko.installLine)
-    expect(document.querySelectorAll('a')).toHaveLength(0)
+    expect(document.querySelectorAll('main a')).toHaveLength(0)
+    expect(document.querySelector('.auth-logo')?.getAttribute('href')).toBe('/')
     expect(mocks.openAppStore).not.toHaveBeenCalled()
   })
 

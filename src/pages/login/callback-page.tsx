@@ -44,6 +44,11 @@ const CallbackPage = () => {
       navigate('/login?accountType=EMPLOYER', { replace: true, state })
       return
     }
+    if (!code && !verifier && !params.get('error')) {
+      clearPendingLogin()
+      navigate(loginPath, { replace: true })
+      return
+    }
     if (!code || !verifier) {
       fail()
       return

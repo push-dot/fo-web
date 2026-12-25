@@ -1,10 +1,11 @@
 import { useState, type ComponentType } from 'react'
 import { Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router-dom'
 import { LEGAL_VERSION } from '@push/shared'
-import { LEGAL_VERSION_14 } from '../shared/api/legal-versions'
+import { LEGAL_VERSION_11, LEGAL_VERSION_14 } from '../shared/api/legal-versions'
 import { isWebView } from '../shared/utils/bridge'
 import PostingPage from '../pages/posting/posting-page'
 import ProfilePage from '../pages/profile/profile-page'
+import NotFoundPage from '../pages/not-found/not-found-page'
 import type { LegalKind } from '../pages/legal/constants'
 import RequireAuth from './require-auth'
 import RouteError from './route-error'
@@ -48,13 +49,15 @@ export const appRoutes = (webView: boolean) =>
           <Route path="/auth/verify" handle={ROUTE_HANDLE.authVerify} lazy={page(() => import('../pages/login/verify-page'))} />
           <Route path="/auth/reset" handle={ROUTE_HANDLE.authReset} lazy={page(() => import('../pages/login/reset-page'))} />
           <Route path="/invites/:token" handle={ROUTE_HANDLE.invite} lazy={page(() => import('../pages/employer/invite-page'))} />
-          <Route path="/postings/:id" element={<PostingPage />} />
+          <Route path="/postings/:id" element={<PostingPage notFound={<NotFoundPage />} />} />
           <Route path="/terms" handle={ROUTE_HANDLE.terms} lazy={legal('terms')} />
           <Route path="/privacy" handle={ROUTE_HANDLE.privacy} lazy={legal('privacy')} />
           <Route path="/paid-terms" handle={ROUTE_HANDLE.paidTerms} lazy={legal('paidTerms')} />
           <Route path="/support" handle={ROUTE_HANDLE.support} lazy={page(() => import('../pages/support/support-page'))} />
           <Route path="/privacy-consent" handle={ROUTE_HANDLE.privacyConsent} lazy={legal('privacyConsent')} />
           <Route path="/marketing-consent" handle={ROUTE_HANDLE.marketingConsent} lazy={legal('marketingConsent')} />
+          <Route path={`/terms/${LEGAL_VERSION_11}`} handle={ROUTE_HANDLE.terms} lazy={legal('terms', LEGAL_VERSION_11)} />
+          <Route path={`/privacy/${LEGAL_VERSION_11}`} handle={ROUTE_HANDLE.privacy} lazy={legal('privacy', LEGAL_VERSION_11)} />
           <Route path={`/terms/${LEGAL_VERSION}`} handle={ROUTE_HANDLE.terms} lazy={legal('terms', LEGAL_VERSION)} />
           <Route path={`/privacy/${LEGAL_VERSION}`} handle={ROUTE_HANDLE.privacy} lazy={legal('privacy', LEGAL_VERSION)} />
           <Route path={`/privacy-consent/${LEGAL_VERSION}`} handle={ROUTE_HANDLE.privacyConsent} lazy={legal('privacyConsent', LEGAL_VERSION)} />

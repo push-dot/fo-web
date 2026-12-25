@@ -41,4 +41,25 @@ describe('callback page', () => {
     expect(host.textContent).toContain('기업 계정은 회사 Google Workspace 계정으로만 로그인할 수 있어요.')
     act(() => root.unmount())
   })
+
+  it('goes to login without a dialog when no login was started', async () => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    const host = document.createElement('div')
+    const root = createRoot(host)
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter initialEntries={['/auth/callback']}>
+            <Routes>
+              <Route path="/auth/callback" element={<CallbackPage />} />
+              <Route path="/login" element={<LoginAt />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>,
+      )
+    })
+    expect(host.querySelector('output')).not.toBeNull()
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
+    act(() => root.unmount())
+  })
 })

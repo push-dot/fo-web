@@ -40,7 +40,7 @@ describe('worker routes', () => {
   })
 
   it('matches only the versioned legal pages this build has', () => {
-    for (const path of ['/terms/1.3', '/privacy/1.3', '/privacy-consent/1.3', '/marketing-consent/1.3', '/paid-terms/1.3']) {
+    for (const path of ['/terms/1.1', '/privacy/1.1', '/terms/1.3', '/privacy/1.3', '/privacy-consent/1.3', '/marketing-consent/1.3', '/paid-terms/1.3']) {
       expect(matchRoute(path)?.path).toBe(path)
     }
     expect(matchRoute('/terms/1x3')).toBeNull()

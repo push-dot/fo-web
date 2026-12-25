@@ -9,6 +9,7 @@ import { appInviteUrl, inviteUrl } from './invite-code'
 import { currentLocale } from './locale'
 import { openAppStore } from './navigate'
 import QrPanel from './qr-panel'
+import AuthLogo from '../../shared/ui/auth-logo'
 import { claimTabStoreJump } from './storage'
 
 const InvitePage = () => {
@@ -58,6 +59,9 @@ const InvitePage = () => {
 
   return (
     <div className="browser auth-shell">
+      <header className="auth-bar">
+        <AuthLogo />
+      </header>
       <div className="shell-main">
         <main className="auth-card invite-card">
           <header className="auth-lead">

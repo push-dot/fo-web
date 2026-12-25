@@ -1,6 +1,6 @@
 import { ROUTE_HANDLE } from '../src/app/constants'
 import { LEGAL_VERSION } from '@push/shared'
-import { LEGAL_VERSION_14 } from '../src/shared/api/legal-versions'
+import { LEGAL_VERSION_11, LEGAL_VERSION_14 } from '../src/shared/api/legal-versions'
 import type { PageMeta } from '../src/shared/seo/page-meta'
 
 export type RouteKind = 'posting' | 'jobs' | 'static'
@@ -32,6 +32,8 @@ export const APP_ROUTES: AppRoute[] = [
   route('/support', ROUTE_HANDLE.support),
   route('/privacy-consent', ROUTE_HANDLE.privacyConsent),
   route('/marketing-consent', ROUTE_HANDLE.marketingConsent),
+  route(`/terms/${LEGAL_VERSION_11}`, ROUTE_HANDLE.terms),
+  route(`/privacy/${LEGAL_VERSION_11}`, ROUTE_HANDLE.privacy),
   route(`/terms/${LEGAL_VERSION}`, ROUTE_HANDLE.terms),
   route(`/privacy/${LEGAL_VERSION}`, ROUTE_HANDLE.privacy),
   route(`/privacy-consent/${LEGAL_VERSION}`, ROUTE_HANDLE.privacyConsent),

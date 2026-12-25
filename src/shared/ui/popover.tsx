@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { NARROW, useMedia } from '../utils/use-media'
 import { useEscape } from './dialog'
-import { rememberOpener, returnFocus, trapTab } from './focus'
+import { FOCUSABLE, menuStep, rememberOpener, returnFocus, trapTab } from './focus'
 
 const GAP = 8
 
@@ -29,6 +29,12 @@ const Popover = ({ label, onClose, className, style, children }: PopoverProps) =
     if (pop && opener) rememberOpener(pop, opener)
     return () => returnFocus(opener, pop)
   }, [narrow, opener])
+  useEffect(() => {
+    const pop = ref.current
+    if (!pop || pop.contains(document.activeElement)) return
+    const first = opener?.matches(':focus-visible') ? pop.querySelector<HTMLElement>(FOCUSABLE) : null
+    ;(first ?? pop).focus({ preventScroll: true })
+  }, [narrow, opener])
   useLayoutEffect(() => {
     const host = ref.current?.parentElement
     if (narrow || !ref.current || !host) return
@@ -40,9 +46,24 @@ const Popover = ({ label, onClose, className, style, children }: PopoverProps) =
       const host = ref.current?.parentElement
       if (host && !host.contains(event.target as Node)) onClose()
     }
+    const onFocusIn = (event: FocusEvent) => {
+      const host = ref.current?.parentElement
+      if (host && !host.contains(event.target as Node)) onClose()
+    }
     document.addEventListener('pointerdown', onDown)
-    return () => document.removeEventListener('pointerdown', onDown)
+    document.addEventListener('focusin', onFocusIn)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('focusin', onFocusIn)
+    }
   }, [narrow, onClose])
+  const onRadioKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const radios = [...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])]
+    const next = menuStep(radios.length, radios.indexOf(document.activeElement as HTMLElement), event.key)
+    if (next === null) return
+    event.preventDefault()
+    radios[next]?.focus()
+  }
   if (narrow) {
     return createPortal(
       <div className="msheet-scrim" role="presentation" onClick={onClose}>
@@ -53,7 +74,11 @@ const Popover = ({ label, onClose, className, style, children }: PopoverProps) =
           aria-modal="true"
           aria-label={label}
           onClick={(event) => event.stopPropagation()}
-          onKeyDown={(event) => ref.current && trapTab(ref.current, event)}
+          tabIndex={-1}
+          onKeyDown={(event) => {
+            if (ref.current) trapTab(ref.current, event)
+            onRadioKey(event)
+          }}
         >
           {children}
         </div>
@@ -62,7 +87,7 @@ const Popover = ({ label, onClose, className, style, children }: PopoverProps) =
     )
   }
   return (
-    <div ref={ref} className={['pop', up ? 'pop-up' : '', className ?? ''].filter(Boolean).join(' ')} role="dialog" aria-label={label} style={style}>
+    <div ref={ref} className={['pop', up ? 'pop-up' : '', className ?? ''].filter(Boolean).join(' ')} role="dialog" aria-label={label} style={style} tabIndex={-1} onKeyDown={onRadioKey}>
       {children}
     </div>
   )

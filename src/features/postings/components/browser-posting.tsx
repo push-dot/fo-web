@@ -89,12 +89,12 @@ const BrowserPosting = ({ posting, message, onToast }: { posting: PostingView; m
             <section className="section">
               <h2 className="sect">근무 조건</h2>
               <div className="card cond b1">
-                {conditions.map((line) => {
+                {conditions.map((line, index) => {
                   const split = line.indexOf(' · ')
-                  const label = split >= 0 ? line.slice(0, split) : line
+                  const label = split >= 0 ? line.slice(0, split) : ''
                   const value = split >= 0 ? line.slice(split + 3) : line
                   return (
-                    <span key={line} className="cond-row">
+                    <span key={`${line}-${index}`} className="cond-row">
                       <span className="t3">{label}</span>
                       <span>{value}</span>
                     </span>

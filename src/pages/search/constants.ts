@@ -23,3 +23,8 @@ export const SEARCH_PREVIEW_PEOPLE = 2
 export const searchAllPostings = (total: number) => `공고 ${total}개 모두 보기`
 
 export type SearchType = (typeof SEARCH_TABS)[number]['type']
+
+export const SEARCH_HEADING = '검색'
+
+export const SEARCH_HOW_TO = '회사 이름이나 직무로 검색해 보세요.'
+export const SEARCH_FORM_LABEL = '공고·사람·글 검색'
