@@ -1,3 +1,4 @@
+import { hostHref } from '../../../shared/config/hosts'
 import type { Session } from '@push/api-client'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
@@ -75,7 +76,7 @@ const PhoneConsent = ({ session, onDone }: { session: Session; onDone: (session:
                 </span>
               </AuthCheck>
               {row.view ? (
-                <a className="auth-term-view" href={`${row.view}/${version}`} target="_blank" rel="noreferrer">
+                <a className="auth-term-view" href={hostHref(`${row.view}/${version}`)} target="_blank" rel="noreferrer">
                   {TERMS_VIEW}
                   <Icon name="next" size={16} />
                 </a>

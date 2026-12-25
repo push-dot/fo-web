@@ -1,3 +1,4 @@
+import { hostHref } from '../../shared/config/hosts'
 import type { BusinessInput } from '@push/api-client'
 import { ApiError, AccountTypeControl, AuthCheck, CodeStep, RepresentativePhone, TERM_VIEW, TERMS_PRIVACY_POLICY, authEmailSignup, authEmailSignupBusiness, authEmailSignupCode, authEmailSignupPhone, authEmailSignupPhoneSend, sendCooldown, signupRestart, toE164, keepSignup, readSignupKept, MAIL_CODE_TTL_MS, type CodeCopy } from '../../features/auth'
 import { CODE_CHANGE, CODE_EXPIRED, CODE_LIMIT_DETAIL, CODE_PLACEHOLDER, CODE_RESEND, CODE_TITLE, CODE_WRONG, CODE_LEAD_TAIL, MAIL_CODE_CHANGE, MAIL_CODE_EXPIRED, MAIL_CODE_LEAD_TAIL, MAIL_CODE_LIMIT_DETAIL, MAIL_CODE_PLACEHOLDER, MAIL_CODE_RESEND, MAIL_CODE_TITLE, MAIL_CODE_WRONG, SIGNUP_RESTART, codeLimitTitle, mailCodeLimitTitle } from '../../features/auth'
@@ -307,7 +308,7 @@ const EmployerSignup = ({
             <a href={`/terms/${version}`} target="_blank" rel="noreferrer">
               {TERMS_SERVICE_LINK}
             </a>
-            <a href={`${TERM_VIEW.privacy}/${version}`} target="_blank" rel="noreferrer">
+            <a href={hostHref(`${TERM_VIEW.privacy}/${version}`)} target="_blank" rel="noreferrer">
               {TERMS_COLLECTION_LINK}
             </a>
             <a href={`/privacy/${version}`} target="_blank" rel="noreferrer">

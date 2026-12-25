@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToString } from 'react-dom/server'
 import { Route, Routes, StaticRouter } from 'react-router-dom'
 import HomePage from '../pages/home/home-page'
+import JobsPage from '../pages/jobs/jobs-page'
 import PostingPage from '../pages/posting/posting-page'
 import { cookieSession } from '../shared/auth/cookie-session'
 import { FIRST_VIEW_DATA_ID, FIRST_VIEW_ID, FIRST_VIEW_SCRIPT, FIRST_VIEW_TEMPLATE_ID } from '../shared/config/first-view'
@@ -13,23 +14,27 @@ const holdLazyPictures = (markup: string) =>
     tag.replace(/ (?:srcset|src)="[^"]*"/gi, '').replace(/ width="(\d+)" height="(\d+)"/, ' width="$1" height="$2" style="aspect-ratio:$1/$2"'),
   )
 
-const renderFirstView = (path: string, posting?: { id: string }) => {
+const renderFirstView = (path: string, posting?: { id: string }, list?: object) => {
   if (cookieSession) return ''
   const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } })
   if (posting) client.setQueryData(['posting', posting.id], posting)
+  const pages = list ? { pages: [list], pageParams: [null] } : undefined
+  if (pages) client.setQueryData(['postings', ''], pages)
   const markup = renderToString(
     <QueryClientProvider client={client}>
       <StaticRouter location={path}>
         <Routes>
           <Route element={<Shell />}>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={list ? <JobsPage /> : <HomePage />} />
+            <Route path="/jobs" element={<JobsPage />} />
             <Route path="/postings/:id" element={<PostingPage />} />
           </Route>
         </Routes>
       </StaticRouter>
     </QueryClientProvider>,
   )
-  const data = posting ? `<script type="application/json" id="${FIRST_VIEW_DATA_ID}">${jsonLdText(posting)}</script>` : ''
+  const seed = posting ?? pages
+  const data = seed ? `<script type="application/json" id="${FIRST_VIEW_DATA_ID}">${jsonLdText(seed as Record<string, unknown>)}</script>` : ''
   return `${data}<template id="${FIRST_VIEW_TEMPLATE_ID}"><div id="${FIRST_VIEW_ID}">${holdLazyPictures(markup)}</div></template><script src="${FIRST_VIEW_SCRIPT}"></script>`
 }
 

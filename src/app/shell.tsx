@@ -6,6 +6,7 @@ import Icon from '../shared/ui/icon'
 import { saveReturnTo } from '../shared/auth/return-path'
 import { useSession } from '../shared/auth/use-session'
 import { isAuthChrome } from './auth-chrome'
+import { hostHref } from '../shared/config/hosts'
 import { CONTENT_ID, NAV } from './constants'
 import { AUTH_BIZ, AUTH_LOGOUT, FOOTER_BUSINESS, FOOTER_LINKS, FOOTER_MARK, HEADER_SEARCH_LABEL } from './shell-texts'
 import AuthLogo from '../shared/ui/auth-logo'
@@ -174,7 +175,7 @@ const Shell = () => {
               <i>{BRAND.slice(-1)}</i>
             </span>
             {FOOTER_LINKS.map((link) => (
-              <Link key={link.label} to={link.to} className={link.to === '/privacy' ? 'w7' : undefined}>
+              <Link key={link.label} to={hostHref(link.to)} className={link.to === '/privacy' ? 'w7' : undefined}>
                 {link.label}
               </Link>
             ))}

@@ -5,10 +5,10 @@ import {
   SHARE_IMAGE_PATH,
   SHARE_IMAGE_WIDTH,
   SITE_NAME,
-  SITE_ORIGIN,
   TITLE_SEPARATOR,
 } from './constants'
 import { jsonLdText } from './json-ld'
+import { pageOrigin } from '../config/side'
 
 export type PageMeta = {
   title?: string
@@ -57,17 +57,20 @@ export const shareImage = ({ image, imageWidth, imageHeight, card = 'summary' }:
     ? { path: image, width: imageWidth, height: imageHeight, card }
     : { path: SHARE_IMAGE_PATH, width: SHARE_IMAGE_WIDTH, height: SHARE_IMAGE_HEIGHT, card: 'summary_large_image' }
 
+export const addressed = (jsonLd: Record<string, unknown>, url: string) => ('url' in jsonLd ? { ...jsonLd, url } : jsonLd)
+
 export const applyPageMeta = (doc: Document, meta: PageMeta) => {
   const title = pageTitle(meta.title, meta.absoluteTitle)
   const description = meta.description ?? DEFAULT_DESCRIPTION
-  const url = `${SITE_ORIGIN}${meta.path ?? '/'}`
+  const at = new URL(window.location.href)
+  const url = `${pageOrigin(at, meta.path)}${meta.path ?? '/'}`
   doc.title = title
   setMeta(doc, 'name', 'description', description)
   setMeta(doc, 'property', 'og:title', title)
   setMeta(doc, 'property', 'og:description', description)
   setMeta(doc, 'property', 'og:url', url)
   const share = shareImage(meta)
-  setMeta(doc, 'property', 'og:image', `${SITE_ORIGIN}${share.path}`)
+  setMeta(doc, 'property', 'og:image', `${pageOrigin(at)}${share.path}`)
   setMeta(doc, 'name', 'twitter:card', share.card)
   if (share.width && share.height) {
     setMeta(doc, 'property', 'og:image:width', String(share.width))
@@ -86,6 +89,6 @@ export const applyPageMeta = (doc: Document, meta: PageMeta) => {
   const script = doc.createElement('script')
   script.id = JSON_LD_ID
   script.type = 'application/ld+json'
-  script.textContent = jsonLdText(meta.jsonLd)
+  script.textContent = jsonLdText(addressed(meta.jsonLd, url))
   doc.head.appendChild(script)
 }
