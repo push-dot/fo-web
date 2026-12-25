@@ -185,6 +185,16 @@ describe('LegalPage once the server publishes 1.4', () => {
     expect(link?.getAttribute('href')).toBe(`/${kind}/1.3`)
   })
 
+  it.each([
+    { kind: 'privacyConsent', path: '/privacy-consent/1.3' },
+    { kind: 'marketingConsent', path: '/marketing-consent/1.3' },
+  ] as const)('gives the $kind page the same date line and link to 1.3', async ({ kind, path }) => {
+    legal.status.mockResolvedValue(released(true))
+    const page = await mount(kind)
+    expect(page.textContent).toContain(appliesFromNotice('2027-02-20'))
+    expect([...page.querySelectorAll('a')].find((item) => item.textContent === previousVersionLink('1.3'))?.getAttribute('href')).toBe(path)
+  })
+
   it('formats the effective date in Korean', () => {
     expect(appliesFromNotice('2027-02-20')).toContain('2027년 2월 20일부터')
   })

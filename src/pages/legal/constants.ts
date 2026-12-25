@@ -3,6 +3,14 @@ import { LEGAL_VERSION_14 } from '../../shared/api/legal-versions'
 
 export type LegalKind = 'terms' | 'privacy' | 'privacyConsent' | 'marketingConsent' | 'paidTerms'
 
+export const LEGAL_PATH: Record<LegalKind, string> = {
+  terms: '/terms',
+  privacy: '/privacy',
+  privacyConsent: '/privacy-consent',
+  marketingConsent: '/marketing-consent',
+  paidTerms: '/paid-terms',
+}
+
 export const LEGAL_TABS = [
   { kind: 'terms', to: '/terms', label: '이용약관' },
   { kind: 'privacy', to: '/privacy', label: '개인정보 처리방침' },
