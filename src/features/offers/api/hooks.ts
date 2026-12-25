@@ -20,6 +20,7 @@ import { OFFER_ACCEPTED, OFFER_DECLINED } from '../constants'
 import { blockedSend, type ThreadEntry } from '../utils/thread-entries'
 import { offerToast, type OfferToast } from '../utils/offer-toast'
 import { everyPage } from '../../../shared/utils/every-page'
+import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 
 export const useOffers = (box: 'received' | 'sent', enabled = true) =>
   useQuery({ queryKey: ['offers', box], queryFn: () => everyPage((page) => meOffers(box, page)), enabled })
@@ -27,7 +28,10 @@ export const useOffers = (box: 'received' | 'sent', enabled = true) =>
 export const useAcceptedOffer = (postingId: string, enabled: boolean) => {
   const received = useOffers('received', enabled)
   const archived = useArchivedOffers(enabled)
-  return [received, archived].some((list) => list.data?.data.some((offer) => offer.status === 'ACCEPTED' && offer.posting?.id === postingId))
+  const lists = [received, archived]
+  const accepted = lists.some((list) => list.data?.data.some((offer) => offer.status === 'ACCEPTED' && offer.posting?.id === postingId))
+  const failed = enabled && !accepted && lists.some((list) => list.isError && !list.data)
+  return { accepted, failed, retry: () => lists.forEach((list) => void list.refetch()) }
 }
 
 export const useArchivedOffers = (enabled = true) =>
@@ -110,5 +114,6 @@ export const useOfferActions = (offer: Offer, box: OfferBox, listPath: string, s
         toast: (t) => toast(offerToast(t)),
       })[key](),
   })
-  return { accept, decline, send, menu, blocked }
+  const respond = useSingleFlight<'accept' | 'decline'>((answer, options) => (answer === 'accept' ? accept : decline).mutate(undefined, options))
+  return { accept, decline, respond, send, menu, blocked }
 }

@@ -17,36 +17,37 @@ const ProfilePage = () => {
   const { data: p, error, isPlaceholderData } = useDetail(['profile', id], () => profilesGet(id), (p) => p.displayName, 'always')
   const [typed, setTyped] = useState('')
   if (!isWebView() && isProfileGone(error)) return <NotFoundPage kept={typed} />
-  if (!p || (isPlaceholderData && session && session.user.id !== id)) return <Status error={!!error} what="프로필" />
-  const blocked = 'blocked' in p && p.blocked === true
-  if (blocked || !isWebView())
+  const stale = isPlaceholderData && !!p && (('blocked' in p && p.blocked === true) || (!!session && session.user.id !== id))
+  const shown = stale ? undefined : p
+  const blocked = !!shown && 'blocked' in shown && shown.blocked === true
+  if (!shown || blocked || !isWebView())
     return (
       <>
-        {blocked ? <BlockedProfile profile={p} /> : <BrowserProfile profile={p} onType={setTyped} />}
-        <BlockChangeToast key={p.userId} blocked={blocked} />
+        {!shown ? <Status error={!!error} what="프로필" /> : blocked ? <BlockedProfile profile={shown} /> : <BrowserProfile profile={shown} onType={setTyped} />}
+        <BlockChangeToast key={id} blocked={shown ? blocked : undefined} />
       </>
     )
-  const mine = me.data?.id === p.userId
-  const status = CAREER_STATUSES.find((s) => s.key === p.careerStatus)?.label
-  const stats = profileStats(p, webViewFrom())
+  const mine = me.data?.id === shown.userId
+  const status = CAREER_STATUSES.find((s) => s.key === shown.careerStatus)?.label
+  const stats = profileStats(shown, webViewFrom())
   return (
     <>
       <main className="page profile wv">
       <header className="profile-head">
-        {p.avatarUrl ? (
-          <img className="av" src={assetUrl(p.avatarUrl)} alt="" />
+        {shown.avatarUrl ? (
+          <img className="av" src={assetUrl(shown.avatarUrl)} alt="" />
         ) : (
           <div className="av" aria-hidden="true">
-            {initials(p.displayName)}
+            {initials(shown.displayName)}
           </div>
         )}
-        <h1 className="h1">{p.displayName}</h1>
-        <span className="b2 t2">{p.headline}</span>
+        <h1 className="h1">{shown.displayName}</h1>
+        <span className="b2 t2">{shown.headline}</span>
         <span className="badges">
-          {p.jobCategory || p.tenureYears != null ? <span className="badge grey">{roleLabel(p.jobCategory, p.tenureYears)}</span> : null}
+          {shown.jobCategory || shown.tenureYears != null ? <span className="badge grey">{roleLabel(shown.jobCategory, shown.tenureYears)}</span> : null}
           {status ? <span className="badge grey">{status}</span> : null}
         </span>
-        <VerifiedCompanyBadge profile={p} />
+        <VerifiedCompanyBadge profile={shown} />
         {stats.length ? (
           <span className="stats">
             {stats.map((stat) => (
@@ -64,20 +65,20 @@ const ProfilePage = () => {
           </span>
         ) : null}
       </header>
-      {p.intro ? (
+      {shown.intro ? (
         <section className="section">
           <h2 className="h3">소개</h2>
-          <p className="b2 t2">{p.intro}</p>
+          <p className="b2 t2">{shown.intro}</p>
         </section>
       ) : null}
-      {p.careers.length ? (
+      {shown.careers.length ? (
         <section className="section timeline">
           <h2 className="h3">경력</h2>
-          {p.careers.map((c, i) => (
+          {shown.careers.map((c, i) => (
             <div className="tl-row" key={`${c.company}-${c.startedOn}`}>
               <span className="tl-rail">
                 <span className={c.endedOn ? 'tl-dot' : 'tl-dot now'} />
-                {i < p.careers.length - 1 ? <span className="tl-line" /> : null}
+                {i < shown.careers.length - 1 ? <span className="tl-line" /> : null}
               </span>
               <span className="tl-body">
                 <span className="b1 w7">
@@ -90,11 +91,11 @@ const ProfilePage = () => {
           ))}
         </section>
       ) : null}
-      {p.skills.length ? (
+      {shown.skills.length ? (
         <section className="section">
           <h2 className="h3">기술 스택</h2>
           <div className="badges">
-            {p.skills.map((s) => (
+            {shown.skills.map((s) => (
               <span className="badge grey" key={s}>
                 {s}
               </span>

@@ -394,7 +394,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .nav a.on{color:var(--acText);font-weight:700}
 .browser .nav a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:-14px;height:2px;border-radius:1px;background:var(--ac)}
 .browser .nav .lock{width:14px;height:14px;color:var(--t4)}
-.browser .sbox{flex:1;max-width:360px;margin-left:auto;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px;border-radius:24px;background:var(--fill);color:var(--t1);font-size:16px;text-decoration:none}
+.browser .sbox{flex:1;min-width:0;max-width:360px;margin-left:auto;display:flex;align-items:center;gap:8px;height:48px;padding:0 18px;border-radius:24px;background:var(--fill);color:var(--t1);font-size:16px;text-decoration:none}
 .browser .hd-end{display:flex;align-items:center;gap:6px}
 .browser .hbtn{position:relative;width:42px;height:42px;border-radius:21px;display:flex;align-items:center;justify-content:center;color:var(--t1);text-decoration:none;flex:none}
 .browser .hbtn:hover{background:var(--fill)}
@@ -939,14 +939,24 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .profile-cta{position:fixed;left:0;right:0;bottom:0;z-index:26;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;padding:12px max(24px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));background:var(--bg);border-top:1px solid var(--line)}
 .browser .profile-cta .btn{flex:none;height:56px;padding:0 18px;border-radius:16px;font-size:17px;line-height:24px}
 .browser .profile-cta .offer-btn{order:1;width:auto;min-width:220px;padding:0 22px}
+.browser .profile-cta .hbtn{width:44px;height:44px}
 }
 @media (max-width:600px){
 .pf-head{margin-bottom:22px}
 .browser .profile-cta{padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .browser .profile-cta .btn{height:52px}
-.browser .profile-cta .offer-btn{flex:1}
+.browser .profile-cta .offer-btn{flex:1;min-width:0;padding:0 8px}
+.browser .profile-cta .btn{white-space:nowrap}
 .browser .profile-cta .share-btn{width:52px;padding:0}
 .browser .profile-cta .share-btn span{display:none}
+}
+@media (max-width:420px){
+.browser .profile-cta{gap:6px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+.browser .profile-cta .btn{padding:0 10px}
+.browser .profile-cta .share-btn{width:44px;padding:0}
+}
+@media (max-width:359px){
+.browser .profile-cta .offer-btn svg{display:none}
 }
 .browser .tl-row{padding:0}
 .browser a:focus-visible,.browser button:focus-visible,.browser .biz-table-wrap:focus-visible,.browser .sbox:focus-visible,.browser .wordmark:focus-visible{outline:2px solid var(--ac);outline-offset:2px}

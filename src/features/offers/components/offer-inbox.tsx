@@ -16,7 +16,7 @@ const viewOf = (box: string | null, company: boolean): OfferView => {
   return company ? 'sent' : 'received'
 }
 
-const OfferInbox = ({ selectedId }: { selectedId?: string }) => {
+const OfferInbox = ({ selectedId, onType = () => undefined }: { selectedId?: string; onType?: (text: string) => void }) => {
   const session = useSession()
   const [params] = useSearchParams()
   const company = session?.user.accountType === 'EMPLOYER'
@@ -54,6 +54,7 @@ const OfferInbox = ({ selectedId }: { selectedId?: string }) => {
         box={viewerBox(offer, viewerId, view === 'sent' ? 'sent' : 'received')}
         listPath={listPath}
         show={toast.show}
+        onType={onType}
       />
     )
   }

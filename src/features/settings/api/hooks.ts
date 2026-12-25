@@ -26,7 +26,7 @@ export const useUnblockPerson = (userId: string, onDone: (failed: boolean) => vo
   const unblock = useMutation({
     mutationFn: () => meUnblockUser(userId),
     onSuccess: () => {
-      queryClient.setQueryData<object>(['profile', userId], (old) => old && { ...old, blocked: false })
+      void queryClient.resetQueries({ queryKey: ['profile', userId] })
       void queryClient.invalidateQueries()
       onDone(false)
     },

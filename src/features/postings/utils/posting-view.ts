@@ -13,10 +13,12 @@ export const STATUS_BADGE: Record<PostingStatus, { label: string; tone: 'green' 
 export const statusOf = (posting: Pick<CompanyPosting, 'status' | 'closedAt'>): PostingStatus =>
   posting.status ?? (posting.closedAt ? 'CLOSED' : 'OPEN')
 
-export const badgeOf = (posting: Pick<CompanyPosting, 'status' | 'closedAt' | 'deadline'>, now = Date.now()) => {
+const shownStatus = (posting: Pick<CompanyPosting, 'status' | 'closedAt' | 'deadline'>, now: number): PostingStatus => {
   const status = statusOf(posting)
-  return STATUS_BADGE[status === 'OPEN' && isDeadlinePassed(posting.deadline, new Date(now)) ? 'CLOSED' : status]
+  return status === 'OPEN' && isDeadlinePassed(posting.deadline, new Date(now)) ? 'CLOSED' : status
 }
+
+export const badgeOf = (posting: Pick<CompanyPosting, 'status' | 'closedAt' | 'deadline'>, now = Date.now()) => STATUS_BADGE[shownStatus(posting, now)]
 
 const dayStart = (at: Date) => new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime()
 
@@ -50,7 +52,7 @@ export const FILTERS = [
 
 export type PostingFilter = (typeof FILTERS)[number]['key']
 
-export const filterRows = (rows: CompanyPosting[], filter: PostingFilter) => {
+export const filterRows = (rows: CompanyPosting[], filter: PostingFilter, now = Date.now()) => {
   const status = FILTERS.find((item) => item.key === filter)?.status
-  return status ? rows.filter((row) => statusOf(row) === status) : rows
+  return status ? rows.filter((row) => shownStatus(row, now) === status) : rows
 }
