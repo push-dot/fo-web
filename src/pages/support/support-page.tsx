@@ -22,15 +22,17 @@ const SupportPage = () => (
             {SUPPORT.contact.mailLabel}: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
           </p>
         </section>
-        <section className="legal-section">
-          <h2 className="h3">{SUPPORT.faq.heading}</h2>
-          {SUPPORT.faq.items.map((item) => (
-            <div key={item.question} className="legal-section">
-              <h3 className="b1 w7">{item.question}</h3>
-              <p className="b2 t2">{item.answer}</p>
-            </div>
-          ))}
-        </section>
+        {SUPPORT.faqGroups.map((group) => (
+          <section key={group.heading} className="legal-section">
+            <h2 className="h3">{group.heading}</h2>
+            {group.items.map((item) => (
+              <div key={item.question} className="legal-section">
+                <h3 className="b1 w7">{item.question}</h3>
+                <p className="b2 t2">{item.answer}</p>
+              </div>
+            ))}
+          </section>
+        ))}
         <section className="legal-section">
           <h2 className="h3">{SUPPORT.legal.heading}</h2>
           <ul className="legal-list b2 t2">
