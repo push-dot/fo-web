@@ -1,7 +1,7 @@
 import type { IconName } from '@web/ui/icon-paths'
 import { NAV } from '@web/core/routes/constants'
 
-export type TabItem = { to: string; label: string; icon: IconName; lock?: boolean }
+type TabItem = { to: string; label: string; icon: IconName; lock?: boolean }
 
 const BASE: TabItem[] = [
   { to: '/', label: NAV.home, icon: 'home' },

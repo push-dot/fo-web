@@ -1,1 +1,1 @@
-export { ApiError, stageBadge } from '@push/api-client'
+export { ApiError } from '@push/api-client'

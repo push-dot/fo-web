@@ -8,7 +8,7 @@ export const PENDING_TOOL_STATES: readonly ToolRunState[] = ['run', 'wait']
 
 export const HTTP_TOO_MANY_REQUESTS = 429
 
-export const DEFAULT_ACCESS_MODE = 'AUTO' as const
+const DEFAULT_ACCESS_MODE = 'AUTO' as const
 
 export const CHAT_LOADING = '대화를 불러오고 있어요'
 
@@ -132,7 +132,7 @@ export const PLAN_REQUIRED_CLOSED =
 export const CHAT_BUSY = '지금 요청이 많아요. 잠시 후 다시 보내 주세요.'
 export const CHAT_WRITING = '답변을 쓰고 있어요'
 
-export const STREAM_ERROR_TEXT: Record<string, string> = {
+const STREAM_ERROR_TEXT: Record<string, string> = {
   NOT_CONFIGURED: '지금은 에이전트를 쓸 수 없어요. 잠시 뒤에 다시 해 주세요.',
   QUEUE_BUSY: '지금 요청이 많아요. 잠시 뒤에 다시 보내 주세요.',
   NOT_FOUND: CHAT_GONE,
@@ -141,7 +141,7 @@ export const STREAM_ERROR_TEXT: Record<string, string> = {
   INSUFFICIENT_CREDITS: CHAT_CREDITS,
 }
 
-export const DEFAULT_STREAM_ERROR_TEXT = '작업을 이어가지 못했어요. 다시 보내 주세요.'
+const DEFAULT_STREAM_ERROR_TEXT = '작업을 이어가지 못했어요. 다시 보내 주세요.'
 
 const queueBusyText = (sec: number) => `지금 요청이 많아요. ${sec}초 뒤에 다시 보내 주세요.`
 

@@ -181,7 +181,7 @@ const streamError = (error: { code: string; message: string; details?: unknown }
   return new ApiError(error.message, error.code, 0, Object.keys(details).length ? details : null)
 }
 
-export const isGatewayPollError = (event: StreamEvent) =>
+const isGatewayPollError = (event: StreamEvent) =>
   event.type === 'error' && event.seq === undefined && event.error.code === 'INTERNAL'
 
 type Read = { ended: boolean; seq?: number; pollFailed: boolean }
@@ -205,7 +205,7 @@ const consume = async (
   return { ended: false, seq, pollFailed: false }
 }
 
-export type TurnWatch = {
+type TurnWatch = {
   onPollFailure?: () => void
   onPollRecovered?: () => void
 }
@@ -263,7 +263,7 @@ export const runTurn = async (
   watch?: TurnWatch,
 ) => finish(deps, id, await consume(deps.stream(id, body, signal), onEvent), onEvent, signal, watch)
 
-export const followTurn = (
+const followTurn = (
   deps: TurnDeps,
   id: string,
   after: number | undefined,

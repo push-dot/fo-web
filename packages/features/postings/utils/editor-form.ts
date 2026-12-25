@@ -18,8 +18,8 @@ export const nextBullet = (value: string, at: number) => ({
 export const careerRangeOf = (careerMin: number) =>
   [...CAREER_RANGES].reverse().find((range) => careerMin >= range.min) ?? CAREER_RANGES[0]
 
-export const BULLET_LINES_MAX = 50
-export const BULLET_LINE_MAX = 500
+const BULLET_LINES_MAX = 50
+const BULLET_LINE_MAX = 500
 
 export const bulletProblem = (text: string): string | null => {
   const lines = stripBullets(text)

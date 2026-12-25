@@ -4,7 +4,7 @@ import { HTTP_TOO_MANY_REQUESTS } from '../constants'
 
 export type ChatBlock = 'interview' | 'pdf' | 'verify' | 'credits' | 'busy' | 'failed'
 
-export const isChatIntent = (value: unknown): value is ChatIntent =>
+const isChatIntent = (value: unknown): value is ChatIntent =>
   value === 'posting' || value === 'review' || value === 'interview' || value === 'general'
 
 export const chatGateFrom = (error: unknown): ChatBlock => {

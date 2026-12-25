@@ -1,6 +1,6 @@
 import type { Offer, OfferMessage } from '@push/api-client'
 
-export const party = (id: string, displayName: string, companyName: string | null, headline: string) => ({
+const party = (id: string, displayName: string, companyName: string | null, headline: string) => ({
   id,
   displayName,
   avatarUrl: null,
@@ -9,7 +9,7 @@ export const party = (id: string, displayName: string, companyName: string | nul
   kind: companyName ? ('COMPANY' as const) : ('PERSON' as const),
 })
 
-export const ME_PARTY = party('u1', '김서준', null, '')
+const ME_PARTY = party('u1', '김서준', null, '')
 
 export const RECEIVED_OFFERS: Offer[] = [
   {
@@ -63,7 +63,7 @@ export const BLOCK_SEEDS = [
 
 export const CANT_SEND_REPLY = { id: 'om-3', body: '좋아요, 수요일 4시에 뵐게요', createdAt: '2026-10-21T05:53:00.000Z' }
 
-export const sentOffer = (id: string, recipient: Offer['recipient'], message: string, status: Offer['status'], createdAt: string): Offer => ({
+const sentOffer = (id: string, recipient: Offer['recipient'], message: string, status: Offer['status'], createdAt: string): Offer => ({
   id,
   sender: ME_PARTY,
   recipient,
@@ -80,7 +80,7 @@ export const SENT_OFFERS: Offer[] = [
   sentOffer('offer-7', party('u-chaewon', '윤채원', null, ''), '모델 서빙 구조를 배우고 싶어요.', 'DECLINED', '2026-10-12T01:00:00.000Z'),
 ]
 
-export const reply = (id: string, offerId: string, sender: OfferMessage['sender'], body: string, createdAt: string): OfferMessage => ({
+const reply = (id: string, offerId: string, sender: OfferMessage['sender'], body: string, createdAt: string): OfferMessage => ({
   id,
   offerId,
   sender,
@@ -88,8 +88,8 @@ export const reply = (id: string, offerId: string, sender: OfferMessage['sender'
   createdAt,
 })
 
-export const JIHYUN = { id: 'u-jihyun', displayName: '오지현', avatarUrl: null }
-export const ME = { id: 'u1', displayName: '김서준', avatarUrl: null }
+const JIHYUN = { id: 'u-jihyun', displayName: '오지현', avatarUrl: null }
+const ME = { id: 'u1', displayName: '김서준', avatarUrl: null }
 
 export const OFFER_THREADS: [string, OfferMessage[]][] = [
   [

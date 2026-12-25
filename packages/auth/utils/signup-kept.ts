@@ -1,7 +1,7 @@
 import { browserSessionStorage } from '@web/core/utils/storage/browser-storage'
 import { SIGNUP_KEPT_KEY } from '../constants'
 
-export type SignupKept = {
+type SignupKept = {
   step: 'mail' | 'business' | 'phone' | 'phoneCode'
   displayName: string
   email: string

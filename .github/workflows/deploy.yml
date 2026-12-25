@@ -164,7 +164,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm exec wrangler deploy
 
-  # Reads the live site after the deploy. A failure turns the run red and changes nothing on the site.
+  # Proves that the way back is ready: the combined Worker on its own address. The personal and company hosts
+  # belong to deploy-apps.yml. A failure turns the run red and changes nothing on the site.
   live-check:
     needs: deploy
     runs-on: ubuntu-latest
@@ -184,8 +185,8 @@ jobs:
           npm install --no-save --no-package-lock @playwright/test@1.65.2
           npx playwright install --with-deps chromium
 
-      - name: Check the live site
+      - name: Check the way back
         env:
           LIVE_ENTRY: ${{ needs.deploy.outputs.entry }}
-          LIVE_HOSTS: ${{ vars.LIVE_HOSTS }}
-        run: npx playwright test -c site/live/playwright.config.ts
+          LIVE_URL: https://push-fo-web.youngjoon568.workers.dev
+        run: npx playwright test -c site/live/way-back.config.ts

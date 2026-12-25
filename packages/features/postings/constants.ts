@@ -30,7 +30,7 @@ export const APPLICANT_UNIT = '명'
 
 export const newApplicants = (count: number) => `새 ${count}`
 
-export const josaGa = (name: string) => {
+const josaGa = (name: string) => {
   const last = name.trim().charCodeAt(name.trim().length - 1)
   return last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0 ? '이' : '가'
 }

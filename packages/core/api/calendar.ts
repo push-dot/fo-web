@@ -1,7 +1,7 @@
 import { ApiError, type CalendarEvent, type DataEnvelope } from '@push/api-client'
 import { http } from './client'
 
-export type CalendarChange = { expectedRevision: number; title: string; startsAt?: string; endsAt?: string }
+type CalendarChange = { expectedRevision: number; title: string; startsAt?: string; endsAt?: string }
 
 export const calendarUpdate = (id: string, change: CalendarChange) =>
   http.patch<DataEnvelope<CalendarEvent>>(`calendar/events/${id}`, { body: change }).then((answer) => answer.data)

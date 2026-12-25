@@ -16,7 +16,6 @@ export const applyCounts = (items: Pick<Application, 'stage'>[]): Record<ApplyFi
 export const filterApplications = <T extends Pick<Application, 'stage'>>(items: T[], filter: ApplyFilter) =>
   filter === 'all' ? items : items.filter((item) => phase(item.stage) === filter)
 
-export { applicationStageTone as stageTone } from './stage-label'
 
 export const appliedDay = (item: Pick<Application, 'appliedAt' | 'createdAt'>) => `${dateLabel(item.appliedAt ?? item.createdAt)} 지원`
 

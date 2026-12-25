@@ -1,7 +1,7 @@
 import type { OfferMessage, Settings } from '@push/api-client'
 import { LEGAL_VERSION } from '@push/shared'
 import { CALENDAR_EVENTS } from './fixtures'
-import { applications, blockList, blocks, calendarEvents, cantSend, consent, consentNow, employerPersona, failedReply, failure, googleIntegration, hubProfiles, json, meProfile, noticeBox, offerById, offerThreads, offerView, readJson, receivedOffers, respondedAt, revisionConflict, routeTail, sentOffers, setNoticeBox, settings, slicePage, setSettings, setConsent, setBlocks } from './core'
+import { applications, blockList, calendarEvents, cantSend, consent, consentNow, employerPersona, failedReply, failure, googleIntegration, hubProfiles, json, meProfile, noticeBox, offerById, offerThreads, offerView, readJson, receivedOffers, respondedAt, revisionConflict, routeTail, sentOffers, setNoticeBox, settings, slicePage, setSettings, setConsent, setBlocks } from './core'
 
 export const handleInbox = async (method: string, url: URL, pathname: string, input: RequestInfo | URL, init?: RequestInit) => {
   const tail = routeTail(pathname)

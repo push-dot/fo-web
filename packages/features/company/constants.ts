@@ -100,9 +100,9 @@ export const COMPANY_INTRO = '소개'
 
 export const COMPANY_LOGO = '로고 바꾸기'
 
-export const COMPANY_LOGO_FAILED = '로고를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'
+const COMPANY_LOGO_FAILED = '로고를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'
 
-export const COMPANY_LOGO_WRONG_TYPE = 'JPG, PNG, WebP 사진만 올릴 수 있어요.'
+const COMPANY_LOGO_WRONG_TYPE = 'JPG, PNG, WebP 사진만 올릴 수 있어요.'
 
 export const companyLogoError = (error: unknown) =>
   error instanceof ApiError && error.status === 400 ? COMPANY_LOGO_WRONG_TYPE : COMPANY_LOGO_FAILED
@@ -117,7 +117,7 @@ export const INVITE_GONE = '이미 수락했거나 취소된 초대예요'
 
 export const MEMBER_GONE = '이미 회사를 나간 담당자예요'
 
-export const resendWait = (sec: number) => `${sec}초 뒤에 다시 보낼 수 있어요`
+const resendWait = (sec: number) => `${sec}초 뒤에 다시 보낼 수 있어요`
 
 export const memberActionError = (error: unknown, member = false) => {
   if (!(error instanceof ApiError)) return MEMBERS_ACTION_FAILED

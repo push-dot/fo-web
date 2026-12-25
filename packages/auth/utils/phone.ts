@@ -1,7 +1,7 @@
 import { LOGIN_FAILED_COPY, LOGIN_UNREACHABLE_COPY } from '../constants'
 import type { OAuthProvider } from './login-providers'
 
-export const phoneDigits = (value: string) => value.replace(/\D/g, '').slice(0, 11)
+const phoneDigits = (value: string) => value.replace(/\D/g, '').slice(0, 11)
 
 export const formatPhone = (value: string) => {
   const digits = phoneDigits(value)

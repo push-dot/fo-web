@@ -2,12 +2,6 @@ import { withBullets } from './editor-form'
 
 const textOf = (value: unknown) => (typeof value === 'string' ? value : '')
 
-export const listFromLines = (text: string) =>
-  text
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0)
-
 const linesFromList = (value: unknown) => (Array.isArray(value) ? value.map(String).join('\n') : textOf(value))
 
 export const textFromConditions = (value: unknown) => {

@@ -16,11 +16,11 @@ export const TAEYOON_CAREERS = [
 export const TAEYOON_INTRO =
   '결제 승인과 정산을 5년 동안 만들어 왔어요. 하루 2,000만 건을 처리하는 승인 API의 p99를 420ms에서 180ms로 줄였고, 정산 배치를 Kafka 기반 스트림으로 바꿨어요. 다음에는 더 큰 트래픽을 다루는 팀에서 일하고 싶어요.'
 
-export const ME_INTRO = TAEYOON_INTRO.replace('5년 동안', '4년 동안')
+const ME_INTRO = TAEYOON_INTRO.replace('5년 동안', '4년 동안')
 
 export const TAEYOON_SKILLS = ['Kotlin', 'Spring Boot', 'JPA', 'Kafka', 'MySQL', 'Redis', 'AWS', 'Kubernetes']
 
-export const person = (
+const person = (
   userId: string,
   displayName: string,
   headline: string,

@@ -7,7 +7,6 @@ import {
   uploadsImage,
   companiesCancelInvite as cancelInvite,
   companiesInvite as companiesInviteOp,
-  companiesInvites as listInvites,
   companiesRemoveMember as companiesRemoveMemberOp,
   companiesResendInvite as resendInvite,
   companiesTransferAdmin as companiesTransferAdminOp,
@@ -39,8 +38,6 @@ export const companiesRemoveMember = (...args: Parameters<typeof companiesRemove
 
 export const companiesTransferAdmin = (...args: Parameters<typeof companiesTransferAdminOp>) =>
   companiesTransferAdminOp(...args)
-
-export const companiesInvites = (...args: Parameters<typeof listInvites>) => listInvites(...args)
 
 export const companiesResendInvite = (...args: Parameters<typeof resendInvite>) =>
   resendInvite(...args)

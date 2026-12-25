@@ -6,12 +6,12 @@ export * from './landing-texts'
 export const SHOT_WIDTH = 1320
 export const SHOT_HEIGHT = 2868
 
-export type LandingStep = {
+type LandingStep = {
   title: string
   body: string
 }
 
-export type LandingPlan = {
+type LandingPlan = {
   name: string
   price: string
   body: string

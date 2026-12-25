@@ -29,7 +29,7 @@ export const useApplication = (id: string) => {
   return { application: query.data, gone: absent(query.error), failed: query.isError, retry: () => void query.refetch() }
 }
 
-export type WithdrawOutcome = 'done' | 'moved' | 'failed' | 'unconfirmed'
+type WithdrawOutcome = 'done' | 'moved' | 'failed' | 'unconfirmed'
 
 export const useWithdrawApplication = (id: string, postingId: string | null | undefined, onOutcome: (outcome: WithdrawOutcome) => void) => {
   const client = useQueryClient()

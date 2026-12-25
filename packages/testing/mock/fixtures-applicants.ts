@@ -1,7 +1,7 @@
 import type { Application, JobCategory } from '@push/api-client'
 import { TAEYOON_CAREERS, TAEYOON_INTRO, TAEYOON_SKILLS } from './fixtures-profiles'
 
-export type ApplicantSeed = {
+type ApplicantSeed = {
   id: string
   stage: Application['stage']
   displayName: string
@@ -15,7 +15,7 @@ export type ApplicantSeed = {
   profile?: { email: string; headline: string; careers: typeof TAEYOON_CAREERS; skills: string[]; hubProfileId: string | null }
 }
 
-export const PROFILE_DOC = { title: '이력서 (프로필)', content: TAEYOON_INTRO }
+const PROFILE_DOC = { title: '이력서 (프로필)', content: TAEYOON_INTRO }
 
 export const APPLICANT_SEEDS: ApplicantSeed[] = [
   {

@@ -222,4 +222,6 @@ jobs:
       - name: Check both hosts
         env:
           LIVE_HOSTS: personal,company
+          LIVE_RELEASED: ${{ needs.which.outputs.apps }}
+          LIVE_VERSION: ${{ github.sha }}
         run: npx playwright test -c site/live/playwright.config.ts

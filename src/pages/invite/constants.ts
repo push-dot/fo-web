@@ -1,6 +1,5 @@
 import { APP_STORE_LABEL, APP_STORE_PENDING } from '@web/core/config/app-store'
 
-export const INVITE_CODE_LENGTH = 8
 
 export const INVITE_CODE_MAX = 64
 

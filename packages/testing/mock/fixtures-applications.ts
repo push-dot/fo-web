@@ -10,7 +10,7 @@ export const APPLICATIONS: Application[] = [
   application('app-withdrawn', 'p15', '그린티켓', '플랫폼 엔지니어', 'WITHDRAWN', '2026-10-15T01:00:00.000Z'),
 ]
 
-export const event = (
+const event = (
   id: string,
   type: CalendarEvent['type'],
   title: string,

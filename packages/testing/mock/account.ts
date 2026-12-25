@@ -2,14 +2,14 @@ import type { CompanyBillingStatus } from '@push/api-client'
 import { isWebView } from '@web/core/utils/bridge'
 import { DEFAULT_PLAN_PRICES } from '@web/features/billing/utils/employer-plans'
 import { SEAT_LIMIT_NONE, SEAT_LIMIT_PRO, SEAT_LIMIT_ULTRA } from '@web/features/billing/constants'
-import { COMPANY_BRAND, MEMBER_EMAIL, type MockSwitch, applications, blocks, companyMe, companyRecord, consent, employerPersona, failure, flags, googleIntegration, hold, internalError, json, links, mockPersona, mockSession, mockSwitch, persona, personaKey, readJson, routeTail, switches } from './core'
+import { COMPANY_BRAND, MEMBER_EMAIL, type MockSwitch, companyMe, companyRecord, employerPersona, failure, flags, googleIntegration, hold, internalError, json, mockPersona, mockSession, mockSwitch, persona, personaKey, readJson, routeTail, switches } from './core'
 import { koreaDateIn } from './dates'
 
-export const creditBalances = new Map<string, number>()
+const creditBalances = new Map<string, number>()
 
-export const MONTHLY_MICRO: Record<string, number> = { BASIC: 18_000_000, PRO: 90_000_000, ULTRA: 180_000_000 }
+const MONTHLY_MICRO: Record<string, number> = { BASIC: 18_000_000, PRO: 90_000_000, ULTRA: 180_000_000 }
 
-export const seededBalance = () => {
+const seededBalance = () => {
   const kind = mockPersona()
   if (kind === 'employer') return 11_280_000
   if (kind === 'employer-pro') return 30_960_000
@@ -17,21 +17,21 @@ export const seededBalance = () => {
   return 0
 }
 
-export const asEmployerPlan = (value: unknown): 'BASIC' | 'PRO' | 'ULTRA' | null =>
+const asEmployerPlan = (value: unknown): 'BASIC' | 'PRO' | 'ULTRA' | null =>
   value === 'BASIC' || value === 'PRO' || value === 'ULTRA' ? value : null
 
-export const seatLimitFor = (plan: 'BASIC' | 'PRO' | 'ULTRA') =>
+const seatLimitFor = (plan: 'BASIC' | 'PRO' | 'ULTRA') =>
   plan === 'ULTRA' ? SEAT_LIMIT_ULTRA : plan === 'PRO' ? SEAT_LIMIT_PRO : SEAT_LIMIT_NONE
 
-export const PACK_MICRO = 9_000_000
+const PACK_MICRO = 9_000_000
 
-export const PAYMENT_TAILS = new Set(['/billing/checkout', '/billing/topup', '/billing/iap/verify', '/billing/toss/billing-auth', '/billing/toss/topup'])
+const PAYMENT_TAILS = new Set(['/billing/checkout', '/billing/topup', '/billing/iap/verify', '/billing/toss/billing-auth', '/billing/toss/topup'])
 
-export const MAX_PACKS = 20
+const MAX_PACKS = 20
 
-export const localPlansUrl = (checkout: 'success' | 'credits') => `/employer/plans?checkout=${checkout}&session_id=cs_mock_${Date.now()}`
+const localPlansUrl = (checkout: 'success' | 'credits') => `/employer/plans?checkout=${checkout}&session_id=cs_mock_${Date.now()}`
 
-export const companyBillingStatus = (): CompanyBillingStatus => {
+const companyBillingStatus = (): CompanyBillingStatus => {
   const kind = mockPersona()
   const personal = kind === 'personal' || kind === null
   const plan = personal ? null : (companyMe()?.plan ?? null)
@@ -54,7 +54,7 @@ export const companyBillingStatus = (): CompanyBillingStatus => {
   }
 }
 
-export const billingChangeAllowed = () => {
+const billingChangeAllowed = () => {
   const company = companyMe()
   if (company) return company.role === 'ADMIN'
   return employerPersona()
@@ -93,9 +93,9 @@ export const handleBilling = async (method: string, pathname: string, input: Req
   return null
 }
 
-export const PHONE_CODE_TTL_S = 180
+const PHONE_CODE_TTL_S = 180
 
-export const phoneSent = (cooldownSeconds: number, ttlSeconds = PHONE_CODE_TTL_S) =>
+const phoneSent = (cooldownSeconds: number, ttlSeconds = PHONE_CODE_TTL_S) =>
   json(202, { data: { cooldownSeconds, expiresAt: new Date(Date.now() + ttlSeconds * 1000).toISOString() } })
 
 export const handlePhone = (method: string, tail: string) => {
@@ -118,12 +118,12 @@ export const handlePhone = (method: string, tail: string) => {
   return null
 }
 
-export const CONTACT_LOGIN_EMAIL = 'me@push.app'
+const CONTACT_LOGIN_EMAIL = 'me@push.app'
 
-export const TAKEN_CONTACT_PHONE = '+821099999999'
-export const TAKEN_SOCIAL_CONTACT_PHONE = '+821099998888'
+const TAKEN_CONTACT_PHONE = '+821099999999'
+const TAKEN_SOCIAL_CONTACT_PHONE = '+821099998888'
 
-export const contact: { phone: string | null; email: string | null; loginEmail: string | null } = { phone: null, email: null, loginEmail: CONTACT_LOGIN_EMAIL }
+const contact: { phone: string | null; email: string | null; loginEmail: string | null } = { phone: null, email: null, loginEmail: CONTACT_LOGIN_EMAIL }
 
 export const handleContact = async (method: string, tail: string, input: RequestInfo | URL, init?: RequestInit) => {
   if (method === 'GET' && tail === '/me/contact') return json(200, { data: contact })
@@ -152,9 +152,9 @@ export const handleContact = async (method: string, tail: string, input: Request
   return null
 }
 
-export const OAUTH_CODE = 'mock-code'
+const OAUTH_CODE = 'mock-code'
 
-export const callbackUrl = (accountType: string | null) => {
+const callbackUrl = (accountType: string | null) => {
   const query = new URLSearchParams({ code: OAUTH_CODE, state: 'mock-state' })
   if (switches.size > 0) query.set('ms', [...switches].join(','))
   if (accountType === 'EMPLOYER') query.set('accountType', 'EMPLOYER')
@@ -175,7 +175,7 @@ export const handleOAuth = async (method: string, tail: string, url: URL) => {
   return null
 }
 
-export const INVITE = {
+const INVITE = {
   companyName: COMPANY_BRAND,
   inviterName: '이민아',
   inviterRole: 'ADMIN',
@@ -183,7 +183,7 @@ export const INVITE = {
   expiresAt: `${koreaDateIn(18)}T00:00:00.000Z`,
 }
 
-export const inviteFailure = (token: string) => {
+const inviteFailure = (token: string) => {
   if (mockSwitch('invite-invalid') || token === 'bad-token') return failure(404, 'NOT_FOUND', '초대 링크를 열 수 없어요', { reason: 'INVALID' })
   if (mockSwitch('invite-expired') || token === 'expired-token') {
     return failure(404, 'NOT_FOUND', '초대가 만료됐어요', {
@@ -211,9 +211,9 @@ export const handleInvite = async (method: string, tail: string) => {
 
 export const tokenExpired = (email: string) => failure(410, 'TOKEN_EXPIRED', '링크가 만료됐어요', { email })
 
-export const emptyPage = () => json(200, { data: [], page: { nextCursor: null, hasMore: false, total: 0 } })
+const emptyPage = () => json(200, { data: [], page: { nextCursor: null, hasMore: false, total: 0 } })
 
-export const EMPTY_LISTS: [MockSwitch, string][] = [
+const EMPTY_LISTS: [MockSwitch, string][] = [
   ['bookmarks-empty', '/me/bookmarks'],
   ['follows-empty', '/me/follows'],
   ['posts-empty', '/me/posts'],
@@ -225,16 +225,16 @@ export const EMPTY_LISTS: [MockSwitch, string][] = [
   ['apply-no-docs', '/sources'],
 ]
 
-export const LEDGER = [
+const LEDGER = [
   ['2026-10-01', 'PRO', 100],
   ['2026-09-01', 'PRO', 100],
   ['2026-08-01', 'PRO', 100],
   ['2026-07-01', 'BASIC', 20],
 ] as const
 
-export const PLAN_NAMES = { BASIC: 'Basic', PRO: 'Pro', ULTRA: 'Ultra' } as const
+const PLAN_NAMES = { BASIC: 'Basic', PRO: 'Pro', ULTRA: 'Ultra' } as const
 
-export const ledgerEntries = () => {
+const ledgerEntries = () => {
   const rows = LEDGER.flatMap(([day, plan, amountUsd]) => {
     const createdAt = `${day}T00:00:00.000Z`
     return [
@@ -317,7 +317,7 @@ export const switchResponse = async (method: string, tail: string, url: URL, inp
   return null
 }
 
-export const flagFor = (id: string) => flags.get(id) ?? { bookmarked: false, applied: false }
+const flagFor = (id: string) => flags.get(id) ?? { bookmarked: false, applied: false }
 
 export const setFlag = (id: string, patch: Partial<{ bookmarked: boolean; applied: boolean }>) => {
   flags.set(id, { ...flagFor(id), ...patch })

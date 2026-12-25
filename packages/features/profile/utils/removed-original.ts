@@ -1,7 +1,7 @@
 import type { OriginalRemovedReason } from '@push/api-client'
 import { displayName } from '@web/core/utils/format'
 
-export type RemovedOriginal = {
+type RemovedOriginal = {
   id: string
   fileName: string
   originalRemovedReason?: OriginalRemovedReason | null

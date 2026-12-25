@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { waitForRelease } from './release'
+import { waitForApps, waitForRelease } from './release'
 import { failureLine } from './summary'
 
 const answers = (...entries: (string | null)[]) => {
@@ -35,14 +35,54 @@ describe('the job summary', () => {
   })
 })
 
-describe('the deploy workflow', () => {
-  const workflow = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8')
+const liveJob = (name: string) => {
+  const workflow = readFileSync(new URL(`../.github/workflows/${name}.yml`, import.meta.url), 'utf8')
+  return workflow.slice(workflow.indexOf('\n  live-check:'))
+}
 
-  it('checks the live site after the deploy with the entry that was built', () => {
-    const job = workflow.slice(workflow.indexOf('\n  live-check:'))
+describe('the deploy workflow', () => {
+  it('checks that the way back answers with the entry that was built, and asks nothing of the app hosts', () => {
+    const job = liveJob('deploy')
     expect(job).toContain('needs: deploy')
     expect(job).toContain('LIVE_ENTRY: ${{ needs.deploy.outputs.entry }}')
-    expect(job).toContain('playwright test -c site/live/playwright.config.ts')
+    expect(job).toContain('LIVE_URL: https://push-fo-web.youngjoon568.workers.dev\n')
+    expect(job).toContain('playwright test -c site/live/way-back.config.ts')
+    expect(job).not.toContain('LIVE_HOSTS')
+    expect(job).not.toMatch(/(personal|company)\./)
     expect(job).not.toContain('secrets.')
+  })
+})
+
+describe('the release of the apps', () => {
+  const marks = (versions: Record<string, string>) => {
+    const asked: string[] = []
+    const get = (async (url: string | URL | Request) => {
+      const app = new URL(String(url)).hostname.split('.')[0]!
+      asked.push(app)
+      return Response.json({ app, version: versions[app] })
+    }) as typeof fetch
+    return { asked, get }
+  }
+  const urlOf = (app: string) => `https://${app}.example.com`
+
+  it('gives the live check the released apps and the commit', () => {
+    const job = liveJob('deploy-apps')
+    expect(job).toContain('LIVE_RELEASED: ${{ needs.which.outputs.apps }}')
+    expect(job).toContain('LIVE_VERSION: ${{ github.sha }}')
+  })
+
+  it('waits for the new version of a released app and never asks the other one', async () => {
+    const { asked, get } = marks({ company: 'new', personal: 'old' })
+    await waitForApps(['company'], urlOf, { ...wait, expected: 'new' }, get)
+    expect([...new Set(asked)]).toEqual(['company'])
+  })
+
+  it('fails while a released app still answers with the old version', async () => {
+    const { get } = marks({ company: 'new', personal: 'old' })
+    await expect(waitForApps(['company', 'personal'], urlOf, { ...wait, expected: 'new' }, get)).rejects.toThrow('expected new, last saw old')
+  })
+
+  it('refuses to check released apps without a version', async () => {
+    await expect(waitForApps(['company'], urlOf, { ...wait, expected: undefined })).rejects.toThrow('no version')
   })
 })
