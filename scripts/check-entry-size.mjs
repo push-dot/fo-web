@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
-const BASELINE_BYTES = 139913
+const BASELINE_BYTES = 138484
 const ALLOWED_GROWTH = 1.05
 
 const dist = process.argv[2] ?? 'dist'

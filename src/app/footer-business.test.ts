@@ -1,7 +1,7 @@
 import { LEGAL_OPERATOR } from '@push/shared'
 import { describe, expect, it } from 'vitest'
 
-import { FOOTER_BUSINESS } from './constants'
+import { FOOTER_BUSINESS } from './shell-texts'
 
 describe('FOOTER_BUSINESS', () => {
   it('shows every business detail a payment review asks for', () => {

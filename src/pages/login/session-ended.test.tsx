@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { signOut } from '../../features/auth'
 import { sessionStore } from '../../shared/auth/session'
-import { SESSION_ENDED_NOTE } from './constants'
+import { LOGIN_EMPLOYER_TITLE, LOGIN_PERSONAL_TITLE, SESSION_ENDED_NOTE } from './constants'
 import LoginPage from './login-page'
 
 const render = (entry = '/login') =>
@@ -63,5 +63,13 @@ describe('the cut-session line', () => {
     sessionStore.save(session('EMPLOYER'))
     sessionStore.expire()
     expect(render(COMPANY_TAB)).toContain(SESSION_ENDED_NOTE)
+  })
+
+  it('opens the company tab when a company account was cut', () => {
+    sessionStore.save(session('EMPLOYER'))
+    sessionStore.expire()
+    expect(render()).toContain(LOGIN_EMPLOYER_TITLE)
+    expect(render()).toContain(SESSION_ENDED_NOTE)
+    expect(render('/login?accountType=PERSONAL')).toContain(LOGIN_PERSONAL_TITLE)
   })
 })

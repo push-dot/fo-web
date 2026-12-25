@@ -5,7 +5,8 @@ import { shownVersion, useLegalStatus } from '../../../shared/api/legal'
 import { meUpdateTerms } from '../api/fetchers'
 import Icon from '../../../shared/ui/icon'
 import AuthCheck from './auth-check'
-import { CONSENT_ALL, CONSENT_LEAD, CONSENT_SUBMIT, CONSENT_TITLE, LOGIN_FAILED_COPY, OPTIONAL_TAG, REQUIRED_TAG, TERMS_AGE, TERMS_MARKETING, TERMS_PRIVACY_POLICY, TERMS_PRIVACY, TERMS_SERVICE, TERMS_VIEW, TERM_VIEW } from '../constants'
+import { CONSENT_ALL, CONSENT_LEAD, CONSENT_SUBMIT, CONSENT_TITLE, OPTIONAL_TAG, REQUIRED_TAG, TERMS_AGE, TERMS_MARKETING, TERMS_PRIVACY_POLICY, TERMS_PRIVACY, TERMS_SERVICE, TERMS_VIEW, TERM_VIEW } from './copy'
+import { LOGIN_FAILED_COPY } from '../constants'
 
 type TermKey = 'age14' | 'serviceTerms' | 'privacy' | 'marketing'
 type Terms = Record<TermKey, boolean>

@@ -1,7 +1,8 @@
 import type { EmploymentType } from '@push/api-client'
 import { z } from 'zod/v4'
 import { EMPLOYMENT_SCHEMA_TYPE } from '../src/features/postings/constants'
-import { API_BASE_URL, API_TIMEOUT_MS, POSTINGS_MAX, REQUIREMENTS_MAX } from './constants'
+import { SITE_ORIGIN } from '../src/shared/seo/constants'
+import { API_BASE_URL, API_TIMEOUT_MS, POSTINGS_CACHE_SECONDS, POSTINGS_MAX, REQUIREMENTS_MAX } from './constants'
 
 const capped = <T extends z.ZodType>(item: T, max: number) => z.array(item).transform((items) => items.slice(0, max))
 
@@ -30,22 +31,34 @@ export type PostingDetail = z.infer<typeof postingDetail>
 
 export type ApiResult<T> = { status: number; data: T | null }
 
-export const getData = async <T>(path: string, schema: z.ZodType<T>, timeout = API_TIMEOUT_MS): Promise<ApiResult<T>> => {
+export const edgeCache = () => (globalThis as { caches?: { default?: Cache } }).caches?.default
+
+export const getData = async <T>(path: string, schema: z.ZodType<T>, timeout = API_TIMEOUT_MS, keptSeconds = 0): Promise<ApiResult<T>> => {
   try {
-    const response = await fetch(`${API_BASE_URL}/${path}`, {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(timeout),
-    })
+    const cache = keptSeconds ? edgeCache() : undefined
+    const key = `${SITE_ORIGIN}/__api/${path}`
+    const kept = await cache?.match(key).catch(() => undefined)
+    const response =
+      kept ??
+      (await fetch(`${API_BASE_URL}/${path}`, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(timeout),
+      }))
     if (!response.ok) return { status: response.status, data: null }
-    const body = z.object({ data: schema }).safeParse(await response.json())
-    return { status: response.status, data: body.success ? body.data.data : null }
+    const text = await response.text()
+    const body = z.object({ data: schema }).safeParse(JSON.parse(text))
+    if (!body.success) return { status: response.status, data: null }
+    if (cache && !kept) await cache.put(key, new Response(text, { headers: { 'Cache-Control': `max-age=${keptSeconds}` } })).catch(() => {})
+    return { status: response.status, data: body.data.data }
   } catch {
     return { status: 0, data: null }
   }
 }
 
-export const fetchPosting = (id: string) => getData(`postings/${encodeURIComponent(id)}`, postingDetail)
+const getPostings = <T>(path: string, schema: z.ZodType<T>) => getData(path, schema, API_TIMEOUT_MS, POSTINGS_CACHE_SECONDS)
 
-export const fetchShownPosting = (id: string) => getData(`postings/${encodeURIComponent(id)}`, postingDetail.loose())
+export const fetchPosting = (id: string) => getPostings(`postings/${encodeURIComponent(id)}`, postingDetail)
 
-export const fetchPostings = (limit: number) => getData(`postings?limit=${limit}`, capped(postingSummary, POSTINGS_MAX))
+export const fetchShownPosting = (id: string) => getPostings(`postings/${encodeURIComponent(id)}`, postingDetail.loose())
+
+export const fetchPostings = (limit: number) => getPostings(`postings?limit=${limit}`, capped(postingSummary, POSTINGS_MAX))
