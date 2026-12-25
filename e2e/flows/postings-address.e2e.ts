@@ -1,4 +1,4 @@
-import { expect, test } from '../fake'
+import { expect, test } from '@web/testing/e2e/fake'
 
 test('the posting list address opens the jobs page in place of itself', async ({ page }) => {
   await page.goto('/')

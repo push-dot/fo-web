@@ -11,8 +11,8 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const api = vi.hoisted(() => ({ create: vi.fn() }))
 
-vi.mock('../../../../src/features/postings/api/fetchers', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../../../src/features/postings/api/fetchers')>()),
+vi.mock('../../../../packages/features/postings/api/fetchers', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@web/features/postings/api/fetchers')>()),
   postingsCreate: api.create,
   uploadsImage: () => new Promise(() => undefined),
 }))

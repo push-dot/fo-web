@@ -1,5 +1,5 @@
 import type { EmployerStage } from '@push/api-client'
-import { ApiError, employerStageLabel, postingsApplicantFile, useEmployerApplicant, useEmployerApplicants, ApplicantAi, ApplicantDocument, applicantProfileLine, applicantSub, docChips, STAGE_APPLIED, STAGE_TITLE, StageMenu, stageConflict, stagePostingClosed, useStageMove } from '../../../../src/features/applications'
+import { ApiError, employerStageLabel, postingsApplicantFile, useEmployerApplicant, useEmployerApplicants, ApplicantAi, ApplicantDocument, applicantProfileLine, applicantSub, docChips, STAGE_APPLIED, STAGE_TITLE, StageMenu, stageConflict, stagePostingClosed, useStageMove } from '@web/features/applications'
 import { brandColor } from '@push/shared'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -7,14 +7,14 @@ import { Link, useParams } from 'react-router-dom'
 
 import { NAV } from '@web/core/routes/constants'
 import { saveFile } from '@web/core/utils/save-file'
-import { EMPLOYER_STAGE_ACTIONS, stageChangeBlocked } from '../../../../src/features/applications'
+import { EMPLOYER_STAGE_ACTIONS, stageChangeBlocked } from '@web/features/applications'
 import AgentMark from '@web/ui/agent-mark'
 import Icon from '@web/ui/icon'
 import ErrorState from '@web/ui/error-state'
 import Toast, { useToast } from '@web/ui/toast'
 import { AI_INTERVIEW, AI_REVIEW, APPLICANT_FAILED, APPLICANT_LOADING, DOCS_NONE, HUB_PROFILE, POSTINGS_TITLE, STAGE_CONFLICT, STAGE_ENDED, STAGE_POSTING_CLOSED, STAGE_RETRY, STAGE_RETRY_NOTE, APPLICANTS_TITLE, FILE_FAILED, stageFailed, stageMoved, stageNotice } from './constants'
 import { memberInitials, dateLabel } from '@web/core/utils/format'
-import NotFoundPage from '../../../../src/pages/not-found/not-found-page'
+import NotFoundPage from '@web/pages/not-found/not-found-page'
 
 type Failure = { stage: EmployerStage; final: string | null }
 

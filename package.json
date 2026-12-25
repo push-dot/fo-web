@@ -6,7 +6,7 @@
   "sideEffects": [
     "**/*.css",
     "./src/main.tsx",
-    "./src/app/providers.tsx"
+    "./packages/shell/providers.tsx"
   ],
   "scripts": {
     "dev": "vite --port 5174 --host",

@@ -1,11 +1,11 @@
 import type { InvitePreview } from '@push/api-client'
-import { ApiError, companiesAcceptInvite, companiesInvitePreview } from '../../../../src/features/company'
+import { ApiError, companiesAcceptInvite, companiesInvitePreview } from '@web/features/company'
 import { brandColor } from '@push/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
-import { authMe, useAuthMe, signOut, AuthAlert, AuthResult, useOAuthStart } from '../../../../src/features/auth'
+import { authMe, useAuthMe, signOut, AuthAlert, AuthResult, useOAuthStart } from '@web/auth'
 import { withCleanup } from '@web/core/utils/with-cleanup'
 import { saveReturnTo, saveSignupReturnTo } from '@web/core/session/return-path'
 import { sessionStore } from '@web/core/session/session'

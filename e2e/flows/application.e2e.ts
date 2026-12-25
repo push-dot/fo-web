@@ -1,4 +1,4 @@
-import { expect, test } from '../fake'
+import { expect, test } from '@web/testing/e2e/fake'
 import { NARROW } from './steps'
 
 const overflow = () => document.documentElement.scrollWidth - document.documentElement.clientWidth

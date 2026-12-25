@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import renderFirstView from '../../dist-ssr/render-first-view.js'
-import { expect, test, type FakeServer } from '../fake'
+import { expect, test, type FakeServer } from '@web/testing/e2e/fake'
 
 const POSTING = '11111111-2222-4333-8444-555555555555'
 

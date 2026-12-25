@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { dDay } from '../utils/format'
-import { MOCK_SWITCHES, mockFetch, mockFit, setMockSwitches } from '../../../src/shared/api/mock'
+import { MOCK_SWITCHES, mockFetch, mockFit, setMockSwitches } from '@web/testing/mock'
 
 vi.hoisted(() => {
   vi.useFakeTimers({ toFake: ['Date'] })

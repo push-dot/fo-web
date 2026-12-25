@@ -57,7 +57,7 @@ describe('A2UI-Version from the web client', () => {
   it('sends 1.0 in mock mode too', async () => {
     const { fetch, seen } = transport()
     ;(window as { __PUSH__?: unknown }).__PUSH__ = { mock: true }
-    vi.doMock('../../../src/shared/api/mock', () => ({ mockFetch: fetch }))
+    vi.doMock('../../testing/mock', () => ({ mockFetch: fetch }))
     vi.resetModules()
     await calls()
     expect(seen).toEqual(EXPECTED)

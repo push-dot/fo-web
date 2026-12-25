@@ -30,11 +30,11 @@ pnpm --filter @push/fo-web test:e2e   # Playwright
 ## 구조
 
 ```text
-src/app/               라우터, 하단 탭, 셸, 인증 가드
-src/pages/             라우트별 화면 컴포넌트
-src/features/
+apps/company/          회사만 쓰는 화면
+packages/pages/        두 쪽이 함께 쓰는 화면
+packages/shell/        셸, 하단 탭, 인증 가드
+packages/features/
   applications/        지원 활동, 캘린더, 지원자 관리
-  auth/                로그인, 회원가입, 인증, 계정 게이트
   billing/             플랜, 크레딧, 토스 결제
   chat/                기업 AI 에이전트 대화와 도구
   company/             사업자 인증, 회사 정보, 담당자 관리
@@ -45,13 +45,17 @@ src/features/
   search/              공고, 사람, 글 통합 검색
   settings/            알림, 테마, 차단, 탈퇴 설정
   social/              글, 댓글, 인기글, 글쓰기
-src/shared/            API 클라이언트, 인증, A2UI, UI, SEO
-worker/                Cloudflare Worker: 메타, 공고 SEO, 오류 수집
+packages/auth/         로그인, 회원가입, 인증, 계정 게이트
+packages/core/         API 클라이언트, 세션, SEO, 설정, 오류 수집
+packages/ui/           디자인 컴포넌트, 스타일, A2UI
+packages/worker/       Cloudflare Worker: 메타, 공고 SEO, 오류 수집
+packages/testing/      가짜 서버, 목 데이터, e2e 도우미
+src/                   지금 배포하는 합친 앱의 입구와 첫 화면, 법률·지원 페이지
 e2e/                   Playwright 화면과 axe 접근성 테스트
 public/                정적 자산, sitemap, 보안 헤더
 ```
 
-화면과 기능을 `app → pages → features → shared`로 나눠요. `features/`는 도메인마다 `api`, `components`, `utils`를 두고, 화면은 `pages/`에서 조립해요. 검색 엔진과 링크 미리보기 봇에는 Worker가 공고 메타·JSON-LD·`sitemap.xml`을 내려줘요.
+`apps/*`는 서로 가져오지 않고, `packages/*`는 `apps/*`를 가져오지 않아요. 아래 방향(`pages·shell → features → auth → ui → core`)으로만 가져오고, `pnpm lint`가 확인해요. 기능은 도메인마다 `api`, `components`, `utils`를 둬요. 검색 엔진과 링크 미리보기 봇에는 Worker가 공고 메타·JSON-LD·`sitemap.xml`을 내려줘요.
 
 ## 테스트와 CI
 

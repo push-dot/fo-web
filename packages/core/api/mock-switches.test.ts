@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readEvents } from '@push/api-client'
-import { MOCK_SWITCHES, mockFetch, queueBusyBody, setMockPersona, setMockSwitches } from '../../../src/shared/api/mock'
+import { MOCK_SWITCHES, mockFetch, queueBusyBody, setMockPersona, setMockSwitches } from '@web/testing/mock'
 
 vi.hoisted(() => void vi.setSystemTime(new Date('2026-10-21T10:00:00+09:00')))
 

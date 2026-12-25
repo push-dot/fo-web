@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom'
 import { useSession } from '@web/core/session/use-session'
-import { CompanyOnly } from '../../src/features/auth'
+import { CompanyOnly } from '@web/auth'
 
 const CompanyStart = () => {
   const session = useSession()

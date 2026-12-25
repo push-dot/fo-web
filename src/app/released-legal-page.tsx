@@ -4,7 +4,7 @@ import Status from '@web/ui/status'
 import { usePageMeta } from '@web/core/seo/use-page-meta'
 import LegalPage from '../pages/legal/legal-page'
 import type { LegalKind } from '../pages/legal/constants'
-import NotFoundPage from '../pages/not-found/not-found-page'
+import NotFoundPage from '@web/pages/not-found/not-found-page'
 import { ROUTE_HANDLE } from '@web/core/routes/constants'
 
 const ReleasedLegalPage = ({ kind, version }: { kind: LegalKind; version: string }) => {

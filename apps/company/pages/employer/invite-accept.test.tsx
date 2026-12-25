@@ -3,7 +3,7 @@ import { Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { sessionStore } from '@web/core/session/session'
-import { click, data, fakeServer, mount, refusal, shown, unmount, until } from '../../../../src/shared/test/screen'
+import { click, data, fakeServer, mount, refusal, shown, unmount, until } from '@web/testing/test/screen'
 import { INVITE_ACCEPT_FAILED, INVITE_ALREADY_MEMBER, INVITE_DELETING_WHY, INVITE_EMAIL_ACCEPT, INVITE_USED_WHY, INVITE_OTHER_TITLE, inviteWelcome } from './constants'
 import InvitePage from './invite-page'
 

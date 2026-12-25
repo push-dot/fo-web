@@ -1,9 +1,7 @@
 import type { Page } from '@playwright/test'
 
-import { expect, type FakeServer, test } from '../fake'
+import { expect, type FakeServer, test } from '@web/testing/e2e/fake'
 import { NARROW } from './steps'
-import { BLOCK_OFFERED } from '../../src/features/settings/constants'
-import { EDIT_OFFERED } from '../../src/features/social/constants'
 
 const LONG = 'VeryLongNameWithoutAnySpaces'.repeat(3).slice(0, 80)
 
@@ -292,7 +290,6 @@ test('a reload on the sign-up code step keeps the step and asks for no new code'
 })
 
 test.describe('blocking a person', () => {
-  test.skip(!BLOCK_OFFERED, 'the block action is held until the server covers it')
   test.use(NARROW)
 
   test.beforeEach(async ({ fake }) => {
@@ -380,7 +377,6 @@ test.describe('a block the server enforces', () => {
   })
 
   test('blocking the author of a post that is then gone leaves the post', async ({ page, fake }) => {
-    test.skip(!BLOCK_OFFERED, 'the block action is held until the server covers it')
     const [post] = await fake.read<{ id: string }[]>('/posts')
     fake.answer(`GET /posts/${post!.id}`, () => ({ ...post, author: { id: 'other-1', displayName: '김다른' } }))
     await page.goto(`/posts/${post!.id}`)
@@ -549,7 +545,6 @@ test.describe('something that is gone while it is open', () => {
 })
 
 test.describe('reporting', () => {
-  test.skip(!BLOCK_OFFERED, 'held with the block action')
   test.use(NARROW)
 
   test.beforeEach(async ({ fake }) => {
@@ -592,7 +587,6 @@ test.describe('reporting', () => {
 })
 
 test.describe('editing what one wrote', () => {
-  test.skip(!EDIT_OFFERED, 'held until the server can save a change')
   test.use(NARROW)
 
   test.beforeEach(async ({ fake }) => {
@@ -671,7 +665,6 @@ test.describe('something the operator hid', () => {
 })
 
 test('a reason is chosen with a button of ordinary size', async ({ page, fake }) => {
-  test.skip(!BLOCK_OFFERED, 'held with the block action')
   await fake.signIn('personal')
   const [post] = await fake.read<{ id: string }[]>('/posts')
   fake.answer(`GET /posts/${post!.id}`, () => ({ ...post, author: { id: 'other-1', displayName: '김다른' } }))

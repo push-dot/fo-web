@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test'
-import { expect, test } from '../fake'
+import { expect, test } from '@web/testing/e2e/fake'
 
 const twice = (control: Locator) =>
   control.evaluate((element: HTMLElement) => {

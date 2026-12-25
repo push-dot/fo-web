@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": { "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.e2e.tsbuildinfo", "resolveJsonModule": true, "types": ["vite/client"] },
-  "include": [".", "../playwright.config.ts", "../worker/first-view.d.ts"]
+  "include": [".", "../playwright.config.ts", "../packages/worker/first-view.d.ts"]
 }

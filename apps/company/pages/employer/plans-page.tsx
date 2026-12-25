@@ -5,8 +5,8 @@ import { useState } from 'react'
 
 import { EMPLOYER_PLAN_CARDS, canChangeEmployerPlan, formatKrw, paymentsOpen, planPrices, showEmployerCheckout } from '@web/features/billing'
 import { CHECKOUT_TERMS, PLAN_BLURB, PLAN_CREDIT_NOTE, PLAN_FEATURES, PLAN_LEAD, PLAN_MANAGE_TITLE, PLAN_NOTE, PLAN_PAY_FAILED_TITLE, PLAN_SECURE, PLAN_TERMS, PLAN_TERMS_TITLE, PLAN_UNSUBSCRIBE, PLAN_UNSUBSCRIBE_DONE, PLAN_UNSUBSCRIBE_FAILED, PLAN_VIEWER_TITLE, PLANS_LOADING, PLANS_PERSONAL, PLANS_TITLE, planEndsOn, planMonthly, planPayFailedBody, planRenews, planSwitchLabel, planUsedPercent, planViewerBody } from './constants'
-import { MySide } from '../../../../src/features/profile'
-import { useMyCompany, useCompanyMembers } from '../../../../src/features/company'
+import { MySide } from '@web/features/profile'
+import { useMyCompany, useCompanyMembers } from '@web/features/company'
 import Toast, { useToast } from '@web/ui/toast'
 import Icon from '@web/ui/icon'
 

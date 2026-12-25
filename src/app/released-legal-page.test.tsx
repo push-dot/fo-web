@@ -7,7 +7,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { NOT_FOUND } from '../pages/not-found/constants'
+import { NOT_FOUND } from '@web/pages/not-found/constants'
 import ReleasedLegalPage from './released-legal-page'
 
 const legal = vi.hoisted(() => ({ status: vi.fn() }))

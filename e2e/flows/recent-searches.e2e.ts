@@ -1,4 +1,4 @@
-import { expect, test } from '../fake'
+import { expect, test } from '@web/testing/e2e/fake'
 
 test('recent searches leave every open tab at sign-out', async ({ page, context, fake }) => {
   await fake.signIn('personal')

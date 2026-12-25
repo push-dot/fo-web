@@ -113,7 +113,7 @@ const [person, company] = await Promise.all([login(accounts.person), login(membe
 /** One fake server per account kind: the persona and the signed-in user are module state. */
 const fakeServer = async (persona) => {
   vite.moduleGraph.invalidateAll()
-  const mock = await vite.ssrLoadModule('/src/shared/api/mock/index.ts')
+  const mock = await vite.ssrLoadModule('/packages/testing/mock/index.ts')
   const { sessionStore } = await vite.ssrLoadModule('/packages/core/session/session.ts')
   return async (path, signed = true) => {
     mock.setMockPersona(persona)

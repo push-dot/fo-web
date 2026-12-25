@@ -1,15 +1,15 @@
 import { brandColor } from '@push/shared'
 import { Link, useParams } from 'react-router-dom'
 
-import { APPLICATION_LOAD_ERROR, ApplicationStageCard, SentCopySection, useApplication, WithdrawApplication, type OwnApplication } from '../../features/applications'
-import { PostingSections, useAppliedPosting } from '../../features/postings'
-import type { PostingView } from '../../shared/api/mock'
+import { APPLICATION_LOAD_ERROR, ApplicationStageCard, SentCopySection, useApplication, WithdrawApplication, type OwnApplication } from '@web/features/applications'
+import { PostingSections, useAppliedPosting } from '@web/features/postings'
+import type { PostingView } from '@web/testing/mock'
 import ErrorState from '@web/ui/error-state'
 import Icon from '@web/ui/icon'
 import { LOAD_FAIL } from '@web/ui/page-state'
 import Skeleton from '@web/ui/skeleton'
 import Toast, { useToast } from '@web/ui/toast'
-import NotFoundPage from '../not-found/not-found-page'
+import NotFoundPage from '@web/pages/not-found/not-found-page'
 import { ACTIVITY_APPLICATIONS_PATH, ACTIVITY_APPLICATIONS_TITLE } from './constants'
 
 const ApplicationPage = () => {

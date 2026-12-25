@@ -2,7 +2,7 @@ import type { EmployerStage } from '@push/api-client'
 import { formatKrw } from '@web/features/billing'
 import { PLAN_NAME, seatLimit } from '@web/features/billing'
 import { endsWithVowel, REFUND_TERMS } from '@web/features/billing'
-import type { SeatPlan } from '../../../../src/features/company'
+import type { SeatPlan } from '@web/features/company'
 
 export const VERIFY_TITLE = '사업자를 확인할게요'
 

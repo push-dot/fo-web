@@ -1,4 +1,4 @@
-import { expect, test } from '../fake'
+import { expect, test } from '@web/testing/e2e/fake'
 
 test('a registration whose answer was half lost is finished by pressing again', async ({ page, fake }) => {
   await fake.signIn('employer')

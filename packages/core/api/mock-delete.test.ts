@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mockFetch, setMockPersona, setMockSwitches } from '../../../src/shared/api/mock'
+import { mockFetch, setMockPersona, setMockSwitches } from '@web/testing/mock'
 
 const read = async <T>(response: Response) => (await response.json()) as T
 
