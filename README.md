@@ -18,19 +18,22 @@ Push는 채용 공고를 찾는 개인과 공고를 올리는 기업을 잇는 �
 ```sh
 git clone --recurse-submodules https://github.com/push-dot/push-fe.git
 cd push-fe
+git submodule update --remote apps/fo-web   # fo-web develop 최신 커밋
 pnpm install
 pnpm --filter @push/fo-web dev        # http://localhost:5174
 pnpm --filter @push/fo-web test       # Vitest
 pnpm --filter @push/fo-web build      # e2e 전에 빌드
+pnpm --filter @push/fo-web exec playwright install chromium   # 처음 한 번
 pnpm --filter @push/fo-web test:e2e   # Playwright
 ```
 
-개발 서버는 `http://localhost:5174`에서 열려요. 구직자 앱만 띄울 때는 `pnpm --filter @push/fo-web dev:personal`(5176), 회사 앱만 띄울 때는 `pnpm --filter @push/fo-web dev:company`(5175)를 써요. 스테이징 API를 보려면 `dev:test`를 써요. e2e를 처음 돌릴 때는 `pnpm --filter @push/fo-web exec playwright install chromium`으로 브라우저를 먼저 받아요.
+개발 서버는 `http://localhost:5174`에서 열려요. 구직자 앱만 띄울 때는 `pnpm --filter @push/fo-web dev:personal`(5176), 회사 앱만 띄울 때는 `pnpm --filter @push/fo-web dev:company`(5175)를 써요. 스테이징 API를 보려면 `dev:test`를 써요. Vitest와 e2e는 Node 22에서 돌려요. 더 새 버전에서는 `localStorage`와 스크린샷 비교가 실패해요.
 
 ## 구조
 
 ```text
-apps/company/          회사만 쓰는 화면
+apps/company/          회사만 쓰는 화면, 회사 앱의 입구
+apps/personal/         개인만 쓰는 화면, 개인 앱의 입구
 packages/pages/        두 쪽이 함께 쓰는 화면
 packages/shell/        셸, 하단 탭, 인증 가드
 packages/features/
@@ -55,7 +58,36 @@ e2e/                   Playwright 화면과 axe 접근성 테스트
 public/                정적 자산, sitemap, 보안 헤더
 ```
 
-`apps/*`는 서로 가져오지 않고, `packages/*`는 `apps/*`를 가져오지 않아요. 아래 방향(`pages·shell → features → auth → ui → core`)으로만 가져오고, `pnpm lint`가 확인해요. 기능은 도메인마다 `api`, `components`, `utils`를 둬요. 검색 엔진과 링크 미리보기 봇에는 Worker가 공고 메타·JSON-LD·`sitemap.xml`을 내려줘요.
+### 가져오기 방향
+
+`apps → pages·shell → features → auth → ui → core` 순서로, 왼쪽이 오른쪽만 가져와요. `apps/personal`과 `apps/company`는 서로 가져오지 않고, `packages/*`는 `apps/*`를 가져오지 않아요. `pnpm lint`가 이 규칙을 확인하고, 파일끼리 돌아 가져오는 곳은 `pnpm test`가 찾아요. 지금 합친 앱(`src/`)과 Worker(`packages/worker`)는 법률·홈 화면에 한해 `apps/personal`을 가져와요.
+
+기능은 도메인마다 `api`, `components`, `utils`를 둬요. 검색 엔진과 링크 미리보기 봇에는 Worker가 공고 메타·JSON-LD·`sitemap.xml`을 내려줘요.
+
+## 빌드와 배포
+
+화면은 세 가지로 빌드해요.
+
+| 빌드 | 명령 | 결과 | Cloudflare Worker | 주소 |
+| --- | --- | --- | --- | --- |
+| 합친 앱 | `build` | `dist/` | `push-fo-web` | 두 앱에서 되돌아갈 때 써요 |
+| 회사 앱 | `build:apps` | `dist-company/` | `push-web-company` | company.push.devcyjoon.tech |
+| 개인 앱 | `build:apps` | `dist-personal/` | `push-web-personal` | personal.push.devcyjoon.tech |
+
+`pnpm --filter @push/fo-web check:apps`는 두 앱을 빌드하고, 각 앱에 자기 화면만 들어갔는지 확인해요.
+
+`main`에 머지하면 배포해요.
+
+- `deploy` 워크플로는 합친 앱을 매번 배포해요.
+- `deploy-apps` 워크플로는 저장소 변수 `DEPLOY_APPS`가 `true`일 때, 마지막 배포 뒤에 바뀐 앱만 회사, 개인 순서로 배포해요. 배포한 커밋은 각 주소의 `/release.json`에 있어요.
+
+staging은 GitHub Actions에서 `deploy-apps`를 `target: staging`으로 직접 실행해요. 주소는 company.staging.push.devcyjoon.tech와 personal.staging.push.devcyjoon.tech이고, staging API를 써요.
+
+### 되돌리기
+
+- 앱 하나를 이전 배포로: `pnpm --filter @push/fo-web exec wrangler rollback --name push-web-company` (개인은 `push-web-personal`)
+- 합친 앱으로: Cloudflare에서 해당 주소의 도메인을 `push-fo-web` Worker에 다시 연결해요.
+- 두 앱의 자동 배포 멈추기: `gh variable set DEPLOY_APPS -R push-dot/fo-web -b false`
 
 ## 테스트와 CI
 
@@ -68,7 +100,7 @@ public/                정적 자산, sitemap, 보안 헤더
 | `pnpm --filter @push/fo-web lint` | ESLint |
 | `pnpm --filter @push/fo-web test:e2e` | Playwright 화면·axe 접근성 |
 
-CI는 PR과 `develop`·`main` push에서 typecheck, lint, test, build, e2e를 돌려요. `main`에 머지하면 Cloudflare Workers 정적 자산으로 배포해요.
+CI는 PR과 `develop`·`main` push에서 health, typecheck, lint, test, build, 두 앱 검사, 첫 스크립트 크기 검사, e2e를 돌려요. PR 본문에 `push-fe-ref: <브랜치나 SHA>`를 적으면 그 push-fe로 검사해요.
 
 ### 가짜 서버와 staging 비교하기
 

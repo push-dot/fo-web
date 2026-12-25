@@ -26,6 +26,8 @@ export const TURN_ENDED = { stopped: '여기서 멈췄어요', failed: '답변�
 export const TURN_FAILED_HINT = '같은 질문을 다시 보내 주세요.'
 export const COPY = '복사'
 export const COPIED = '복사했어요'
+export const COPY_FAILED = '복사하지 못했어요'
+export const QUESTIONS_COPY_FAILED = '복사하지 못했어요. 질문을 선택해서 복사해 주세요.'
 
 export const CODE_LABEL = '코드'
 

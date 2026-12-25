@@ -1,5 +1,5 @@
 import type { Profile } from '@push/api-client'
-import { copyText } from '@web/core/utils/copy-text'
+import { sharePage } from '@web/core/utils/share-page'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
@@ -31,16 +31,8 @@ const ProfileTools = ({ profile, onType }: { profile: Profile & { blocked?: bool
   })
   const share = async () => {
     const url = window.location.href
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ url })
-      } catch {
-        return
-      }
-      return
-    }
-    if (await copyText(url)) show(LINK_COPIED)
-    else show(LINK_COPY_FAILED, { tone: 'err' })
+    const copied = await sharePage({ url })
+    if (copied !== null) show(copied ? LINK_COPIED : LINK_COPY_FAILED, copied ? undefined : { tone: 'err' })
   }
   return (
     <>
