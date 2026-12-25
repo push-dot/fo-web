@@ -4,7 +4,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { appRoutes } from './router'
-import { ROUTE_HANDLE } from './constants'
+import { OLDER_LEGAL_HANDLE, ROUTE_HANDLE } from './constants'
 import { SITE_ORIGIN } from '../shared/seo'
 import ScrollRoot from './scroll-root'
 
@@ -42,9 +42,10 @@ describe('route meta', () => {
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/`)
   })
 
-  it('points a versioned legal page canonical at the unversioned address', async () => {
-    await visit('/terms/1.3', ROUTE_HANDLE.terms)
-    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/terms`)
+  it('keeps an older legal version out of search under its own address', async () => {
+    await visit('/terms/1.3', OLDER_LEGAL_HANDLE.terms13)
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/terms/1.3`)
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex')
   })
 
   it('gives each legal document its own description', () => {

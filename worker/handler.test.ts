@@ -219,12 +219,23 @@ describe('other pages', () => {
     expect(html).toContain('<a href="/postings/p2">백엔드 개발자</a> 푸시랩 · 서울')
   })
 
-  it('points a versioned legal page canonical at the unversioned address', async () => {
-    const response = await get('/terms/1.3', BROWSER)
-    const html = await response.text()
+  it.each(['/terms/1.1', '/privacy/1.1', '/terms/1.3', '/privacy/1.3', '/privacy-consent/1.3', '/marketing-consent/1.3'])(
+    'keeps the older %s out of search, canonical to its own address',
+    async (path) => {
+      const response = await get(path, BROWSER)
+      const html = await response.text()
 
-    expect(response.status).toBe(200)
-    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/terms" />`)
+      expect(response.status).toBe(200)
+      expect(meta(html, 'robots')).toBe('noindex')
+      expect(html).toContain(`<link rel="canonical" href="${ORIGIN}${path}" />`)
+    },
+  )
+
+  it('keeps the current paid terms findable under the unversioned address', async () => {
+    const html = await (await get('/paid-terms/1.3', BROWSER)).text()
+
+    expect(meta(html, 'robots')).toBeUndefined()
+    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/paid-terms" />`)
   })
 
   it.each([

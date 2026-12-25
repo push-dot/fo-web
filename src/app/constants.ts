@@ -1,4 +1,5 @@
-import { LEGAL_OPERATOR, businessLines } from '@push/shared'
+import { LEGAL_OPERATOR, businessLines, LEGAL_VERSION } from '@push/shared'
+import { LEGAL_VERSION_11 } from '../shared/api/legal-versions'
 
 export const AUTH_BIZ = '기업'
 export const AUTH_LOGOUT = '로그아웃'
@@ -86,5 +87,18 @@ export const ROUTE_HANDLE = {
   employerPlans: meta('요금제', undefined, true),
   notFound: meta('페이지를 찾을 수 없어요', undefined, true),
 } as const
+
+const olderVersion = (handle: { meta: { title: string; path: string; description: string } }, version: string) => ({
+  meta: { ...handle.meta, path: `${handle.meta.path}/${version}`, noindex: true },
+})
+
+export const OLDER_LEGAL_HANDLE = {
+  terms11: olderVersion(ROUTE_HANDLE.terms, LEGAL_VERSION_11),
+  privacy11: olderVersion(ROUTE_HANDLE.privacy, LEGAL_VERSION_11),
+  terms13: olderVersion(ROUTE_HANDLE.terms, LEGAL_VERSION),
+  privacy13: olderVersion(ROUTE_HANDLE.privacy, LEGAL_VERSION),
+  privacyConsent13: olderVersion(ROUTE_HANDLE.privacyConsent, LEGAL_VERSION),
+  marketingConsent13: olderVersion(ROUTE_HANDLE.marketingConsent, LEGAL_VERSION),
+}
 
 export const ROUTE_ERROR_META = { title: '문제가 생겼어요', noindex: true } as const
