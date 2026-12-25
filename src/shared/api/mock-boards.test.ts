@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { dDay } from '../utils/format'
 import { mockFetch, setMockPersona } from './mock'
 
+vi.hoisted(() => void vi.setSystemTime(new Date('2026-10-21T10:00:00+09:00')))
+
 const API = 'http://localhost/api/v1'
 const SIGNED = { headers: { Authorization: 'Bearer mock-access' } }
 

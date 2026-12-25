@@ -2,6 +2,7 @@ import type { CompanyBillingStatus } from '@push/api-client'
 import { isWebView } from '../../utils/bridge'
 import { SEAT_LIMIT_NONE, SEAT_LIMIT_PRO, SEAT_LIMIT_ULTRA } from '../../../features/billing/constants'
 import { COMPANY_BRAND, MEMBER_EMAIL, type MockSwitch, applications, blocks, companyMe, companyRecord, consent, employerPersona, failure, flags, googleIntegration, hold, internalError, json, links, mockPersona, mockSession, mockSwitch, persona, personaKey, readJson, routeTail, switches } from './core'
+import { koreaDateIn } from './dates'
 
 export const creditBalances = new Map<string, number>()
 
@@ -40,7 +41,7 @@ export const companyBillingStatus = (): CompanyBillingStatus => {
     audience: personal ? 'PERSONAL' : 'EMPLOYER',
     balanceMicroCredits: balance,
     subscriptionStatus: 'active',
-    periodEndsAt: plan ? '2026-11-01T00:00:00.000Z' : null,
+    periodEndsAt: plan ? `${koreaDateIn(11)}T00:00:00.000Z` : null,
     reservedMicroCredits: 0,
     monthlyMicroCredits: monthly,
     spentMicroCredits: Math.max(0, monthly - balance),
@@ -174,7 +175,7 @@ export const INVITE = {
   inviterName: '이민아',
   inviterRole: 'ADMIN',
   email: 'jiho.han@moapay.kr',
-  expiresAt: '2026-11-08T00:00:00.000Z',
+  expiresAt: `${koreaDateIn(18)}T00:00:00.000Z`,
 }
 
 export const inviteFailure = (token: string) => {

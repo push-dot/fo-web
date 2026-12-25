@@ -754,7 +754,7 @@ test.describe('a posting past its deadline', () => {
 
   test('says so in a form sent after the deadline and keeps what was chosen', async ({ page, fake }) => {
     await fake.signIn('personal')
-    await postingDue(fake, '2027-03-01')
+    await postingDue(fake, new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10))
     fake.answer(`POST /postings/${id}/apply`, () => null)
     await page.route(`**/postings/${id}/apply`, (route) => route.fulfill({ status: 409, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: { code: 'POSTING_DEADLINE_PASSED', message: 'passed' } }) }))
     await page.goto(`/postings/${id}`)
