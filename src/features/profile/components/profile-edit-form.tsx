@@ -12,7 +12,7 @@ import { careerStatusTone as statusTone } from '../utils/career-status'
 import ProfileAvatar from './profile-avatar'
 import ProfileSelect from './profile-select'
 import SkillEditor from './skill-editor'
-import type { ProfileDraft } from '../types'
+import type { KeptProfile, ProfileDraft } from '../types'
 import { UNSAVED_RESTORED } from '../../../shared/ui/constants'
 import { photoFailure, photoProblem } from '../utils/photo-problem'
 import LeaveDialog from '../../../shared/ui/leave-dialog'
@@ -50,13 +50,19 @@ const ProfileEditForm = ({
     careers: profile.careers,
     skills: profile.skills,
   }))
-  const { key, kept } = useUnsavedStash<ProfileDraft>('profile')
-  const [draft, setDraft] = useState<ProfileDraft>(() => ({ ...initial, ...kept, avatarKey: undefined }))
-  const blocker = useUnsavedGuard(key, draft, JSON.stringify(draft) !== JSON.stringify(initial))
+  const { key, kept } = useUnsavedStash<KeptProfile | ProfileDraft>('profile')
+  const [restored] = useState(() => (!kept ? undefined : 'changes' in kept ? kept : { changes: kept, based: {} }))
+  const [draft, setDraft] = useState<ProfileDraft>(() => ({ ...initial, ...restored?.changes, avatarKey: undefined }))
+  const [opened] = useState<ProfileDraft>(() => ({ ...initial, ...restored?.based }))
   const changes = () =>
     Object.fromEntries(
       Object.entries(draft).filter(([name, value]) => value !== undefined && JSON.stringify(value) !== JSON.stringify(initial[name as keyof ProfileDraft])),
     ) as Partial<ProfileDraft>
+  const toKeep = (): KeptProfile => {
+    const changed = changes()
+    return { changes: changed, based: { ...(changed.careers && { careers: opened.careers }), ...(changed.skills && { skills: opened.skills }) } }
+  }
+  const blocker = useUnsavedGuard(key, toKeep(), JSON.stringify(draft) !== JSON.stringify(initial))
   const [photo, setPhoto] = useState(assetUrl(profile.avatarUrl))
   const [career, setCareer] = useState<{ index: number | null } | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -86,7 +92,7 @@ const ProfileEditForm = ({
         className="mp-edit"
         onSubmit={(event) => {
           event.preventDefault()
-          if (!uploading) onSave(changes(), initial)
+          if (!uploading) onSave(changes(), opened)
         }}
       >
         <div className="mp-photo">

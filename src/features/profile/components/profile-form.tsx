@@ -8,11 +8,11 @@ import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 import Skeleton from '../../../shared/ui/skeleton'
 import ErrorState from '../../../shared/ui/error-state'
 import Toast, { useToast } from '../../../shared/ui/toast'
-import { EDIT_PARAM, PROFILE_CHANGED_ELSEWHERE, PROFILE_LOAD_FAILED, PROFILE_SAVE_FAILED, PROFILE_SAVED, RETRY_LABEL } from '../constants'
+import { EDIT_PARAM, PROFILE_CHANGED_ELSEWHERE, PROFILE_LOAD_FAILED, PROFILE_SAVE_FAILED, PROFILE_SAVED, RETRY_LABEL, SAVE_UNCONFIRMED } from '../constants'
 import ProfileEditForm from './profile-edit-form'
 import type { ProfileDraft } from '../types'
 import ProfileView from './profile-view'
-import { serverReason } from '../../../shared/utils/server-reason'
+import { serverReason, unanswered } from '../../../shared/utils/server-reason'
 import { LEAVE_STATE } from '../../../shared/utils/use-unsaved'
 
 const editButtons = () => [...document.querySelectorAll<HTMLElement>('.mp button')]
@@ -80,7 +80,7 @@ const ProfileForm = () => {
     onError: (error, edit) =>
       error.message === PROFILE_CHANGED_ELSEWHERE
         ? toast.show(PROFILE_CHANGED_ELSEWHERE, { tone: 'err' })
-        : toast.show(serverReason(error) ?? PROFILE_SAVE_FAILED, {
+        : toast.show(unanswered(error) ? SAVE_UNCONFIRMED : (serverReason(error) ?? PROFILE_SAVE_FAILED), {
             tone: 'err',
             action: { label: RETRY_LABEL, onClick: () => saveOnce(edit) },
           }),

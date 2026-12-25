@@ -104,3 +104,54 @@ test('a delete whose answer was lost is not called a failure', async ({ page, fa
   await expect(page.getByRole('button', { name: /지움/ })).toHaveCount(0)
   await expect(page.getByText('서류를 삭제하지 못했어요')).toHaveCount(0)
 })
+
+test('a profile save and a link whose answer was lost say so, and a second press makes one link', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  await page.goto('/me?edit=1')
+  const intro = page.locator('.mp-edit textarea')
+  await intro.fill('검사 소개')
+  fake.fail('PATCH /me/profile', 'lost')
+  await page.getByRole('button', { name: '저장' }).click()
+  await expect(page.getByText('연결이 끊겨서 저장됐는지 확인하지 못했어요. 다시 눌러 주세요.')).toBeVisible()
+  await expect(intro).toHaveValue('검사 소개')
+
+  const links = () => fake.read<{ url: string }[]>('/me/links')
+  const before = (await links()).length
+  await page.goto('/me?tab=links')
+  await page.getByRole('button', { name: '링크 추가' }).first().click()
+  const address = page.getByRole('dialog').getByRole('textbox')
+  await address.fill('https://example.com/lost')
+  fake.fail('POST /me/links', 'lost')
+  const add = page.getByRole('dialog').locator('button[type=submit]')
+  await add.click()
+  await expect(page.getByText('연결이 끊겨서 저장됐는지 확인하지 못했어요. 다시 눌러 주세요.')).toBeVisible()
+  await expect(address).toHaveValue('https://example.com/lost')
+  await add.click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(await links()).toHaveLength(before + 1)
+})
+
+test('a first offer whose answer was lost says so, and a second press makes one offer', async ({ page, fake }) => {
+  const sent = async () => {
+    await fake.signIn('personal')
+    return fake.read<unknown[]>('/me/offers?box=sent')
+  }
+  const before = (await sent()).length
+  await fake.signIn('employer')
+  const [person] = await fake.read<{ userId: string }[]>('/profiles')
+  await page.goto(`/profiles/${person!.userId}`)
+  await page.getByRole('button', { name: '제안하기' }).click()
+  const message = page.getByRole('textbox', { name: '메시지' })
+  await message.fill('검사 제안')
+  const key = `POST /profiles/${person!.userId}/offer`
+  fake.fail(key, 'lost')
+  const send = page.getByRole('button', { name: '제안 보내기' })
+  await send.click()
+  await expect(page.getByText('연결이 끊겨서 제안이 갔는지 확인하지 못했어요. 다시 눌러도 한 번만 보내요.')).toBeVisible()
+  await expect(message).toHaveValue('검사 제안')
+  await send.click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const [first, second] = fake.of(key)
+  expect(second!.key).toBe(first!.key)
+  expect(await sent()).toHaveLength(before + 1)
+})

@@ -11,12 +11,12 @@ import Skeleton from '../../../shared/ui/skeleton'
 import StateBlock from '../../../shared/ui/state-block'
 import ErrorState from '../../../shared/ui/error-state'
 import Toast, { useToast } from '../../../shared/ui/toast'
-import { LINK_ADD, LINK_ADD_FAILED, LINK_ADDED, LINK_DELETE, LINK_EMPTY, LINK_FAILED, LINK_KIND_EMPTY, LINK_KINDS, LINK_MENU, LINK_NOTE, RETRY_LABEL, UNDO_LABEL } from '../constants'
+import { LINK_ADD, LINK_ADD_FAILED, LINK_ADDED, LINK_DELETE, LINK_EMPTY, LINK_FAILED, LINK_KIND_EMPTY, LINK_KINDS, LINK_MENU, LINK_NOTE, RETRY_LABEL, SAVE_UNCONFIRMED, UNDO_LABEL } from '../constants'
 import LinkAddDialog from './link-add-dialog'
 import LinkRow from './link-row'
 import { guessLinkKind } from '../utils/my-rules'
 import { useSingleFlight } from '../../../shared/utils/use-single-flight'
-import { serverReason } from '../../../shared/utils/server-reason'
+import { serverReason, unanswered } from '../../../shared/utils/server-reason'
 
 const LINKS_KEY = ['links']
 
@@ -35,7 +35,7 @@ const LinksPanel = () => {
       toast.show(LINK_ADDED)
       await refresh()
     },
-    onError: (error) => toast.show(serverReason(error) ?? LINK_ADD_FAILED, { tone: 'err' }),
+    onError: (error) => toast.show(unanswered(error) ? SAVE_UNCONFIRMED : (serverReason(error) ?? LINK_ADD_FAILED), { tone: 'err' }),
   })
   const addOnce = useSingleFlight(add.mutate)
   const restore = useMutation({ mutationFn: (id: string) => restoreLink(id), onSettled: refresh })

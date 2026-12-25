@@ -83,7 +83,7 @@ test.describe('links and documents', () => {
       key: 'POST /me/links',
       button: sheet.getByRole('button', { name: '추가', exact: true }),
       fault: 'offline',
-      says: '추가하지 못했어요',
+      says: '연결이 끊겨서 저장됐는지 확인하지 못했어요. 다시 눌러 주세요.',
       kept: [[url, 'https://example.com/e2e-note']],
     })
     expect(fake.of('POST /me/links')[0]!.body).toMatchObject({ url: 'https://example.com/e2e-note' })
