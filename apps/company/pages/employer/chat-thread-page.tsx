@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom'
-import { ChatRoom } from '../../../../src/features/chat'
+import { ChatRoom } from '@web/features/chat'
 
 const ChatThreadPage = () => {
   const { id = '' } = useParams()

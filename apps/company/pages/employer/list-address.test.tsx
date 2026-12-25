@@ -10,14 +10,14 @@ import PostingsPage from './postings-page'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
-vi.mock('../../../../src/features/postings/api/fetchers', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../../../src/features/postings/api/fetchers')>()),
+vi.mock('../../../../packages/features/postings/api/fetchers', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@web/features/postings/api/fetchers')>()),
   postingsMine: () => Promise.resolve({ data: [], page: { hasMore: false, nextCursor: null } }),
   postingsGet: () => new Promise(() => undefined),
 }))
 
-vi.mock('../../../../src/features/applications/api/fetchers', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../../../src/features/applications/api/fetchers')>()),
+vi.mock('../../../../packages/features/applications/api/fetchers', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@web/features/applications/api/fetchers')>()),
   postingsApplicants: () => new Promise(() => undefined),
   postingsApplicantCounts: () => new Promise(() => undefined),
 }))

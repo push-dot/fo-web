@@ -1,6 +1,6 @@
-import { expect, test } from './fake'
-import { violationsOf } from './axe'
-import { HOME_BUTTON, NOT_FOUND_TITLE, PUBLIC_PATHS } from './constants'
+import { expect, test } from '@web/testing/e2e/fake'
+import { violationsOf } from '@web/testing/e2e/axe'
+import { HOME_BUTTON, NOT_FOUND_TITLE, PUBLIC_PATHS } from '@web/testing/e2e/constants'
 
 test('not-found screen leads back home', async ({ page }) => {
   await page.goto('/no-such-page')

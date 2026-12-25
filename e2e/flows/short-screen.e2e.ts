@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 
 import type { PostingDetail } from '@push/api-client'
-import { expect, type FakeServer, test } from '../fake'
+import { expect, type FakeServer, test } from '@web/testing/e2e/fake'
 
 const covered = (page: Page) =>
   page.evaluate(() =>

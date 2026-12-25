@@ -1,11 +1,11 @@
 import type { BusinessInput, Company } from '@push/api-client'
-import { BusinessForm, VerifyDone, VerifySteps, companiesVerify } from '../../../../src/features/company'
+import { BusinessForm, VerifyDone, VerifySteps, companiesVerify } from '@web/features/company'
 import { useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 
 import { sessionStore } from '@web/core/session/session'
 import { VERIFY_LEAD, VERIFY_TITLE } from './constants'
-import { authMe } from '../../../../src/features/auth'
+import { authMe } from '@web/auth'
 
 const VerifyPage = () => {
   const [done, setDone] = useState<Company | null>(null)

@@ -1,0 +1,26 @@
+import { useAuthMe } from '@web/auth'
+import { sessionStore } from '@web/core/session/session'
+import ConfirmDialog from '@web/ui/confirm-dialog'
+import { SWITCH_BODY, SWITCH_CONFIRM, SWITCH_KEEP, SWITCH_NOW, SWITCH_OTHER, SWITCH_TITLE } from './constants'
+
+const SwitchAccountDialog = ({ onContinue, onKeep }: { onContinue: () => void; onKeep: () => void }) => {
+  const me = useAuthMe(true)
+  return (
+    <ConfirmDialog
+      title={SWITCH_TITLE}
+      body={
+        <>
+          {SWITCH_NOW}
+          <b>{me.data?.email || sessionStore.load()?.user.displayName || SWITCH_OTHER}</b>
+          {SWITCH_BODY}
+        </>
+      }
+      confirmLabel={SWITCH_CONFIRM}
+      cancelLabel={SWITCH_KEEP}
+      onConfirm={onContinue}
+      onClose={onKeep}
+    />
+  )
+}
+
+export default SwitchAccountDialog

@@ -1,5 +1,5 @@
-import type { Api, Contact, PostingDetail } from '../api'
-import { expect, test } from '../fake'
+import type { Api, Contact, PostingDetail } from '@web/testing/e2e/api'
+import { expect, test } from '@web/testing/e2e/fake'
 import { chooseFile, failsOnceThenSends, NARROW, PHOTO, WIDE } from './steps'
 
 test.describe('applying', () => {

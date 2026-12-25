@@ -1,4 +1,4 @@
-import { ChatRoom } from '../../../../src/features/chat'
+import { ChatRoom } from '@web/features/chat'
 
 const ChatPage = () => <ChatRoom screen="list" />
 

@@ -14,8 +14,8 @@ const expiresAt = '2026-11-08T00:00:00.000Z'
 
 const preview = vi.hoisted(() => vi.fn())
 
-vi.mock('../../../../src/features/company/api/fetchers', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../../../src/features/company/api/fetchers')>()),
+vi.mock('../../../../packages/features/company/api/fetchers', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@web/features/company/api/fetchers')>()),
   companiesInvitePreview: preview,
   companiesAcceptInvite: vi.fn(),
 }))

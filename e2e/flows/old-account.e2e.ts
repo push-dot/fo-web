@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { expect, test, type FakeServer } from '../fake'
+import { expect, test, type FakeServer } from '@web/testing/e2e/fake'
 import { NARROW } from './steps'
 
 const ID = '11111111-1111-4111-8111-111111111111'

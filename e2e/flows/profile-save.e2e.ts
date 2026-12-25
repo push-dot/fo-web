@@ -1,4 +1,4 @@
-import { expect, test } from '../fake'
+import { expect, test } from '@web/testing/e2e/fake'
 
 test('saving a profile sends only what was changed, so a newer change elsewhere stays', async ({ page, fake }) => {
   await fake.signIn('personal')

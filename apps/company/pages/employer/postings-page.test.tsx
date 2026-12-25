@@ -9,8 +9,8 @@ import PostingsPage from './postings-page'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
-vi.mock('../../../../src/features/postings/api/fetchers', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../../../src/features/postings/api/fetchers')>()),
+vi.mock('../../../../packages/features/postings/api/fetchers', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@web/features/postings/api/fetchers')>()),
   postingsMine: () => Promise.resolve({ data: [{ id: 'p1', title: '백엔드', status: 'OPEN', location: '서울', career: 'NEWCOMER', employment: 'FULL_TIME', applicantCount: 0, revision: 1 }], page: { hasMore: false, nextCursor: null } }),
 }))
 

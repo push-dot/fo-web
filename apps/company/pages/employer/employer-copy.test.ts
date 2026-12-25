@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { ApiError } from '@push/api-client'
 import { describe, expect, it } from 'vitest'
-import { EMPLOYER_POSTING_NOTE } from '../../../../src/features/postings'
-import { applicantKicker, draftMeta, lockAdminNote } from '../../../../src/features/chat'
+import { EMPLOYER_POSTING_NOTE } from '@web/features/postings'
+import { applicantKicker, draftMeta, lockAdminNote } from '@web/features/chat'
 import { PAYMENTS_CLOSED, PLAN_ACTION_FAILED, planActionError } from '@web/features/billing'
 import { AI_POSTING, AI_REVIEW, CHAT_ASSISTANT, CHAT_TITLE, INVITE_PERKS, VERIFY_LEAD, polishAsk } from './constants'
-import { VERIFY_AI_POSTING, VERIFY_DONE_LEAD } from '../../../../src/features/company'
+import { VERIFY_AI_POSTING, VERIFY_DONE_LEAD } from '@web/features/company'
 
 describe('employer copy', () => {
   it('employer agent words', () => {

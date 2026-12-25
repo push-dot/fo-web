@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { APPLY_CONSENT } from '@push/shared'
-import { mockFetch, setMockSwitches } from '../../../src/shared/api/mock'
+import { mockFetch, setMockSwitches } from '@web/testing/mock'
 
 const API = 'http://localhost/api/v1'
 

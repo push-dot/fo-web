@@ -1,5 +1,5 @@
-import type { Api } from '../api'
-import { expect, test } from '../fake'
+import type { Api } from '@web/testing/e2e/api'
+import { expect, test } from '@web/testing/e2e/fake'
 import { failsOnceThenSends, NARROW, WIDE } from './steps'
 
 const CLOSE_FAILED = '공고를 마감하지 못했어요'

@@ -20,8 +20,8 @@ const api = vi.hoisted(() => ({
   counts: vi.fn(),
 }))
 
-vi.mock('../../../../src/features/applications/api/fetchers', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../../../src/features/applications/api/fetchers')>()),
+vi.mock('../../../../packages/features/applications/api/fetchers', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@web/features/applications/api/fetchers')>()),
   postingsSetApplicantStage: api.setStage,
   postingsApplicants: api.applicants,
   postingsApplicant: api.applicant,

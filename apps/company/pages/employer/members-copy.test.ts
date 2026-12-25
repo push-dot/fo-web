@@ -1,6 +1,6 @@
 import { ApiError } from '@push/api-client'
 import { describe, expect, it } from 'vitest'
-import { INVITE_GONE, MEMBER_GONE, MEMBERS_ACTION_FAILED, MEMBERS_ADMIN_ONLY, SEAT_FULL_TITLE, memberActionError } from '../../../../src/features/company'
+import { INVITE_GONE, MEMBER_GONE, MEMBERS_ACTION_FAILED, MEMBERS_ADMIN_ONLY, SEAT_FULL_TITLE, memberActionError } from '@web/features/company'
 import { inviteExpiry } from './constants'
 import { memberInitials } from '@web/core/utils/format'
 

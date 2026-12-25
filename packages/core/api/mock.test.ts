@@ -1,7 +1,7 @@
-import { applicantsByPosting, companyPostings } from '../../../src/shared/api/mock/core'
+import { applicantsByPosting, companyPostings } from '@web/testing/mock/core'
 import { describe, expect, it, vi } from 'vitest'
-import { GENERAL_REPLY, REVIEW_REPLY, parsePostingDraft } from '../../../src/features/chat/utils/employer-chat'
-import { mockFetch, setMockPersona } from '../../../src/shared/api/mock'
+import { GENERAL_REPLY, REVIEW_REPLY, parsePostingDraft } from '@web/features/chat/utils/employer-chat'
+import { mockFetch, setMockPersona } from '@web/testing/mock'
 
 vi.hoisted(() => void vi.setSystemTime(new Date('2026-10-21T10:00:00+09:00')))
 

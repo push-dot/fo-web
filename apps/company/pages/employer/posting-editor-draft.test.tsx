@@ -12,7 +12,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const api = vi.hoisted(() => ({ get: vi.fn() }))
 
-vi.mock('../../../../src/features/postings/api/fetchers', async (importOriginal) => ({ ...(await importOriginal<typeof import('../../../../src/features/postings/api/fetchers')>()), postingsGet: api.get }))
+vi.mock('../../../../packages/features/postings/api/fetchers', async (importOriginal) => ({ ...(await importOriginal<typeof import('@web/features/postings/api/fetchers')>()), postingsGet: api.get }))
 
 const posting = { id: 'p1', title: '처음 제목', description: '일', requirements: [], preferred: [], jobCategory: 'dev', careerMin: 0, careerMax: null, location: '서울', employmentType: 'full_time', deadline: null, skills: [], imageUrl: null, revision: 1, status: 'OPEN' }
 

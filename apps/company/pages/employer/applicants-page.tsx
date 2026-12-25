@@ -1,8 +1,8 @@
 import type { ApplicantSummary, ApplicationStage, EmployerStage } from '@push/api-client'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 
-import { useApplicantCounts, employerStageLabel, useEmployerApplicants, ApplicantRow, stageConflict, stagePostingClosed, stageTabs, APPLICANTS_HEAD, useStageMove } from '../../../../src/features/applications'
-import { useEmployerPosting, badgeOf, isPostingGone, PostingGone } from '../../../../src/features/postings'
+import { useApplicantCounts, employerStageLabel, useEmployerApplicants, ApplicantRow, stageConflict, stagePostingClosed, stageTabs, APPLICANTS_HEAD, useStageMove } from '@web/features/applications'
+import { useEmployerPosting, badgeOf, isPostingGone, PostingGone } from '@web/features/postings'
 import Icon from '@web/ui/icon'
 import StateBlock from '@web/ui/state-block'
 import ErrorState from '@web/ui/error-state'

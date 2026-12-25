@@ -15,14 +15,14 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const api = vi.hoisted(() => ({ get: vi.fn(), create: vi.fn() }))
 
-vi.mock('../../../../src/features/postings/api/fetchers', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../../../src/features/postings/api/fetchers')>()),
+vi.mock('../../../../packages/features/postings/api/fetchers', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@web/features/postings/api/fetchers')>()),
   postingsGet: api.get,
   postingsCreate: api.create,
 }))
 
-vi.mock('../../../../src/features/applications/api/fetchers', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../../../src/features/applications/api/fetchers')>()),
+vi.mock('../../../../packages/features/applications/api/fetchers', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@web/features/applications/api/fetchers')>()),
   postingsApplicants: () => Promise.reject(new ApiError('gone', 'NOT_FOUND', 404)),
   postingsApplicantCounts: () => Promise.reject(new ApiError('gone', 'NOT_FOUND', 404)),
 }))

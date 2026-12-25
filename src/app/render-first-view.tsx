@@ -2,12 +2,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToString } from 'react-dom/server'
 import { Route, Routes, StaticRouter } from 'react-router-dom'
 import HomePage from '../pages/home/home-page'
-import JobsPage from '../pages/jobs/jobs-page'
-import PostingPage from '../pages/posting/posting-page'
+import JobsPage from '@web/pages/jobs/jobs-page'
+import PostingPage from '@web/pages/posting/posting-page'
 import { cookieSession } from '@web/core/session/cookie-session'
 import { FIRST_VIEW_DATA_ID, FIRST_VIEW_ID, FIRST_VIEW_SCRIPT, FIRST_VIEW_TEMPLATE_ID } from '@web/core/config/first-view'
 import { jsonLdText } from '@web/core/seo/json-ld'
-import Shell from './shell'
+import Shell from '@web/shell/shell'
 
 const holdLazyPictures = (markup: string) =>
   markup.replace(/<img\b[^>]*loading="lazy"[^>]*>/g, (tag) =>

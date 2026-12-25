@@ -3,9 +3,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
-import { ChatApp, ChatRoom, chatGateFrom, chatRouteState, conversationsCreateEmployer, type ChatBlock, CHAT_FAILED, PDF_LOCK } from '../../../../src/features/chat'
+import { ChatApp, ChatRoom, chatGateFrom, chatRouteState, conversationsCreateEmployer, type ChatBlock, CHAT_FAILED, PDF_LOCK } from '@web/features/chat'
 import { CHAT_CREATING, POLISH_POSTING, REFERENCE_POSTING } from './constants'
-import { VERIFY_LINK } from '../../../../src/features/company'
+import { VERIFY_LINK } from '@web/features/company'
 
 const flights = new Map<string, Promise<Conversation>>()
 

@@ -1,6 +1,6 @@
-import { expect, test } from '../fake'
+import { expect, test } from '@web/testing/e2e/fake'
 import { NARROW } from './steps'
-import type { FakeServer } from '../fake'
+import type { FakeServer } from '@web/testing/e2e/fake'
 
 const ID = '11111111-1111-4111-8111-111111111111'
 

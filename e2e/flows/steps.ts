@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, SENTENCE, type Fault, type FakeServer } from '../fake'
+import { expect, SENTENCE, type Fault, type FakeServer } from '@web/testing/e2e/fake'
 
 export const WIDE = { viewport: { width: 1280, height: 900 } }
 export const NARROW = { viewport: { width: 390, height: 844 } }
