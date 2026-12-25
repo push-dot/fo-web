@@ -11,12 +11,16 @@ import type { OfferView } from '../types'
 import OfferPick from './offer-pick'
 import OfferThread from './offer-thread'
 
-const viewOf = (box: string | null): OfferView => (box === 'sent' || box === 'archived' ? box : 'received')
+const viewOf = (box: string | null, company: boolean): OfferView => {
+  if (box === 'sent' || box === 'archived' || box === 'received') return box
+  return company ? 'sent' : 'received'
+}
 
 const OfferInbox = ({ selectedId }: { selectedId?: string }) => {
   const session = useSession()
   const [params] = useSearchParams()
-  const view = viewOf(params.get('box'))
+  const company = session?.user.accountType === 'EMPLOYER'
+  const view = viewOf(params.get('box'), company)
   const toast = useToast()
   const received = useOffers('received')
   const sent = useOffers('sent')
@@ -28,7 +32,7 @@ const OfferInbox = ({ selectedId }: { selectedId?: string }) => {
   const current = lists[view]
   const items = current.data?.data ?? []
   const single = !selectedId && (current.isError || (Boolean(current.data) && items.length === 0))
-  const listPath = view === 'received' ? OFFERS_PATH : `${OFFERS_PATH}?box=${view}`
+  const listPath = view === 'received' && !company ? OFFERS_PATH : `${OFFERS_PATH}?box=${view}`
   const offer = offerQuery.data
   const viewerId = session?.user.id
   const pane = () => {

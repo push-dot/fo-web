@@ -30,11 +30,12 @@ const OfferList = ({ view, items, ready, failed, onRetry, selectedId, counts }: 
   const navigate = useNavigate()
   const archived = view === 'archived'
   const company = useSession()?.user.accountType === 'EMPLOYER'
+  const receivedPath = company ? `${OFFERS_PATH}?box=received` : OFFERS_PATH
   return (
     <section className="inbox-list">
       {archived ? (
         <>
-          <Link to={OFFERS_PATH} className="b2 w6 t3 inbox-back">
+          <Link to={receivedPath} className="b2 w6 t3 inbox-back">
             <Icon name="back" size={18} width={2.2} />
             {OFFER_TAB_RECEIVED}
           </Link>
@@ -52,7 +53,7 @@ const OfferList = ({ view, items, ready, failed, onRetry, selectedId, counts }: 
                   type="button"
                   role="tab"
                   aria-selected={view === tab.key}
-                  onClick={() => navigate(tab.key === 'received' ? OFFERS_PATH : `${OFFERS_PATH}?box=${tab.key}`, { preventScrollReset: true })}
+                  onClick={() => navigate(tab.key === 'received' ? receivedPath : `${OFFERS_PATH}?box=${tab.key}`, { preventScrollReset: true })}
                 >
                   {counts[tab.key] === undefined ? tab.label : `${tab.label} ${counts[tab.key]}`}
                 </button>
