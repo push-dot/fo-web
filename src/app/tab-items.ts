@@ -42,3 +42,5 @@ const STICKY_ACTION = [
 ]
 
 export const tabBarShown = (pathname: string) => !STICKY_ACTION.some((pattern) => pattern.test(pathname))
+
+export const LOCKED_HINT = '로그인 필요'
