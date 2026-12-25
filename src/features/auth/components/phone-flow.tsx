@@ -8,7 +8,7 @@ import Icon from '../../../shared/ui/icon'
 import AuthAlert from './auth-alert'
 import AuthBack from './auth-back'
 import ProviderMark from './provider-mark'
-import { CODE_CHANGE, CODE_COOLDOWN_TAIL, CODE_EXPIRED, CODE_LEAD_TAIL, CODE_LIMIT_DETAIL, CODE_PLACEHOLDER, CODE_RESEND, CODE_SEND_LATER, CODE_SUBMIT, CODE_TITLE, CODE_WRONG, LOGIN_FAILED_COPY, PHONE_LABEL, PHONE_LEAD, PHONE_OTHER, PHONE_SEND, PHONE_TAKEN_HEAD, PHONE_TAKEN_OTHER, PHONE_TAKEN_TAIL, PHONE_TAKEN_TITLE, PHONE_TITLE, PROVIDER_NAME, TERMS_READ_FAILED, codeLimitTitle, providerLogin } from '../constants'
+import { CODE_CHANGE, CODE_COOLDOWN_TAIL, CODE_EXPIRED, CODE_LEAD_TAIL, CODE_LIMIT_DETAIL, CODE_PLACEHOLDER, CODE_RESEND, CODE_SEND_FAILED, CODE_SEND_LATER, CODE_SUBMIT, CODE_TITLE, CODE_WRONG, LOGIN_FAILED_COPY, PHONE_LABEL, PHONE_LEAD, PHONE_OTHER, PHONE_SEND, PHONE_TAKEN_APPLE, PHONE_TAKEN_HEAD, PHONE_TAKEN_OTHER, PHONE_TAKEN_TAIL, PHONE_TAKEN_TITLE, PHONE_TITLE, PROVIDER_NAME, TERMS_READ_FAILED, codeLimitTitle, providerLogin } from '../constants'
 import { clockOf, codeDigits, formatPhone, phoneFailure, sendCooldown, toE164, validPhone, type PhoneFailure } from '../utils/phone'
 import PhoneConsent from './phone-consent'
 import { termsPending } from '../utils/terms-gate'
@@ -16,7 +16,7 @@ import { termsPending } from '../utils/terms-gate'
 type CodeState = Extract<PhoneFailure, { kind: 'wrong' | 'expired' | 'limit' }> | null
 
 const sendFailureCopy = (caught: unknown) =>
-  (caught as { code?: string } | null)?.code === 'RATE_LIMITED' ? CODE_SEND_LATER : LOGIN_FAILED_COPY
+  (caught as { code?: string } | null)?.code === 'RATE_LIMITED' ? CODE_SEND_LATER : CODE_SEND_FAILED
 
 const PhoneFlow = ({
   backLabel,
@@ -164,7 +164,7 @@ const PhoneFlow = ({
                 <span className="auth-taken-copy">
                   <strong>{PHONE_TAKEN_TITLE}</strong>
                   <span>
-                    {taken.provider ? `${PHONE_TAKEN_HEAD}${PROVIDER_NAME[taken.provider]}${PHONE_TAKEN_TAIL}` : PHONE_TAKEN_OTHER}
+                    {taken.provider === 'apple' && !loginProviders('PERSONAL').includes('apple') ? PHONE_TAKEN_APPLE : taken.provider ? `${PHONE_TAKEN_HEAD}${PROVIDER_NAME[taken.provider]}${PHONE_TAKEN_TAIL}` : PHONE_TAKEN_OTHER}
                   </span>
                 </span>
               </div>
@@ -189,7 +189,7 @@ const PhoneFlow = ({
               </div>
             </div>
           ) : (
-            <button type="submit" className={validPhone(phone) ? 'auth-btn pri' : 'auth-btn pri dis'} disabled={pending}>
+            <button type="submit" aria-busy={pending} className={validPhone(phone) ? 'auth-btn pri' : 'auth-btn pri dis'} disabled={pending}>
               {PHONE_SEND}
             </button>
           )}
@@ -273,7 +273,7 @@ const PhoneFlow = ({
             </button>
           </div>
         </div>
-        <button type="submit" className={again || code.length === 6 ? 'auth-btn pri' : 'auth-btn pri dis'} disabled={pending}>
+        <button type="submit" aria-busy={pending} className={again || code.length === 6 ? 'auth-btn pri' : 'auth-btn pri dis'} disabled={pending}>
           {again ? CODE_RESEND : CODE_SUBMIT}
         </button>
       </form>

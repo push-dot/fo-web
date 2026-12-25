@@ -10,6 +10,8 @@ import { EDIT_PARAM, PROFILE_LOAD_FAILED, PROFILE_PHOTO, PROFILE_SAVE_FAILED, PR
 import ProfileEditForm from './profile-edit-form'
 import type { ProfileDraft } from '../types'
 import ProfileView from './profile-view'
+import { serverReason } from '../../../shared/utils/server-reason'
+import { LEAVE_STATE } from '../../../shared/utils/use-unsaved'
 
 const editButtons = () => [...document.querySelectorAll<HTMLElement>('.mp button')]
 
@@ -20,12 +22,15 @@ const ProfileForm = () => {
   const [params, setParams] = useSearchParams()
   const editing = params.get(EDIT_PARAM) === '1'
   const setEditing = (on: boolean) =>
-    setParams((current) => {
-      const next = new URLSearchParams(current)
-      if (on) next.set(EDIT_PARAM, '1')
-      else next.delete(EDIT_PARAM)
-      return next
-    })
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        if (on) next.set(EDIT_PARAM, '1')
+        else next.delete(EDIT_PARAM)
+        return next
+      },
+      on ? undefined : { state: LEAVE_STATE },
+    )
   const opener = useRef(0)
   const wasEditing = useRef(editing)
   useEffect(() => {
@@ -53,8 +58,8 @@ const ProfileForm = () => {
       setEditing(false)
       toast.show(PROFILE_SAVED)
     },
-    onError: (_, draft) =>
-      toast.show(PROFILE_SAVE_FAILED, {
+    onError: (error, draft) =>
+      toast.show(serverReason(error) ?? PROFILE_SAVE_FAILED, {
         tone: 'err',
         action: { label: RETRY_LABEL, onClick: () => save.mutate(draft) },
       }),

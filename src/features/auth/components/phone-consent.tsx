@@ -90,7 +90,7 @@ const PhoneConsent = ({ session, onDone }: { session: Session; onDone: (session:
             {LOGIN_FAILED_COPY}
           </p>
         ) : null}
-        <button type="submit" className={ready ? 'auth-btn pri' : 'auth-btn pri dis'} disabled={!ready || pending}>
+        <button type="submit" aria-busy={pending} className={ready ? 'auth-btn pri' : 'auth-btn pri dis'} disabled={!ready || pending}>
           {CONSENT_SUBMIT}
         </button>
       </form>

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import ProfileEditForm from './profile-edit-form'
@@ -23,7 +24,7 @@ describe('saving a profile while the photo uploads', () => {
     upload.mockReturnValue(new Promise((resolve) => (finish = resolve)))
     const save = vi.fn()
     const page = document.body.appendChild(document.createElement('div'))
-    await act(async () => createRoot(page).render(<ProfileEditForm profile={profile} busy={false} onSave={save} onCancel={() => undefined} onPhotoFail={() => undefined} />))
+    await act(async () => createRoot(page).render(<RouterProvider router={createMemoryRouter([{ path: '/', element: <ProfileEditForm profile={profile} busy={false} onSave={save} onCancel={() => undefined} onPhotoFail={() => undefined} /> }])} />))
     const input = page.querySelector<HTMLInputElement>('input[type="file"]')!
     Object.defineProperty(input, 'files', { value: [new File(['x'], 'a.png', { type: 'image/png' })] })
     await act(async () => {

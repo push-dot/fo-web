@@ -11,6 +11,7 @@ import { contactRequired, missingContact } from '../utils/apply-contact'
 import {
   errorSourceId,
   isApplicationWithdrawnError,
+  consentMessage,
   isConsentError,
   isFileNotCheckedError,
   isOriginalRemovedError,
@@ -26,9 +27,10 @@ import ErrorState from '../../../shared/ui/error-state'
 import Icon from '../../../shared/ui/icon'
 import OriginalRemovedNotice from '../../../shared/ui/original-removed-notice'
 import type { ListedSource } from '../../../shared/api/sources'
-import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
+import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
 import { APPLY_SOURCES_FAILED, APPLY_TITLE, FILE_NOT_CHECKED_MAX_RETRIES, FILE_NOT_CHECKED_RETRY_MS, SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED } from '../constants'
 import { isOriginalRemoved, isRepeatRemoved } from '../../profile'
+import { serverReason } from '../../../shared/utils/server-reason'
 
 type ItemProps = {
   on: boolean
@@ -85,7 +87,7 @@ const ApplySheet = ({
   const [required, setRequired] = useState<ContactMissing[] | null>(null)
   const [pickedIds, setPickedIds] = useState<string[] | null>(null)
   const [consent, setConsent] = useState(false)
-  const [consentError, setConsentError] = useState(false)
+  const [consentError, setConsentError] = useState<string | null>(null)
   const [sampleBlocked, setSampleBlocked] = useState(false)
   const [withdrawnBlocked, setWithdrawnBlocked] = useState(false)
   const [removedIds, setRemovedIds] = useState<string[]>([])
@@ -168,7 +170,7 @@ const ApplySheet = ({
       if (isSamplePostingError(error)) setSampleBlocked(true)
       if (isConsentError(error)) {
         setConsent(false)
-        setConsentError(true)
+        setConsentError(consentMessage(error))
       }
     },
   })
@@ -195,7 +197,7 @@ const ApplySheet = ({
   const changeConsent = (checked: boolean) => {
     if (apply.isPending || retrying) return
     setConsent(checked)
-    setConsentError(false)
+    setConsentError(null)
     resetApply()
   }
   const missing = missingContact(contact.data, required)
@@ -329,7 +331,7 @@ const ApplySheet = ({
         )}
         {consentError ? (
           <p className="apply-consent-error b2" role="alert">
-            {APPLY_CONSENT_ERROR}
+            {consentError}
           </p>
         ) : null}
       </div>
@@ -360,7 +362,7 @@ const ApplySheet = ({
           <Icon name="warn" size={18} className="red" />
           <span>
             <span className="b2 w7 red">{APPLY_ERROR_TITLE}</span>
-            <span className="t2">{APPLY_ERROR_BODY}</span>
+            <span className="t2">{serverReason(apply.error) ?? APPLY_ERROR_BODY}</span>
           </span>
         </div>
       ) : null}

@@ -15,6 +15,14 @@ export const useOAuthStart = () => {
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState<OAuthProvider | null>(null)
 
+  useEffect(() => {
+    const back = (event: PageTransitionEvent) => {
+      if (event.persisted) setPending(false)
+    }
+    window.addEventListener('pageshow', back)
+    return () => window.removeEventListener('pageshow', back)
+  }, [])
+
   const start = async (provider: OAuthProvider, accountType: AccountType) => {
     setFailed(null)
     if (provider === 'google' && inAppBrowser()) {

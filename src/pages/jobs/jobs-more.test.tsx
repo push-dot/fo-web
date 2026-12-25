@@ -76,3 +76,16 @@ describe('the filter button while the new count loads', () => {
     page.done()
   })
 })
+
+describe('a further page that does not load', () => {
+  it('says so and asks again, instead of spinning', async () => {
+    list.more.mockClear()
+    list.current = { ...answered(30, true), isError: true, isFetchNextPageError: true }
+    const page = await mount()
+    expect(page.host.textContent).toContain('다음 공고를 불러오지 못했어요')
+    expect(page.host.querySelector('.jobs-spin')).toBeNull()
+    act(() => [...page.host.querySelectorAll('button')].find((button) => button.textContent === '다시 시도')!.click())
+    expect(list.more).toHaveBeenCalledTimes(1)
+    page.done()
+  })
+})

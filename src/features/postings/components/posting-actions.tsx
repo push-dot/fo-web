@@ -16,6 +16,7 @@ import GuestApplyDialog from './guest-apply-dialog'
 import { postingActionMode } from '../utils/posting-mode'
 import { shareLink } from '../utils/share-link'
 import { postingsBookmark, postingsUnbookmark } from '../api/fetchers'
+import { serverReason } from '../../../shared/utils/server-reason'
 
 const ClockIcon = () => (
   <svg className="ic" viewBox="0 0 24 24" width={16} height={16} aria-hidden="true">
@@ -59,7 +60,7 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
       await queryClient.invalidateQueries({ queryKey: ['postings'] })
       await queryClient.invalidateQueries({ queryKey: ['bookmarks'] })
     },
-    onError: () => onToast(BOOKMARK_FAILED, { tone: 'err' }),
+    onError: (error) => onToast(serverReason(error) ?? BOOKMARK_FAILED, { tone: 'err' }),
   })
   if (mode === 'webview') return null
   const returnTo = `/postings/${posting.id}`

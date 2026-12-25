@@ -290,7 +290,7 @@ const EmployerSignup = ({
           </p>
         ) : null}
         <button
-          type="submit"
+          type="submit" aria-busy={pending}
           className={blocked ? 'auth-btn pri dis' : 'auth-btn pri'}
           disabled={blocked || pending}
         >

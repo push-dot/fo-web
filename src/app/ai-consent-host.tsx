@@ -1,12 +1,21 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { useAiNoticeOpen } from '../shared/utils/ai-notice-store'
-
-const AiConsentDialog = lazy(() =>
-  import('../features/chat').then((module) => ({ default: module.AiConsentDialog })),
-)
+import AiConsentFailed from './ai-consent/failed'
 
 const AiConsentHost = () => {
   const open = useAiNoticeOpen()
+  const [attempt, setAttempt] = useState(0)
+  const AiConsentDialog = useMemo(
+    () =>
+      lazy(() =>
+        import('../features/chat')
+          .then((module) => ({ default: module.AiConsentDialog }))
+          .catch(() => ({
+            default: () => <AiConsentFailed again={attempt > 0} onRetry={() => setAttempt((count) => count + 1)} />,
+          })),
+      ),
+    [attempt],
+  )
   if (!open) return null
   return (
     <Suspense fallback={null}>

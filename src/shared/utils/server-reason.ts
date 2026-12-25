@@ -1,0 +1,8 @@
+import { ApiError } from '@push/api-client'
+
+const UNFIT_CODES = new Set(['VALIDATION_ERROR', 'FORBIDDEN', 'UNAUTHORIZED', 'NOT_CONFIGURED', 'APPLY_CONSENT_REQUIRED'])
+
+export const serverReason = (error: unknown) =>
+  error instanceof ApiError && error.status >= 400 && error.status < 500 && !UNFIT_CODES.has(error.code) && /[가-힣]/.test(error.userMessage ?? '')
+    ? error.userMessage
+    : undefined

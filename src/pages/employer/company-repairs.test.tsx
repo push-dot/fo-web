@@ -3,7 +3,7 @@ import { ApiError } from '@push/api-client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { sessionStore } from '../../shared/auth/session'
@@ -39,12 +39,7 @@ const open = async (path: string, pattern: string, page: ReactNode) => {
   await act(async () =>
     root.render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
-        <MemoryRouter initialEntries={[path]}>
-          <Routes>
-            <Route path={pattern} element={page} />
-            <Route path="/employer/postings" element={<p>posting list</p>} />
-          </Routes>
-        </MemoryRouter>
+        <RouterProvider router={createMemoryRouter([{ path: pattern, element: page }, ...(pattern === '/employer/postings' ? [] : [{ path: '/employer/postings', element: <p>posting list</p> }])], { initialEntries: [path] })} />
       </QueryClientProvider>,
     ),
   )
@@ -97,6 +92,22 @@ describe('posting editor when saving fails', () => {
     })
     expect(page.querySelector('[role="alert"]')).not.toBeNull()
     expect(scroll).toHaveBeenCalledWith({ block: 'center' })
+  })
+
+  it('leaves for the list without a question once saved', async () => {
+    api.create.mockResolvedValue({ id: 'p9' })
+    const page = await open('/employer/postings/new', '/employer/postings/new', <PostingEditorPage />)
+    const title = page.querySelector('input')!
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(title, '검사')
+      title.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await act(async () => {
+      page.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(page.textContent).toContain('posting list')
+    expect(document.body.textContent).not.toContain('저장하지 않고 나갈까요?')
   })
 })
 

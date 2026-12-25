@@ -58,7 +58,11 @@ export const useApplicantsByPosting = (postingIds: string[]) =>
       queryKey: ['employer-applicants', postingId, 'chat'],
       queryFn: () => postingsApplicants(postingId, {}),
     })),
-    combine: (results) => results.map((result) => result.data?.data ?? []),
+    combine: (results) => ({
+      lists: results.map((result) => result.data?.data ?? []),
+      failed: results.some((result) => result.isError),
+      retry: () => results.forEach((result) => void (result.isError && result.refetch())),
+    }),
   })
 
 export const useApplicantCounts = (postingId: string | undefined) =>

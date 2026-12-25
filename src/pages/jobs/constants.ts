@@ -33,3 +33,5 @@ export const EMPTY_FILTERS: JobFilters = {
 }
 
 export const JOBS_ERROR = '공고를 불러오지 못했어요'
+
+export const JOBS_MORE_ERROR = '다음 공고를 불러오지 못했어요'

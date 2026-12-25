@@ -13,6 +13,12 @@ describe('inAppBrowser', () => {
     [`${ANDROID} NAVER(inapp; search; 2000; 12.11.0)`, 'naver', true],
     [`${IOS} Instagram 405.0.0.27.78 (iPhone16,1; iOS 18_5)`, 'instagram', false],
     [`${ANDROID} Instagram 405.0.0.0.0 Android (35/15)`, 'instagram', true],
+    [`${IOS} [FBAN/FBIOS;FBAV/530.0.0.0;FBBV/1;FBDV/iPhone16,1]`, 'facebook', false],
+    [`${ANDROID} [FB_IAB/FB4A;FBAV/530.0.0.0;]`, 'facebook', true],
+    [`${IOS} [FBAN/MessengerForiOS;FBAV/520.0.0.0;]`, 'facebook', false],
+    [`${ANDROID} [FB_IAB/Orca-Android;FBAV/520.0.0.0;]`, 'facebook', true],
+    [`${IOS} Safari Line/15.12.1`, 'line', false],
+    [`${ANDROID} Line/15.12.1/IAB`, 'line', true],
   ])('names %s', (userAgent, app, android) => {
     expect(inAppBrowser(userAgent, false)).toEqual({ app, android })
   })
@@ -37,11 +43,15 @@ describe('openOutsideUrl', () => {
     expect(openOutsideUrl({ app: 'kakaotalk', android: false }, ADDRESS)).toBe(`kakaotalk://web/openExternal?url=${encodeURIComponent(ADDRESS)}`)
   })
 
+  it.each([false, true])('adds the parameter LINE documents to the same address', (android) => {
+    expect(openOutsideUrl({ app: 'line', android }, ADDRESS)).toBe(`${ADDRESS}&openExternalBrowser=1`)
+  })
+
   it('hands the same address to Chrome on Android', () => {
     expect(openOutsideUrl({ app: 'naver', android: true }, ADDRESS)).toBe('intent://push.devcyjoon.tech/invites/abc?x=1#Intent;scheme=https;package=com.android.chrome;end')
   })
 
-  it.each(['naver', 'instagram'] as const)('has no button for %s on iPhone', (app) => {
+  it.each(['naver', 'instagram', 'facebook'] as const)('has no button for %s on iPhone', (app) => {
     expect(openOutsideUrl({ app, android: false }, ADDRESS)).toBeNull()
   })
 })

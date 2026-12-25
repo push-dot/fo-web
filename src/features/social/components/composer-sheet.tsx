@@ -11,6 +11,7 @@ import Icon from '../../../shared/ui/icon'
 import UploadNote from '../../../shared/ui/upload-note'
 import { invalidFields, type ComposeField } from '../utils/compose-fields'
 import { useSingleFlight } from '../../../shared/utils/use-single-flight'
+import { serverReason } from '../../../shared/utils/server-reason'
 
 const CATEGORY_OPTIONS = POST_CATEGORIES.filter((item) => item.key)
 
@@ -42,7 +43,7 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
       await queryClient.invalidateQueries({ queryKey: ['posts'] })
       onClose()
     },
-    onError: () => setError('글을 올리지 못했어요. 잠시 후 다시 시도해 주세요.'),
+    onError: (failure) => setError(serverReason(failure) ?? '글을 올리지 못했어요. 잠시 후 다시 시도해 주세요.'),
   })
   const createOnce = useSingleFlight<void>(create.mutate)
   const submit = () => {

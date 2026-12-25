@@ -13,6 +13,9 @@ import ProfileAvatar from './profile-avatar'
 import ProfileSelect from './profile-select'
 import SkillEditor from './skill-editor'
 import type { ProfileDraft } from '../types'
+import { UNSAVED_RESTORED } from '../../../shared/ui/constants'
+import LeaveDialog from '../../../shared/ui/leave-dialog'
+import { useUnsavedGuard, useUnsavedStash } from '../../../shared/utils/use-unsaved'
 
 type ProfileEditFormProps = {
   profile: Profile
@@ -38,7 +41,7 @@ const ProfileEditForm = ({
 }: ProfileEditFormProps) => {
   const photoNoteId = useId()
   const photoRef = useRef<HTMLInputElement>(null)
-  const [draft, setDraft] = useState<ProfileDraft>(() => ({
+  const [initial] = useState<ProfileDraft>(() => ({
     displayName: profile.displayName,
     headline: profile.headline,
     careerStatus: profile.careerStatus,
@@ -48,6 +51,9 @@ const ProfileEditForm = ({
     careers: profile.careers,
     skills: profile.skills,
   }))
+  const { key, kept } = useUnsavedStash<ProfileDraft>('profile')
+  const [draft, setDraft] = useState<ProfileDraft>(() => ({ ...initial, ...kept, avatarKey: undefined }))
+  const blocker = useUnsavedGuard(key, draft, JSON.stringify(draft) !== JSON.stringify(initial))
   const [photo, setPhoto] = useState(assetUrl(profile.avatarUrl))
   const [career, setCareer] = useState<{ index: number | null } | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -67,6 +73,12 @@ const ProfileEditForm = ({
   return (
     <div className="mp">
       <p className="c1 t3 mp-sub">{PROFILE_EDIT_SUB}</p>
+      {kept ? (
+        <p className="b2 t2" role="status">
+          {UNSAVED_RESTORED}
+        </p>
+      ) : null}
+      <LeaveDialog blocker={blocker} />
       <form
         className="mp-edit"
         onSubmit={(event) => {
