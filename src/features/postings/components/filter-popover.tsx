@@ -51,7 +51,7 @@ const FilterPopover = ({
       {facet === 'skills' ? (
         <label className="search-field jobs-pop-search">
           <Icon name="search" size={20} />
-          <input value={skillQuery} placeholder={SKILL_SEARCH} onChange={(event) => setSkillQuery(event.target.value)} />
+          <input maxLength={40} value={skillQuery} placeholder={SKILL_SEARCH} onChange={(event) => setSkillQuery(event.target.value)} />
         </label>
       ) : null}
       {facet === 'location' && locationsFailed ? <ErrorState title={LOCATIONS_FAILED} onRetry={onRetryLocations} /> : null}

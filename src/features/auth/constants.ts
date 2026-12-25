@@ -197,3 +197,7 @@ export const COMPANY_ONLY = {
   signupTo: '/signup?accountType=EMPLOYER',
   home: '홈으로 가기',
 } as const
+
+export const SIGNUP_KEPT_KEY = 'push-web-signup'
+
+export const MAIL_CODE_TTL_MS = 600_000

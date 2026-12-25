@@ -1,4 +1,4 @@
-import { useNotifications, useNoticeActions } from '../api/hooks'
+import { useUnreadCount, useNotifications, useNoticeActions } from '../api/hooks'
 import Skeleton from '../../../shared/ui/skeleton'
 import StateBlock from '../../../shared/ui/state-block'
 import ErrorState from '../../../shared/ui/error-state'
@@ -16,7 +16,8 @@ const NotificationPanel = ({ onClose }: { onClose: () => void }) => {
   const query = useNotifications()
   const { read, open } = useNoticeActions(onClose)
   const items = query.data?.data ?? []
-  const unread = items.some((notice) => !notice.readAt)
+  const counted = useUnreadCount().data ?? 0
+  const unread = counted > 0 || items.some((notice) => !notice.readAt)
   return (
     <>
       <div className="notif-head">

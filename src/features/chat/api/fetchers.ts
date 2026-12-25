@@ -11,9 +11,9 @@ import {
   conversationsStream,
 } from '../../../shared/api/operations'
 import type { TurnDeps } from '../utils/chat-turn'
+import { everyPage } from '../../../shared/utils/every-page'
 
-export const conversationsList = (...args: Parameters<typeof fetchConversations>) =>
-  fetchConversations(...args)
+export const conversationsAll = () => everyPage((page) => fetchConversations({ audience: 'EMPLOYER', ...page }))
 
 export const conversationsMessages = (...args: Parameters<typeof fetchMessages>) =>
   fetchMessages(...args)

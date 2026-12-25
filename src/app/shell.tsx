@@ -14,7 +14,7 @@ import SkipLink from './skip-link'
 import { EMPLOYER_LINKS, topEndLinks } from './shell-links'
 import TabBar from './tab-bar'
 import { LOCKED_HINT, tabBarShown } from './tab-items'
-import { useNotifications, NotificationBell, NoticeBanner } from '../features/notifications'
+import { useUnreadCount, NotificationBell, NoticeBanner } from '../features/notifications'
 import { useOffers } from '../features/offers'
 import { useAuthMe, useSignOut } from '../features/auth'
 
@@ -57,9 +57,8 @@ const Shell = () => {
   }, [location.pathname, location.search, employer])
   const end = topEndLinks(Boolean(session))
   const live = Boolean(session) && !auth
-  const notes = useNotifications(live)
+  const unread = useUnreadCount(live).data ?? 0
   const received = useOffers('received', live)
-  const unread = notes.data?.data.filter((item) => !item.readAt).length ?? 0
   const offerCount = received.data?.data.filter((item) => item.status === 'SENT').length ?? 0
   const tabs = !auth && tabBarShown(location.pathname)
   const footer = !auth && !chatScreen && !location.pathname.startsWith('/offers')

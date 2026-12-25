@@ -206,3 +206,84 @@ test('a sign-in that never reaches the server does not blame the password', asyn
   await page.locator('main form button[type=submit]').click()
   await expect(page.getByText('연결이 끊겨 로그인하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')).toBeVisible()
 })
+
+test.describe('a double tap on a sheet button', () => {
+  test.use(NARROW)
+
+  test('does not reach the tab bar under the closing sheet', async ({ page, fake }) => {
+    await fake.signIn('personal')
+    await page.goto('/me?tab=activity&chip=calendar')
+    await page.getByRole('button', { name: '일정 추가' }).click()
+    const sheet = page.getByRole('dialog')
+    await sheet.getByRole('textbox', { name: '일정 이름' }).fill('검사 일정')
+    await sheet.locator('button[type=submit]').click()
+    await expect(sheet).toBeHidden()
+    await page.getByRole('button', { name: '검사 일정 일정 메뉴' }).click()
+    await page.getByRole('menuitem', { name: '삭제하기' }).click()
+    const ask = page.getByRole('dialog', { name: '일정을 삭제할까요?' })
+    const box = (await ask.getByRole('button', { name: '삭제하기' }).boundingBox())!
+    const spot = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    await page.mouse.click(spot.x, spot.y)
+    await expect(ask).toBeHidden()
+    await page.mouse.click(spot.x, spot.y)
+    await page.waitForTimeout(500)
+    await expect(page).toHaveURL(/chip=calendar/)
+  })
+})
+
+test.describe('my profile photo', () => {
+  test.use(NARROW)
+
+  test.beforeEach(async ({ page, fake }) => {
+    await fake.signIn('personal')
+    await page.goto('/me?edit=1')
+    await expect(page.getByRole('button', { name: '사진 바꾸기' })).toBeVisible()
+  })
+
+  const png = (size: number) => ({ name: '검사.png', mimeType: 'image/png', buffer: Buffer.alloc(size, 1) })
+  const uploads = (fake: FakeServer) => fake.sent.filter((item) => item.method === 'POST')
+
+  test('that cannot be sent says why before it is sent', async ({ page, fake }) => {
+    const input = page.locator('input[type=file]')
+    for (const [file, reason] of [
+      [{ name: '검사.txt', mimeType: 'text/plain', buffer: Buffer.from('검사') }, 'JPG나 PNG 사진만 올릴 수 있어요.'],
+      [png(0), '내용이 없는 파일이에요. 다른 파일을 골라 주세요.'],
+      [png((10 << 20) + 1), '사진은 10MB까지 올릴 수 있어요.'],
+    ] as const) {
+      await input.setInputFiles(file)
+      await expect(page.getByText(reason)).toBeVisible()
+    }
+    expect(uploads(fake)).toHaveLength(0)
+  })
+
+  test('that never arrives says the connection was lost', async ({ page, fake }) => {
+    fake.fail('POST /uploads/images', 'offline')
+    await page.locator('input[type=file]').setInputFiles(png(100))
+    await expect(page.getByText('연결이 끊겨 사진을 올리지 못했어요. 다시 골라 주세요.')).toBeVisible()
+  })
+})
+
+test('the bell shows the number the server counts, not the number loaded', async ({ page, fake }) => {
+  fake.answer('GET /me/notifications/unread', () => ({ count: 57 }))
+  await fake.signIn('personal')
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: '알림 57개' }).or(page.getByRole('button', { name: '알림 57개' }))).toBeVisible()
+})
+
+test('a reload on the sign-up code step keeps the step and asks for no new code', async ({ page, fake }) => {
+  await page.goto('/signup?accountType=EMPLOYER')
+  await page.getByLabel('이름', { exact: true }).fill('검사')
+  await page.locator('main input[type=email]').fill('qa-check@example-company.co.kr')
+  await page.locator('main input[type=checkbox]').check({ force: true })
+  await page.getByRole('button', { name: '인증 코드 받기' }).click()
+  const code = page.getByRole('heading', { name: '메일로 받은 인증 코드를 입력해 주세요' })
+  await expect(code).toBeVisible()
+  await page.reload()
+  await expect(code).toBeVisible()
+  await expect(page.getByText('qa-check@example-company.co.kr')).toBeVisible()
+  expect(fake.sent.filter((item) => item.path.endsWith('/auth/email/signup'))).toHaveLength(1)
+  expect(await page.evaluate(() => sessionStorage.getItem('push-web-signup'))).not.toMatch(/password|code/i)
+  await page.getByRole('button', { name: '이메일 바꾸기' }).click()
+  await page.reload()
+  await expect(page.getByRole('button', { name: '인증 코드 받기' })).toBeVisible()
+})

@@ -86,6 +86,7 @@ export type LiveShell = Omit<LiveTurn, 'turn'>
 export type ChatSessionCopy = {
   busy: string
   approvalNeeded: string
+  choiceNeeded?: string
   pollNotice: string
   streamError: (error: unknown) => string
   stopFailed: (error: unknown) => string
@@ -110,8 +111,10 @@ const handoffFor = (out: Outgoing, held: boolean): Handoff => (held ? { ...out, 
 
 const titleOf = (text: string) => text.split('\n')[0]?.slice(0, 40) ?? text
 
-export const announcedText = (turn: ChatTurn, approvalNeeded: string) =>
-  turnText(turn) || (turn.awaiting === 'approval' ? approvalNeeded : '')
+export const announcedText = (turn: ChatTurn, needed: { approvalNeeded: string; choiceNeeded?: string }) => {
+  const waiting = turn.awaiting === 'approval' ? needed.approvalNeeded : turn.awaiting === 'choice' ? needed.choiceNeeded : ''
+  return [turnText(turn), waiting].filter(Boolean).join(' ')
+}
 
 export const useChatSession = ({
   id,
@@ -204,7 +207,7 @@ export const useChatSession = ({
       },
       finished: () => {
         if (!current.controller?.signal.aborted)
-          setAnnounce(announcedText(turn, copy.approvalNeeded))
+          setAnnounce(announcedText(turn, copy))
       },
     }
   }
@@ -241,6 +244,7 @@ export const useChatSession = ({
       null,
     )
     setSent((count) => count + 1)
+    setAnnounce('')
     const controller = new AbortController()
     const current = begin(controller)
     const track = tracker(current)
@@ -388,6 +392,7 @@ export const useChatSession = ({
     if (sending || !id) return
     setSending(true)
     setAnswerFailure(null)
+    setAnnounce('')
     store.begin(EMPTY_TURN)
     setShell((current) => current ?? { text: '', attachments: [], known: knownIds() })
     const controller = new AbortController()

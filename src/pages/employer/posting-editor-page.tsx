@@ -116,9 +116,10 @@ const PostingEditorPage = () => {
     !id && location.state && typeof location.state === 'object'
       ? seededForm(draftFields(location.state as Record<string, unknown>))
       : null
-  const { key, kept } = useUnsavedStash<EditorForm>(`posting:${id ?? 'new'}`)
+  const { key, kept } = useUnsavedStash<EditorForm & { base?: EditorForm }>(`posting:${id ?? 'new'}`)
+  const [{ base: keptBase, ...keptForm }] = useState<Partial<EditorForm> & { base?: EditorForm }>(() => kept ?? {})
   const [baseline, setBaseline] = useState<EditorForm>(emptyForm)
-  const [form, setForm] = useState<EditorForm>({ ...emptyForm(), ...(seeded ?? {}), ...(id ? {} : kept) })
+  const [form, setForm] = useState<EditorForm>({ ...emptyForm(), ...(seeded ?? {}), ...(id ? {} : keptForm) })
   const [readyFor, setReadyFor] = useState<string | null>(id ? null : 'new')
   const [closedAt, setClosedAt] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -139,14 +140,19 @@ const PostingEditorPage = () => {
     const overlay = draftOverlay(location.state)
     const saved = formFromDetail(detail.data)
     setBaseline(saved)
-    setForm({ ...saved, ...overlay, ...kept })
+    const theirs = { ...saved, ...overlay }
+    if (keptBase) {
+      const { merged, both } = mergeEdits(keptBase, { ...keptBase, ...keptForm }, theirs)
+      setForm(merged)
+      if (both.length) setError(editorMergedBoth(both))
+    } else setForm({ ...theirs, ...keptForm })
     revisionRef.current = detail.data.revision ?? 0
     setClosedAt(detail.data.closedAt ?? null)
     setReadyFor(id)
     if (Object.keys(overlay).length === 0) return
     setDrafted(true)
     navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
-  }, [detail.data, id, kept, location.pathname, location.search, location.state, navigate, readyFor])
+  }, [detail.data, id, keptBase, keptForm, location.pathname, location.search, location.state, navigate, readyFor])
   const takeColleagueChanges = async () => {
     const fresh = await detail.refetch()
     if (fresh.isError || !fresh.data) {
@@ -207,7 +213,7 @@ const PostingEditorPage = () => {
   useEffect(() => {
     if (error) errorRef.current?.scrollIntoView({ block: 'center' })
   }, [error])
-  const blocker = useUnsavedGuard(key, form, (!id || readyFor === id) && JSON.stringify(form) !== JSON.stringify(baseline))
+  const blocker = useUnsavedGuard(key, { ...form, base: baseline }, (!id || readyFor === id) && JSON.stringify(form) !== JSON.stringify(baseline))
   const submit = (status: 'OPEN' | 'DRAFT') => {
     if (formRef.current.title.trim().length === 0 || save.isPending || upload.isPending) return
     setError(null)
@@ -291,7 +297,7 @@ const PostingEditorPage = () => {
           className="editor-form"
           noValidate
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault()
+            if (event.key === 'Enter' && event.target instanceof HTMLInputElement && event.target.type !== 'file') event.preventDefault()
           }}
           onSubmit={(event: FormEvent<HTMLFormElement>) => {
             event.preventDefault()
@@ -300,7 +306,7 @@ const PostingEditorPage = () => {
         >
           <label className="field">
             <span>{LABEL_TITLE}</span>
-            <input value={form.title} onChange={(event) => patch({ title: event.target.value })} />
+            <input maxLength={300} value={form.title} onChange={(event) => patch({ title: event.target.value })} />
           </label>
           <div className="editor-row three">
             <label className="field editor-select">
@@ -346,7 +352,7 @@ const PostingEditorPage = () => {
           <div className="editor-row two">
             <label className="field">
               <span>{LABEL_LOCATION}</span>
-              <input value={form.location} onChange={(event) => patch({ location: event.target.value })} />
+              <input maxLength={80} value={form.location} onChange={(event) => patch({ location: event.target.value })} />
             </label>
             <label className={deadlineRefused ? 'field err' : 'field'}>
               <span>{LABEL_DEADLINE}</span>

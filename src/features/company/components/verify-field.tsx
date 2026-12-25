@@ -8,6 +8,7 @@ const VerifyField = ({
   inputMode,
   autoComplete,
   invalid,
+  autoFocus,
 }: {
   label: string
   hint?: string
@@ -16,11 +17,13 @@ const VerifyField = ({
   inputMode?: 'numeric' | 'text'
   autoComplete?: string
   invalid?: boolean
+  autoFocus?: boolean
 }) => (
   <label className="auth-block">
     <span className="auth-label">{label}</span>
     <span className={invalid ? 'auth-control err' : 'auth-control'}>
       <input
+        autoFocus={autoFocus}
         value={value}
         inputMode={inputMode}
         autoComplete={autoComplete}

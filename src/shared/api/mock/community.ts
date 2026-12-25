@@ -410,6 +410,7 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
     setNoticeBox(noticeBox().map((item) => (payload.all === true || ids?.has(item.id) ? { ...item, readAt: item.readAt ?? now } : item)))
     return new Response(null, { status: 204 })
   }
+  if (method === 'GET' && tail === '/me/notifications/unread') return json(200, { data: { count: noticeBox().filter((item) => !item.readAt).length } })
   if (method === 'GET' && tail === '/me/notifications') {
     const box = noticeBox()
     return json(200, { data: box, page: { nextCursor: null, hasMore: false, total: box.length } })
