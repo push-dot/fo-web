@@ -7,11 +7,14 @@ import { assetUrl } from '../../../shared/api/client'
 import { saveReturnTo } from '../../../shared/auth/return-path'
 import { useSession } from '../../../shared/auth/use-session'
 import { postingsBookmark, postingsUnbookmark } from '../api/fetchers'
+import Toast, { useToast } from '../../../shared/ui/toast'
+import { BOOKMARK_FAILED } from '../constants'
 
 const PostingCard = ({ posting }: { posting: Posting }) => {
   const session = useSession()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const toast = useToast()
   const bookmark = useMutation({
     mutationFn: () => (posting.bookmarked ? postingsUnbookmark(posting.id) : postingsBookmark(posting.id)),
     onSuccess: async () => {
@@ -19,6 +22,7 @@ const PostingCard = ({ posting }: { posting: Posting }) => {
       await queryClient.invalidateQueries({ queryKey: ['posting', posting.id] })
       await queryClient.invalidateQueries({ queryKey: ['bookmarks'] })
     },
+    onError: () => toast.show(BOOKMARK_FAILED, { tone: 'err' }),
   })
   const onBookmark = () => {
     if (!session) {
@@ -55,6 +59,7 @@ const PostingCard = ({ posting }: { posting: Posting }) => {
           {posting.location} · {cardCareerLabel(posting)}
         </span>
       </Link>
+      <Toast message={toast.message} tone={toast.tone} />
     </article>
   )
 }

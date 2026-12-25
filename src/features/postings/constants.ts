@@ -162,3 +162,4 @@ export const POSTING_MISSING_TITLE = '공고를 찾을 수 없어요'
 export const REMOTE_LOCATION = /원격|재택|remote/i
 export const KST_END_OF_DAY = 'T23:59:59+09:00'
 export const POSTING_GONE_BACK = '공고 목록으로 가기'
+export const BOOKMARK_FAILED = '북마크를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'
