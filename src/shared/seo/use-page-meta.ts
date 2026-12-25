@@ -32,4 +32,5 @@ export const useRouteMeta = () => {
   const merged = matches.reduce<RouteMeta>((all, match) => ({ ...all, ...routeMeta(match.handle) }), {})
   const owned = matches.some((match) => 'title' in routeMeta(match.handle))
   usePageMeta(owned ? merged : undefined)
+  return owned
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import Icon from '../../../shared/ui/icon'
 import { HIDE_PASSWORD, SHOW_PASSWORD } from '../constants'
 
@@ -20,6 +20,9 @@ const AuthPasswordField = ({
   error?: string | null
 }) => {
   const [visible, setVisible] = useState(false)
+  const id = useId()
+  const labelId = `${id}label`
+  const noteId = `${id}note`
   const input = (
     <span className={error ? 'auth-control err' : 'auth-control'}>
       <input
@@ -28,6 +31,8 @@ const AuthPasswordField = ({
         autoComplete={autoComplete}
         placeholder={placeholder}
         aria-label={label ? undefined : placeholder}
+        aria-labelledby={label ? labelId : undefined}
+        aria-describedby={error || hint ? noteId : undefined}
         required
         aria-invalid={error ? true : undefined}
         onChange={(event) => onChange(event.target.value)}
@@ -47,11 +52,11 @@ const AuthPasswordField = ({
     </span>
   )
   const note = error ? (
-    <span className="auth-error" role="alert">
+    <span id={noteId} className="auth-error" role="alert">
       {error}
     </span>
   ) : hint ? (
-    <span className="auth-hint">{hint}</span>
+    <span id={noteId} className="auth-hint">{hint}</span>
   ) : null
   if (!label) {
     return (
@@ -63,7 +68,7 @@ const AuthPasswordField = ({
   }
   return (
     <label className="auth-block">
-      <span className="auth-label">{label}</span>
+      <span id={labelId} className="auth-label">{label}</span>
       {input}
       {note}
     </label>

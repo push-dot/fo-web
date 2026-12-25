@@ -158,7 +158,7 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
           </div>
           <div className="job-meta b2 t2">
             {when || dday ? (
-              <span>
+              <span className="job-when">
                 <span className="deco">
                   <ClockIcon />
                 </span>
@@ -180,7 +180,7 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
           <div className="apply-row job-secondary">{secondary('')}</div>
         </div>
         {withdrawn && !sample ? null : (
-          <p className="c1 t3 job-hint" id={sample ? asideNoteId : undefined}>
+          <p className={`c1 t3 job-hint${sample ? ' job-hint-sample' : ''}`} id={sample ? asideNoteId : undefined}>
             {sample ? SAMPLE_APPLY_BLOCKED : APPLY_ASIDE}
           </p>
         )}

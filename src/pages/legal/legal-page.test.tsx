@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 import type { LegalStatus } from '@push/api-client'
-import { LEGAL_DOCUMENTS, LEGAL_VERSION, legalDocuments14, legalEffectiveLabel } from '@push/shared'
+import { LEGAL_DOCUMENTS, LEGAL_DOCUMENTS_11, LEGAL_VERSION, legalDocuments14, legalEffectiveLabel } from '@push/shared'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { appliesFromNotice, previousVersionLink, type LegalKind } from './constants'
+import { EARLIEST_VERSION_NOTICE, appliesFromNotice, previousVersionLink, type LegalKind } from './constants'
 import LegalPage from './legal-page'
 
 const legal = vi.hoisted(() => ({ status: vi.fn() }))
@@ -185,6 +185,16 @@ describe('LegalPage once the server publishes 1.4', () => {
     expect(link?.getAttribute('href')).toBe(`/${kind}/1.3`)
   })
 
+  it.each([
+    { kind: 'privacyConsent', path: '/privacy-consent/1.3' },
+    { kind: 'marketingConsent', path: '/marketing-consent/1.3' },
+  ] as const)('gives the $kind page the same date line and link to 1.3', async ({ kind, path }) => {
+    legal.status.mockResolvedValue(released(true))
+    const page = await mount(kind)
+    expect(page.textContent).toContain(appliesFromNotice('2027-02-20'))
+    expect([...page.querySelectorAll('a')].find((item) => item.textContent === previousVersionLink('1.3'))?.getAttribute('href')).toBe(path)
+  })
+
   it('formats the effective date in Korean', () => {
     expect(appliesFromNotice('2027-02-20')).toContain('2027년 2월 20일부터')
   })
@@ -207,5 +217,29 @@ describe('LegalPage once the server publishes 1.4', () => {
     legal.status.mockResolvedValue(released(true))
     const page = await mount('paidTerms')
     expect(page.textContent).toContain(legalEffectiveLabel(LEGAL_DOCUMENTS.paidTerms))
+  })
+})
+
+describe('LegalPage version 1.1', () => {
+  it.each([
+    { kind: 'terms', doc: LEGAL_DOCUMENTS_11.termsOfService },
+    { kind: 'privacy', doc: LEGAL_DOCUMENTS_11.privacyPolicy },
+  ] as const)('shows the $kind text with its date and who it applies to', ({ kind, doc }) => {
+    const markup = html(kind, '1.1')
+    expect(markup).toContain('시행일 2026년 12월 20일 · 버전 1.1')
+    expect(markup).toContain('이 문서는 2027년 1월 19일까지, 버전 1.3이나 1.4에 동의하지 않은 분에게 적용돼요.')
+    expect(markup).toContain(EARLIEST_VERSION_NOTICE)
+    expect([...markup.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((match) => match[1])).toEqual(doc.articles.map((article) => esc(article.heading)))
+  })
+
+  it.each(['terms', 'privacy'] as const)('is linked from the 1.3 and 1.4 %s pages', async (kind) => {
+    expect(html(kind, '1.3')).toMatch(new RegExp(`href="/${kind}/1\\.1"[^>]*>${previousVersionLink('1.1')}</a>`))
+    legal.status.mockResolvedValue(released(true))
+    const page = await mount(kind)
+    expect([...page.querySelectorAll('.legal-date a')].map((link) => link.getAttribute('href'))).toEqual([`/${kind}/1.3`, `/${kind}/1.1`])
+  })
+
+  it('is not linked from the consent or paid pages', () => {
+    for (const kind of ['privacyConsent', 'marketingConsent', 'paidTerms'] as const) expect(html(kind, '1.3')).not.toContain(previousVersionLink('1.1'))
   })
 })

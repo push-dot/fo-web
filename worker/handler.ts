@@ -1,4 +1,5 @@
-import { ALL_PAGES, ASSETS_PREFIX, ASSOCIATION_BODY, ASSOCIATION_PATH, CRAWLER_AGENT, HTML_TYPE, JOBS_LIMIT, JSON_TYPE, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
+import { isPostingId } from '../src/features/postings/utils/posting-missing'
+import { ALL_PAGES, ASSETS_PREFIX, ASSOCIATION_BODY, ASSOCIATION_PATH, CRAWLER_AGENT, HTML_CACHE_CONTROL, HTML_TYPE, JOBS_LIMIT, JSON_TYPE, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
 import { withContent, type PageContent } from './html'
 import { invitePage, isInvitePath, jobsPage, missingPostingPage, postingPage, routePage, withPostingUrls } from './pages'
 import { fetchPosting, fetchPostings } from './postings'
@@ -17,6 +18,7 @@ const pageContent = async (pathname: string, crawler: boolean): Promise<PageCont
   const matched = matchRoute(pathname)
   if (!matched) return routePage(NOT_FOUND_META, canonicalPath(pathname), NOT_FOUND)
   const { route, params, path } = matched
+  if (route.kind === 'posting' && !isPostingId(params[0] ?? '')) return missingPostingPage(path)
   if (route.kind === 'posting' && crawler) {
     const { status, data } = await fetchPosting(params[0] ?? '')
     if (data) return postingPage(data)
@@ -57,6 +59,7 @@ export const createHandler = (headersFile: string) => {
       if (!shell.ok) return shell
       const headers = new Headers(shell.headers)
       for (const [name, value] of pageHeaders) headers.set(name, value)
+      headers.set('Cache-Control', HTML_CACHE_CONTROL)
       if (isInvitePath(url.pathname)) {
         for (const [name, value] of inviteHeaders) headers.set(name, value)
       }

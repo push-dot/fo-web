@@ -1,4 +1,4 @@
-const FOCUSABLE =
+export const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
 export const trapTarget = <T>(items: readonly T[], active: unknown, shift: boolean): T | null => {

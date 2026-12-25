@@ -28,6 +28,8 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
   const returned = (location.state as LoginState)?.failed ?? null
   const failed = oauth.failed ?? returned
   const redirected = useRef(false)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const hadFailed = useRef(false)
   const employer = accountType === 'EMPLOYER'
 
   useEffect(() => {
@@ -73,6 +75,11 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
       }
     }, () => setPending(false))
   }
+
+  useEffect(() => {
+    if (hadFailed.current && !failed) heading.current?.focus()
+    hadFailed.current = Boolean(failed)
+  }, [failed])
 
   if (consent) return <PhoneConsent session={consent} onDone={leave} />
 
@@ -123,7 +130,7 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
   return (
     <main className="auth-card">
       <header className="auth-lead">
-        <h1>{employer ? LOGIN_EMPLOYER_TITLE : LOGIN_PERSONAL_TITLE}</h1>
+        <h1 ref={heading} tabIndex={-1}>{employer ? LOGIN_EMPLOYER_TITLE : LOGIN_PERSONAL_TITLE}</h1>
         <p>{employer ? LOGIN_EMPLOYER_LEAD : LOGIN_PERSONAL_LEAD}</p>
       </header>
       <AccountTypeControl
