@@ -102,6 +102,11 @@ export const COMPANY_LOGO = '로고 바꾸기'
 
 export const COMPANY_LOGO_FAILED = '로고를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'
 
+export const COMPANY_LOGO_WRONG_TYPE = 'JPG, PNG, WebP 사진만 올릴 수 있어요.'
+
+export const companyLogoError = (error: unknown) =>
+  error instanceof ApiError && error.status === 400 ? COMPANY_LOGO_WRONG_TYPE : COMPANY_LOGO_FAILED
+
 export const MEMBERS_ACTION_FAILED = '처리하지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 export const SEAT_FULL_TITLE = '담당자 자리가 꽉 찼어요'

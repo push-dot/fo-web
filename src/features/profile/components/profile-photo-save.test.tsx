@@ -35,6 +35,6 @@ describe('saving a profile while the photo uploads', () => {
     await act(async () => finish({ key: 'k', url: '/k.png' }))
     expect(button.disabled).toBe(false)
     await act(async () => button.click())
-    expect(save).toHaveBeenCalledWith(expect.objectContaining({ avatarKey: 'k' }))
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ avatarKey: 'k' }), expect.anything())
   })
 })

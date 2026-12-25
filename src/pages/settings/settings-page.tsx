@@ -45,7 +45,12 @@ const SettingsPage = () => {
   const saveSettings = useMutation({
     mutationFn: (patch: Partial<Settings>) => meUpdateSettings(patch),
     onSuccess: (settings) => queryClient.setQueryData(['settings'], settings),
-    onError: (error) => toast.show(serverReason(error) ?? SETTINGS_SAVE_FAILED, { tone: 'err' }),
+    onError: async (error, patch) => {
+      await queryClient.invalidateQueries({ queryKey: ['settings'] })
+      const kept = queryClient.getQueryData<Settings>(['settings'])
+      if (Object.entries(patch).every(([name, value]) => kept?.[name as keyof Settings] === value)) return
+      toast.show(serverReason(error) ?? SETTINGS_SAVE_FAILED, { tone: 'err' })
+    },
     onSettled: (_settings, _error, patch) => saving.current.delete(JSON.stringify(patch)),
   })
   const consents = useQuery({

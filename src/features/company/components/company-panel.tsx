@@ -12,7 +12,7 @@ import { formatBno } from '../utils/verify-input'
 import Icon from '../../../shared/ui/icon'
 import Toast, { useToast } from '../../../shared/ui/toast'
 import UploadNote from '../../../shared/ui/upload-note'
-import { COMPANY_INDUSTRY, COMPANY_INTRO, COMPANY_LOCKED, COMPANY_LOGO, COMPANY_LOGO_FAILED, COMPANY_NO_HUB, COMPANY_REPRESENTATIVE, COMPANY_UNVERIFIED, COMPANY_VERIFIED, COMPANY_WEBSITE } from '../constants'
+import { COMPANY_INDUSTRY, COMPANY_INTRO, COMPANY_LOCKED, COMPANY_LOGO, companyLogoError, COMPANY_NO_HUB, COMPANY_REPRESENTATIVE, COMPANY_UNVERIFIED, COMPANY_VERIFIED, COMPANY_WEBSITE } from '../constants'
 
 const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
   <div>
@@ -32,7 +32,10 @@ const CompanyPanel = () => {
   const logo = useMutation({
     mutationFn: changeCompanyLogo,
     onSuccess: (company) => queryClient.setQueryData(['company', 'me'], company),
-    onError: () => toast.show(COMPANY_LOGO_FAILED, { tone: 'err' }),
+    onError: (error) => {
+      toast.show(companyLogoError(error), { tone: 'err' })
+      void queryClient.invalidateQueries({ queryKey: ['company', 'me'] })
+    },
   })
   if (!companyId) {
     return (

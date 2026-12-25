@@ -174,7 +174,8 @@ export const meReadNotifications = (...args: Parameters<Api['me']['readNotificat
 
 export const meReportOffer = (...args: Parameters<Api['me']['reportOffer']>) => api.me.reportOffer(...args)
 
-export const meSendOfferMessage = (...args: Parameters<Api['me']['sendOfferMessage']>) => api.me.sendOfferMessage(...args)
+export const meSendOfferMessage = (...[id, body]: Parameters<Api['me']['sendOfferMessage']>) =>
+  sameKeyData<Awaited<ReturnType<Api['me']['sendOfferMessage']>>>(`me/offers/${id}/messages`, { body })
 
 export const meSettings = (...args: Parameters<Api['me']['settings']>) => api.me.settings(...args)
 
@@ -243,7 +244,8 @@ export const profilesGet = (...args: Parameters<Api['profiles']['get']>) => api.
 
 export const profilesList = (...args: Parameters<Api['profiles']['list']>) => api.profiles.list(...args)
 
-export const profilesOffer = (...args: Parameters<Api['profiles']['offer']>) => api.profiles.offer(...args)
+export const profilesOffer = (...[userId, body]: Parameters<Api['profiles']['offer']>) =>
+  sameKeyData<Awaited<ReturnType<Api['profiles']['offer']>>>(`profiles/${userId}/offer`, body)
 
 export const profilesUnfollow = (...args: Parameters<Api['profiles']['unfollow']>) => api.profiles.unfollow(...args)
 

@@ -490,7 +490,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .cover{height:360px;border-radius:28px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.9);font-size:120px;font-weight:800;overflow:hidden}
 .browser .cover img{width:100%;height:100%;object-fit:cover}
 .browser .split-sections{display:flex;flex-direction:column;gap:36px}
-.browser .cond{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px 16px}
+.browser .cond{display:grid;gap:12px 16px}
 .browser .cond-row{display:contents}
 .browser .apply-row{display:flex;gap:8px}
 .browser .apply-row .btn{flex:1}
@@ -1129,7 +1129,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .chat-md>:is(h3,h4):not(:first-child){margin-top:8px}
 .browser .chat-md p,.browser .chat-md blockquote{white-space:pre-wrap;overflow-wrap:anywhere}
 .browser .chat-md h3,.browser .chat-md h4,.browser .chat-md ul,.browser .chat-md ol,.browser .chat-md blockquote{margin:0}
-.browser .chat-md ul,.browser .chat-md ol{padding-left:22px}
+.browser .chat-md ul,.browser .chat-md ol{padding-left:1.375rem}
 .browser .chat-md li{overflow-wrap:anywhere}
 .browser .chat-md li+li{margin-top:4px}
 .browser .chat-md li[data-depth="1"]{margin-left:18px}
@@ -1139,13 +1139,13 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .chat-md code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:var(--fill);border-radius:6px;padding:1px 5px}
 .browser .chat-code{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:8px;border-radius:14px;background:var(--fill)}
 .browser .chat-code>.chip{background:var(--bg)}
-.browser .chat-code>pre{align-self:stretch;margin:0;padding:4px 6px;overflow-x:auto;white-space:pre;font-size:14px;line-height:22px}
+.browser .chat-code>pre{align-self:stretch;margin:0;padding:4px 6px;overflow-x:auto;white-space:pre;font-size:.875rem;line-height:1.375rem}
 .browser .chat-code.one{flex-direction:row-reverse;align-items:center;gap:8px}
 .browser .chat-code.one>pre{flex:1;min-width:0}
 .browser .chat-code.one>.chip{flex:none}
 .browser .chat-code code{background:none;padding:0;font-size:inherit}
 .browser .chat-table{overflow-x:auto;max-width:100%}
-.browser .chat-table table{width:max-content;border-collapse:collapse;font-size:14px;line-height:22px}
+.browser .chat-table table{width:max-content;border-collapse:collapse;font-size:.875rem;line-height:1.375rem}
 .browser .chat-table th,.browser .chat-table td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;max-width:240px}
 .browser .chat-table th{font-weight:700;color:var(--t2)}
 .browser .ai-dot{width:8px;height:8px;border-radius:4px;flex:none;margin-top:8px;background:var(--ac)}
@@ -1783,7 +1783,6 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 }
 @media (max-width:600px){
 .browser .browser-posting .cover{height:200px;font-size:72px}
-.browser .cond{grid-template-columns:96px minmax(0,1fr)}
 .browser .cond.card{padding:20px}
 .browser .search-panel{padding:20px}
 .browser .job-bar{padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
@@ -1956,3 +1955,22 @@ html:has(.browser .mtab){scroll-padding-bottom:calc(64px + env(safe-area-inset-b
 .browser .sent-file{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
 .browser .sent-careers{display:flex;flex-direction:column;gap:12px;list-style:none}
 .application-withdraw{align-self:flex-start}
+.browser .section>ul.b1,.browser .cond.b1,.browser .post-detail .post-body,.browser .chat-bubble,.browser .chat-say>.b1,.browser .legal .b1{font-size:1rem;line-height:1.5rem}
+.posting-wv .section>ul.b2,.browser .post-comments .cm p.b2,.browser .cm-text,.browser .sent-item p.b2,.browser .resume-intro,.browser .resume-summary,.browser .bubble p.b2,.browser .legal .b2{font-size:.9375rem;line-height:1.375rem}
+.browser .chat-note.chat-md{font-size:.8125rem;line-height:1.125rem}
+.browser .cond{grid-template-columns:7.5rem minmax(0,1fr)}
+@media (max-width:600px){.browser .cond{grid-template-columns:6rem minmax(0,1fr)}}
+.browser .section>ul.b1,.posting-wv .section>ul.b2{padding-left:1.25rem}
+.browser :is(.legal h1.h1,.post-detail h1.h1,.job-detail h1.h1,.application-page h1.h1,.biz-page:has(.resume-sheet) h1.h1){font-size:1.875rem;line-height:2.5rem;overflow-wrap:anywhere}
+.browser :is(.legal h2.h3,.section>h2.sect,.sent-section>h2.sect,.post-comments>h2.h3,.chat-md h3.h3){font-size:1.125rem;line-height:1.625rem}
+.browser .resume-who .h2{font-size:1.375rem;line-height:1.875rem;overflow-wrap:anywhere}
+.browser .sent-item h3.b1,.browser .resume-timeline p.b1{font-size:1rem;line-height:1.5rem}
+.browser .sent-item h4.b2,.browser .sent-contact h3.b2,.browser .resume-section>h2.b2{font-size:.9375rem;line-height:1.375rem}
+@media (max-width:600px){
+.browser :is(.legal h1.h1,.post-detail h1.h1,.job-detail h1.h1,.application-page h1.h1,.biz-page:has(.resume-sheet) h1.h1){font-size:1.625rem;line-height:2.125rem}
+.browser :is(.legal h2.h3,.section>h2.sect,.sent-section>h2.sect,.post-comments>h2.h3,.chat-md h3.h3){font-size:1.0625rem;line-height:1.5rem}
+.browser .resume-who .h2{font-size:1.25rem;line-height:1.75rem}
+}
+.posting-wv h1.h1{font-size:1.625rem;line-height:2.25rem;overflow-wrap:anywhere}
+.posting-wv .section>h2.h3{font-size:1.0625rem;line-height:1.5rem}
+.posting-wv :is(h1,.section li) .dot-word{display:inline-block;max-width:100%;white-space:normal}

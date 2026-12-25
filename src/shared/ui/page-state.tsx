@@ -7,11 +7,14 @@ export const LOAD_FAIL = {
   retry: '다시 시도',
 } as const
 
-const PageState = ({ top, title, body, children }: { top: ReactNode; title: string; body: string; children: ReactNode }) => (
+type PageStateProps = { top: ReactNode; title: string; body: string; extra?: ReactNode; children: ReactNode }
+
+const PageState = ({ top, title, body, extra, children }: PageStateProps) => (
   <main className="page page-state">
     {top}
     <h1 className="h2">{title}</h1>
     <p className="b1 t3">{body}</p>
+    {extra}
     <div className="state-actions">{children}</div>
   </main>
 )

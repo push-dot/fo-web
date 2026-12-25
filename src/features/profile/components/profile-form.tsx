@@ -2,12 +2,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useMyProfile } from '../api/hooks'
-import { meUpdateProfile } from '../api/fetchers'
+import { meProfile, meUpdateProfile } from '../api/fetchers'
+import { changedElsewhere } from '../utils/list-conflict'
 import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 import Skeleton from '../../../shared/ui/skeleton'
 import ErrorState from '../../../shared/ui/error-state'
 import Toast, { useToast } from '../../../shared/ui/toast'
-import { EDIT_PARAM, PROFILE_LOAD_FAILED, PROFILE_SAVE_FAILED, PROFILE_SAVED, RETRY_LABEL } from '../constants'
+import { EDIT_PARAM, PROFILE_CHANGED_ELSEWHERE, PROFILE_LOAD_FAILED, PROFILE_SAVE_FAILED, PROFILE_SAVED, RETRY_LABEL } from '../constants'
 import ProfileEditForm from './profile-edit-form'
 import type { ProfileDraft } from '../types'
 import ProfileView from './profile-view'
@@ -15,6 +16,8 @@ import { serverReason } from '../../../shared/utils/server-reason'
 import { LEAVE_STATE } from '../../../shared/utils/use-unsaved'
 
 const editButtons = () => [...document.querySelectorAll<HTMLElement>('.mp button')]
+
+type Edit = { changes: Partial<ProfileDraft>; opened: ProfileDraft }
 
 const ProfileForm = () => {
   const queryClient = useQueryClient()
@@ -46,26 +49,43 @@ const ProfileForm = () => {
     opener.current = Math.max(0, editButtons().indexOf(document.activeElement as HTMLElement))
     setEditing(true)
   }
+  const told = useRef<Partial<ProfileDraft>>({})
+  useEffect(() => {
+    if (!editing) told.current = {}
+  }, [editing])
   const save = useMutation({
-    mutationFn: (draft: ProfileDraft) =>
-      meUpdateProfile({
-        ...draft,
-        displayName: draft.displayName.trim(),
-        headline: draft.headline.trim(),
-        intro: draft.intro.trim(),
-      }),
+    mutationFn: async ({ changes, opened }: Edit) => {
+      if (!Object.keys(changes).length) return query.data!
+      if (changes.careers || changes.skills) {
+        const now = await meProfile()
+        const clashes = changedElsewhere(changes, { ...opened, ...told.current }, now)
+        if (clashes.length) {
+          told.current = { ...told.current, ...Object.fromEntries(clashes.map((name) => [name, now[name]])) }
+          throw new Error(PROFILE_CHANGED_ELSEWHERE)
+        }
+      }
+      const { displayName, headline, intro } = changes
+      return meUpdateProfile({
+        ...changes,
+        ...(displayName === undefined ? {} : { displayName: displayName.trim() }),
+        ...(headline === undefined ? {} : { headline: headline.trim() }),
+        ...(intro === undefined ? {} : { intro: intro.trim() }),
+      })
+    },
     onSuccess: (profile) => {
       queryClient.setQueryData(['me', 'profile'], profile)
       setEditing(false)
       toast.show(PROFILE_SAVED)
     },
-    onError: (error, draft) =>
-      toast.show(serverReason(error) ?? PROFILE_SAVE_FAILED, {
-        tone: 'err',
-        action: { label: RETRY_LABEL, onClick: () => saveOnce(draft) },
-      }),
+    onError: (error, edit) =>
+      error.message === PROFILE_CHANGED_ELSEWHERE
+        ? toast.show(PROFILE_CHANGED_ELSEWHERE, { tone: 'err' })
+        : toast.show(serverReason(error) ?? PROFILE_SAVE_FAILED, {
+            tone: 'err',
+            action: { label: RETRY_LABEL, onClick: () => saveOnce(edit) },
+          }),
   })
-  const saveOnce = useSingleFlight<ProfileDraft>(save.mutate)
+  const saveOnce = useSingleFlight<Edit>(save.mutate)
   if (query.isError)
     return <ErrorState boxed title={PROFILE_LOAD_FAILED} onRetry={() => void query.refetch()} />
   if (!query.data) return <Skeleton rows={4} />
@@ -75,7 +95,7 @@ const ProfileForm = () => {
         <ProfileEditForm
           profile={query.data}
           busy={save.isPending}
-          onSave={saveOnce}
+          onSave={(changes, opened) => saveOnce({ changes, opened })}
           onCancel={() => setEditing(false)}
           onPhotoFail={(reason) => toast.show(reason, { tone: 'err' })}
         />

@@ -21,7 +21,7 @@ import { useUnsavedGuard, useUnsavedStash } from '../../../shared/utils/use-unsa
 type ProfileEditFormProps = {
   profile: Profile
   busy: boolean
-  onSave: (draft: ProfileDraft) => void
+  onSave: (changes: Partial<ProfileDraft>, opened: ProfileDraft) => void
   onCancel: () => void
   onPhotoFail: (reason: string) => void
 }
@@ -53,6 +53,10 @@ const ProfileEditForm = ({
   const { key, kept } = useUnsavedStash<ProfileDraft>('profile')
   const [draft, setDraft] = useState<ProfileDraft>(() => ({ ...initial, ...kept, avatarKey: undefined }))
   const blocker = useUnsavedGuard(key, draft, JSON.stringify(draft) !== JSON.stringify(initial))
+  const changes = () =>
+    Object.fromEntries(
+      Object.entries(draft).filter(([name, value]) => value !== undefined && JSON.stringify(value) !== JSON.stringify(initial[name as keyof ProfileDraft])),
+    ) as Partial<ProfileDraft>
   const [photo, setPhoto] = useState(assetUrl(profile.avatarUrl))
   const [career, setCareer] = useState<{ index: number | null } | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -82,7 +86,7 @@ const ProfileEditForm = ({
         className="mp-edit"
         onSubmit={(event) => {
           event.preventDefault()
-          if (!uploading) onSave(draft)
+          if (!uploading) onSave(changes(), initial)
         }}
       >
         <div className="mp-photo">

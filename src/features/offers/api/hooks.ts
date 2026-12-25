@@ -82,15 +82,20 @@ export const useOfferActions = (offer: Offer, box: OfferBox, listPath: string, s
     toast({ message })
     await refresh()
   }
+  const unsure = (status: Offer['status'], message: string) => async () => {
+    await refresh()
+    if (queryClient.getQueryData<Offer>(['offer', offer.id])?.status === status) toast({ message })
+    else toast({ message: OFFER_MENU_COPY.failed, tone: 'err' })
+  }
   const accept = useMutation({
     mutationFn: () => meAcceptOffer(offer.id),
     onSuccess: responded(OFFER_ACCEPTED),
-    onError: failed,
+    onError: unsure('ACCEPTED', OFFER_ACCEPTED),
   })
   const decline = useMutation({
     mutationFn: () => meDeclineOffer(offer.id),
     onSuccess: responded(OFFER_DECLINED),
-    onError: failed,
+    onError: unsure('DECLINED', OFFER_DECLINED),
   })
   const send = useMutation({
     mutationFn: (body: string) => meSendOfferMessage(offer.id, body),
