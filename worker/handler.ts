@@ -57,7 +57,7 @@ export const createHandler = (headersFile: string) => {
           headers: { 'Content-Type': JSON_TYPE },
         })
       }
-      if (url.pathname.startsWith(ASSETS_PREFIX)) return new Response(null, { status: NOT_FOUND })
+      if (url.pathname.startsWith(ASSETS_PREFIX)) return new Response(null, { status: NOT_FOUND, headers: { 'Cache-Control': 'no-store' } })
       if (url.pathname === SITEMAP_PATH) return request.method === 'GET' ? sitemap(request, env) : env.ASSETS.fetch(request)
       const crawler = request.method === 'GET' && isCrawler(request)
       const [shell, content] = await Promise.all([env.ASSETS.fetch(new URL(SHELL_PATH, url).href), pageContent(url.pathname, crawler)])

@@ -36,6 +36,81 @@
         }
       })()
     </script>
+    <!-- Reloads when a release removed a file this page asks for. It must stay inline: the entry script may be the missing file. -->
+    <script>
+      ;(function () {
+        var KEY = 'push-reload'
+        var WAITS = [0, 10000, 45000]
+        var WINDOW = 300000
+        var typed = []
+        var pending = false
+        var busy = function () {
+          return typed.some(function (field) {
+            return field.isConnected && (field.isContentEditable ? field.textContent : field.value)
+          })
+        }
+        var recent = function () {
+          try {
+            var last = JSON.parse(sessionStorage.getItem(KEY))
+            return last && Date.now() - last.since < WINDOW ? last : { since: Date.now(), count: 0 }
+          } catch (error) {
+            return null
+          }
+        }
+        var recover = function () {
+          if (pending || busy() || navigator.onLine === false) return
+          var state = recent()
+          if (!state || state.count >= WAITS.length) return
+          pending = true
+          setTimeout(function () {
+            pending = false
+            if (busy()) return
+            try {
+              sessionStorage.setItem(KEY, JSON.stringify({ since: state.since, count: state.count + 1 }))
+            } catch (error) {
+              return
+            }
+            location.reload()
+          }, WAITS[state.count])
+        }
+        var offer = function () {
+          var root = document.getElementById('root')
+          if (!root) return document.addEventListener('DOMContentLoaded', offer)
+          if (root.firstChild) return
+          var box = document.createElement('div')
+          var text = document.createElement('p')
+          var button = document.createElement('button')
+          box.style.cssText = 'padding:96px 24px;text-align:center;font-family:sans-serif'
+          text.textContent = '페이지를 불러오지 못했어요'
+          button.textContent = '다시 시도'
+          button.style.cssText = 'font:inherit;padding:12px 20px'
+          button.addEventListener('click', function () {
+            location.reload()
+          })
+          box.append(text, button)
+          root.append(box)
+        }
+        addEventListener(
+          'input',
+          function (event) {
+            if (event.target.closest && !event.target.closest('[role=search]')) typed.push(event.target)
+          },
+          true,
+        )
+        addEventListener(
+          'error',
+          function (event) {
+            var node = event.target
+            var url = node && (node.tagName === 'SCRIPT' ? node.src : node.tagName === 'LINK' ? node.href : '')
+            if (!url || url.indexOf(location.origin + '/assets/') !== 0) return
+            offer()
+            recover()
+          },
+          true,
+        )
+        addEventListener('vite:preloadError', recover)
+      })()
+    </script>
     <!-- Proves to Google Search Console that we own the site; it must stay for good. -->
     <meta name="google-site-verification" content="fNqfKFK6jl8O2VS2e_-_UDHnz_m5QNEdRmWlnVOJQNg" />
   </head>
