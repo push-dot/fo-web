@@ -254,3 +254,48 @@ describe('LegalPage version 1.1', () => {
     for (const kind of ['privacyConsent', 'marketingConsent', 'paidTerms'] as const) expect(html(kind, '1.3')).not.toContain(previousVersionLink('1.1'))
   })
 })
+
+describe('LegalPage with the status the server put in the page', () => {
+  const serve = (text: string) => {
+    const element = document.createElement('script')
+    element.type = 'application/json'
+    element.id = 'push-legal-status'
+    element.textContent = text
+    document.head.appendChild(element)
+  }
+
+  afterEach(() => {
+    document.getElementById('push-legal-status')?.remove()
+  })
+
+  it('shows the notice at once, still asks the API and follows its answer', async () => {
+    serve(JSON.stringify(released(true)))
+    let answer: (value: LegalStatus) => void = () => {}
+    legal.status.mockReturnValue(new Promise<LegalStatus>((resolve) => (answer = resolve)))
+    const page = await mount('terms')
+
+    expect(page.querySelector('.legal-notice-hold')).toBeNull()
+    expect(page.textContent).toContain(appliesFromNotice('2027-02-20'))
+    expect(legal.status).toHaveBeenCalledTimes(1)
+
+    await act(async () => answer(released(false)))
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
+    expect(page.textContent).not.toContain(appliesFromNotice('2027-02-20'))
+  })
+
+  it('keeps the served notice when the API cannot be asked', async () => {
+    serve(JSON.stringify(released(true)))
+    legal.status.mockRejectedValue(new Error('down'))
+    const page = await mount('terms')
+
+    expect(page.textContent).toContain(appliesFromNotice('2027-02-20'))
+  })
+
+  it.each(['{', 'null', '{"version":"1.4","effectiveOn":"soon","previous":null}'])('ignores a broken element %s', async (text) => {
+    serve(text)
+    legal.status.mockReturnValue(new Promise<LegalStatus>(() => {}))
+    const page = await mount('terms')
+
+    expect(page.querySelector('.legal-notice-hold')).not.toBeNull()
+  })
+})

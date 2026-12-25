@@ -1,9 +1,10 @@
 import { legalEffectiveLabel, type LegalBlock } from '@push/shared'
 import { z } from 'zod/v4'
 import { LEGAL_PATH, type LegalKind } from '../src/pages/legal/constants'
-import { asksLegalStatus, legalView, type LegalSegment, type ReleaseStatus } from '../src/pages/legal/legal-view'
-import { LEGAL_VERSION_14 } from '../src/shared/api/legal-versions'
-import { LEGAL_STATUS_CACHE_KEY, LEGAL_STATUS_CACHE_SECONDS, LEGAL_STATUS_TIMEOUT_MS, NOT_FOUND } from './constants'
+import { asksLegalStatus, legalView, type LegalSegment } from '../src/pages/legal/legal-view'
+import { LEGAL_STATUS_ID, LEGAL_VERSION_14, type ReleaseStatus } from '../src/shared/api/legal-versions'
+import { jsonLdText } from '../src/shared/seo/json-ld'
+import { LEGAL_STATUS_CACHE_KEY, LEGAL_STATUS_CACHE_SECONDS, LEGAL_STATUS_TIMEOUT_MS, NOT_FOUND, RETRY_AFTER_SECONDS, UNAVAILABLE } from './constants'
 import { escapeHtml, type PageContent } from './html'
 import { getData } from './postings'
 import { NOT_FOUND_META } from './routes'
@@ -74,10 +75,16 @@ const legalHtml = ({ kind, version }: LegalAddress, status: ReleaseStatus | unde
   return html
 }
 
+const statusScript = (status: ReleaseStatus | undefined) =>
+  status ? `<script type="application/json" id="${LEGAL_STATUS_ID}">${jsonLdText(status)}</script>` : undefined
+
 export const legalPage = async (address: LegalAddress, page: PageContent): Promise<PageContent> => {
-  const status = asksLegalStatus(address.kind, address.version) ? await fetchStatus() : undefined
+  const asks = asksLegalStatus(address.kind, address.version)
+  const status = asks ? await fetchStatus() : undefined
+  const head = statusScript(status)
   if (address.version === LEGAL_VERSION_14 && status?.version !== LEGAL_VERSION_14) {
-    return { status: NOT_FOUND, meta: { ...NOT_FOUND_META, path: page.meta.path }, body: '' }
+    if (!status) return { ...page, status: UNAVAILABLE, retryAfter: RETRY_AFTER_SECONDS }
+    return { status: NOT_FOUND, meta: { ...NOT_FOUND_META, path: page.meta.path }, body: '', head }
   }
-  return { ...page, body: legalHtml(address, status), keepNoscript: true }
+  return { ...page, body: legalHtml(address, status), head, keepNoscript: true }
 }

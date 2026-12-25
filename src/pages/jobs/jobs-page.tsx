@@ -1,19 +1,15 @@
 import type { CareerYears, EmploymentType, JobCategory } from '@push/api-client'
 import { CAREER_YEARS, chipLabel, EMPLOYMENT_TYPES, JOB_CATEGORIES, withDeadlineWindow, FilterPopover, PostingCard, FILTER_CHIPS, type FilterKey, type JobFilters, usePostingCount, usePostingLocations, usePostingPages } from '../../features/postings'
-import { LegendList } from '@legendapp/list/react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import Icon from '../../shared/ui/icon'
-import { useMedia } from '../../shared/utils/use-media'
 import Popover from '../../shared/ui/popover'
 import Skeleton from '../../shared/ui/skeleton'
 import StateBlock from '../../shared/ui/state-block'
 import ErrorState from '../../shared/ui/error-state'
+import { useNearEnd } from './use-near-end'
 import { EMPTY_FILTERS, FILTER_RESET, FILTERED_EMPTY, FILTERED_EMPTY_HINT, JOB_PAGE_SIZE, JOBS_ERROR, JOB_SORTS, LOADING_MORE, SORT_LABEL, sortFrom, type JobSort } from './constants'
-
-const WIDE = '(min-width: 1025px)'
-const JOB_CARD_HEIGHT = 280
 
 const readList = (params: URLSearchParams, key: string) =>
   (params.get(key) ?? '')
@@ -41,7 +37,6 @@ const JobsPage = () => {
   }
   const [facet, setFacet] = useState<FilterKey | null>(null)
   const [sortOpen, setSortOpen] = useState(false)
-  const columns = useMedia(WIDE) ? 4 : 2
   const [draft, setDraft] = useState<JobFilters>(filters)
   const listQuery = usePostingPages(['postings', params.toString()], withDeadlineWindow({ ...filters, sort, limit: JOB_PAGE_SIZE }))
   const countQuery = usePostingCount(['posting-count', sort, draft], withDeadlineWindow({ ...draft, sort, limit: 1 }), facet !== null)
@@ -56,11 +51,12 @@ const JobsPage = () => {
     }),
     facet === 'location',
   )
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = listQuery
+  const { hasNextPage, fetchNextPage } = listQuery
   const items = listQuery.data?.pages.flatMap((page) => page.data) ?? []
   const total = listQuery.data?.pages[0]?.page.total ?? 0
   const filtered = Object.values(filters).some((value) => value.length > 0)
   const failed = listQuery.isError && items.length === 0
+  const moreRef = useNearEnd(() => void fetchNextPage({ cancelRefetch: false }), Boolean(hasNextPage), items.length)
   const write = (next: JobFilters) => {
     const query = new URLSearchParams(params)
     query.set('sort', sort)
@@ -117,7 +113,7 @@ const JobsPage = () => {
                 facet={chip.key}
                 draft={draft}
                 locations={locationQuery.data ?? []}
-                total={countQuery.data?.page.total ?? 0}
+                total={countQuery.data?.page.total ?? listQuery.data?.pages[0]?.page.total}
                 onChange={setDraft}
                 onClose={() => setFacet(null)}
                 onApply={() => {
@@ -172,28 +168,17 @@ const JobsPage = () => {
         />
       ) : null}
       <div className="job-list">
-        <LegendList
-          useWindowScroll
-          recycleItems
-          data={items}
-          numColumns={columns}
-          columnWrapperStyle={{ columnGap: 20, rowGap: 32 }}
-          estimatedItemSize={JOB_CARD_HEIGHT}
-          keyExtractor={(posting) => posting.id}
-          renderItem={({ item }) => <PostingCard posting={item} />}
-          onEndReachedThreshold={1.5}
-          onEndReached={() => {
-            if (hasNextPage && !isFetchingNextPage) void fetchNextPage()
-          }}
-          ListFooterComponent={
-            hasNextPage ? (
-              <div className="jobs-loader c1 t3">
-                <span className="jobs-spin" />
-                {LOADING_MORE}
-              </div>
-            ) : null
-          }
-        />
+        <div className="job-grid">
+          {items.map((posting) => (
+            <PostingCard key={posting.id} posting={posting} />
+          ))}
+        </div>
+        {hasNextPage ? (
+          <div ref={moreRef} className="jobs-loader c1 t3">
+            <span className="jobs-spin" />
+            {LOADING_MORE}
+          </div>
+        ) : null}
       </div>
     </main>
   )
