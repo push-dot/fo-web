@@ -1,5 +1,6 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 
+import { reportOnce } from '@web/core/monitoring'
 import { isPushDocument } from './utils/documents'
 import { restoreDocument } from './api/fetchers'
 import { UNDO_MS } from './constants'
@@ -57,24 +58,16 @@ export const createUndoDelete = <T extends UndoItem>({
 
   const commit = (item: T) => {
     timers.delete(item.id)
-    let resolveRemoved!: (value: unknown) => void
-    let rejectRemoved!: (error: unknown) => void
-    const removed = new Promise<unknown>((resolve, reject) => {
-      resolveRemoved = resolve
-      rejectRemoved = reject
-    })
-    void removed.catch(() => undefined)
+    onHide(item.id)
+    const removed = remove(item)
     const entry: Commit<T> = { item, removed, undoing: false }
     commits.set(item.id, entry)
-    onHide(item.id)
-    void remove(item).then(
-      (value) => {
-        resolveRemoved(value)
+    void removed.then(
+      () => {
         if (!entry.undoing) onDone()
         onShow(item.id)
       },
       (error: unknown) => {
-        rejectRemoved(error)
         commits.delete(item.id)
         if (!entry.undoing) onFail(() => commit(item), error)
         onShow(item.id)
@@ -110,7 +103,9 @@ export const createUndoDelete = <T extends UndoItem>({
     for (const [id, pending] of timers) {
       clearTimeout(pending.timer)
       timers.delete(id)
-      void remove(pending.item).catch(() => undefined)
+      void remove(pending.item)
+        .catch(() => remove(pending.item))
+        .catch((error) => reportOnce('pending delete not sent', error))
     }
     return waiting
   }

@@ -53,7 +53,7 @@ const DocumentsPanel = () => {
   const hasUnknown = sources.some((item) => item.origin !== 'AI' && item.textQuality === 'UNKNOWN')
   const refetch = query.refetch
   const refresh = () => queryClient.invalidateQueries({ queryKey: SOURCES_KEY })
-  const removeSurely = (item: SourceItem) =>
+  const removeSurely = (item: Pick<SourceItem, 'id' | 'origin'>) =>
     removeDocument(item).catch(async (error: unknown) => {
       await refresh()
       if (queryClient.getQueryData<SourceItem[]>(SOURCES_KEY)?.some((source) => source.id === item.id) === false) return
@@ -68,6 +68,10 @@ const DocumentsPanel = () => {
         ...(referencedByEvidence(error) ? {} : { action: { label: RETRY_LABEL, onClick: retry } }),
       }),
   })
+  const removeCancelled = (id: string): Promise<unknown> =>
+    removeSurely({ id, origin: 'UPLOAD' }).then(refresh, (error: unknown) =>
+      toast.show(documentDeleteNotice(error), { tone: 'err', action: { label: RETRY_LABEL, onClick: () => void removeCancelled(id) } }),
+    )
   const upload = useMutation({ mutationFn: (file: File) => uploadResume(file) })
   const uploadOnce = useSingleFlight<File, Parameters<typeof upload.mutate>[1] & object>(upload.mutate)
   const rename = useMutation({
@@ -138,7 +142,7 @@ const DocumentsPanel = () => {
     uploadOnce(file, {
       onSuccess: async (source) => {
         if (cancelledRef.current.delete(file)) {
-          await removeDocument({ id: source.id, origin: 'UPLOAD' }).catch(() => undefined)
+          await removeCancelled(source.id)
           return
         }
         setFresh(source.id)

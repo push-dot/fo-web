@@ -1,5 +1,5 @@
 import { redactInviteCode } from '../utils/redact-invite'
-import { MESSAGE_MAX, REPORT_LIMIT, REPORT_PATH, STACK_MAX } from './constants'
+import { APP_NAME, MESSAGE_MAX, REPORT_LIMIT, REPORT_PATH, STACK_MAX } from './constants'
 
 let sent = 0
 
@@ -18,11 +18,21 @@ export const reportError = (error: unknown) => {
       stack: redactInviteCode(stack).slice(0, STACK_MAX),
       path: redactInviteCode(window.location.pathname),
       build: new URL(import.meta.url).pathname,
+      app: APP_NAME,
+      version: import.meta.env.VITE_APP_VERSION ?? '',
     })
     navigator.sendBeacon(REPORT_PATH, new Blob([body], { type: 'application/json' }))
   } catch {
     return
   }
+}
+
+const seen = new Set<string>()
+
+export const reportOnce = (outcome: string, error: unknown) => {
+  if (seen.has(outcome)) return
+  seen.add(outcome)
+  reportError(new Error(`${outcome}: ${error instanceof Error ? error.name : String(typeof error)}`))
 }
 
 export const watchErrors = () => {

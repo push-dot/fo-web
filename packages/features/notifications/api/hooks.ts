@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { meNotice, meWebNotifications, meReadNotifications, meUnreadNotifications } from './fetchers'
 import type { WebNotification } from '@push/api-client'
 import { useNavigate } from 'react-router-dom'
+import { reportOnce } from '@web/core/monitoring'
 import { useSession } from '@web/core/session/use-session'
 import { notificationPath } from '../utils/notification-path'
 import { usePagedList } from '@web/core/utils/use-paged-list'
@@ -32,7 +33,7 @@ export const useNoticeActions = (afterOpen?: () => void) => {
   })
   const stays = (notice: WebNotification) => notificationPath(notice, company) === null
   const open = async (notice: WebNotification) => {
-    await read.mutateAsync([notice.id]).catch(() => undefined)
+    await read.mutateAsync([notice.id]).catch((error) => reportOnce('notice not marked read', error))
     const path = notificationPath(notice, company)
     if (!path) return
     afterOpen?.()

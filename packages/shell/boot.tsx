@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider, type createBrowserRouter } from 'react-router-dom'
 import { restoreSession } from '@web/core/api/client'
-import { watchErrors } from '@web/core/monitoring'
+import { reportOnce, watchErrors } from '@web/core/monitoring'
 import { sessionStore } from '@web/core/session/session'
 import { isWebView } from '@web/core/utils/bridge'
 import { holdForFonts } from '@web/core/utils/hold-for-fonts'
@@ -12,7 +12,7 @@ import DropFirstView, { firstView, routerReady, seedFirstData } from './take-ove
 
 type Router = ReturnType<typeof createBrowserRouter>
 
-const loadFaces = () => import('@fontsource-variable/noto-sans-kr').catch(() => undefined)
+const loadFaces = () => import('@fontsource-variable/noto-sans-kr').catch((error) => reportOnce('fonts not loaded', error))
 
 export const boot = (createAppRouter: () => Router) => {
   watchErrors()

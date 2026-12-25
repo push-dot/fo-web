@@ -11,7 +11,7 @@ const SDK = '@tosspayments/tosspayments-sdk'
 
 const APPS = {
   company: { has: ['apps/company/', ...DIALOGS], lacks: ['apps/personal/', 'src/pages/'] },
-  personal: { has: ['apps/personal/', 'src/pages/applications/'], lacks: ['apps/company/', 'src/pages/home/', 'src/pages/legal/', 'src/pages/support/', 'src/pages/invite/', ...DIALOGS] },
+  personal: { has: ['apps/personal/pages/applications/'], lacks: ['apps/company/', 'src/pages/home/', 'src/pages/legal/', 'src/pages/support/', 'src/pages/invite/', ...DIALOGS] },
 }
 
 const CHECKOUT_TEXT = [KEY, 'js.tosspayments.com']

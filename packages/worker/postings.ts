@@ -35,11 +35,18 @@ export type ApiResult<T> = { status: number; data: T | null; page?: object }
 
 export const edgeCache = () => (globalThis as { caches?: { default?: Cache } }).caches?.default
 
+let cacheWarned = false
+const cacheFailed = (error: unknown) => {
+  if (!cacheWarned) console.warn(`edge cache failed: ${error instanceof Error ? error.name : typeof error}`)
+  cacheWarned = true
+  return undefined
+}
+
 export const getData = async <T>(path: string, schema: z.ZodType<T>, timeout = API_TIMEOUT_MS, keptSeconds = 0): Promise<ApiResult<T>> => {
   try {
     const cache = keptSeconds ? edgeCache() : undefined
     const key = `${SITE_ORIGIN}/__api/${path}`
-    const kept = await cache?.match(key).catch(() => undefined)
+    const kept = await cache?.match(key).catch(cacheFailed)
     const response =
       kept ??
       (await fetch(`${API_BASE_URL}/${path}`, {
@@ -50,7 +57,7 @@ export const getData = async <T>(path: string, schema: z.ZodType<T>, timeout = A
     const text = await response.text()
     const body = z.object({ data: schema, page: z.looseObject({}).optional() }).safeParse(JSON.parse(text))
     if (!body.success) return { status: response.status, data: null }
-    if (cache && !kept) await cache.put(key, new Response(text, { headers: { 'Cache-Control': `max-age=${keptSeconds}` } })).catch(() => {})
+    if (cache && !kept) await cache.put(key, new Response(text, { headers: { 'Cache-Control': `max-age=${keptSeconds}` } })).catch(cacheFailed)
     return { status: response.status, data: body.data.data, page: body.data.page }
   } catch {
     return { status: 0, data: null }

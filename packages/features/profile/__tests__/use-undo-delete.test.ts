@@ -18,6 +18,15 @@ describe('createUndoDelete', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
 
+  it('sends a waiting delete a second time when leaving and the first one fails', async () => {
+    const remove = vi.fn().mockRejectedValueOnce(new Error('down')).mockResolvedValue({})
+    const machine = createUndoDelete({ remove, onDone: vi.fn(), onFail: vi.fn(), onHide: vi.fn(), onShow: vi.fn() })
+    machine.start(item('UPLOAD'))
+    machine.flush()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(remove).toHaveBeenCalledTimes(2)
+  })
+
   it('cancels a delete that has not committed yet', async () => {
     const remove = vi.fn(async () => ({ revision: 2 }))
     const restore = vi.fn(async () => undefined)

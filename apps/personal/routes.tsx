@@ -6,4 +6,4 @@ import { jobs } from '@web/pages/routes'
 
 export const personalStart = { handle: { meta: { ...ROUTE_HANDLE.jobs.meta, path: '/jobs' } }, lazy: jobs }
 
-export const personalSignedInRoutes = APPLICATION_PAGE_OFFERED ? <Route path="/applications/:id" handle={ROUTE_HANDLE.application} lazy={page(() => import('../../src/pages/applications/application-page'))} /> : null
+export const personalSignedInRoutes = APPLICATION_PAGE_OFFERED ? <Route path="/applications/:id" handle={ROUTE_HANDLE.application} lazy={page(() => import('./pages/applications/application-page'))} /> : null

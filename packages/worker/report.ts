@@ -103,6 +103,8 @@ export const logReport = async (request: Request, now = Date.now()) => {
       stack: redactInviteCode(scrub(body.stack)),
       path: redactInviteCode(scrub(body.path)),
       build: scrub(body.build),
+      app: scrub(body.app),
+      version: scrub(body.version),
       browser: browserOf(request.headers.get('User-Agent') ?? ''),
     }),
   )
