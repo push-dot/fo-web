@@ -12,20 +12,39 @@ const markup = renderToStaticMarkup(
 )
 
 describe('SupportPage', () => {
-  it('shows service names, mailto contact and every FAQ', () => {
+  it('shows service names, the mailto contact and each group with its questions in order', () => {
     expect(markup).toContain('Push Bot')
     expect(markup).toContain('href="mailto:support@push.devcyjoon.tech"')
-    for (const { question } of SUPPORT.faq.items) expect(markup).toContain(question)
-    expect(SUPPORT.faq.items).toHaveLength(4)
+    const headings = [...markup.matchAll(/<h([1-6])[^>]*>([^<]*)</g)].map(([, level, text]) => `${level} ${text}`)
+    const shown = SUPPORT.faqGroups.flatMap((group) => [`2 ${group.heading}`, ...group.items.map((item) => `3 ${item.question}`)])
+    expect(headings.join('\n')).toContain(shown.join('\n'))
+    expect(SUPPORT.faqGroups).toHaveLength(5)
+    expect(SUPPORT.faqGroups.flatMap<{ question: string }>((group) => group.items)).toHaveLength(14)
   })
 
-  it('states the owner decisions without promising a reply deadline', () => {
-    expect(markup).toContain('확인한 뒤 메일로 답변드려요')
-    expect(markup).not.toMatch(/영업일|일 안에 답/)
-    for (const fact of ['선착순 200명', '2명까지 초대', '휴대폰 인증을 마친', '유료 구독 중이면 초대 없이', '운영자가 정한 시점']) expect(markup).toContain(fact)
-    expect(markup).toContain('Apple에 요청하거나 support@push.devcyjoon.tech로 요청해 주세요')
-    expect(markup).toContain('결제한 날부터 7일 안에는 쓰지 않은 만큼 돌려받을 수 있어요')
-    expect(markup).not.toContain('환불 여부는 Apple이 정해요')
+  it('has one h1 and skips no heading level', () => {
+    const levels = [...markup.matchAll(/<h([1-6])/g)].map(([, level]) => Number(level))
+    expect(levels.filter((level) => level === 1)).toHaveLength(1)
+    expect(levels[0]).toBe(1)
+    levels.slice(1).forEach((level, index) => expect(level - levels[index]!).toBeLessThanOrEqual(1))
+  })
+
+  it('states what holds for both app and web users', () => {
+    for (const fact of [
+      '약 3분 뒤에 인증번호를 다시 받을 수 있어요',
+      '처음 200명까지',
+      '끄면 대화 기억은 바로 지워져요',
+      '결제한 날부터 7일 안에는 쓰지 않은 만큼 돌려받을 수 있어요',
+      '웹사이트는 ‘설정’ › ‘회원 탈퇴’',
+      '남은 양은 앱의 ‘사용량’에서',
+      '앱의 ‘마이’ › ‘앱 연결’',
+      '앱의 ‘마이’ › ‘알림 설정’',
+      '앱의 ‘메모리’는',
+      '기억은 앱에서',
+      '결제 기록은 법에 따라 거래한 날부터 5년 동안 따로 보관해요',
+    ])
+      expect(markup).toContain(fact)
+    expect(markup).not.toContain('1분이 지나도')
   })
 
   it('links to the terms and the privacy policy', () => {

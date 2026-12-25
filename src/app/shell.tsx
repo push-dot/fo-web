@@ -62,7 +62,8 @@ const Shell = () => {
   const offerCount = received.data?.data.filter((item) => item.status === 'SENT').length ?? 0
   const tabs = !auth && tabBarShown(location.pathname)
   const footer = !auth && !chatScreen && !location.pathname.startsWith('/offers')
-  const shellClass = ['shell', 'browser', auth ? 'auth-shell' : '', chatScreen ? 'chat-screen' : '', tabs ? 'has-tabs' : ''].filter(Boolean).join(' ')
+  const tall = footer && !location.pathname.startsWith('/employer')
+  const shellClass = ['shell', 'browser', auth ? 'auth-shell' : '', chatScreen ? 'chat-screen' : '', tabs ? 'has-tabs' : '', tall ? 'tall' : ''].filter(Boolean).join(' ')
   return (
     <div className={shellClass}>
       {auth ? null : <SkipLink />}

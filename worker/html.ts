@@ -1,8 +1,8 @@
-import { DEFAULT_DESCRIPTION, JSON_LD_ID, SHARE_IMAGE_PATH, SITE_ORIGIN } from '../src/shared/seo/constants'
+import { DEFAULT_DESCRIPTION, JSON_LD_ID, SITE_ORIGIN } from '../src/shared/seo/constants'
 import { jsonLdText } from '../src/shared/seo/json-ld'
-import { pageTitle, type PageMeta } from '../src/shared/seo/page-meta'
+import { pageTitle, shareImage, type PageMeta } from '../src/shared/seo/page-meta'
 
-export type PageContent = { status?: number; meta: PageMeta; body: string }
+export type PageContent = { status?: number; meta: PageMeta; body: string; head?: string; keepNoscript?: boolean }
 
 type HeadTag = { existing: RegExp; html: string }
 
@@ -19,19 +19,21 @@ const headTags = (meta: PageMeta): HeadTag[] => {
   const title = pageTitle(meta.title, meta.absoluteTitle)
   const description = meta.description ?? DEFAULT_DESCRIPTION
   const url = `${SITE_ORIGIN}${meta.path ?? '/'}`
+  const share = shareImage(meta)
+  const imageSize = (key: 'width' | 'height') => {
+    const tag = metaTag('property', `og:image:${key}`, String(share[key]))
+    return share[key] ? tag : { ...tag, html: '' }
+  }
   return [
     { existing: /<title>[\s\S]*?<\/title>\s*/g, html: `<title>${escapeHtml(title)}</title>` },
     metaTag('name', 'description', description),
     metaTag('property', 'og:title', title),
     metaTag('property', 'og:description', description),
     metaTag('property', 'og:url', url),
-    metaTag('property', 'og:image', `${SITE_ORIGIN}${meta.image ?? SHARE_IMAGE_PATH}`),
-    ...(meta.imageWidth && meta.imageHeight
-      ? [
-          metaTag('property', 'og:image:width', String(meta.imageWidth)),
-          metaTag('property', 'og:image:height', String(meta.imageHeight)),
-        ]
-      : []),
+    metaTag('property', 'og:image', `${SITE_ORIGIN}${share.path}`),
+    imageSize('width'),
+    imageSize('height'),
+    metaTag('name', 'twitter:card', share.card),
     metaTag('name', 'twitter:title', title),
     metaTag('name', 'twitter:description', description),
     { existing: /<link\b[^>]*\brel="canonical"[^>]*>\s*/g, html: `<link rel="canonical" href="${escapeHtml(url)}" />` },
@@ -43,14 +45,15 @@ const headTags = (meta: PageMeta): HeadTag[] => {
   ]
 }
 
-export const withContent = (html: string, { meta, body }: PageContent) => {
+export const withContent = (html: string, { meta, body, head: extra, keepNoscript }: PageContent) => {
   const tags = headTags(meta)
   const head = tags
     .reduce((text, tag) => text.replace(tag.existing, ''), html)
-    .replace('</head>', () => `  ${tags.map((tag) => tag.html).filter(Boolean).join('\n    ')}\n  </head>`)
+    .replace('</head>', () => `  ${[...tags.map((tag) => tag.html), extra].filter(Boolean).join('\n    ')}\n  </head>`)
   if (!body) return head
-  const noscript = `<noscript>${body}</noscript>`
-  return /<noscript>[\s\S]*?<\/noscript>/.test(head)
-    ? head.replace(/<noscript>[\s\S]*?<\/noscript>/, () => noscript)
-    : head.replace(/<body([^>]*)>/, (open) => `${open}\n    ${noscript}`)
+  const existing = /<noscript>([\s\S]*?)<\/noscript>/
+  const noscript = (kept: string) => `<noscript>${body}${keepNoscript && kept ? `<p>${kept}</p>` : ''}</noscript>`
+  return existing.test(head)
+    ? head.replace(existing, (_, kept: string) => noscript(kept))
+    : head.replace(/<body([^>]*)>/, (open) => `${open}\n    ${noscript('')}`)
 }

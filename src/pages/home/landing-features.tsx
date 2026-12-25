@@ -1,5 +1,6 @@
 import { LANDING_FEATURES } from './constants'
 import PhoneShot from './phone-shot'
+import { FEATURE_SHOT_SIZES } from './shot-sources'
 
 const LandingFeatures = () => (
   <section className="pb-section pb-wrap pb-reveal" aria-labelledby="pb-features-title">
@@ -13,7 +14,7 @@ const LandingFeatures = () => (
             <h3>{feature.title}</h3>
             <p>{feature.body}</p>
           </div>
-          <PhoneShot src={feature.src} alt={feature.alt} className="pb-phone-feature" />
+          <PhoneShot name={feature.name} alt={feature.alt} sizes={FEATURE_SHOT_SIZES} className="pb-phone-feature" />
         </article>
       ))}
     </div>

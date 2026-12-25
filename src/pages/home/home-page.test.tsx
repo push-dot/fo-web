@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -22,7 +23,7 @@ describe('HomePage landing', () => {
     const markup = render()
 
     expect(markup).toContain('<h1 id="pb-hero-title" class="pb-hero-title">Push Bot</h1>')
-    expect(markup).toContain('취업 준비를 맡기는 AI 비서')
+    expect(markup).toContain('Push의 iPhone 앱, 취업 준비를 맡기는 AI 비서')
     expect(markup).not.toContain('apps.apple.com')
     expect(markup).not.toContain('App Store에서 받기')
     expect(markup).not.toContain('App Store에서 Push Bot을 내려받으면 바로 시작할 수 있어요.')
@@ -96,7 +97,13 @@ describe('HomePage landing', () => {
       expect(image).toContain('height="2868"')
       expect(image).toMatch(/alt="[^"]*[가-힣][^"]*"/)
     }
-    expect(images[0]).toContain('src="/images/push-bot/shot-home.png"')
+    expect(images[0]).toContain('src="/images/push-bot/shot-home-660.webp"')
+    for (const image of images) {
+      const files = [...image.matchAll(/\/images\/push-bot\/[\w-]+\.webp/g)].map((match) => match[0])
+      expect(files).toHaveLength(4)
+      for (const file of files) expect(existsSync(`public${file}`)).toBe(true)
+      expect(image).toMatch(/sizes="[^"]+px"/)
+    }
     expect(images[0]).toContain('loading="eager"')
     for (const image of images.slice(1)) expect(image).toContain('loading="lazy"')
   })

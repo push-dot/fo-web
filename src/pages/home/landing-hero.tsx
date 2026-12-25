@@ -1,20 +1,21 @@
 import AppStoreButton from './app-store-button'
-import { HERO_SHOT } from './constants'
+import { HERO_SHOT, LANDING_HERO } from './constants'
 import PhoneShot from './phone-shot'
+import { HERO_SHOT_SIZES } from './shot-sources'
 
 const LandingHero = () => (
   <section className="pb-hero pb-wrap" aria-labelledby="pb-hero-title">
     <div className="pb-hero-copy">
       <h1 id="pb-hero-title" className="pb-hero-title">
-        Push Bot
+        {LANDING_HERO.title}
       </h1>
-      <p className="pb-hero-tagline">취업 준비를 맡기는 AI 비서</p>
-      <p className="pb-hero-body">공고 분석부터 서류 수정, 지원 알림까지 맡길 수 있어요.</p>
+      <p className="pb-hero-tagline">{LANDING_HERO.tagline}</p>
+      <p className="pb-hero-body">{LANDING_HERO.body}</p>
       <div className="pb-hero-actions">
         <AppStoreButton />
       </div>
     </div>
-    <PhoneShot {...HERO_SHOT} eager className="pb-phone-hero" />
+    <PhoneShot {...HERO_SHOT} sizes={HERO_SHOT_SIZES} eager className="pb-phone-hero" />
   </section>
 )
 
