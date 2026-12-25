@@ -26,7 +26,7 @@ const SupportPage = () => (
           <section key={group.heading} className="legal-section">
             <h2 className="h3">{group.heading}</h2>
             {group.items.map((item) => (
-              <div key={item.question} className="legal-section">
+              <div key={item.question} className="legal-qa">
                 <h3 className="b1 w7">{item.question}</h3>
                 <p className="b2 t2">{item.answer}</p>
               </div>

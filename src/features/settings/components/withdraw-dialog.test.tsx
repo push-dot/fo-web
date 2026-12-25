@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { sessionStore } from '../../../shared/auth/session'
 import { click, currentPath, fakeServer, mount, refusal, shown, unmount, until } from '../../../shared/test/screen'
-import { ADMIN_TRANSFER, DELETE_FAILED, DELETE_SUBSCRIPTION, REAUTH, WITHDRAW_CONFIRM } from '../constants'
+import { ADMIN_TRANSFER, DELETE_FAILED, REAUTH, WITHDRAW_CONFIRM } from '../constants'
 import WithdrawDialog from './withdraw-dialog'
 
 const session = {
@@ -33,9 +33,11 @@ describe('withdraw dialog', () => {
     vi.unstubAllGlobals()
   })
 
-  it('warns a subscriber and sends nothing on cancel', async () => {
+  it('warns a subscriber, says what is kept and sends nothing on cancel', async () => {
     const server = await open({ status: 204 }, true)
-    expect(shown()).toContain(DELETE_SUBSCRIPTION)
+    expect(shown()).toContain('App Store에서 직접 해지해 주세요')
+    expect(shown()).not.toContain('Google Play')
+    expect(shown()).toContain('결제 기록은 법에 따라 거래한 날부터 5년 동안 따로 보관해요')
 
     await click('취소')
 
