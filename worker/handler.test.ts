@@ -388,6 +388,13 @@ describe('Google site ownership file', () => {
     expect(sitemapXml).not.toContain('google')
   })
 
+  it('keeps the ownership meta tag in the HTML of /', async () => {
+    const html = await (await get('/', BROWSER)).text()
+
+    expect(html).toContain('<meta name="google-site-verification" content="fNqfKFK6jl8O2VS2e_-_UDHnz_m5QNEdRmWlnVOJQNg" />')
+    expect(count(html, /name="google-site-verification"/g)).toBe(1)
+  })
+
   it('leaves any other google file as the 404 page', async () => {
     api({})
     const response = await get('/google0000000000000000.html', BROWSER)
