@@ -12,7 +12,7 @@ import { canUseEmployerAi } from '../../billing'
 import { useAcceptedOffer } from '../../offers'
 import type { PostingView } from '../../../shared/api/mock'
 const ApplySheet = lazy(() => import('./apply-sheet'))
-import { APPLIED_HINT, APPLIED_LABEL, APPLIED_TOAST, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_FAILED, BOOKMARK_LABEL, BOOKMARKED_TOAST, DEADLINE_PASSED_NOTE, EMPLOYER_POSTING_CTA, EMPLOYER_POSTING_NOTE, EMPLOYER_VERIFY_PATH, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, WITHDRAWN_APPLY_BLOCKED, applicantsLabel, guestApplyAction } from '../constants'
+import { APPLIED_HINT, APPLIED_LABEL, APPLIED_TOAST, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_FAILED, BOOKMARK_LABEL, BOOKMARKED_TOAST, DEADLINE_PASSED_NOTE, OFFERS_UNREAD_NOTE, OFFERS_UNREAD_RETRY, EMPLOYER_POSTING_CTA, EMPLOYER_POSTING_NOTE, EMPLOYER_VERIFY_PATH, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, WITHDRAWN_APPLY_BLOCKED, applicantsLabel, guestApplyAction } from '../constants'
 import GuestApplyDialog from './guest-apply-dialog'
 import { postingActionMode } from '../utils/posting-mode'
 import { shareLink } from '../utils/share-link'
@@ -54,7 +54,7 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
   })
   const withdrawn = mode === 'personal' && posting.applicationWithdrawn === true
   const passed = mode === 'personal' && !posting.applied && isDeadlinePassed(posting.deadline)
-  const offerAccepted = useAcceptedOffer(posting.id, passed)
+  const offers = useAcceptedOffer(posting.id, passed)
   const bookmark = useMutation({
     mutationFn: () => (posting.bookmarked ? postingsUnbookmark(posting.id) : postingsBookmark(posting.id)),
     onSuccess: async () => {
@@ -102,8 +102,19 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
   const when = monthDay(posting.deadline)
   const applicants = (posting as { applicantCount?: number }).applicantCount
   const applied = mode === 'personal' && posting.applied
-  const ended = mode === 'guest' ? isDeadlinePassed(posting.deadline) : passed && !offerAccepted
+  const ended = mode === 'guest' ? isDeadlinePassed(posting.deadline) : passed && !offers.accepted
   const blocked = sample ? SAMPLE_APPLY_BLOCKED : ended ? DEADLINE_PASSED_NOTE : null
+  const note =
+    ended && offers.failed && !sample && !withdrawn ? (
+      <>
+        {OFFERS_UNREAD_NOTE}{' '}
+        <button type="button" className="text-link" onClick={offers.retry}>
+          {OFFERS_UNREAD_RETRY}
+        </button>
+      </>
+    ) : (
+      blocked
+    )
   const asideNoteId = `${sampleNoteId}-aside`
   const barNoteId = `${sampleNoteId}-bar`
   const primary = (className: string, noteId?: string) =>
@@ -188,7 +199,7 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
         </div>
         {withdrawn && !sample ? null : (
           <p className={`c1 t3 job-hint${blocked ? ' job-hint-sample' : ''}`} id={blocked ? asideNoteId : undefined}>
-            {blocked ?? APPLY_ASIDE}
+            {note ?? APPLY_ASIDE}
           </p>
         )}
       </aside>
@@ -202,7 +213,7 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
           {primary('job-bar-cta', barNoteId)}
           {blocked ? (
             <span className="job-bar-note c1" id={barNoteId}>
-              {blocked}
+              {note}
             </span>
           ) : null}
         </span>

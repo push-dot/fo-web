@@ -65,3 +65,14 @@ describe('badgeOf', () => {
     expect(badgeOf({ ...posting, deadline: null }, now)).toBe(STATUS_BADGE.OPEN)
   })
 })
+
+describe('a posting past its deadline', () => {
+  const now = Date.parse('2026-12-25T03:00:00Z')
+  const past = [{ id: 'p', status: 'OPEN' as const, deadline: '2026-12-24', title: '', closedAt: null }] as unknown as Parameters<typeof filterRows>[0]
+
+  it('is filtered and counted under the mark it shows', () => {
+    expect(badgeOf(past[0]!, now)).toBe(STATUS_BADGE.CLOSED)
+    expect(filterRows(past, 'closed', now)).toHaveLength(1)
+    expect(filterRows(past, 'open', now)).toHaveLength(0)
+  })
+})

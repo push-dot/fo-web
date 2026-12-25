@@ -184,3 +184,5 @@ export const editorMergedBoth = (labels: string[]) => `동료도 바꾼 칸(${la
 export const editorFieldRefused = (label: string) => `‘${label}’ 칸을 확인해 주세요.`
 
 export const DEADLINE_PASSED_NOTE = '지원 기간이 끝났어요.'
+export const OFFERS_UNREAD_NOTE = '받은 제안을 불러오지 못했어요. 수락한 제안이 있으면 지원할 수 있어요.'
+export const OFFERS_UNREAD_RETRY = '다시 시도'
