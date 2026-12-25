@@ -146,3 +146,7 @@ export const PASSWORD_LABEL = '비밀번호'
 export const SIGN_IN_CANCELLED = 'SIGN_IN_CANCELLED'
 
 export const APPLE_APP_NOTE = 'Apple로 가입했다면 지금은 Push 앱에서 로그인해 주세요.'
+
+export const CALLBACK_WAITING = '로그인하고 있어요'
+
+export const PASSWORD_SAVE_FAILED = '비밀번호를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'

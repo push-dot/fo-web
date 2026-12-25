@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ApplySheet from './apply-sheet'
 import { SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED } from '../constants'
 import { FILE_NOT_CHECKED_NOTICE, ORIGINAL_REMOVED_NOTICE } from '../../../shared/config/documents'
-import { APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_LOCK, APPLY_RETRY, ORIGINAL_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, seoulWhen, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
+import { APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_CONSENT_REQUIRED_ERROR, APPLY_LOCK, APPLY_RETRY, ORIGINAL_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, seoulWhen, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -125,6 +125,15 @@ describe('apply sheet', () => {
     expect(document.body.textContent).toContain('내 서류를 불러오지 못했어요')
     expect(confirmButton()?.disabled).toBe(true)
     mocks.sources = held
+  })
+
+  it('shows the reason the server gives when it refuses the application', async () => {
+    mocks.apply.mockRejectedValue(new ApiError('refused', 'CONFLICT', 409, null, '다른 변경과 겹쳤어요.'))
+    await renderSheet()
+    await click(consentBox())
+    await click(confirmButton())
+    expect(document.body.textContent).toContain('다른 변경과 겹쳤어요.')
+    expect(document.body.textContent).not.toContain('연결이 잠시 끊겼어요')
   })
 
   it('counts only documents in the confirm label', () => {
@@ -463,7 +472,7 @@ describe('apply sheet', () => {
     await click(confirmButton())
 
     expect(consentBox()?.checked).toBe(false)
-    expect(consentText()).toContain(APPLY_CONSENT_ERROR)
+    expect(consentText()).toContain(APPLY_CONSENT_REQUIRED_ERROR)
     expect(document.querySelector('.apply-error')).toBeNull()
   })
 

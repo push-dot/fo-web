@@ -16,6 +16,7 @@ import LinkAddDialog from './link-add-dialog'
 import LinkRow from './link-row'
 import { guessLinkKind } from '../utils/my-rules'
 import { useSingleFlight } from '../../../shared/utils/use-single-flight'
+import { serverReason } from '../../../shared/utils/server-reason'
 
 const LINKS_KEY = ['links']
 
@@ -34,7 +35,7 @@ const LinksPanel = () => {
       toast.show(LINK_ADDED)
       await refresh()
     },
-    onError: () => toast.show(LINK_ADD_FAILED, { tone: 'err' }),
+    onError: (error) => toast.show(serverReason(error) ?? LINK_ADD_FAILED, { tone: 'err' }),
   })
   const addOnce = useSingleFlight(add.mutate)
   const restore = useMutation({ mutationFn: (id: string) => restoreLink(id), onSettled: refresh })

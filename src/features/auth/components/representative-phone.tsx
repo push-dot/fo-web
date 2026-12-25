@@ -57,7 +57,7 @@ const RepresentativePhone = ({
             {error}
           </p>
         ) : null}
-        <button type="submit" className={validPhone(phone) ? 'auth-btn pri' : 'auth-btn pri dis'} disabled={pending}>
+        <button type="submit" aria-busy={pending} className={validPhone(phone) ? 'auth-btn pri' : 'auth-btn pri dis'} disabled={pending}>
           {PHONE_SEND}
         </button>
       </form>

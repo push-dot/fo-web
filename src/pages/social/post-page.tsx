@@ -18,6 +18,7 @@ import Toast, { useToast } from '../../shared/ui/toast'
 import { NOT_FOUND } from '../not-found/constants'
 import { COMMENT_EMPTY, COMMENT_ERROR, COMMENT_PLACEHOLDER, LINK_COPIED, SOCIAL_TITLE } from './constants'
 import { useSingleFlight } from '../../shared/utils/use-single-flight'
+import { serverReason } from '../../shared/utils/server-reason'
 
 type ReplyTarget = { rootId: string; name: string }
 
@@ -49,7 +50,7 @@ const PostPage = () => {
       await queryClient.invalidateQueries({ queryKey: ['post', id] })
       await queryClient.invalidateQueries({ queryKey: ['posts'] })
     },
-    onError: () => setError('댓글을 올리지 못했어요. 잠시 후 다시 시도해 주세요.'),
+    onError: (failure) => setError(serverReason(failure) ?? '댓글을 올리지 못했어요. 잠시 후 다시 시도해 주세요.'),
   })
   const sendOnce = useSingleFlight(send.mutate)
   const startReply = (root: Comment, target: Comment) => {

@@ -12,16 +12,11 @@ import { ledgerDate } from '../../features/billing'
 
 const expiresAt = '2026-11-08T00:00:00.000Z'
 
+const preview = vi.hoisted(() => vi.fn())
+
 vi.mock('../../features/company/api/fetchers', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../features/company/api/fetchers')>()),
-  companiesInvitePreview: vi.fn(async () => {
-    throw new ApiError('초대가 만료됐어요', 'NOT_FOUND', 404, {
-      reason: 'EXPIRED',
-      companyName: '모아페이',
-      inviterName: '이민아',
-      expiresAt,
-    })
-  }),
+  companiesInvitePreview: preview,
   companiesAcceptInvite: vi.fn(),
 }))
 
@@ -35,6 +30,9 @@ describe('expired invite', () => {
   })
 
   it('shows who sent it and when it expired', async () => {
+    preview.mockRejectedValueOnce(
+      new ApiError('초대가 만료됐어요', 'NOT_FOUND', 404, { reason: 'EXPIRED', companyName: '모아페이', inviterName: '이민아', expiresAt }),
+    )
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
@@ -62,5 +60,26 @@ describe('expired invite', () => {
     expect(html).toContain('이민아')
     expect(html).toContain(INVITE_FACT_EXPIRES)
     expect(html).toContain(ledgerDate(expiresAt))
+  })
+})
+
+describe('an invitation that is still loading', () => {
+  it('shows that it is loading', async () => {
+    preview.mockReturnValueOnce(new Promise(() => {}))
+    const host = document.createElement('div')
+    const root = createRoot(host)
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter initialEntries={['/invites/slow-token']}>
+            <Routes>
+              <Route path="/invites/:token" element={<InvitePage />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>,
+      )
+    })
+    expect(host.querySelector('.skeleton')?.textContent).toBe('불러오는 중')
+    act(() => root.unmount())
   })
 })

@@ -8,7 +8,7 @@ import { takeReturnTo } from '../../shared/auth/return-path'
 import { sessionStore } from '../../shared/auth/session'
 import { emailTakenCopy } from '../../features/auth'
 import LoginPage from './login-page'
-import { EMPLOYER_WORKSPACE_REQUIRED_DETAIL, SIGN_IN_CANCELLED } from './constants'
+import { CALLBACK_WAITING, EMPLOYER_WORKSPACE_REQUIRED_DETAIL, SIGN_IN_CANCELLED } from './constants'
 import type { LoginState } from '../../features/auth'
 
 const failureDetail = (caught: unknown) => {
@@ -69,9 +69,12 @@ const CallbackPage = () => {
   if (consent) return <PhoneConsent session={consent} onDone={finish} />
 
   return (
-    <div inert style={{ display: 'contents' }}>
-      <LoginPage initialType={accountType} />
-    </div>
+    <>
+      <p className="callback-wait" role="status">{CALLBACK_WAITING}</p>
+      <div inert style={{ display: 'contents' }}>
+        <LoginPage initialType={accountType} />
+      </div>
+    </>
   )
 }
 

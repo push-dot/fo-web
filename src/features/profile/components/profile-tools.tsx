@@ -8,6 +8,7 @@ import Toast, { useToast } from '../../../shared/ui/toast'
 import { FOLLOW_FAILED, LINK_COPIED, OFFER_ONCE } from '../constants'
 import { OfferSheet } from '../../offers'
 import { profilesFollow, profilesUnfollow } from '../api/fetchers'
+import { serverReason } from '../../../shared/utils/server-reason'
 
 const ProfileTools = ({ profile }: { profile: Profile }) => {
   const session = useSession()
@@ -20,7 +21,7 @@ const ProfileTools = ({ profile }: { profile: Profile }) => {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['profile', profile.userId] })
     },
-    onError: () => show(FOLLOW_FAILED, { tone: 'err' }),
+    onError: (error) => show(serverReason(error) ?? FOLLOW_FAILED, { tone: 'err' }),
   })
   const share = async () => {
     const url = window.location.href

@@ -1,4 +1,6 @@
 export const SESSION_STORAGE_KEY = 'push-web-session'
+export const SESSION_EXPIRED_KEY = 'push-web-session-expired'
+export const UNSAVED_PREFIX = 'push-unsaved:'
 export const RETURN_TO_KEY = 'push-return-to'
 export const SIGNUP_RETURN_TO_KEY = 'push-signup-return-to'
 export const VERIFY_LINK_MS = 24 * 60 * 60 * 1000

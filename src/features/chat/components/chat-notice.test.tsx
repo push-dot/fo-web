@@ -31,7 +31,9 @@ vi.mock('./chat-app', () => ({
   ),
 }))
 
-vi.mock('../../applications', () => ({ useApplicantsByPosting: () => ({ data: [] }) }))
+const applicants = vi.hoisted(() => ({ lists: [], failed: false, retry: vi.fn() }))
+
+vi.mock('../../applications', () => ({ useApplicantsByPosting: () => applicants }))
 
 vi.mock('../../billing', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../billing')>()),
@@ -168,6 +170,20 @@ describe('chat AI notice', () => {
 
     expect(text).toBe(AI_NOTICE_TITLE)
     expect(container.querySelector('[data-testid="notice-state"]')?.textContent).toBe('open')
+  })
+
+  it('says the applicant list did not load and tries again', async () => {
+    operations.meConsents.mockResolvedValue({
+      referenceData: false,
+      updatedAt: null,
+      aiTransfer: { version: 'web-employer-1.0', at: '2026-12-23T00:00:00.000Z', aiTransferValid: true },
+    })
+    applicants.failed = true
+    await render()
+    expect(container.textContent).toContain('지원자 목록을 불러오지 못했어요')
+    await act(async () => [...container.querySelectorAll('button')].find((item) => item.textContent === '다시 시도')?.click())
+    expect(applicants.retry).toHaveBeenCalled()
+    applicants.failed = false
   })
 
   it('keeps the conversation open when a later consent refresh fails', async () => {

@@ -3,8 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 
 import { withCleanup } from '../../shared/utils/with-cleanup'
 import { passwordError } from '../../features/auth'
-import { AuthBack, AuthPasswordField, AuthResult, authConfirmPasswordReset, authPasswordResetEmail, authRequestPasswordReset, PASSWORD_CHANGED_ACTION, LOGIN_FAILED_COPY, VERIFY_MAIL_MISSING, linkOutcome, requestOutcome } from '../../features/auth'
-import { BACK_TO_LOGIN, CONFIRM_MISMATCH, CONFIRM_PASSWORD_LABEL, CONFIRM_PASSWORD_PLACEHOLDER, EMPLOYER_EMAIL_LABEL, LOGIN_SUBMIT_COPY, NEW_PASSWORD_LABEL, NEW_PASSWORD_LEAD_TAIL, NEW_PASSWORD_TITLE, PASSWORD_CHANGED_COPY, PASSWORD_CHANGED_LOGIN, PASSWORD_CHANGED_SESSIONS, PASSWORD_HINT, RESET_CONFIRM_COPY, RESET_EXPIRED_NEXT, RESET_EXPIRED_TITLE, RESET_EXPIRED_WHY, RESET_GOOGLE_NOTE, RESET_INVALID_TITLE, RESET_INVALID_WHY, RESET_LEAD, RESET_LIMIT, RESET_NEW_LINK, RESET_RESEND, RESET_SEND_COPY, RESET_SENT_NEXT, RESET_SENT_TAIL, RESET_SEND_FAILED, RESET_SENT_TITLE, RESET_SPAM, RESET_TITLE } from './constants'
+import { AuthBack, AuthPasswordField, AuthResult, authConfirmPasswordReset, authPasswordResetEmail, authRequestPasswordReset, PASSWORD_CHANGED_ACTION, VERIFY_MAIL_MISSING, linkOutcome, requestOutcome } from '../../features/auth'
+import { BACK_TO_LOGIN, CONFIRM_MISMATCH, CONFIRM_PASSWORD_LABEL, CONFIRM_PASSWORD_PLACEHOLDER, EMPLOYER_EMAIL_LABEL, LOGIN_SUBMIT_COPY, NEW_PASSWORD_LABEL, NEW_PASSWORD_LEAD_TAIL, NEW_PASSWORD_TITLE, PASSWORD_CHANGED_COPY, PASSWORD_CHANGED_LOGIN, PASSWORD_CHANGED_SESSIONS, PASSWORD_HINT, PASSWORD_SAVE_FAILED, RESET_CONFIRM_COPY, RESET_EXPIRED_NEXT, RESET_EXPIRED_TITLE, RESET_EXPIRED_WHY, RESET_GOOGLE_NOTE, RESET_INVALID_TITLE, RESET_INVALID_WHY, RESET_LEAD, RESET_LIMIT, RESET_NEW_LINK, RESET_RESEND, RESET_SEND_COPY, RESET_SENT_NEXT, RESET_SENT_TAIL, RESET_SEND_FAILED, RESET_SENT_TITLE, RESET_SPAM, RESET_TITLE } from './constants'
 
 const EMPLOYER_LOGIN = '/login?accountType=EMPLOYER'
 
@@ -87,7 +87,7 @@ const ResetPage = () => {
         setView('done')
       } catch (caught) {
         const outcome = linkOutcome(caught)
-        if (outcome.view === 'form') setError({ field: 'form', text: LOGIN_FAILED_COPY })
+        if (outcome.view === 'form') setError({ field: 'form', text: PASSWORD_SAVE_FAILED })
         else {
           if (outcome.view === 'expired') setEmail(outcome.email)
           setView(outcome.view)
@@ -147,7 +147,7 @@ const ResetPage = () => {
         <form className="auth-stack" onSubmit={(event) => void requestReset(event)}>
           <EmailField email={email} onChange={setEmail} />
           <FormError text={error?.text} />
-          <button type="submit" className="auth-btn pri" disabled={pending}>
+          <button type="submit" aria-busy={pending} className="auth-btn pri" disabled={pending}>
             {RESET_NEW_LINK}
           </button>
         </form>
@@ -194,7 +194,7 @@ const ResetPage = () => {
             error={error?.field === 'confirm' ? error.text : null}
           />
           <FormError text={error?.field === 'form' ? error.text : undefined} />
-          <button type="submit" className={error && error.field !== 'form' ? 'auth-btn pri dis' : 'auth-btn pri'} disabled={pending}>
+          <button type="submit" aria-busy={pending} className={error && error.field !== 'form' ? 'auth-btn pri dis' : 'auth-btn pri'} disabled={pending}>
             {RESET_CONFIRM_COPY}
           </button>
         </form>
@@ -212,7 +212,7 @@ const ResetPage = () => {
       <form className="auth-stack" onSubmit={(event) => void requestReset(event)}>
         <EmailField email={email} onChange={setEmail} />
         <FormError text={error?.text} />
-        <button type="submit" className="auth-btn pri" disabled={pending}>
+        <button type="submit" aria-busy={pending} className="auth-btn pri" disabled={pending}>
           {RESET_SEND_COPY}
         </button>
       </form>

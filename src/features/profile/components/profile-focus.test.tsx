@@ -2,7 +2,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ProfileForm from './profile-form'
 
@@ -20,10 +20,7 @@ const open = async () => {
   await act(async () =>
     createRoot(container).render(
       <QueryClientProvider client={new QueryClient()}>
-        <MemoryRouter initialEntries={['/me']}>
-          <h1>프로필</h1>
-          <ProfileForm />
-        </MemoryRouter>
+        <RouterProvider router={createMemoryRouter([{ path: '/me', element: <><h1>프로필</h1><ProfileForm /></> }], { initialEntries: ['/me'] })} />
       </QueryClientProvider>,
     ),
   )

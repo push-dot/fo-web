@@ -14,6 +14,9 @@ import ErrorState from '../../shared/ui/error-state'
 import { CLOSE_POSTING, CLOSED_STATE, COMPANY_NAME_NOTE, DRAFT_CONFIRM_BODY, DRAFT_CONFIRM_TITLE, EDITOR_LOADING, EDITOR_TITLE, LABEL_CAREER, LABEL_COMPANY, LABEL_DEADLINE, LABEL_DESCRIPTION, LABEL_EMPLOYMENT_TYPE, LABEL_IMAGE, LABEL_JOB_CATEGORY, LABEL_LOCATION, LABEL_PREFERRED, LABEL_REQUIREMENTS, LABEL_SKILLS, LABEL_TITLE, AI_DRAFT_NOTE, AI_POLISH, IMAGE_CHANGE, IMAGE_FAILED, NEW_POSTING, POSTING_CLOSE_BODY, POSTING_CLOSE_TITLE, POSTINGS_FAILED, PREVIEW_POSTING, SAVE_DRAFT, SAVE_POSTING, polishAsk } from './constants'
 import { useMyCompany } from '../../features/company'
 import { useSingleFlight } from '../../shared/utils/use-single-flight'
+import { UNSAVED_RESTORED } from '../../shared/ui/constants'
+import LeaveDialog from '../../shared/ui/leave-dialog'
+import { LEAVE_STATE, useUnsavedGuard, useUnsavedStash } from '../../shared/utils/use-unsaved'
 
 type EditorForm = {
   title: string
@@ -107,7 +110,9 @@ const PostingEditorPage = () => {
     !id && location.state && typeof location.state === 'object'
       ? seededForm(draftFields(location.state as Record<string, unknown>))
       : null
-  const [form, setForm] = useState<EditorForm>({ ...emptyForm(), ...(seeded ?? {}) })
+  const { key, kept } = useUnsavedStash<EditorForm>(`posting:${id ?? 'new'}`)
+  const [baseline, setBaseline] = useState<EditorForm>(emptyForm)
+  const [form, setForm] = useState<EditorForm>({ ...emptyForm(), ...(seeded ?? {}), ...(id ? {} : kept) })
   const [readyFor, setReadyFor] = useState<string | null>(id ? null : 'new')
   const [closedAt, setClosedAt] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -124,14 +129,16 @@ const PostingEditorPage = () => {
   useEffect(() => {
     if (!id || !detail.data || detail.data.id !== id || readyFor === id) return
     const overlay = draftOverlay(location.state)
-    setForm({ ...formFromDetail(detail.data), ...overlay })
+    const saved = formFromDetail(detail.data)
+    setBaseline(saved)
+    setForm({ ...saved, ...overlay, ...kept })
     revisionRef.current = detail.data.revision ?? 0
     setClosedAt(detail.data.closedAt ?? null)
     setReadyFor(id)
     if (Object.keys(overlay).length === 0) return
     setDrafted(true)
     navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
-  }, [detail.data, id, location.pathname, location.search, location.state, navigate, readyFor])
+  }, [detail.data, id, kept, location.pathname, location.search, location.state, navigate, readyFor])
   const save = useMutation({
     mutationFn: (status: 'OPEN' | 'DRAFT') => {
       const body = toInput(formRef.current, !id)
@@ -140,7 +147,7 @@ const PostingEditorPage = () => {
     },
     onSuccess: async () => {
       await afterPostingSave(queryClient, id)
-      navigate('/employer/postings')
+      navigate('/employer/postings', { state: LEAVE_STATE })
     },
     onError: (error) => setError(editorFailure(error)),
   })
@@ -168,6 +175,7 @@ const PostingEditorPage = () => {
   useEffect(() => {
     if (error) errorRef.current?.scrollIntoView({ block: 'center' })
   }, [error])
+  const blocker = useUnsavedGuard(key, form, (!id || readyFor === id) && JSON.stringify(form) !== JSON.stringify(baseline))
   const submit = (status: 'OPEN' | 'DRAFT') => {
     if (formRef.current.title.trim().length === 0 || save.isPending) return
     setError(null)
@@ -229,6 +237,12 @@ const PostingEditorPage = () => {
           </Link>
         ) : null}
       </header>
+      <LeaveDialog blocker={blocker} />
+      {kept ? (
+        <p className="b1 stack" role="status">
+          {UNSAVED_RESTORED}
+        </p>
+      ) : null}
       {closedAt ? <p className="b1 stack">{CLOSED_STATE}</p> : null}
       {drafted ? <p className="b1 stack">{AI_DRAFT_NOTE}</p> : null}
       <div className="editor">

@@ -26,6 +26,7 @@ import { documentDeleteNotice, pushDocGroups, referencedByEvidence, splitDocumen
 import { isRepeatRemoved, rememberRemovedOriginals } from '../utils/removed-original'
 import { sourcePollActive } from '../utils/source-polling'
 import { useUndoDelete } from '../hooks'
+import { serverReason } from '../../../shared/utils/server-reason'
 
 const ACCEPT =
   '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -141,7 +142,7 @@ const DocumentsPanel = () => {
         if (cancelledRef.current.delete(file)) return
         const unreadable = uploadErrorProblem(error)
         if (unreadable) setProblem({ name: file.name, text: unreadable })
-        else toast.show(DOCUMENT_UPLOAD_FAILED, { tone: 'err' })
+        else toast.show(serverReason(error) ?? DOCUMENT_UPLOAD_FAILED, { tone: 'err' })
       },
     })
   }

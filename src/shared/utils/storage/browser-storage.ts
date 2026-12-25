@@ -9,3 +9,8 @@ export const browserLocalStorage = (): KeyValueStore | null =>
 
 export const browserSessionStorage = (): KeyValueStore | null =>
   typeof sessionStorage === 'undefined' ? null : sessionStorage
+
+export const removeSessionKeys = (matches: (key: string) => boolean) => {
+  if (typeof sessionStorage === 'undefined') return
+  Object.keys(sessionStorage).filter(matches).forEach((key) => sessionStorage.removeItem(key))
+}

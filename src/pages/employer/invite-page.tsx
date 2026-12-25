@@ -14,6 +14,7 @@ import { ROLE_NAME } from '../../features/billing'
 import GoogleMark from '../../shared/ui/google-mark'
 import Icon from '../../shared/ui/icon'
 import LoadFail from '../../shared/ui/load-fail'
+import Skeleton from '../../shared/ui/skeleton'
 import { INVITE_ACCEPT_FAILED, INVITE_ACCEPTING, INVITE_CAN, INVITE_EMAIL_ACCEPT, INVITE_EXPIRED_NEXT, INVITE_EXPIRED_TITLE, INVITE_EXPIRED_WHY, INVITE_FACT_COMPANY, INVITE_FACT_EXPIRES, INVITE_FACT_INVITER, INVITE_GOOGLE, INVITE_HAS_ACCOUNT, INVITE_HOME, INVITE_INVALID_NEXT, INVITE_INVALID_TITLE, INVITE_INVALID_WHY, INVITE_KEEP, INVITE_LEAD_OBJECT, INVITE_LEAD_ROLE, INVITE_LEAD_SUBJECT, INVITE_LIMIT, INVITE_LOGIN, INVITE_OTHER_ACCOUNT, INVITE_OTHER_AS, INVITE_OTHER_NEED, INVITE_OTHER_NOW, INVITE_OTHER_PERSONAL, INVITE_OTHER_TITLE, INVITE_PERKS, INVITE_RELOGIN, INVITE_TO_AGENT, INVITE_TO_POSTINGS, INVITE_WELCOME_CAN, INVITE_WELCOME_LEAD, INVITE_WELCOME_ROLE, inviterLabel, invitePreparing, inviteTitle, inviteWelcome } from './constants'
 import { ledgerDate } from '../../features/billing'
 
@@ -68,7 +69,7 @@ const InvitePage = () => {
   const failure = preview.error ?? acceptError
   const reason = detailOf(failure, 'reason')
 
-  if (preview.isPending) return <main className="auth-card" aria-busy="true" />
+  if (preview.isPending) return <main className="auth-card" aria-busy="true"><Skeleton rows={4} /></main>
 
   if (reason === 'EXPIRED') {
     const company = detailOf(failure, 'companyName')

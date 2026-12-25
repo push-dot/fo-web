@@ -1,7 +1,9 @@
+import { APPLY_CONSENT } from '@push/shared'
 import type { ListedSource } from '../../../shared/api/sources'
 
 export const APPLY_LOCK = '지원한 뒤에 서류나 프로필을 고쳐도 회사에는 지원할 때의 내용이 보여요.'
 export const APPLY_CONSENT_ERROR = '동의 문구가 바뀌었어요. 새로고침한 뒤 다시 확인해 주세요.'
+export const APPLY_CONSENT_REQUIRED_ERROR = `위의 ‘${APPLY_CONSENT.label}’를 체크한 뒤 다시 지원해 주세요.`
 export const APPLY_COMPANY_MISSING = '회사 이름을 불러오지 못했어요. 새로고침해 주세요.'
 export const APPLY_SENDING = '보내는 중…'
 export const APPLY_RETRY = '다시 보내기'

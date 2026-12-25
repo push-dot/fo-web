@@ -1,7 +1,7 @@
 import type { Session } from '@push/api-client'
 import { mockBuild } from '../utils/bridge'
-import { browserLocalStorage, browserSessionStorage } from '../utils/storage'
-import { SESSION_STORAGE_KEY } from './constants'
+import { browserLocalStorage, browserSessionStorage, removeSessionKeys } from '../utils/storage'
+import { SESSION_EXPIRED_KEY, SESSION_STORAGE_KEY, UNSAVED_PREFIX } from './constants'
 import { cookieSession } from './cookie-session'
 import { usesMockSessionStorage } from './mock-session-storage'
 import { forgetSignupReturnTo } from './return-path'
@@ -45,7 +45,19 @@ export const documentUsesMockSession = (
 
 export const createSessionStore = (storage: StorageLike) => {
   const listeners = new Set<() => void>()
+  const expired = () => storage.getItem(SESSION_EXPIRED_KEY) !== null
+  const forgetUnsaved = () => {
+    const owner = load()?.user?.id
+    if (!owner && expired()) return
+    removeSessionKeys((key) => key.startsWith(UNSAVED_PREFIX) && !(owner && key.startsWith(`${UNSAVED_PREFIX}${owner}:`)))
+  }
+  const end = () => {
+    storage.removeItem(SESSION_STORAGE_KEY)
+    forgetSignupReturnTo()
+    emit()
+  }
   const emit = () => {
+    forgetUnsaved()
     listeners.forEach((listener) => listener())
   }
   const load = (): Session | null => {
@@ -66,14 +78,19 @@ export const createSessionStore = (storage: StorageLike) => {
   }
   return {
     load,
+    expired,
     save: (session: Session) => {
+      storage.removeItem(SESSION_EXPIRED_KEY)
       storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session))
       emit()
     },
     clear: () => {
-      storage.removeItem(SESSION_STORAGE_KEY)
-      forgetSignupReturnTo()
-      emit()
+      storage.removeItem(SESSION_EXPIRED_KEY)
+      end()
+    },
+    expire: () => {
+      storage.setItem(SESSION_EXPIRED_KEY, '1')
+      end()
     },
     subscribe: (listener: () => void) => {
       listeners.add(listener)

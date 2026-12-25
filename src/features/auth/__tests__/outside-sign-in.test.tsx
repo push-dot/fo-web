@@ -51,6 +51,30 @@ describe('sign-in inside another app', () => {
     expect(api.start).not.toHaveBeenCalled()
   })
 
+  it('can be pressed again after coming back from Google with the back button', async () => {
+    api.start.mockReturnValue(new Promise(() => {}))
+    let oauth: ReturnType<typeof useOAuthStart> | undefined
+    const Probe = () => {
+      oauth = useOAuthStart()
+      return null
+    }
+    const root = createRoot(document.createElement('div'))
+    await act(async () =>
+      root.render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter>
+            <Probe />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      ),
+    )
+    await act(async () => void oauth!.start('github', 'PERSONAL'))
+    expect(oauth!.pending).toBe(true)
+    act(() => void window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true })))
+    expect(oauth!.pending).toBe(false)
+    act(() => root.unmount())
+  })
+
   it('remembers the page the address asks for', async () => {
     await run('/login?next=%2Fpostings%2F1')
     expect(peekReturnTo()).toBe('/postings/1')
