@@ -7,7 +7,8 @@ vi.hoisted(() => void vi.setSystemTime(new Date('2026-10-21T10:00:00+09:00')))
 const API = 'http://localhost/api/v1'
 const SIGNED = { headers: { Authorization: 'Bearer mock-access' } }
 
-const get = async <T>(path: string, init?: RequestInit) => (await (await mockFetch(`${API}${path}`, init)).json()) as T
+const signedOnly = (path: string) => (/^\/(posts|profiles)/.test(path) ? SIGNED : undefined)
+const get = async <T>(path: string, init?: RequestInit) => (await (await mockFetch(`${API}${path}`, init ?? signedOnly(path))).json()) as T
 
 const post = (path: string, body: unknown) =>
   mockFetch(`${API}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -38,7 +39,6 @@ describe('detail pages inside the app WebView', () => {
     const { data } = await get<{ data: Record<string, unknown> & { deadline: string } }>('/postings/p1')
     expect(data).toMatchObject({
       company: '모아페이',
-      industry: '핀테크',
       title: '백엔드 엔지니어 (Kotlin·Spring)',
       location: '서울 강남구',
       careerMin: 4,
@@ -184,7 +184,7 @@ describe('김서준 boards', () => {
     expect(mine.data.map((item) => item.title)).toEqual(['정산 배치를 Kafka 스트림으로 바꾼 이야기', '4년차 백엔드, 이직 준비 어디서부터 할까요', '판교 점심 커피챗 하실 분'])
     const feed = await get<Page<{ id: string }>>('/posts')
     expect(feed.data.map((item) => item.id)).not.toContain(mine.data[0]!.id)
-    expect((await mockFetch(`${API}/posts/${mine.data[0]!.id}`)).status).toBe(200)
+    expect((await mockFetch(`${API}/posts/${mine.data[0]!.id}`, SIGNED)).status).toBe(200)
   })
 })
 
@@ -200,10 +200,10 @@ describe('employer chat lock', () => {
 describe('links', () => {
   it('lists the seven board links, filters by kind and adds one', async () => {
     setMockPersona('personal')
-    expect((await get<Page<unknown>>('/me/links')).page.total).toBe(7)
+    expect((await get<Page<unknown>>('/me/links')).data).toHaveLength(7)
     expect((await get<Page<{ kind: string }>>('/me/links?kind=github')).data.map((item) => item.kind)).toEqual(['github', 'github'])
     expect((await post('/me/links', { kind: 'blog', url: 'velog.io/@seojun/new' })).status).toBeLessThan(300)
-    expect((await get<Page<unknown>>('/me/links')).page.total).toBe(8)
+    expect((await get<Page<unknown>>('/me/links')).data).toHaveLength(8)
   })
 })
 

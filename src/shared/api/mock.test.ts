@@ -94,7 +94,7 @@ describe('employer applicant stage mock', () => {
       const response = await mockFetch('http://localhost/api/v1/postings/job-1/applicant-counts')
       const counts = ((await response.json()) as { data: Record<string, number> }).data
       expect(counts.rejected).toBe(1)
-      expect(counts.withdrawn).toBe(1)
+      expect(counts).not.toHaveProperty('withdrawn')
     } finally {
       if (record && saved) record.application.stage = saved
     }
@@ -366,8 +366,16 @@ describe('employer billing mock', () => {
       plan: 'BASIC',
       audience: 'EMPLOYER',
       balanceMicroCredits: 11_280_000,
-      subscriptionStatus: 'active',
+      subscriptionStatus: 'ACTIVE',
       periodEndsAt: '2026-11-01T00:00:00.000Z',
+      creditsRefillAt: '2026-11-01T00:00:00.000Z',
+      renewsAt: '2026-11-01T00:00:00.000Z',
+      canceled: false,
+      paymentsEnabled: true,
+      provider: 'toss',
+      currency: 'KRW',
+      prices: { BASIC: 29_000, PRO: 140_000, ULTRA: 280_000, pack: 14_000 },
+      source: 'STRIPE',
       reservedMicroCredits: 0,
       monthlyMicroCredits: 18_000_000,
       spentMicroCredits: 6_720_000,
@@ -390,7 +398,7 @@ describe('employer billing mock', () => {
 
     setMockPersona('personal')
     const personal = await read<{ data: { plan: string | null; audience: string; balanceMicroCredits: number } }>(await billing())
-    expect(personal.data.plan).toBeNull()
+    expect(personal.data.plan).toBe('FREE')
     expect(personal.data.plan).not.toBe('BASIC')
     expect(personal.data.audience).toBe('PERSONAL')
     expect(personal.data.balanceMicroCredits).toBe(0)
@@ -464,17 +472,17 @@ describe('employer billing mock', () => {
 
   it('returns an empty ledger', async () => {
     setMockPersona('employer')
-    const ledger = await read<{ data: unknown[]; page: { nextCursor: null; total: number } }>(
+    const ledger = await read<{ data: unknown[]; page: { nextCursor: null; hasMore: boolean } }>(
       await mockFetch('http://localhost/api/v1/billing/ledger'),
     )
     expect(ledger.data).toEqual([])
-    expect(ledger.page).toMatchObject({ nextCursor: null, total: 0 })
+    expect(ledger.page).toEqual({ nextCursor: null, hasMore: false })
   })
 })
 
 const api = (path: string) => `http://localhost/api/v1${path}`
 
-const get = (path: string) => mockFetch(api(path))
+const get = (path: string) => mockFetch(api(path), /^\/(posts|profiles)/.test(path) ? { headers: { Authorization: 'Bearer mock-access' } } : undefined)
 
 const send = (method: string, path: string, body?: unknown) => {
   if (body === undefined) return mockFetch(api(path), { method })

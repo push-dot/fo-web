@@ -233,7 +233,7 @@ export const flags = new Map(listings.map((item) => [item.id, { bookmarked: item
 export const signedOf = (input: RequestInfo | URL, init?: RequestInit) =>
   new Headers(input instanceof Request ? input.headers : init?.headers).has('Authorization')
 
-export const present = (item: Posting, signed: boolean): Posting => {
+export const present = <T extends Posting>(item: T, signed: boolean): T => {
   const flag = flags.get(item.id)
   if (!signed) return { ...item, bookmarked: false, applied: false }
   return flag ? { ...item, bookmarked: flag.bookmarked, applied: flag.applied } : item
@@ -245,7 +245,7 @@ export const localDateIn = (days: number) => {
 }
 
 export const detailFor = (item: Posting, signed: boolean): PostingView => {
-  const shown = present(item, signed)
+  const shown = { ...present(item, signed), applicantCount: 0 }
   if (isWebView() && shown.id === 'p1') return { ...shown, ...APP_POSTING_BODY, deadline: localDateIn(APP_DEADLINE_DAYS) } as PostingView
   const detail = POSTING_DETAILS[shown.id]
   if (detail) return { ...shown, ...detail } as PostingView
@@ -310,6 +310,8 @@ export const companyPosting = (patch: Partial<CompanyPosting> & Pick<CompanyPost
   deadline: koreaDateIn(40),
   bookmarked: false,
   applied: false,
+  isSample: false,
+  applicationWithdrawn: false,
   sourceUrl: null,
   createdAt: '2026-10-21T00:00:00.000Z',
   description: '결제 승인 API를 설계해요',
@@ -419,6 +421,9 @@ export const toCard = (item: CompanyPosting): Posting => ({
   createdAt: item.createdAt,
   revision: item.revision,
   closedAt: item.closedAt,
+  status: item.status,
+  isSample: item.isSample,
+  applicationWithdrawn: item.applicationWithdrawn,
 })
 
 export type ApplicantRecord = {
@@ -461,7 +466,9 @@ export const applicantSummary = ({ application, seed, seen }: ApplicantRecord) =
 })
 
 export const applicantDetail = ({ application, seed }: ApplicantRecord) => ({
-  application,
+  application: { ...application, imported: false, updatedAt: application.createdAt },
+  aiReview: null,
+  interviewKit: null,
   documents: seed.documents.filter((item) => !isPdf(item.title)).map((item) => ({ id: item.id, title: item.title.replace(' (프로필)', ''), content: item.content })),
   files: seed.documents
     .filter((item) => isPdf(item.title))
@@ -469,6 +476,9 @@ export const applicantDetail = ({ application, seed }: ApplicantRecord) => ({
   applicant: {
     displayName: seed.displayName,
     email: seed.profile?.email ?? '',
+    phone: null,
+    jobCategory: seed.jobCategory,
+    tenureYears: seed.tenureYears,
     headline: seed.profile?.headline ?? '',
     careers: seed.profile?.careers ?? [],
     skills: seed.profile?.skills ?? [],
@@ -656,6 +666,10 @@ export let feed: Post[] = FEED.map((item) => ({ ...item }))
 
 export const myPosts: Post[] = MY_POSTS.map((item) => ({ ...item }))
 
+const sentAuthor = (author: Post['author']) => ({ logoUrl: null, verifiedCompany: null, employer: false, companyName: null, ...author })
+export const sentPost = (post: Post) => ({ saved: false, editedAt: null, hidden: false, ...post, author: sentAuthor(post.author) })
+export const sentComment = (comment: Comment) => ({ deleted: false, editedAt: null, hidden: false, ...comment, author: sentAuthor(comment.author) })
+
 export const postById = (id: string) => feed.find((item) => item.id === id) ?? myPosts.find((item) => item.id === id)
 
 export const commentThreads = new Map<string, Comment[]>(COMMENT_THREADS.map(([id, list]) => [id, list.map((item) => ({ ...item }))]))
@@ -689,11 +703,8 @@ export let settings: Settings = {
   hideFromCurrentCompany: false,
   contactVisibility: 'accepted',
   defaultTone: 'as_is',
-  chatRetentionDays: null,
   allowAiReadMyFiles: false,
   aiAccessMode: 'AUTO',
-  defaultEffort: 'MEDIUM',
-  confirmBeforeEdit: true,
 }
 
 export let consent: Consent = {
@@ -944,7 +955,7 @@ export const routeTail = (pathname: string) => {
   return tail || '/'
 }
 
-export const slicePage = <T,>(url: URL, items: T[], idOf: (item: T) => string) => {
+export const slicePage = <T,>(url: URL, items: T[], idOf: (item: T) => string, counted = true) => {
   const rawLimit = Number(url.searchParams.get('limit') ?? String(items.length || 1))
   const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? rawLimit : items.length || 1
   const cursor = url.searchParams.get('cursor')
@@ -953,7 +964,7 @@ export const slicePage = <T,>(url: URL, items: T[], idOf: (item: T) => string) =
   const data = items.slice(start, start + limit)
   const hasMore = start + limit < items.length
   const last = data[data.length - 1]
-  return { data, page: { nextCursor: hasMore && last ? idOf(last) : null, hasMore, total: items.length } }
+  return { data, page: { nextCursor: hasMore && last ? idOf(last) : null, hasMore, ...(counted ? { total: items.length } : {}) } }
 }
 
 export const asStrings = (value: unknown) => (Array.isArray(value) ? value.map(String) : null)
@@ -999,6 +1010,7 @@ export const respondedAt = new Map<string, string>([['offer-4', '2026-10-15T01:0
 export const offerView = (offer: Offer) => {
   const blocked = blockList().some((item) => item.user.id === offer.sender.id || item.user.id === offer.recipient.id)
   return {
+    archivedAt: null,
     ...offer,
     respondedAt: offer.status === 'SENT' ? null : (respondedAt.get(offer.id) ?? offer.readAt),
     canSend: offer.status === 'ACCEPTED' && !blocked && !cantSend(offer.id),

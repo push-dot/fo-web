@@ -1,5 +1,6 @@
 import type { CompanyBillingStatus } from '@push/api-client'
 import { isWebView } from '../../utils/bridge'
+import { DEFAULT_PLAN_PRICES } from '../../../features/billing/utils/employer-plans'
 import { SEAT_LIMIT_NONE, SEAT_LIMIT_PRO, SEAT_LIMIT_ULTRA } from '../../../features/billing/constants'
 import { COMPANY_BRAND, MEMBER_EMAIL, type MockSwitch, applications, blocks, companyMe, companyRecord, consent, employerPersona, failure, flags, googleIntegration, hold, internalError, json, links, mockPersona, mockSession, mockSwitch, persona, personaKey, readJson, routeTail, switches } from './core'
 import { koreaDateIn } from './dates'
@@ -34,18 +35,22 @@ export const companyBillingStatus = (): CompanyBillingStatus => {
   const kind = mockPersona()
   const personal = kind === 'personal' || kind === null
   const plan = personal ? null : (companyMe()?.plan ?? null)
+  const periodEndsAt = plan ? `${koreaDateIn(11)}T00:00:00.000Z` : null
   const monthly = plan ? (MONTHLY_MICRO[plan] ?? 0) : 0
   const balance = mockSwitch('chat-limit') ? 0 : (creditBalances.get(personaKey()) ?? seededBalance())
   return {
-    plan,
+    plan: (personal ? 'FREE' : plan) as CompanyBillingStatus['plan'],
+    source: 'STRIPE',
+    creditsRefillAt: periodEndsAt ?? `${koreaDateIn(30)}T00:00:00.000Z`,
+    ...(personal ? {} : { provider: 'toss', currency: 'KRW', prices: DEFAULT_PLAN_PRICES, renewsAt: periodEndsAt, canceled: false }),
     audience: personal ? 'PERSONAL' : 'EMPLOYER',
     balanceMicroCredits: balance,
-    subscriptionStatus: 'active',
-    periodEndsAt: plan ? `${koreaDateIn(11)}T00:00:00.000Z` : null,
+    subscriptionStatus: plan ? 'ACTIVE' : 'NONE',
+    periodEndsAt,
     reservedMicroCredits: 0,
     monthlyMicroCredits: monthly,
     spentMicroCredits: Math.max(0, monthly - balance),
-    ...(mockSwitch('payments-disabled') ? { paymentsEnabled: false } : {}),
+    paymentsEnabled: !mockSwitch('payments-disabled'),
   }
 }
 
@@ -58,7 +63,7 @@ export const billingChangeAllowed = () => {
 export const handleBilling = async (method: string, pathname: string, input: RequestInfo | URL, init?: RequestInit) => {
   const tail = routeTail(pathname)
   if (method === 'GET' && tail === '/billing/ledger') {
-    return json(200, { data: [], page: { nextCursor: null, hasMore: false, total: 0 } })
+    return json(200, { data: [], page: { nextCursor: null, hasMore: false } })
   }
   if (method === 'POST' && (tail === '/billing/checkout' || tail === '/billing/topup')) {
     if (!billingChangeAllowed()) {
@@ -278,7 +283,7 @@ export const switchResponse = async (method: string, tail: string, url: URL, inp
     if (mockSwitch('slow') && (tail === '/postings' || tail === '/me/bookmarks' || tail === '/applications')) await hold()
     if (mockSwitch('billing-ledger') && tail === '/billing/ledger') {
       const data = ledgerEntries()
-      return json(200, { data, page: { nextCursor: null, hasMore: false, total: data.length } })
+      return json(200, { data, page: { nextCursor: null, hasMore: false } })
     }
     if (mockSwitch('calendar-google-off') && tail === '/integrations/google') return json(200, { data: googleIntegration(false) })
   }

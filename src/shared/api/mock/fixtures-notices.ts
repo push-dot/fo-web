@@ -68,4 +68,4 @@ export const application = (
   stage: Application['stage'],
   appliedAt: string,
   fitScore?: number,
-): Application => ({ id, revision: 1, jobId, company, title, stage, appliedAt, createdAt: appliedAt, ...(fitScore === undefined ? {} : { fitScore }) })
+): Application & { sentToCompany: boolean } => ({ id, revision: 1, jobId, company, title, stage, appliedAt, createdAt: appliedAt, sentToCompany: true, ...(fitScore === undefined ? {} : { fitScore }) })

@@ -1,7 +1,9 @@
 import type { Comment, Offer, OfferMessage, Post, Settings, Source, UserLink } from '@push/api-client'
 import { LEGAL_VERSION } from '@push/shared'
 import { CALENDAR_EVENTS } from './fixtures'
-import { COMPANY_BRAND, type CompanyRecord, RESEND_COOLDOWN_SEC, adminMember, adminOnly, allSources, applications, archivedDocs, asCareers, asStrings, blockList, blocks, calendarEvents, cantSend, commentThreads, companyMe, companyRecord, consent, consentNow, currentUserId, documentRevisions, employerPersona, failedReply, failure, feed, googleIntegration, hubProfiles, inviteView, inviteWindow, json, links, listings, meProfile, mockPersona, mockSwitch, myPosts, noticeBox, offerById, offerThreads, offerView, pendingInvite, postById, present, profileById, pushDocument, readForm, readJson, receivedOffers, rememberCompany, removeSource, respondedAt, routeTail, seedSources, sentOffers, setNoticeBox, settings, signedOf, slicePage, socialFlags, splitParam, uploadedSources, withFlags, setSentOffers, setFeed, setLinks, setSettings, setConsent, setMeProfile, setBlocks } from './core'
+import { COMPANY_BRAND, type CompanyRecord, RESEND_COOLDOWN_SEC, adminMember, adminOnly, allSources, applications, archivedDocs, asCareers, asStrings, blockList, blocks, calendarEvents, cantSend, commentThreads, companyMe, companyRecord, consent, consentNow, currentUserId, documentRevisions, employerPersona, failedReply, failure, feed, googleIntegration, hubProfiles, inviteView, inviteWindow, json, links, listings, meProfile, mockPersona, mockSwitch, myPosts, noticeBox, offerById, offerThreads, offerView, pendingInvite, postById, present, profileById, pushDocument, readForm, readJson, receivedOffers, rememberCompany, removeSource, respondedAt, routeTail, seedSources, sentComment, sentOffers, sentPost, setNoticeBox, settings, signedOf, slicePage, socialFlags, splitParam, uploadedSources, withFlags, setSentOffers, setFeed, setLinks, setSettings, setConsent, setMeProfile, setBlocks } from './core'
+
+const ownProfile = <T extends object>(profile: T) => ({ verifiedCompany: null, ...profile, following: false, offered: false, blocked: false })
 
 export const handleCommunity = async (method: string, url: URL, pathname: string, input: RequestInfo | URL, init?: RequestInit) => {
   const tail = routeTail(pathname)
@@ -41,6 +43,11 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
       if (typeof payload.fileName === 'string' && payload.fileName.trim()) found.fileName = payload.fileName.trim()
       return json(200, { data: found })
     }
+  }
+  if (method === 'GET' && tail === '/documents') {
+    const kind = url.searchParams.get('kind')
+    const data = allSources().filter((item) => item.kind === 'AI_MADE').map((item) => pushDocument(item)).filter((item) => !kind || item.kind === kind)
+    return json(200, slicePage(url, data, (item) => item.id, false))
   }
   const documentMatch = tail.match(/^\/documents\/([^/]+)(\/archive|\/restore|\/versions\/[^/]+\/export)?$/)
   if (documentMatch) {
@@ -86,7 +93,7 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
     const items = hubProfiles
       .filter((item) => categories.length === 0 || (item.jobCategory !== null && categories.includes(item.jobCategory)))
       .map(withFlags)
-    return json(200, slicePage(url, items, (item) => item.userId))
+    return json(200, slicePage(url, items.map(({ following: _following, offered: _offered, ...card }) => card), (item) => item.userId))
   }
   const offerCreate = tail.match(/^\/profiles\/([^/]+)\/offer$/)
   if (offerCreate && method === 'POST') {
@@ -117,7 +124,7 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
   if (method === 'GET' && tail === '/posts') {
     const category = url.searchParams.get('category')
     const items = feed.filter((item) => !category || item.category === category)
-    return json(200, slicePage(url, items, (item) => item.id))
+    return json(200, slicePage(url, items.map(sentPost), (item) => item.id, false))
   }
   if (method === 'POST' && tail === '/posts') {
     const payload = await readJson(input, init)
@@ -144,8 +151,7 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
     const postItem = postById(postId)
     if (!postItem) return json(404, { error: { code: 'NOT_FOUND', message: '글을 찾지 못했어요' } })
     if (method === 'GET') {
-      const data = commentThreads.get(postId) ?? []
-      return json(200, { data, page: { nextCursor: null, hasMore: false, total: data.length } })
+      return json(200, slicePage(url, (commentThreads.get(postId) ?? []).map(sentComment), (item) => item.id, false))
     }
     if (method === 'POST') {
       const payload = await readJson(input, init)
@@ -211,9 +217,9 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
   }
   if (postMatch && method === 'GET') {
     const postItem = postById(postMatch[1] ?? '')
-    return postItem ? json(200, { data: postItem }) : json(404, { error: { code: 'NOT_FOUND', message: '글을 찾지 못했어요' } })
+    return postItem ? json(200, { data: sentPost(postItem) }) : json(404, { error: { code: 'NOT_FOUND', message: '글을 찾지 못했어요' } })
   }
-  if (tail === '/me/profile' && method === 'GET') return json(200, { data: meProfile })
+  if (tail === '/me/profile' && method === 'GET') return json(200, { data: ownProfile(meProfile) })
   if (tail === '/me/profile' && method === 'PATCH') {
     const payload = await readJson(input, init)
     if (payload.expectedUpdatedAt != null && payload.expectedUpdatedAt !== meProfile.updatedAt)
@@ -229,12 +235,12 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
       skills: skills ?? meProfile.skills,
       updatedAt: new Date().toISOString(),
     })
-    return json(200, { data: meProfile })
+    return json(200, { data: ownProfile(meProfile) })
   }
   if (method === 'GET' && tail === '/me/links') {
     const kind = url.searchParams.get('kind')
     const data = links.filter((item) => !kind || item.kind === kind)
-    return json(200, { data, page: { nextCursor: null, hasMore: false, total: data.length } })
+    return json(200, slicePage(url, data, (item) => item.id, false))
   }
   if (method === 'POST' && tail === '/me/links') {
     const payload = await readJson(input, init)
@@ -272,14 +278,14 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
     const mine = employerPersona()
       ? feed.filter((item) => item.author.employer === true)
       : [...feed.filter((item) => item.author.id === 'u1' && item.author.employer !== true), ...myPosts]
-    return json(200, slicePage(url, mine, (item) => item.id))
+    return json(200, slicePage(url, mine.map(sentPost), (item) => item.id))
   }
   if (method === 'GET' && tail === '/me/commented-posts') {
     const commented = feed.filter((item) => (commentThreads.get(item.id) ?? []).some((comment) => comment.author.id === 'u1'))
-    return json(200, slicePage(url, commented, (item) => item.id))
+    return json(200, slicePage(url, commented.map(sentPost), (item) => item.id))
   }
   if (method === 'GET' && tail === '/applications') {
-    return json(200, { data: applications, page: { nextCursor: null, hasMore: false, total: applications.length } })
+    return json(200, slicePage(url, applications, (item) => item.id, false))
   }
   const withdrawn = method === 'PATCH' ? /^\/applications\/([^/]+)$/.exec(tail)?.[1] : undefined
   if (withdrawn) {
@@ -288,6 +294,12 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
     found.stage = 'WITHDRAWN'
     found.revision += 1
     return json(200, { data: found })
+  }
+  const sent = method === 'GET' ? /^\/applications\/([^/]+)\/sent$/.exec(tail)?.[1] : undefined
+  if (sent) {
+    const found = applications.find((item) => item.id === sent)
+    if (!found) return failure(404, 'NOT_FOUND', '찾는 내용이 없어요')
+    return json(200, { data: { copy: 'NONE', sentAt: found.appliedAt, documents: [], files: [], profile: null, contact: { displayName: meProfile.displayName, email: 'seojun.kim@gmail.com' } } })
   }
   const applied = method === 'GET' ? /^\/applications\/([^/]+)$/.exec(tail)?.[1] : undefined
   if (applied) {
@@ -298,7 +310,7 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
     const from = url.searchParams.get('from') ?? ''
     const to = url.searchParams.get('to') ?? ''
     const data = calendarEvents.filter((event) => (!from || event.startsAt >= from) && (!to || event.startsAt < to))
-    return json(200, { data, page: { nextCursor: null, hasMore: false, total: data.length } })
+    return json(200, { data, page: { nextCursor: null, hasMore: false } })
   }
   if (method === 'GET' && tail === '/integrations/google') return json(200, { data: googleIntegration(true) })
   if (method === 'POST' && tail === '/calendar/events') {
@@ -351,7 +363,7 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
     const data = employerPersona()
       ? []
       : (box === 'sent' ? sentOffers : received).filter((item) => archived === Boolean(item.archivedAt)).map(offerView)
-    return json(200, { data, page: { nextCursor: null, hasMore: false, total: data.length } })
+    return json(200, slicePage(url, data, (item) => item.id))
   }
   if (method === 'GET' && tail === '/me/blocks') {
     const data = blockList()
@@ -389,7 +401,7 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
     if (!offerById(id)) return json(404, { error: { code: 'NOT_FOUND', message: '제안을 찾지 못했어요' } })
     if (method === 'GET') {
       const data = [...(offerThreads.get(id) ?? []), ...(cantSend(id) ? [failedReply(id)] : [])]
-      return json(200, { data, page: { nextCursor: null, hasMore: false, total: data.length } })
+      return json(200, slicePage(url, data.map(({ sender: { avatarUrl: _avatarUrl, ...sender }, ...message }) => ({ ...message, sender })), (item) => item.id, false))
     }
     if (method === 'POST') {
       const payload = await readJson(input, init)
@@ -449,9 +461,9 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
   }
   if (method === 'GET' && tail === '/me/notifications/unread') return json(200, { data: { count: noticeBox().filter((item) => !item.readAt).length } })
   if (method === 'GET' && tail === '/me/notifications') {
-    const box = noticeBox()
-    return json(200, { data: box, page: { nextCursor: null, hasMore: false, total: box.length } })
+    return json(200, slicePage(url, noticeBox().map((item) => ({ source: 'push', ...item })), (item) => item.id, false))
   }
+  if (method === 'GET' && tail === '/me/notice') return json(200, { data: null })
   if (tail === '/me/settings' && method === 'GET') return json(200, { data: settings })
   if (tail === '/me/settings' && method === 'PATCH') {
     const payload = await readJson(input, init)
