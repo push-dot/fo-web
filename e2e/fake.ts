@@ -9,7 +9,7 @@ const API = 'https://push-be.youngjoon568.workers.dev/api/v1'
 const SESSION_KEY = 'push-web-session'
 
 export type Persona = Parameters<Mock['mockSession']>[0]
-export type Fault = 500 | 422 | 401 | 'offline'
+export type Fault = 500 | 422 | 403 | 401 | 'offline'
 export type Sent = { method: string; path: string; body: unknown; text: string }
 
 export const SENTENCE = '지금은 저장할 수 없어요'
@@ -109,11 +109,13 @@ export class FakeServer {
     })
   }
 
-  private failure(status: 500 | 422 | 401) {
+  private failure(status: 500 | 422 | 403 | 401) {
     const error: ApiErrorBody =
       status === 422
         ? { code: 'UNSUPPORTED_CLAIM', message: 'refused', userMessage: SENTENCE }
-        : status === 401
+        : status === 403
+          ? { code: 'FORBIDDEN', message: 'forbidden' }
+          : status === 401
           ? { code: 'UNAUTHENTICATED', message: 'expired' }
           : { code: 'INTERNAL', message: 'internal error' }
     return Response.json({ error }, { status })

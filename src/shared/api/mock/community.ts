@@ -170,7 +170,29 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
       return json(200, { data: comment })
     }
   }
+  const commentMatch = tail.match(/^\/posts\/([^/]+)\/comments\/([^/]+)$/)
+  if (commentMatch && method === 'DELETE') {
+    const postId = commentMatch[1] ?? ''
+    const list = commentThreads.get(postId) ?? []
+    const comment = list.find((item) => item.id === commentMatch[2])
+    if (!comment) return json(404, { error: { code: 'NOT_FOUND', message: '댓글을 찾지 못했어요' } })
+    const replied = list.some((item) => item.parentId === comment.id)
+    commentThreads.set(
+      postId,
+      replied
+        ? list.map((item) => (item === comment ? { ...item, body: '삭제된 댓글이에요', deleted: true } : item))
+        : list.filter((item) => item !== comment),
+    )
+    const postItem = postById(postId)
+    if (postItem) postItem.commentCount -= 1
+    return new Response(null, { status: 204 })
+  }
   const postMatch = tail.match(/^\/posts\/([^/]+)$/)
+  if (postMatch && method === 'DELETE') {
+    setFeed(feed.filter((item) => item.id !== postMatch[1]))
+    commentThreads.delete(postMatch[1] ?? '')
+    return new Response(null, { status: 204 })
+  }
   if (postMatch && method === 'GET') {
     const postItem = postById(postMatch[1] ?? '')
     return postItem ? json(200, { data: postItem }) : json(404, { error: { code: 'NOT_FOUND', message: '글을 찾지 못했어요' } })
