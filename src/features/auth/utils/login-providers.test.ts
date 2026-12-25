@@ -1,7 +1,22 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { emailSignupInput, emailTakenCopy, loginProviders, passwordError } from './login-providers'
 
 describe('loginProviders', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it.each(['', 'true', '0'])('keeps Apple off when the switch is %j', (value) => {
+    vi.stubEnv('VITE_APPLE_SIGN_IN_LIVE', value)
+    expect(loginProviders('PERSONAL')).toEqual(['google', 'github', 'phone'])
+  })
+
+  it('offers Apple to a personal account only when the switch is 1', () => {
+    vi.stubEnv('VITE_APPLE_SIGN_IN_LIVE', '1')
+    expect(loginProviders('PERSONAL')).toEqual(['google', 'apple', 'github', 'phone'])
+    expect(loginProviders('EMPLOYER')).toEqual(['google', 'email'])
+  })
+
   it('offers google, github, and phone for a personal account, never email', () => {
     expect(loginProviders('PERSONAL')).toEqual(['google', 'github', 'phone'])
   })

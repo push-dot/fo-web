@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fake'
 import { APP_STORE_URL } from '../src/shared/config/app-store'
 import { violationsOf } from './axe'
 
