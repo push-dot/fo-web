@@ -137,7 +137,7 @@ export const test = base.extend<{ fake: FakeServer }, { vite: ViteDevServer }>({
     },
     { scope: 'worker' },
   ],
-  fake: async ({ page, baseURL, vite }, use) => {
+  fake: [async ({ page, baseURL, vite }, use) => {
     vite.moduleGraph.invalidateAll()
     const mock = (await vite.ssrLoadModule('/src/shared/api/mock/index.ts')) as Mock
     const session = (await vite.ssrLoadModule('/src/shared/auth/session.ts')) as SessionModule
@@ -145,7 +145,7 @@ export const test = base.extend<{ fake: FakeServer }, { vite: ViteDevServer }>({
     await fake.start()
     await use(fake)
     expect(fake.leaks).toEqual([])
-  },
+  }, { auto: true }],
 })
 
 export { expect }
