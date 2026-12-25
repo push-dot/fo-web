@@ -117,6 +117,16 @@ describe('apply sheet', () => {
     unmountSheet()
   })
 
+  it('says the documents did not load and does not send without them', async () => {
+    const held = mocks.sources
+    mocks.sources = { isPending: false, isSuccess: false, isError: true, refetch: held.refetch } as never
+    await renderSheet()
+    await click(consentBox())
+    expect(document.body.textContent).toContain('내 서류를 불러오지 못했어요')
+    expect(confirmButton()?.disabled).toBe(true)
+    mocks.sources = held
+  })
+
   it('counts only documents in the confirm label', () => {
     expect(applyConfirmLabel(0)).toBe('프로필로 지원하기')
     expect(applyConfirmLabel(3)).toBe('프로필과 서류 3개로 지원하기')

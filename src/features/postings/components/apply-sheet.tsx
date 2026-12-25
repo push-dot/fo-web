@@ -22,11 +22,12 @@ import { APPLY_CONSENT, brandColor } from '@push/shared'
 import { FILE_NOT_CHECKED_NOTICE } from '../../../shared/config/documents'
 import { displayName, initials, roleLabel } from '../../../shared/utils/format'
 import Dialog from '../../../shared/ui/dialog'
+import ErrorState from '../../../shared/ui/error-state'
 import Icon from '../../../shared/ui/icon'
 import OriginalRemovedNotice from '../../../shared/ui/original-removed-notice'
 import type { ListedSource } from '../../../shared/api/sources'
 import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
-import { APPLY_TITLE, FILE_NOT_CHECKED_MAX_RETRIES, FILE_NOT_CHECKED_RETRY_MS, SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED } from '../constants'
+import { APPLY_SOURCES_FAILED, APPLY_TITLE, FILE_NOT_CHECKED_MAX_RETRIES, FILE_NOT_CHECKED_RETRY_MS, SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED } from '../constants'
 import { isOriginalRemoved, isRepeatRemoved } from '../../profile'
 
 type ItemProps = {
@@ -264,6 +265,7 @@ const ApplySheet = ({
           </div>
         ) : null}
         {sources.isPending ? <span className="skeleton-block" /> : null}
+        {sources.isError ? <ErrorState title={APPLY_SOURCES_FAILED} onRetry={() => void sources.refetch()} /> : null}
         {pushDocs.length ? <div className="c1 w7 t3 apply-label">{GROUP_PUSH}</div> : null}
         {pushDocs.map((source) => {
           const removed = isOriginalRemoved(source)
@@ -370,7 +372,7 @@ const ApplySheet = ({
           type="button"
           className="btn pri"
           aria-busy={apply.isPending || retrying}
-          disabled={!companyName || !consent || (picked.length === 0 && !me) || apply.isPending || retrying || contact.isPending || sampleBlocked || withdrawnBlocked}
+          disabled={!companyName || !sources.data || !consent || (picked.length === 0 && !me) || apply.isPending || retrying || contact.isPending || sampleBlocked || withdrawnBlocked}
           onClick={startApply}
         >
           {apply.isPending || retrying ? (
