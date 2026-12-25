@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 import ApplicantPage from './applicant-page'
 import { PROFILE_NOW, submittedAsIs } from '@web/features/applications'
+import { DOCS_NONE } from './constants'
 
 const detail = (
   source: 'CURRENT' | 'SUBMITTED',
@@ -37,9 +38,10 @@ const detail = (
 const html = (
   source: 'CURRENT' | 'SUBMITTED',
   stage?: ApplicantDetail['application']['stage'],
+  change: (made: ApplicantDetail) => ApplicantDetail = (made) => made,
 ) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  client.setQueryData(['employer-applicant', 'job-1', 'app-2'], detail(source, stage))
+  client.setQueryData(['employer-applicant', 'job-1', 'app-2'], change(detail(source, stage)))
   client.setQueryData(['employer-applicants', 'job-1', null], { data: [] })
   return renderToStaticMarkup(
     <QueryClientProvider client={client}>
@@ -61,6 +63,19 @@ describe('applicant detail profile line', () => {
     expect(html('CURRENT')).not.toContain('제출한 그대로')
     expect(html('SUBMITTED')).toContain(submittedAsIs('10월 20일'))
     expect(html('SUBMITTED')).not.toContain(PROFILE_NOW)
+  })
+
+  const noFile = (profile: { headline: string; careers: { company: string; role: string }[]; skills: string[] }) =>
+    html('SUBMITTED', 'APPLIED', (made) => ({ ...made, documents: [], files: [], applicant: { ...made.applicant!, ...profile } as ApplicantDetail['applicant'] }))
+
+  it('shows the profile as sent when there is no document and no file', () => {
+    const markup = noFile({ headline: '서버를 만들어요', careers: [{ company: '지어낸회사', role: '개발자' }], skills: ['Kotlin'] })
+    for (const sent of ['서버를 만들어요', '지어낸회사', 'Kotlin', submittedAsIs('10월 20일')]) expect(markup).toContain(sent)
+    expect(markup).not.toContain(DOCS_NONE)
+  })
+
+  it('keeps saying there is no document when the sent profile is empty too', () => {
+    expect(noFile({ headline: '', careers: [], skills: [] })).toContain(DOCS_NONE)
   })
 
   it('shows only the text 지원 취소 for a withdrawn applicant', () => {

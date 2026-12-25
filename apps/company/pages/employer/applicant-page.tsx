@@ -1,5 +1,5 @@
 import type { EmployerStage } from '@push/api-client'
-import { ApiError, employerStageLabel, postingsApplicantFile, useEmployerApplicant, useEmployerApplicants, ApplicantAi, ApplicantDocument, applicantProfileLine, applicantSub, docChips, STAGE_APPLIED, STAGE_TITLE, StageMenu, stageConflict, stagePostingClosed, useStageMove } from '@web/features/applications'
+import { ApiError, employerStageLabel, postingsApplicantFile, useEmployerApplicant, useEmployerApplicants, ApplicantAi, ApplicantDocument, applicantProfileLine, applicantSub, docChips, profileSheet, STAGE_APPLIED, STAGE_TITLE, StageMenu, stageConflict, stagePostingClosed, useStageMove } from '@web/features/applications'
 import { brandColor } from '@push/shared'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -54,7 +54,7 @@ const ApplicantPage = () => {
   const summary = listed.data?.data.find((item) => item.applicationId === applicationId)
   const name = profile?.displayName || summary?.applicant.displayName || ''
   const chips = docChips(detail.data)
-  const chip = chips.find((item) => item.key === picked) ?? chips[0]
+  const chip = chips.find((item) => item.key === picked) ?? chips[0] ?? profileSheet(detail.data.applicant)
   const label = employerStageLabel(application.stage)
   const blocked = move.isPending || stageChangeBlocked(application.stage)
   const applied = application.appliedAt ? dateLabel(application.appliedAt) : ''

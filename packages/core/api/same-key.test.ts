@@ -2,7 +2,7 @@ import { ApiError } from '@push/api-client'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 
 import { http } from './client'
-import { authConfirmPasswordReset, authEmailSignupCode, authEmailSignupPhone, authEmailVerify, authPhoneVerify } from './operations'
+import { authConfirmPasswordReset, authEmailSignupCode, authEmailSignupPhone, authEmailVerify, authPhoneVerify, calendarCreate, meAddLink, postingsCreate } from './operations'
 
 const lost = () => new ApiError('offline', 'NETWORK_ERROR', 0)
 const running = () => new ApiError('still running', 'IDEMPOTENCY_CONFLICT', 409)
@@ -13,6 +13,9 @@ const calls = [
   ['auth/email/signup/phone', (value: string) => authEmailSignupPhone('token', '+821000000000', value)],
   ['auth/email/verify', (value: string) => authEmailVerify('token', value)],
   ['auth/email/password-reset/confirm', (value: string) => authConfirmPasswordReset('token', value)],
+  ['calendar/events', (value: string) => calendarCreate({ type: 'INTERVIEW', title: value, startsAt: '2026-12-28T01:00:00Z', endsAt: '2026-12-28T02:00:00Z', timeZone: 'UTC' })],
+  ['postings', (value: string) => postingsCreate({ title: value } as Parameters<typeof postingsCreate>[0])],
+  ['me/links', (value: string) => meAddLink({ url: `https://example.com/${value}` })],
 ] as const
 
 describe.each(calls)('%s', (path, send) => {

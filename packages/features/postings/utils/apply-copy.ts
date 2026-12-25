@@ -36,6 +36,11 @@ export const NO_DOCS_BODY = 'Push 프로필을 만들거나 파일을 등록하�
 export const NO_DOCS_CTA = '서류 등록하기'
 export const DOCS_PATH = '/me?tab=documents'
 
+type ApplyProfile = { jobCategory?: string | null; careers: unknown[]; skills: unknown[] }
+
+export const canApplyWithProfile = (profile: ApplyProfile | null | undefined) =>
+  Boolean(profile?.jobCategory && (profile.careers.length || profile.skills.length))
+
 export const applyConfirmLabel = (count: number) =>
   count === 0 ? '프로필로 지원하기' : `프로필과 서류 ${count}개로 지원하기`
 
