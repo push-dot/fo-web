@@ -1,6 +1,7 @@
 import type { CreatePostingInput, EmploymentType, JobCategory, PostingDetail } from '@push/api-client'
 import { EMPLOYMENT_TYPES, JOB_CATEGORIES, BulletField, CAREER_RANGES, POSTING_CLOSE, careerRangeOf, stripBullets, withBullets, SkillEditor, afterPostingClose, afterPostingSave, editorFailure, postingsClose, postingsCreate, postingsUpdate, uploadsImage, conditionsFromText, draftFields, draftOverlay, useEmployerPosting, isPostingGone, PostingGone } from '../../features/postings'
 import { brandColor } from '@push/shared'
+import { ApiError } from '../../features/postings'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -11,7 +12,7 @@ import Icon from '../../shared/ui/icon'
 import UploadNote from '../../shared/ui/upload-note'
 import ConfirmDialog from '../../shared/ui/confirm-dialog'
 import ErrorState from '../../shared/ui/error-state'
-import { CLOSE_POSTING, CLOSED_STATE, COMPANY_NAME_NOTE, DRAFT_CONFIRM_BODY, DRAFT_CONFIRM_TITLE, EDITOR_LOADING, EDITOR_TITLE, LABEL_CAREER, LABEL_COMPANY, LABEL_DEADLINE, LABEL_DESCRIPTION, LABEL_EMPLOYMENT_TYPE, LABEL_IMAGE, LABEL_JOB_CATEGORY, LABEL_LOCATION, LABEL_PREFERRED, LABEL_REQUIREMENTS, LABEL_SKILLS, LABEL_TITLE, AI_DRAFT_NOTE, AI_POLISH, IMAGE_CHANGE, IMAGE_FAILED, NEW_POSTING, POSTING_CLOSE_BODY, POSTING_CLOSE_TITLE, POSTINGS_FAILED, PREVIEW_POSTING, SAVE_DRAFT, SAVE_POSTING, polishAsk, POSTING_CLOSE_FAILED } from './constants'
+import { CLOSE_POSTING, CLOSED_STATE, COMPANY_NAME_NOTE, DRAFT_CONFIRM_BODY, DRAFT_CONFIRM_TITLE, EDITOR_LOADING, EDITOR_TITLE, LABEL_CAREER, LABEL_COMPANY, LABEL_DEADLINE, DEADLINE_PAST, LABEL_DESCRIPTION, LABEL_EMPLOYMENT_TYPE, LABEL_IMAGE, LABEL_JOB_CATEGORY, LABEL_LOCATION, LABEL_PREFERRED, LABEL_REQUIREMENTS, LABEL_SKILLS, LABEL_TITLE, AI_DRAFT_NOTE, AI_POLISH, IMAGE_CHANGE, IMAGE_FAILED, NEW_POSTING, POSTING_CLOSE_BODY, POSTING_CLOSE_TITLE, POSTINGS_FAILED, PREVIEW_POSTING, SAVE_DRAFT, SAVE_POSTING, polishAsk, POSTING_CLOSE_FAILED } from './constants'
 import { useMyCompany } from '../../features/company'
 import { useSingleFlight } from '../../shared/utils/use-single-flight'
 import { UNSAVED_RESTORED } from '../../shared/ui/constants'
@@ -96,6 +97,10 @@ const toInput = (form: EditorForm, create: boolean): CreatePostingInput => ({
   ...(form.imageKey ? { imageKey: form.imageKey } : {}),
 })
 
+const koreaToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date())
+
+const refusesDeadline = (error: unknown) => error instanceof ApiError && error.status === 422 && error.details?.field === 'deadline'
+
 const PostingEditorPage = () => {
   const imageNoteId = useId()
   const errorRef = useRef<HTMLParagraphElement>(null)
@@ -116,6 +121,8 @@ const PostingEditorPage = () => {
   const [readyFor, setReadyFor] = useState<string | null>(id ? null : 'new')
   const [closedAt, setClosedAt] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [deadlineRefused, setDeadlineRefused] = useState(false)
+  const deadlineRef = useRef<HTMLInputElement>(null)
   const [confirm, setConfirm] = useState<'draft' | 'close' | null>(null)
   const [drafted, setDrafted] = useState(false)
   const revisionRef = useRef(0)
@@ -149,7 +156,7 @@ const PostingEditorPage = () => {
       await afterPostingSave(queryClient, id)
       navigate('/employer/postings', { state: LEAVE_STATE })
     },
-    onError: (error) => setError(editorFailure(error)),
+    onError: (error) => (refusesDeadline(error) ? setDeadlineRefused(true) : setError(editorFailure(error))),
   })
   const close = useMutation({
     mutationFn: () => postingsClose(id ?? '', revisionRef.current),
@@ -179,8 +186,16 @@ const PostingEditorPage = () => {
   const submit = (status: 'OPEN' | 'DRAFT') => {
     if (formRef.current.title.trim().length === 0 || save.isPending || upload.isPending) return
     setError(null)
+    const { deadline } = formRef.current
+    const publishesDraft = status === 'OPEN' && detail.data?.status === 'DRAFT'
+    const past = deadline !== '' && deadline < koreaToday() && (!id || deadline !== baseline.deadline || publishesDraft)
+    setDeadlineRefused(past)
+    if (past) return
     save.mutate(status)
   }
+  useEffect(() => {
+    if (deadlineRefused) deadlineRef.current?.focus()
+  }, [deadlineRefused])
   const patch = (next: Partial<EditorForm>) => setForm((current) => ({ ...current, ...next }))
   if (id && detail.isError) {
     return (
@@ -308,9 +323,24 @@ const PostingEditorPage = () => {
               <span>{LABEL_LOCATION}</span>
               <input value={form.location} onChange={(event) => patch({ location: event.target.value })} />
             </label>
-            <label className="field">
+            <label className={deadlineRefused ? 'field err' : 'field'}>
               <span>{LABEL_DEADLINE}</span>
-              <input type="date" value={form.deadline} onChange={(event) => patch({ deadline: event.target.value })} />
+              <input
+                ref={deadlineRef}
+                type="date"
+                min={koreaToday()}
+                value={form.deadline}
+                aria-invalid={deadlineRefused ? true : undefined}
+                onChange={(event) => {
+                  setDeadlineRefused(false)
+                  patch({ deadline: event.target.value })
+                }}
+              />
+              {deadlineRefused ? (
+                <span className="auth-error" role="alert">
+                  {DEADLINE_PAST}
+                </span>
+              ) : null}
             </label>
           </div>
           {bulleted(LABEL_DESCRIPTION, 'description')}
