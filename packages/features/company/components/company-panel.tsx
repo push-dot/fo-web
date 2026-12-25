@@ -12,7 +12,7 @@ import { formatBno } from '../utils/verify-input'
 import Icon from '@web/ui/icon'
 import Toast, { useToast } from '@web/ui/toast'
 import UploadNote from '@web/ui/upload-note'
-import { COMPANY_INDUSTRY, COMPANY_INTRO, COMPANY_LOCKED, COMPANY_LOGO, companyLogoError, COMPANY_NO_HUB, COMPANY_REPRESENTATIVE, COMPANY_UNVERIFIED, COMPANY_VERIFIED, COMPANY_WEBSITE } from '../constants'
+import { COMPANY_INDUSTRY, COMPANY_INTRO, COMPANY_LOCKED, COMPANY_LOGO, COMPANY_LOGO_ADMIN_ONLY, companyLogoError, COMPANY_NO_HUB, COMPANY_REPRESENTATIVE, COMPANY_UNVERIFIED, COMPANY_VERIFIED, COMPANY_WEBSITE } from '../constants'
 
 const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
   <div>
@@ -89,7 +89,9 @@ const CompanyPanel = () => {
               }}
             />
           </>
-        ) : null}
+        ) : (
+          <span className="c1 t3">{COMPANY_LOGO_ADMIN_ONLY}</span>
+        )}
       </div>
       <dl className="box facts">
         <Fact label="사업자등록번호">

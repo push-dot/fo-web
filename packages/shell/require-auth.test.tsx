@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -16,15 +17,17 @@ const open = async (path: string) => {
   const root = createRoot(container)
   await act(async () =>
     root.render(
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route element={<RequireAuth />}>
-            <Route path="/employer/*" element={<p>company page</p>} />
-          </Route>
-          <Route path="/login" element={<p>login page</p>} />
-          <Route path="/employer/verify" element={<p>verify page</p>} />
-        </Routes>
-      </MemoryRouter>,
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route element={<RequireAuth />}>
+              <Route path="/employer/*" element={<p>company page</p>} />
+            </Route>
+            <Route path="/login" element={<p>login page</p>} />
+            <Route path="/employer/verify" element={<p>verify page</p>} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
     ),
   )
   return container
