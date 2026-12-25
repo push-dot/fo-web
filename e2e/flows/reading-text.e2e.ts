@@ -1,7 +1,6 @@
 import { expect, test } from '@web/testing/e2e/fake'
 
-test('reading text follows the text size of the browser', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium')
+test('reading text follows the text size of the browser', async ({ page }) => {
   await page.goto('/support')
   const text = page.locator('.legal .b2').first()
   await expect(text).toHaveCSS('font-size', '15px')
@@ -21,8 +20,7 @@ test('a posting inside the app keeps the size of its reading text', async ({ pag
   await expect(text).toHaveCSS('line-height', '22px')
 })
 
-test('a heading grows with the text under it and a long title stays in the page', async ({ page, browserName, fake }) => {
-  test.skip(browserName !== 'chromium')
+test('a heading grows with the text under it and a long title stays in the page', async ({ page, fake }) => {
   const [posting] = await fake.read<{ id: string }[]>('/postings')
   const full = await fake.read<Record<string, unknown>>(`/postings/${posting!.id}`)
   const id = '11111111-2222-4333-8444-555555555555'

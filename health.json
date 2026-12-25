@@ -1,0 +1,21 @@
+{
+  "generated": [],
+  "exceptions": [
+    {
+      "rule": "alert",
+      "file": "zod",
+      "reason": "held by a package that needs version 3; only the Bot cards in the browser use it",
+      "until": "2027-01-31"
+    }
+  ],
+  "numbers": {
+    "files_over_500": 2,
+    "files_over_1000": 1,
+    "lines_over_500": 691,
+    "todo": 0,
+    "lint_off": 0,
+    "any": 0,
+    "test_skipped": 0,
+    "silent_catch": 9
+  }
+}

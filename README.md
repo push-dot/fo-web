@@ -25,7 +25,7 @@ pnpm --filter @push/fo-web build      # e2e 전에 빌드
 pnpm --filter @push/fo-web test:e2e   # Playwright
 ```
 
-개발 서버는 `http://localhost:5174`에서 열려요. 스테이징 API를 보려면 `dev:test`를 써요. e2e를 처음 돌릴 때는 `pnpm --filter @push/fo-web exec playwright install chromium`으로 브라우저를 먼저 받아요.
+개발 서버는 `http://localhost:5174`에서 열려요. 구직자 앱만 띄울 때는 `pnpm --filter @push/fo-web dev:personal`(5176), 회사 앱만 띄울 때는 `pnpm --filter @push/fo-web dev:company`(5175)를 써요. 스테이징 API를 보려면 `dev:test`를 써요. e2e를 처음 돌릴 때는 `pnpm --filter @push/fo-web exec playwright install chromium`으로 브라우저를 먼저 받아요.
 
 ## 구조
 
@@ -58,6 +58,8 @@ public/                정적 자산, sitemap, 보안 헤더
 `apps/*`는 서로 가져오지 않고, `packages/*`는 `apps/*`를 가져오지 않아요. 아래 방향(`pages·shell → features → auth → ui → core`)으로만 가져오고, `pnpm lint`가 확인해요. 기능은 도메인마다 `api`, `components`, `utils`를 둬요. 검색 엔진과 링크 미리보기 봇에는 Worker가 공고 메타·JSON-LD·`sitemap.xml`을 내려줘요.
 
 ## 테스트와 CI
+
+`python3 scripts/health.py`를 실행하면 긴 파일, 꺼 둔 검사, 조용히 넘어가는 오류 수가 `health.json`보다 늘었는지 확인할 수 있어요.
 
 | 명령 | 확인하는 것 |
 | --- | --- |
