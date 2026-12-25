@@ -87,3 +87,10 @@ export const SECURITY_HEADERS = {
   'referrer-policy': /^(strict-origin-when-cross-origin|no-referrer)$/,
   'permissions-policy': /microphone=\(\)/,
 } as const
+
+export const WALK_PATHS = ['/', '/login', '/signup', '/jobs', '/search', '/hub', '/social', SAMPLE_PATH, '/me', '/settings', '/offers', '/notifications'] as const
+
+export const OWN_WALK_PATHS = {
+  personal: ['/applications/x', '/me?tab=documents'],
+  company: ['/employer/postings', '/employer/postings/new', '/employer/agents', '/employer/members', '/employer/plans', '/employer/company', '/auth/reset?token=x', '/invites/x'],
+} as const

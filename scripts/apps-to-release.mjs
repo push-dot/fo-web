@@ -17,9 +17,9 @@ export const appsToRelease = ({ released, pushFe, changedSince }) =>
     return files === null || files.some((file) => touches(app, file))
   })
 
-export const plan = async ({ event, enabled, released, ...given }) => {
-  // A push has no inputs: it releases whatever changed, to production.
-  const { target, app } = event === 'push' ? { target: 'production', app: 'both' } : given
+export const plan = async ({ event, ref, enabled, released, ...given }) => {
+  // A push has no inputs: develop puts both apps on staging, main releases whatever changed to production.
+  const { target, app } = event === 'push' ? { target: ref === 'refs/heads/develop' ? 'staging' : 'production', app: 'both' } : given
   const chosen = APPS.filter((name) => app === 'both' || app === name)
   if (target === 'staging') return { target, apps: chosen, config: 'wrangler.staging.jsonc' }
   if (target !== 'production' || !enabled) return { target: '', apps: [], config: '' }
@@ -54,7 +54,7 @@ const changedApps = async () => {
 }
 
 const main = async () => {
-  const { target, apps, config } = await plan({ event: process.env.EVENT, target: process.env.TARGET, app: process.env.APP_CHOICE ?? 'both', enabled: process.env.DEPLOY_APPS === 'true', released: changedApps })
+  const { target, apps, config } = await plan({ event: process.env.EVENT, ref: process.env.GITHUB_REF, target: process.env.TARGET, app: process.env.APP_CHOICE ?? 'both', enabled: process.env.DEPLOY_APPS === 'true', released: changedApps })
   console.log(`to release: ${apps.join(', ') || 'nothing'} (${config || 'no config'})`)
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `target=${target}\napps=${JSON.stringify(apps)}\nconfig=${config}\n`)
 }
