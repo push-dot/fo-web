@@ -6,7 +6,7 @@ import { NOTIFY_ROWS, blockedCount, blockedLine, settingsSections, withoutBlocke
 
 describe('settings copy', () => {
   it('reads the board language hint', () => {
-    expect(LOCALE_NOTE).toBe('화면과 에이전트 답변 언어가 함께 바뀌어요')
+    expect(LOCALE_NOTE).toBe('앱 화면과 에이전트 답변 언어가 함께 바뀌어요. 웹 화면은 한국어로만 보여요.')
   })
 
   it('says that hiding from the current company applies to career status', () => {
