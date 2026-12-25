@@ -1335,7 +1335,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .resume-dot{flex:none;width:9px;height:9px;margin-top:8px;border-radius:5px;background:var(--ac)}
 .browser .resume-summary{margin-top:4px}
 .browser .resume-skills{display:flex;flex-wrap:wrap;gap:6px}
-.browser .resume-skills .chip{height:auto;min-height:36px;padding:6px 14px;white-space:normal;overflow-wrap:anywhere}
+.browser :is(.resume-skills,.skill-chips) .chip{height:auto;min-height:36px;padding:6px 14px;white-space:normal;overflow-wrap:anywhere}
 .browser .stage-card{display:flex;flex-direction:column;gap:14px;padding:22px}
 .browser .stage-card .resume-who{gap:12px}
 .browser .stage-card .resume-who>span:last-child{gap:0}
