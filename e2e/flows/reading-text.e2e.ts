@@ -1,4 +1,4 @@
-import { expect, test } from '../fake'
+import { expect, test } from '@web/testing/e2e/fake'
 
 test('reading text follows the text size of the browser', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium')

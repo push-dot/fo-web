@@ -1,4 +1,4 @@
-import { expect, test } from '../fake'
+import { expect, test } from '@web/testing/e2e/fake'
 
 const fill = async (page: import('@playwright/test').Page) => {
   await page.goto('/auth/verify?token=abc')

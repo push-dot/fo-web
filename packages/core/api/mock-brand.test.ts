@@ -3,7 +3,7 @@ import { brandColor } from '@push/shared'
 import { describe, expect, it } from 'vitest'
 import { productFiles } from '../../../lint/product-files'
 import { createSessionStore } from '../session/session'
-import { applyMockSearch } from '../../../src/app/mock-bootstrap'
+import { applyMockSearch } from '@web/shell/mock-bootstrap'
 import { MOCK_BRAND_COLORS } from '@push/shared/mock-brand'
 
 const store = () => createSessionStore({ getItem: () => null, setItem: () => {}, removeItem: () => {} })

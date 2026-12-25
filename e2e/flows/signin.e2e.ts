@@ -1,5 +1,5 @@
-import type { Api } from '../api'
-import { expect, test } from '../fake'
+import type { Api } from '@web/testing/e2e/api'
+import { expect, test } from '@web/testing/e2e/fake'
 import { failsOnceThenSends, NARROW, WIDE } from './steps'
 
 const CODE_FAILED = '로그인에 실패했어요'

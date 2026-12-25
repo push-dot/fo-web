@@ -3,7 +3,7 @@
   "compatibility_date": "2026-10-17",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
-  "main": "./worker/index.ts",
+  "main": "./packages/worker/index.ts",
   "rules": [{ "type": "Text", "globs": ["**/_headers"], "fallthrough": true }],
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   "assets": {

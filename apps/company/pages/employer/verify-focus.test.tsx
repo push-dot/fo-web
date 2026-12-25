@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it } from 'vitest'
 
-import { mount, unmount } from '../../../../src/shared/test/screen'
+import { mount, unmount } from '@web/testing/test/screen'
 import VerifyPage from './verify-page'
 
 afterEach(unmount)

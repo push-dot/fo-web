@@ -1,5 +1,5 @@
-import { expect, test } from '../fake'
-import type { PostingDetail } from '../api'
+import { expect, test } from '@web/testing/e2e/fake'
+import type { PostingDetail } from '@web/testing/e2e/api'
 
 const ID = '7b1c0e4a-5d2f-4a8b-9c3e-1f2a3b4c5d6e'
 

@@ -2,8 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { sessionStore } from '@web/core/session/session'
-import { click, data, fakeServer, mount, shown, unmount, until } from '../../../../src/shared/test/screen'
-import { INVITE_REVOKE, MEMBER_MORE, REMOVE_MEMBER, TRANSFER_ADMIN } from '../../../../src/features/company'
+import { click, data, fakeServer, mount, shown, unmount, until } from '@web/testing/test/screen'
+import { INVITE_REVOKE, MEMBER_MORE, REMOVE_MEMBER, TRANSFER_ADMIN } from '@web/features/company'
 import { TRANSFER_CONFIRM } from './constants'
 import MembersPage from './members-page'
 

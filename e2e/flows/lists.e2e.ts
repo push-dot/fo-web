@@ -1,4 +1,4 @@
-import { expect, test } from '../fake'
+import { expect, test } from '@web/testing/e2e/fake'
 import { NARROW } from './steps'
 
 type Item = Record<string, unknown>

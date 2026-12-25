@@ -1,4 +1,4 @@
-import { expect, test } from '../fake'
+import { expect, test } from '@web/testing/e2e/fake'
 
 test.describe('high contrast', () => {
   test.use({ forcedColors: 'active' })

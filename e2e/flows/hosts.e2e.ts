@@ -1,4 +1,4 @@
-import { expect, test } from '../fake'
+import { expect, test } from '@web/testing/e2e/fake'
 
 const at = (baseURL: string | undefined, side: 'personal' | 'company' | '') => {
   const url = new URL(baseURL!)
