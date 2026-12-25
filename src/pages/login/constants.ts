@@ -142,3 +142,5 @@ export const BAD_CREDENTIALS_COPY = '이메일 또는 비밀번호가 맞지 않
 export const EMAIL_LABEL = '이메일'
 
 export const PASSWORD_LABEL = '비밀번호'
+
+export const SIGN_IN_CANCELLED = 'SIGN_IN_CANCELLED'

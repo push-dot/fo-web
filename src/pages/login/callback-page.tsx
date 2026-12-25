@@ -8,7 +8,7 @@ import { takeReturnTo } from '../../shared/auth/return-path'
 import { sessionStore } from '../../shared/auth/session'
 import { emailTakenCopy } from '../../features/auth'
 import LoginPage from './login-page'
-import { EMPLOYER_WORKSPACE_REQUIRED_DETAIL } from './constants'
+import { EMPLOYER_WORKSPACE_REQUIRED_DETAIL, SIGN_IN_CANCELLED } from './constants'
 import type { LoginState } from '../../features/auth'
 
 const failureDetail = (caught: unknown) => {
@@ -44,7 +44,7 @@ const CallbackPage = () => {
       navigate('/login?accountType=EMPLOYER', { replace: true, state })
       return
     }
-    if (!code && !verifier && !params.get('error')) {
+    if (params.get('error') === SIGN_IN_CANCELLED || (!code && !verifier && !params.get('error'))) {
       clearPendingLogin()
       navigate(loginPath, { replace: true })
       return
