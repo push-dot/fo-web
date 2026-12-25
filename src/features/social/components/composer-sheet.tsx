@@ -69,9 +69,13 @@ const ComposerSheet = ({ initialCategory, post, onClose, onType }: Props) => {
     onError: (failure) => setError(post ? editFailure(failure, 'post') : postFailure(failure)),
   })
   const createOnce = useSingleFlight<void>(create.mutate)
-  const submit = () => {
+  const submit = (form: Element | null) => {
     setTouched({ category: true, title: true, body: true })
-    if (invalid.category || invalid.title || invalid.body) return
+    const wrong = invalid.category ? 'select' : invalid.title ? 'input' : invalid.body ? 'textarea' : null
+    if (wrong) {
+      form?.querySelector<HTMLElement>(wrong)?.focus()
+      return
+    }
     if (post && !dirty) {
       close()
       return
@@ -146,7 +150,7 @@ const ComposerSheet = ({ initialCategory, post, onClose, onType }: Props) => {
           ))}
         </ul>
       ) : null}
-      {error ? <p className="auth-error">{error}</p> : null}
+      {error ? <p className="auth-error" role="alert">{error}</p> : null}
       <UploadNote id={noteId} className="c1 t3" />
       <div className="cmp-foot">
         <input
@@ -173,7 +177,7 @@ const ComposerSheet = ({ initialCategory, post, onClose, onType }: Props) => {
         <button type="button" className="btn sec" onClick={leave}>
           {COMPOSE_CANCEL}
         </button>
-        <button type="button" className="btn pri" disabled={create.isPending} onClick={submit}>
+        <button type="button" className="btn pri" disabled={create.isPending} onClick={(event) => submit(event.currentTarget.closest('[role=dialog]'))}>
           {post ? EDIT_COPY.save : COMPOSE_SUBMIT}
         </button>
       </div>

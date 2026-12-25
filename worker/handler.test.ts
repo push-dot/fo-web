@@ -74,7 +74,7 @@ afterEach(() => {
 
 describe('posting pages for crawlers and link previews', () => {
   it('uses the same title, description, canonical, image and JSON-LD as the app', async () => {
-    api({ [`postings/${ID}`]: posting })
+    api({ [`postings/${ID}`]: { ...posting, imageUrl: null } })
     const response = await get(`/postings/${ID}`)
     const html = await response.text()
     const title = '푸시랩 프런트엔드 개발자 &lt;script&gt;alert(1)&lt;/script&gt; · Push'
@@ -121,6 +121,30 @@ describe('posting pages for crawlers and link previews', () => {
     const html = await (await get(`/postings/${ID}`, KAKAOTALK_PREVIEW)).text()
 
     expect(meta(html, 'og:title')).toContain('푸시랩 프런트엔드 개발자')
+  })
+
+  it.each([
+    ['KakaoTalk', KAKAOTALK_PREVIEW],
+    ['Facebook', 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'],
+    ['X', 'Twitterbot/1.0'],
+    ['Slack', 'Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)'],
+  ])('shows %s the posting picture, with no size it does not know', async (_, agent) => {
+    api({ [`postings/${ID}`]: posting })
+    const html = await (await get(`/postings/${ID}`, agent)).text()
+    expect(meta(html, 'og:image')).toBe('https://push-be.youngjoon568.workers.dev/uploads/cover.png')
+    expect(meta(html, 'twitter:card')).toBe('summary_large_image')
+    expect(meta(html, 'og:image:width')).toBeUndefined()
+  })
+
+  it.each([
+    ['a sample', { isSample: true }],
+    ['no picture', { imageUrl: null }],
+    ['a HEIC picture', { imageUrl: '/api/v1/uploads/images/0123.heic' }],
+  ])('keeps the general picture for %s', async (_, change) => {
+    api({ [`postings/${ID}`]: { ...posting, ...change } })
+    const html = await (await get(`/postings/${ID}`, KAKAOTALK_PREVIEW)).text()
+    expect(meta(html, 'og:image')).toBe('https://push.devcyjoon.tech/share.png')
+    expect(meta(html, 'og:image:width')).toBe('1200')
   })
 
   it('marks a closed posting noindex without JSON-LD', async () => {

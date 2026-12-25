@@ -130,6 +130,7 @@ export const PLAN_REQUIRED_CLOSED =
   '이 기능은 상위 플랜에서 쓸 수 있어요. 결제는 아직 준비 중이에요.'
 
 export const CHAT_BUSY = '지금 요청이 많아요. 잠시 후 다시 보내 주세요.'
+export const CHAT_WRITING = '답변을 쓰고 있어요'
 
 export const STREAM_ERROR_TEXT: Record<string, string> = {
   NOT_CONFIGURED: '지금은 에이전트를 쓸 수 없어요. 잠시 뒤에 다시 해 주세요.',

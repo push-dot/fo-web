@@ -355,7 +355,7 @@ export const useChatSession = ({
           const created = await conversationsCreateEmployer({ title: titleOf(out.text) })
           handoffs.set(created.id, handoffFor(out, current.stopped))
           await queryClient.invalidateQueries({ queryKey: ['employer-conversations'] })
-          navigate(`/employer/chat/${created.id}`, { state: { intent: out.intent } })
+          navigate(`/employer/chat/${created.id}`, { state: { intent: out.intent, typing: Boolean(document.activeElement?.closest('.chat-compose')) } })
         } catch (error) {
           setSending(false)
           fail(error, out.text)

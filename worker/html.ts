@@ -30,7 +30,7 @@ const headTags = (meta: PageMeta): HeadTag[] => {
     metaTag('property', 'og:title', title),
     metaTag('property', 'og:description', description),
     metaTag('property', 'og:url', url),
-    metaTag('property', 'og:image', `${SITE_ORIGIN}${share.path}`),
+    metaTag('property', 'og:image', new URL(share.path, SITE_ORIGIN).href),
     imageSize('width'),
     imageSize('height'),
     metaTag('name', 'twitter:card', share.card),
