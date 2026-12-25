@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { emailSignupInput, emailTakenCopy, loginProviders, passwordError } from './login-providers'
 
 describe('loginProviders', () => {
-  it('offers google, apple, github, and phone for a personal account, never email', () => {
-    expect(loginProviders('PERSONAL')).toEqual(['google', 'apple', 'github', 'phone'])
+  it('offers google, github, and phone for a personal account, never email', () => {
+    expect(loginProviders('PERSONAL')).toEqual(['google', 'github', 'phone'])
   })
 
   it('offers google and email for an employer account', () => {

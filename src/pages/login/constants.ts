@@ -144,3 +144,5 @@ export const EMAIL_LABEL = '이메일'
 export const PASSWORD_LABEL = '비밀번호'
 
 export const SIGN_IN_CANCELLED = 'SIGN_IN_CANCELLED'
+
+export const APPLE_APP_NOTE = 'Apple로 가입했다면 지금은 Push 앱에서 로그인해 주세요.'
