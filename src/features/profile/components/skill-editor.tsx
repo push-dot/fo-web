@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Icon from '../../../shared/ui/icon'
-import { SKILL_ADD, SKILL_PLACEHOLDER, SKILL_REMOVE } from '../constants'
+import { SKILL_LIMITS, SKILL_ADD, SKILL_PLACEHOLDER, SKILL_REMOVE } from '../constants'
 
 const SkillEditor = ({
   skills,
@@ -13,7 +13,7 @@ const SkillEditor = ({
   const [value, setValue] = useState('')
   const commit = () => {
     const skill = value.trim()
-    if (skill && !skills.includes(skill)) onChange([...skills, skill])
+    if (skill && !skills.some((item) => item.toLowerCase() === skill.toLowerCase())) onChange([...skills, skill])
     setValue('')
     setAdding(false)
   }
@@ -37,6 +37,7 @@ const SkillEditor = ({
           autoFocus
           className="chip mp-chip-input"
           value={value}
+          maxLength={SKILL_LIMITS.name}
           placeholder={SKILL_PLACEHOLDER}
           aria-label={SKILL_PLACEHOLDER}
           onChange={(event) => setValue(event.target.value)}
@@ -52,7 +53,7 @@ const SkillEditor = ({
             }
           }}
         />
-      ) : (
+      ) : skills.length >= SKILL_LIMITS.count ? null : (
         <button type="button" className="chip mp-chip-add" onClick={() => setAdding(true)}>
           <Icon name="plus" size={14} />
           {SKILL_ADD}
