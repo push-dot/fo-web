@@ -197,3 +197,12 @@ test.describe('my documents', () => {
     await expect.poll(() => fake.sent.filter((item) => item.method === 'DELETE').length).toBe(1)
   })
 })
+
+test('a sign-in that never reaches the server does not blame the password', async ({ page, fake }) => {
+  fake.fail('POST /auth/email/login', 'offline')
+  await page.goto('/login?accountType=EMPLOYER')
+  await page.locator('main input[type=email]').fill('qa-check@example.invalid')
+  await page.locator('main input[type=password]').fill('Check!2345678')
+  await page.locator('main form button[type=submit]').click()
+  await expect(page.getByText('연결이 끊겨 로그인하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')).toBeVisible()
+})
