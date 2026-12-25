@@ -1,5 +1,7 @@
 export const REPORT_PATH = '/_report'
 
+export const APP_NAME = ['company', 'personal'].includes(import.meta.env.MODE) ? `push-web-${import.meta.env.MODE}` : 'push-fo-web'
+
 export const REPORT_LIMIT = 5
 
 export const MESSAGE_MAX = 300

@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ListedSource } from '@web/core/api/sources'
+import { DOCUMENT_UPLOAD_CANCEL } from '../constants'
 import DocumentsPanel from './documents-panel'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -13,6 +14,8 @@ const mocks = vi.hoisted(() => ({
   data: [] as ListedSource[],
   refetch: vi.fn(),
   upload: vi.fn(),
+  remove: vi.fn(),
+  show: vi.fn(),
 }))
 
 vi.mock('../api/hooks', () => ({
@@ -27,7 +30,7 @@ vi.mock('../api/hooks', () => ({
 vi.mock('../api/fetchers', () => ({
   documentPostingId: vi.fn(),
   openDocument: vi.fn(),
-  removeDocument: vi.fn(),
+  removeDocument: mocks.remove,
   renameDocument: vi.fn(),
   uploadResume: mocks.upload,
 }))
@@ -42,7 +45,7 @@ vi.mock('../../../core/api/jobs', () => ({
 
 vi.mock('../../../ui/toast', () => ({
   default: () => null,
-  useToast: () => ({ message: null, tone: 'info', action: null, show: vi.fn() }),
+  useToast: () => ({ message: null, tone: 'info', action: null, show: mocks.show }),
 }))
 
 const unknownFile: ListedSource = {
@@ -141,5 +144,20 @@ describe('documents panel polling', () => {
     })
     expect(mocks.refetch).not.toHaveBeenCalled()
     visibility.mockRestore()
+  })
+
+  it('says so and offers another try when a cancelled upload cannot be removed', async () => {
+    let finish: (source: { id: string; fileName: string }) => void = () => undefined
+    mocks.upload.mockReset().mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    mocks.remove.mockReset().mockRejectedValue(new Error('down'))
+    await render()
+    await upload()
+    const cancel = container?.querySelector<HTMLButtonElement>(`button[aria-label="${DOCUMENT_UPLOAD_CANCEL}"]`)
+    await act(async () => cancel?.click())
+    await act(async () => {
+      finish({ id: 'u2', fileName: '이력서.pdf' })
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    expect(mocks.show).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ tone: 'err', action: expect.anything() }))
   })
 })

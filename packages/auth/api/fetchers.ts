@@ -19,6 +19,7 @@ import {
   authEmailSignupPhone as authEmailSignupPhoneOp,
   authEmailVerify as authEmailVerifyOp,
 } from '@web/core/api/operations'
+import { reportOnce } from '@web/core/monitoring'
 import { cookieSession } from '@web/core/session/cookie-session'
 import { sessionStore } from '@web/core/session/session'
 
@@ -56,7 +57,7 @@ export const signOut = async ({ revoke = true } = {}) => {
   const refreshToken = sessionStore.load()?.refreshToken
   if (revoke && (cookieSession || refreshToken))
     await (revoking ??= authLogout(cookieSession ? undefined : refreshToken)
-      .catch(() => undefined)
+      .catch((error) => reportOnce('session not revoked', error))
       .finally(() => (revoking = null)))
   sessionStore.clear()
 }
