@@ -47,19 +47,6 @@ test.describe('a signed-in person', () => {
     expect(fake.of('POST /calendar/events')).toHaveLength(1)
   })
 
-  test('a double press sends one offer', async ({ page, fake }) => {
-    await page.goto('/profiles/u-haeun')
-    await page.getByRole('button', { name: '제안하기' }).click()
-    const sheet = page.getByRole('dialog')
-    await sheet.getByRole('textbox', { name: '메시지' }).fill('검사')
-    const release = fake.hold('POST /profiles/u-haeun/offer')
-    await sheet.locator('.offer-send').dblclick()
-    await page.waitForTimeout(500)
-    release()
-    await expect(sheet).toBeHidden()
-    expect(fake.of('POST /profiles/u-haeun/offer')).toHaveLength(1)
-  })
-
   test('an offer that is gone says so without a retry', async ({ page, fake }) => {
     fake.fail('GET /me/offers/nobody', 404)
     fake.fail('GET /me/offers/nobody', 404)
@@ -71,6 +58,20 @@ test.describe('a signed-in person', () => {
 
 test.describe('a company', () => {
   test.use(NARROW)
+
+  test('a double press sends one offer', async ({ page, fake }) => {
+    await fake.signIn('employer')
+    await page.goto('/profiles/u-haeun')
+    await page.getByRole('button', { name: '제안하기' }).click()
+    const sheet = page.getByRole('dialog')
+    await sheet.getByRole('textbox', { name: '메시지' }).fill('검사')
+    const release = fake.hold('POST /profiles/u-haeun/offer')
+    await sheet.locator('.offer-send').dblclick()
+    await page.waitForTimeout(500)
+    release()
+    await expect(sheet).toBeHidden()
+    expect(fake.of('POST /profiles/u-haeun/offer')).toHaveLength(1)
+  })
 
   test('an applicant that is gone says so without a retry', async ({ page, fake }) => {
     await fake.signIn('employer')
@@ -552,14 +553,18 @@ test.describe('reporting', () => {
   })
 
   const open = async (page: Page, fake: FakeServer) => {
-    const [post] = await fake.read<{ id: string }[]>('/posts')
-    fake.answer(`GET /posts/${post!.id}`, () => ({ ...post, author: { id: 'other-1', displayName: '김다른' } }))
-    await page.goto(`/posts/${post!.id}`)
+    const [sample] = await fake.read<{ id: string }[]>('/posts')
+    const comments = await fake.read(`/posts/${sample!.id}/comments`)
+    // The server takes a report only for a UUID.
+    const post = { ...sample!, id: '0f8b6c1e-6a3d-4c52-9d0e-2b7a5e1f4a90', author: { id: 'other-1', displayName: '김다른' } }
+    fake.answer(`GET /posts/${post.id}`, () => post)
+    fake.answer(`GET /posts/${post.id}/comments`, () => comments)
+    await page.goto(`/posts/${post.id}`)
     await page.getByRole('button', { name: '더 보기', exact: true }).click()
     await page.getByRole('menuitem', { name: '신고하기' }).click()
     const ask = page.getByRole('dialog', { name: '글 신고하기' })
     await ask.getByRole('radio', { name: '광고·도배' }).check()
-    return { post: post!, ask }
+    return { post, ask }
   }
   const sent = (fake: FakeServer) => fake.sent.filter((item) => item.path.endsWith('/me/content-reports'))
 
