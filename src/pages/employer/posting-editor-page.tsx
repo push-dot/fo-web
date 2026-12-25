@@ -177,7 +177,7 @@ const PostingEditorPage = () => {
   }, [error])
   const blocker = useUnsavedGuard(key, form, (!id || readyFor === id) && JSON.stringify(form) !== JSON.stringify(baseline))
   const submit = (status: 'OPEN' | 'DRAFT') => {
-    if (formRef.current.title.trim().length === 0 || save.isPending) return
+    if (formRef.current.title.trim().length === 0 || save.isPending || upload.isPending) return
     setError(null)
     save.mutate(status)
   }
@@ -199,7 +199,7 @@ const PostingEditorPage = () => {
   }
   const companyName = company.data?.legalName ?? company.data?.name ?? ''
   const range = careerRangeOf(form.careerMin)
-  const disabled = form.title.trim().length === 0 || save.isPending
+  const disabled = form.title.trim().length === 0 || save.isPending || upload.isPending
   const polish = id ? `/employer/chat/new?postingId=${id}` : null
   const bulleted = (label: string, key: 'description' | 'requirements' | 'preferred') => (
     <div className="editor-field">
