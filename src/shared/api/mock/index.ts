@@ -21,7 +21,7 @@ export const mockFetch: typeof fetch = async (input, init) => {
   const pathname = url.pathname
   const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase()
   const signed = signedOf(input, init)
-  await new Promise((resolve) => setTimeout(resolve, 250))
+  await new Promise((resolve) => setTimeout(resolve, import.meta.env.MODE === 'test' ? 0 : 250))
   const tail = routeTail(pathname)
   const switched = (await switchResponse(method, tail, url, input, init)) ?? handlePhone(method, tail)
   if (switched) return switched
