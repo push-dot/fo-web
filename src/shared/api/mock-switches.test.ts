@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readEvents } from '@push/api-client'
 import { MOCK_SWITCHES, mockFetch, queueBusyBody, setMockPersona, setMockSwitches } from './mock'
 
+vi.hoisted(() => void vi.setSystemTime(new Date('2026-10-21T10:00:00+09:00')))
+
 const API = 'http://localhost/api/v1'
 const SIGNED = { Authorization: 'Bearer mock-access' }
 

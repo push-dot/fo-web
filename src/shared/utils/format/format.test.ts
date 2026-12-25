@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { dDay, initials, lengthCount, periodLabel, roleLabel } from './format'
+import { dDay, isDeadlinePassed, initials, lengthCount, periodLabel, roleLabel } from './format'
 
 describe('format', () => {
-  const today = new Date(2026, 9, 20, 23, 30)
+  const today = new Date('2026-10-20T23:30:00+09:00')
   it('dDay', () => {
     expect(dDay('2026-11-02', today)).toBe('D-13')
     expect(dDay('2026-10-20', today)).toBe('D-day')
     expect(dDay('2026-10-19', today)).toBe('마감')
     expect(dDay(null, today)).toBeNull()
+  })
+  it('a deadline passes at Korean midnight', () => {
+    expect(isDeadlinePassed('2026-10-20', new Date('2026-10-20T23:59:59.999+09:00'))).toBe(false)
+    expect(isDeadlinePassed('2026-10-20', new Date('2026-10-21T00:00:00+09:00'))).toBe(true)
+    expect(isDeadlinePassed(null)).toBe(false)
   })
   it('periodLabel / roleLabel / initials', () => {
     expect(periodLabel({ startedOn: '2023-03-01', endedOn: null })).toBe('2023년 3월 – 현재')

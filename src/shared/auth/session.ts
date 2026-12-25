@@ -79,6 +79,7 @@ export const createSessionStore = (storage: StorageLike) => {
   return {
     load,
     expired,
+    expiredType: () => storage.getItem(SESSION_EXPIRED_KEY),
     save: (session: Session) => {
       storage.removeItem(SESSION_EXPIRED_KEY)
       storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session))
@@ -89,7 +90,7 @@ export const createSessionStore = (storage: StorageLike) => {
       end()
     },
     expire: () => {
-      storage.setItem(SESSION_EXPIRED_KEY, '1')
+      storage.setItem(SESSION_EXPIRED_KEY, load()?.user?.accountType ?? '1')
       end()
     },
     subscribe: (listener: () => void) => {

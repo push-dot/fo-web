@@ -1,5 +1,6 @@
 import type { Posting, PostingDetail } from '@push/api-client'
 import { career } from './fixtures-profiles'
+import { koreaDateIn } from './dates'
 
 export type PostingView = PostingDetail & { industry?: string; preferred?: string[] }
 
@@ -24,7 +25,7 @@ export const LISTINGS: Posting[] = [
     title: '백엔드 엔지니어 (Kotlin·Spring)',
     location: '서울 강남구',
     skills: ['Kotlin', 'Spring Boot', 'JPA', 'Kafka'],
-    deadline: '2026-11-03',
+    deadline: koreaDateIn(13),
     bookmarked: true,
     sourceUrl: 'https://careers.moapay.kr/jobs/1182',
     createdAt: '2026-10-20T12:00:00Z',
@@ -38,7 +39,7 @@ export const LISTINGS: Posting[] = [
     skills: ['SQL', 'Python'],
     careerMin: 0,
     careerMax: null,
-    deadline: '2026-11-12',
+    deadline: koreaDateIn(22),
     createdAt: '2026-10-20T11:00:00Z',
   }),
   listing({
@@ -47,7 +48,7 @@ export const LISTINGS: Posting[] = [
     title: '서버 개발자 (Go)',
     location: '서울 영등포구',
     skills: ['Go', 'gRPC'],
-    deadline: '2026-11-10',
+    deadline: koreaDateIn(20),
     bookmarked: true,
     createdAt: '2026-10-20T10:00:00Z',
   }),
@@ -59,7 +60,7 @@ export const LISTINGS: Posting[] = [
     skills: ['Java', 'Spring Boot', 'MySQL'],
     careerMin: 1,
     careerMax: 3,
-    deadline: '2026-11-03',
+    deadline: koreaDateIn(13),
     sourceUrl: 'https://career.nuricloud.kr/jobs/208',
     bookmarked: true,
     createdAt: '2026-10-20T09:00:00Z',
@@ -72,7 +73,7 @@ export const LISTINGS: Posting[] = [
     location: '서울 중구',
     careerMin: 1,
     careerMax: 3,
-    deadline: '2026-11-14',
+    deadline: koreaDateIn(24),
     createdAt: '2026-10-20T08:00:00Z',
   }),
   listing({
@@ -83,7 +84,7 @@ export const LISTINGS: Posting[] = [
     skills: ['PyTorch', 'Python'],
     careerMin: 7,
     careerMax: 9,
-    deadline: '2026-10-23',
+    deadline: koreaDateIn(2),
     createdAt: '2026-10-20T07:00:00Z',
   }),
   listing({
@@ -94,7 +95,7 @@ export const LISTINGS: Posting[] = [
     skills: ['Kotlin', 'Android'],
     careerMin: 1,
     careerMax: 3,
-    deadline: '2026-10-24',
+    deadline: koreaDateIn(3),
     createdAt: '2026-10-20T06:00:00Z',
   }),
   listing({
@@ -103,7 +104,7 @@ export const LISTINGS: Posting[] = [
     title: 'DevOps 엔지니어',
     location: '성남 판교',
     skills: ['Kubernetes', 'AWS'],
-    deadline: '2026-10-25',
+    deadline: koreaDateIn(4),
     bookmarked: true,
     createdAt: '2026-10-20T05:00:00Z',
   }),
@@ -113,7 +114,7 @@ export const LISTINGS: Posting[] = [
     title: 'iOS 개발자',
     location: '원격',
     skills: ['Swift', 'SwiftUI'],
-    deadline: '2026-10-26',
+    deadline: koreaDateIn(5),
     bookmarked: true,
     createdAt: '2026-10-20T04:00:00Z',
   }),
@@ -124,7 +125,7 @@ export const LISTINGS: Posting[] = [
     jobCategory: 'design',
     location: '서울 마포구',
     skills: ['Figma'],
-    deadline: '2026-10-27',
+    deadline: koreaDateIn(6),
     createdAt: '2026-10-20T03:00:00Z',
   }),
   listing({
@@ -134,7 +135,7 @@ export const LISTINGS: Posting[] = [
     jobCategory: 'data',
     location: '경기 이천',
     skills: ['Kafka', 'Python', 'AWS'],
-    deadline: '2026-11-08',
+    deadline: koreaDateIn(18),
     bookmarked: true,
     createdAt: '2026-10-20T02:00:00Z',
   }),
@@ -146,7 +147,7 @@ export const LISTINGS: Posting[] = [
     skills: ['React', 'TypeScript'],
     careerMin: 1,
     careerMax: 3,
-    deadline: '2026-11-11',
+    deadline: koreaDateIn(21),
     createdAt: '2026-10-20T01:00:00Z',
   }),
   listing({
@@ -157,7 +158,7 @@ export const LISTINGS: Posting[] = [
     skills: ['Java', 'JPA', 'AWS'],
     careerMin: 1,
     careerMax: 3,
-    deadline: '2026-11-25',
+    deadline: koreaDateIn(35),
     createdAt: '2026-10-15T01:00:00Z',
     isSample: true,
   }),
@@ -169,7 +170,7 @@ export const LISTINGS: Posting[] = [
     skills: ['Node.js', 'TypeScript'],
     careerMin: 1,
     careerMax: 3,
-    deadline: '2026-11-28',
+    deadline: koreaDateIn(38),
     createdAt: '2026-10-14T01:00:00Z',
     applied: true,
     applicationWithdrawn: true,

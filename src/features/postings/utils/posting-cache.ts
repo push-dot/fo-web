@@ -5,6 +5,8 @@ export const afterPostingSave = async (queryClient: QueryClient, id?: string) =>
   await queryClient.invalidateQueries({ queryKey: ['company-postings'] })
   if (id) {
     await queryClient.removeQueries({ queryKey: ['employer-posting', id] })
+    queryClient.removeQueries({ queryKey: ['posting', id] })
+    await queryClient.invalidateQueries({ queryKey: ['postings'] })
   }
 }
 

@@ -21,6 +21,8 @@ describe('posting cache sync', () => {
     await afterPostingSave(queryClient, 'p1')
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['company-postings'] })
     expect(remove).toHaveBeenCalledWith({ queryKey: ['employer-posting', 'p1'] })
+    expect(remove).toHaveBeenCalledWith({ queryKey: ['posting', 'p1'] })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['postings'] })
   })
 
   it('only refreshes the list after creating a posting', async () => {

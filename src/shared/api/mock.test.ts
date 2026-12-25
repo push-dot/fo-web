@@ -1,7 +1,9 @@
 import { applicantsByPosting, companyPostings } from './mock/core'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { GENERAL_REPLY, REVIEW_REPLY, parsePostingDraft } from '../../features/chat/utils/employer-chat'
 import { mockFetch, setMockPersona } from './mock'
+
+vi.hoisted(() => void vi.setSystemTime(new Date('2026-10-21T10:00:00+09:00')))
 
 const read = async <T>(response: Response) => (await response.json()) as T
 

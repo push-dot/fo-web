@@ -7,7 +7,7 @@ import Menu from '../../../shared/ui/menu'
 import Popover from '../../../shared/ui/popover'
 import type { MenuItem } from '../../../shared/ui/types'
 import { APPLICANTS_LINK, APPLICANT_UNIT, POSTINGS_HEAD, POSTING_APPLICANTS, POSTING_CLOSE, POSTING_EDIT, POSTING_MORE, newApplicants } from '../constants'
-import { STATUS_BADGE, deadlineLabel, statusOf, subLine } from '../utils/posting-view'
+import { badgeOf, deadlineLabel, statusOf, subLine } from '../utils/posting-view'
 
 const RowMore = ({ items }: { items: MenuItem[] }) => {
   const [open, setOpen] = useState(false)
@@ -27,7 +27,7 @@ const RowMore = ({ items }: { items: MenuItem[] }) => {
 
 const PostingRow = ({ posting, now, onClose }: { posting: CompanyPosting; now: number; onClose: (posting: CompanyPosting) => void }) => {
   const status = statusOf(posting)
-  const badge = STATUS_BADGE[status]
+  const badge = badgeOf(posting, now)
   const applicants = `/employer/postings/${posting.id}/applicants`
   const items: MenuItem[] = [
     { label: POSTING_EDIT, icon: 'pencil', to: `/employer/postings/${posting.id}/edit` },

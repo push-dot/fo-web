@@ -2,7 +2,7 @@ import type { ApplicantSummary, ApplicationStage, EmployerStage } from '@push/ap
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 
 import { useApplicantCounts, employerStageLabel, useEmployerApplicants, ApplicantRow, stageConflict, stagePostingClosed, stageTabs, APPLICANTS_HEAD, useStageMove } from '../../features/applications'
-import { useEmployerPosting, STATUS_BADGE, statusOf, isPostingGone, PostingGone } from '../../features/postings'
+import { useEmployerPosting, badgeOf, isPostingGone, PostingGone } from '../../features/postings'
 import Icon from '../../shared/ui/icon'
 import StateBlock from '../../shared/ui/state-block'
 import ErrorState from '../../shared/ui/error-state'
@@ -21,7 +21,7 @@ const ApplicantsPage = () => {
   const applicants = useEmployerApplicants(id, stage)
   const move = useStageMove(id)
   const tabs = stageTabs(counts.data)
-  const badge = posting.data ? STATUS_BADGE[statusOf(posting.data)] : null
+  const badge = posting.data ? badgeOf(posting.data) : null
   const moveTo = (row: ApplicantSummary, next: EmployerStage) => {
     const name = row.applicant.displayName
     const label = employerStageLabel(next)

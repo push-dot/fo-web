@@ -266,6 +266,7 @@ const EmployerSignup = ({
             <input
               type="email"
               value={email}
+              readOnly={pending}
               autoComplete="email"
               required
               aria-labelledby={emailLabelId}

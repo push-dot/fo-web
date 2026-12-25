@@ -4,14 +4,15 @@ import { lazy, Suspense, useId, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { assetUrl } from '../../../shared/api/client'
 import { isWebView } from '../../../shared/utils/bridge'
-import { dDay } from '../../../shared/utils/format'
+import { dDay, isDeadlinePassed } from '../../../shared/utils/format'
 import { saveReturnTo } from '../../../shared/auth/return-path'
 import Icon from '../../../shared/ui/icon'
 import { useSession } from '../../../shared/auth/use-session'
 import { canUseEmployerAi } from '../../billing'
+import { useAcceptedOffer } from '../../offers'
 import type { PostingView } from '../../../shared/api/mock'
 const ApplySheet = lazy(() => import('./apply-sheet'))
-import { APPLIED_HINT, APPLIED_LABEL, APPLIED_TOAST, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_FAILED, BOOKMARK_LABEL, BOOKMARKED_TOAST, EMPLOYER_POSTING_CTA, EMPLOYER_POSTING_NOTE, EMPLOYER_VERIFY_PATH, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, WITHDRAWN_APPLY_BLOCKED, applicantsLabel, guestApplyAction } from '../constants'
+import { APPLIED_HINT, APPLIED_LABEL, APPLIED_TOAST, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_FAILED, BOOKMARK_LABEL, BOOKMARKED_TOAST, DEADLINE_PASSED_NOTE, EMPLOYER_POSTING_CTA, EMPLOYER_POSTING_NOTE, EMPLOYER_VERIFY_PATH, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, WITHDRAWN_APPLY_BLOCKED, applicantsLabel, guestApplyAction } from '../constants'
 import GuestApplyDialog from './guest-apply-dialog'
 import { postingActionMode } from '../utils/posting-mode'
 import { shareLink } from '../utils/share-link'
@@ -52,6 +53,8 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
     accountType: accountType === 'PERSONAL' || accountType === 'EMPLOYER' ? accountType : null,
   })
   const withdrawn = mode === 'personal' && posting.applicationWithdrawn === true
+  const passed = mode === 'personal' && !posting.applied && isDeadlinePassed(posting.deadline)
+  const offerAccepted = useAcceptedOffer(posting.id, passed)
   const bookmark = useMutation({
     mutationFn: () => (posting.bookmarked ? postingsUnbookmark(posting.id) : postingsBookmark(posting.id)),
     onSuccess: async () => {
@@ -99,6 +102,8 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
   const when = monthDay(posting.deadline)
   const applicants = (posting as { applicantCount?: number }).applicantCount
   const applied = mode === 'personal' && posting.applied
+  const ended = mode === 'guest' ? isDeadlinePassed(posting.deadline) : passed && !offerAccepted
+  const blocked = sample ? SAMPLE_APPLY_BLOCKED : ended ? DEADLINE_PASSED_NOTE : null
   const asideNoteId = `${sampleNoteId}-aside`
   const barNoteId = `${sampleNoteId}-bar`
   const primary = (className: string, noteId?: string) =>
@@ -121,9 +126,9 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
     ) : (
       <button
         type="button"
-        className={`btn pri lg ${className}${applied || sample ? ' dis' : ''}`}
-        disabled={applied || sample}
-        aria-describedby={sample && noteId ? noteId : undefined}
+        className={`btn pri lg ${className}${applied || blocked ? ' dis' : ''}`}
+        disabled={applied || blocked !== null}
+        aria-describedby={blocked && noteId ? noteId : undefined}
         onClick={onApply}
       >
         {applied ? APPLIED_LABEL : APPLY_LABEL}
@@ -182,8 +187,8 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
           <div className="apply-row job-secondary">{secondary('')}</div>
         </div>
         {withdrawn && !sample ? null : (
-          <p className={`c1 t3 job-hint${sample ? ' job-hint-sample' : ''}`} id={sample ? asideNoteId : undefined}>
-            {sample ? SAMPLE_APPLY_BLOCKED : APPLY_ASIDE}
+          <p className={`c1 t3 job-hint${blocked ? ' job-hint-sample' : ''}`} id={blocked ? asideNoteId : undefined}>
+            {blocked ?? APPLY_ASIDE}
           </p>
         )}
       </aside>
@@ -195,9 +200,9 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
         {secondary('lg job-bar-btn')}
         <span className="job-bar-apply">
           {primary('job-bar-cta', barNoteId)}
-          {sample ? (
+          {blocked ? (
             <span className="job-bar-note c1" id={barNoteId}>
-              {SAMPLE_APPLY_BLOCKED}
+              {blocked}
             </span>
           ) : null}
         </span>

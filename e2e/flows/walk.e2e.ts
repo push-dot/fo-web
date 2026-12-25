@@ -677,6 +677,12 @@ test('a reason is chosen with a button of ordinary size', async ({ page, fake })
   const box = await page.getByRole('radio', { name: '광고·도배' }).boundingBox()
   expect(box!.width).toBeLessThanOrEqual(24)
   expect(box!.height).toBeLessThanOrEqual(24)
+  const chosen = page.getByRole('dialog').locator('label', { hasText: '광고·도배' })
+  await page.getByRole('radio', { name: '광고·도배' }).check()
+  await expect(chosen).toHaveCSS('border-top-left-radius', '12px')
+  const frame = await chosen.boundingBox()
+  const button = await page.getByRole('radio', { name: '광고·도배' }).boundingBox()
+  expect(button!.x - frame!.x).toBeGreaterThanOrEqual(12)
 })
 
 test('a link typed without https is added', async ({ page, fake }) => {
@@ -699,4 +705,112 @@ test('a pasted address in the profile does not widen the page', async ({ page, f
   await page.goto('/me')
   await expect(page.getByText(run).first()).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+})
+
+test.describe('a posting past its deadline', () => {
+  const id = '22222222-2222-4333-8444-555555555555'
+  const postingDue = async (fake: FakeServer, deadline: string | null) => {
+    const list = await fake.read<Record<string, unknown>[]>('/postings')
+    const posting = { ...list[0]!, id, deadline, description: '검사', requirements: [], preferred: [], applyMethod: 'PUSH', applied: false, applicationWithdrawn: false, bookmarked: false, isSample: false }
+    fake.answer(`GET /postings/${id}`, () => posting)
+    fake.answer('GET /me/contact', () => ({ phone: '+821000000000', phoneVerified: true, email: 'geomsa@example.com', emailVerified: true }))
+  }
+
+  for (const zone of ['America/Los_Angeles', 'Pacific/Kiritimati']) {
+    test.describe(zone, () => {
+      test.use({ timezoneId: zone })
+      for (const [moment, open] of [['2026-12-25T23:59:00+09:00', true], ['2026-12-26T00:01:00+09:00', false]] as const) {
+        test(`closes at Korean midnight, ${moment}`, async ({ page, fake }) => {
+          await page.clock.setFixedTime(new Date(moment))
+          await fake.signIn('personal')
+          await postingDue(fake, '2026-12-25')
+          await page.goto(`/postings/${id}`)
+          const apply = page.locator('main').getByRole('button', { name: '지원하기' }).filter({ visible: true }).first()
+          await expect(apply).toBeEnabled({ enabled: open })
+          await expect(page.getByText('지원 기간이 끝났어요.').filter({ visible: true })).toHaveCount(open ? 0 : 1)
+          if (!open) await expect(apply).toHaveAccessibleDescription('지원 기간이 끝났어요.')
+          await expect(page.getByText('12월 25일 마감').first()).toBeVisible()
+          await expect(page.getByRole('button', { name: '북마크' }).filter({ visible: true }).first()).toBeEnabled()
+        })
+      }
+    })
+  }
+
+  test('keeps apply on for the person who accepted an offer for it', async ({ page, fake }) => {
+    await fake.signIn('personal')
+    await postingDue(fake, '2020-01-01')
+    fake.paged('GET /me/offers', [[{ id: 'o1', status: 'ACCEPTED', posting: { id, company: '검사', title: '검사', imageUrl: null }, message: '', createdAt: '2019-12-01T00:00:00Z', readAt: null, sender: { id: 's', displayName: '검사' }, recipient: { id: 'r', displayName: '검사' } }]])
+    await page.goto(`/postings/${id}`)
+    await expect(page.locator('main').getByRole('button', { name: '지원하기' }).filter({ visible: true }).first()).toBeEnabled()
+    await expect(page.getByText('지원 기간이 끝났어요.')).toHaveCount(0)
+  })
+
+  test('keeps a posting without a deadline open', async ({ page, fake }) => {
+    await fake.signIn('personal')
+    await postingDue(fake, null)
+    await page.goto(`/postings/${id}`)
+    await expect(page.locator('main').getByRole('button', { name: '지원하기' }).filter({ visible: true }).first()).toBeEnabled()
+  })
+
+  test('says so in a form sent after the deadline and keeps what was chosen', async ({ page, fake }) => {
+    await fake.signIn('personal')
+    await postingDue(fake, new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10))
+    fake.answer(`POST /postings/${id}/apply`, () => null)
+    await page.route(`**/postings/${id}/apply`, (route) => route.fulfill({ status: 409, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: { code: 'POSTING_DEADLINE_PASSED', message: 'passed' } }) }))
+    await page.goto(`/postings/${id}`)
+    await page.locator('main').getByRole('button', { name: '지원하기' }).filter({ visible: true }).first().click()
+    const sheet = page.getByRole('dialog')
+    const consent = sheet.getByRole('checkbox', { name: /필수/ })
+    await sheet.getByText('지원 정보를 기업에 제공하는 데 동의해요').click()
+    await sheet.getByRole('button', { name: /지원하기$/ }).click()
+    await expect(sheet.getByRole('alert')).toContainText('지원 기간이 끝났어요.')
+    await expect(consent).toBeChecked()
+    await expect(sheet.getByRole('button', { name: /지원하기$/ })).toBeDisabled()
+    await expect(sheet.getByRole('button', { name: /다시/ })).toHaveCount(0)
+  })
+})
+
+test('the number cannot change while its code is being sent', async ({ page, fake }) => {
+  await page.goto('/signup')
+  await page.getByRole('button', { name: '휴대폰 번호로 시작하기' }).click()
+  const number = page.getByRole('textbox', { name: '휴대폰 번호' })
+  await number.fill('01000000000')
+  const release = fake.hold('POST /auth/phone/send')
+  await page.getByRole('button', { name: '인증번호 받기' }).click()
+  await expect(number).not.toBeEditable()
+  release()
+  await expect(page.getByText('010-0000-0000')).toBeVisible()
+})
+
+test('a lost connection at the code step is called a lost connection', async ({ page, fake }) => {
+  await page.goto('/signup')
+  await page.getByRole('button', { name: '휴대폰 번호로 시작하기' }).click()
+  await page.getByRole('textbox', { name: '휴대폰 번호' }).fill('01000000000')
+  await page.getByRole('button', { name: '인증번호 받기' }).click()
+  await expect(page.getByText('6자리 번호를 보냈어요')).toBeVisible()
+  fake.fail('POST /auth/phone/verify', 'offline')
+  await page.getByRole('textbox').fill('111111')
+  await page.getByRole('button', { name: '확인' }).click()
+  await expect(page.getByRole('alert')).toContainText('연결이 끊겨')
+})
+
+test('the company email cannot change while its code is being sent', async ({ page, fake }) => {
+  await page.goto('/signup?accountType=EMPLOYER')
+  await page.getByRole('textbox', { name: '이름' }).fill('검사')
+  const email = page.locator('main form input[type=email]')
+  await email.fill('geomsa@example.com')
+  await page.locator('main form input[type=checkbox]').check({ force: true })
+  const release = fake.hold('POST /auth/email/signup')
+  await page.locator('main form button[type=submit]').click()
+  await expect(email).not.toBeEditable()
+  release()
+})
+
+test('a refused file is said where the person can see it', async ({ page, fake }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await fake.signIn('personal')
+  await page.goto('/me?tab=documents')
+  await expect(page.getByRole('button', { name: '파일 올리기' })).toBeVisible()
+  await page.locator('input[type=file]').first().setInputFiles({ name: '검사.hwp', mimeType: 'application/x-hwp', buffer: Buffer.from('x') })
+  await expect(page.getByRole('alert').filter({ hasText: '검사' })).toBeInViewport()
 })
