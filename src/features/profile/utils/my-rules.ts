@@ -1,5 +1,6 @@
 import { ApiError, type Career, type LinkKind, type SourceItem } from '@push/api-client'
-import { fileSize, monthDay } from '@push/shared'
+import { fileSize } from '@push/shared'
+import { dateLabel } from '../../../shared/utils/format'
 import { isPushDocument } from './documents'
 import { RESUME_MAX_BYTES, resumeFileError } from './resume-file'
 import { CAREER_NOW, DOCUMENT_DELETE, DOCUMENT_BLANK_FILE, DOCUMENT_TOO_BIG, DOCUMENT_UNREADABLE, DOCUMENT_UPLOADING } from '../constants'
@@ -22,10 +23,10 @@ export const pushDocGroups = (item: Pick<SourceItem, 'company'>): PushDocAction[
 
 export const pushDocumentMeta = (
   item: Pick<SourceItem, 'company' | 'postingTitle' | 'createdAt'>,
-) => joinDot([item.company, item.postingTitle, monthDay(item.createdAt)])
+) => joinDot([item.company, item.postingTitle, item.createdAt && dateLabel(item.createdAt)])
 
 export const uploadMeta = (item: Pick<SourceItem, 'createdAt' | 'size'>) =>
-  joinDot([monthDay(item.createdAt), fileSize(item.size)])
+  joinDot([item.createdAt && dateLabel(item.createdAt), fileSize(item.size)])
 
 export const fileExt = (fileName: string) =>
   fileName.includes('.') ? (fileName.split('.').pop() ?? '').toUpperCase() : 'FILE'

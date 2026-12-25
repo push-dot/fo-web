@@ -29,7 +29,7 @@ export const useApplication = (id: string) => {
   return { application: query.data, gone: absent(query.error), failed: query.isError, retry: () => void query.refetch() }
 }
 
-export type WithdrawOutcome = 'done' | 'moved' | 'failed'
+export type WithdrawOutcome = 'done' | 'moved' | 'failed' | 'unconfirmed'
 
 export const useWithdrawApplication = (id: string, postingId: string | null | undefined, onOutcome: (outcome: WithdrawOutcome) => void) => {
   const client = useQueryClient()
@@ -41,10 +41,10 @@ export const useWithdrawApplication = (id: string, postingId: string | null | un
         await applicationsWithdraw(id, revision)
         return 'done'
       } catch (error) {
-        if (!(error instanceof ApiError) || error.status !== 409) return 'failed'
         const latest = await applicationsGet(id).catch(() => null)
-        if (!latest) return 'failed'
-        return latest.stage === 'WITHDRAWN' ? 'done' : 'moved'
+        if (!latest) return 'unconfirmed'
+        if (latest.stage === 'WITHDRAWN') return 'done'
+        return error instanceof ApiError && error.status === 409 ? 'moved' : 'failed'
       }
     },
     onSuccess: async (outcome) => {
@@ -55,12 +55,17 @@ export const useWithdrawApplication = (id: string, postingId: string | null | un
 }
 
 export const useSentCopy = (id: string) => {
+  const client = useQueryClient()
   const query = useQuery({
     queryKey: ['application', id, 'sent'],
-    queryFn: () => applicationsSent(id),
+    queryFn: () =>
+      applicationsSent(id).catch(async (error: unknown) => {
+        if (absent(error)) await client.invalidateQueries({ queryKey: ['application', id], exact: true })
+        throw error
+      }),
     retry: (count, error) => !absent(error) && count < 1,
   })
-  return { sent: query.data, unread: absent(query.error), failed: query.isError, retry: () => void query.refetch() }
+  return { sent: query.data, failed: query.isError, retry: () => void query.refetch() }
 }
 
 export const useCalendar = (from: string, to: string, enabled: boolean) =>

@@ -123,7 +123,6 @@ export const APPLICATION_FLOW_START = { step: 0, headline: '지원함' } as cons
 
 export const SENT_COPY = {
   title: '회사에 보낸 서류',
-  unread: '지원할 때 보낸 서류는 아직 여기에서 볼 수 없어요.',
   none: '보관된 사본이 없어요.',
   failed: '보낸 서류를 불러오지 못했어요.',
   contact: '회사가 지금 보는 연락처',
@@ -142,5 +141,6 @@ export const WITHDRAW_COPY = {
   keep: '그대로 두기',
   done: '지원을 취소했어요.',
   failed: '지원을 취소하지 못했어요. 잠시 후 다시 시도해 주세요.',
+  unconfirmed: '연결이 끊겨서 취소됐는지 확인하지 못했어요. 다시 눌러 주세요.',
   moved: '그사이 전형 단계가 바뀌었어요. 확인하고 다시 시도해 주세요.',
 } as const

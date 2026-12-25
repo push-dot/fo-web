@@ -36,7 +36,7 @@ const ApplicationPage = () => {
             <h1 className="h1">{application.title}</h1>
           </header>
           <ApplicationStageCard application={application} />
-          <SentCopySection id={application.id} appliedAt={application.appliedAt ?? application.createdAt} onFailed={(text) => toast.show(text, { tone: 'err' })} />
+          <SentCopySection id={application.id} appliedAt={application.appliedAt ?? application.createdAt} toCompany={(application as OwnApplication).sentToCompany !== false} onFailed={(text) => toast.show(text, { tone: 'err' })} />
           {posting ? <PostingSections posting={posting} /> : null}
           <WithdrawApplication application={application} onDone={(text) => toast.show(text)} onFailed={(text) => toast.show(text, { tone: 'err' })} />
         </>

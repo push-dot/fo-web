@@ -5,20 +5,16 @@ import { useSentCopy } from '../api/hooks'
 import ErrorState from '../../../shared/ui/error-state'
 import Icon from '../../../shared/ui/icon'
 import Skeleton from '../../../shared/ui/skeleton'
-import { displayName } from '../../../shared/utils/format'
+import { dateLabel, displayName } from '../../../shared/utils/format'
 import { saveFile } from '../../../shared/utils/save-file'
 import { FILE_DOWNLOAD, SENT_COPY, SHEET_CAREERS, SHEET_SKILLS } from '../constants'
 import { careerRows } from '../utils/applicant-view'
 import { documentText } from '../utils/document-text'
 import type { SentCopy } from '../types'
 
-const monthDayOf = (iso: string) => {
-  const date = new Date(iso)
-  return `${date.getMonth() + 1}월 ${date.getDate()}일`
-}
-
 const SentProfile = ({ profile }: { profile: NonNullable<SentCopy['profile']> }) => {
   const careers = careerRows(profile.careers, Date.parse(profile.capturedAt ?? '') || Date.now())
+  if (!profile.headline && !careers.length && !profile.skills.length) return null
   return (
     <div className="card sent-item">
       <h3 className="b1 w7">{SENT_COPY.profile}</h3>
@@ -47,7 +43,9 @@ const SentProfile = ({ profile }: { profile: NonNullable<SentCopy['profile']> })
   )
 }
 
-const SentCopyBody = ({ id, sent, onFailed }: { id: string; sent: SentCopy; onFailed: (text: string) => void }) => {
+type BodyProps = { id: string; sent: SentCopy; toCompany: boolean; onFailed: (text: string) => void }
+
+const SentCopyBody = ({ id, sent, toCompany, onFailed }: BodyProps) => {
   const download = useMutation({
     mutationFn: async (file: SentCopy['files'][number]) => saveFile(await (await applicationsSentFile(id, file.id)).blob(), file.fileName),
     onError: () => onFailed(SENT_COPY.fileFailed),
@@ -75,26 +73,27 @@ const SentCopyBody = ({ id, sent, onFailed }: { id: string; sent: SentCopy; onFa
           {sent.profile ? <SentProfile profile={sent.profile} /> : null}
         </>
       ) : null}
-      <div className="sent-contact">
-        <h3 className="b2 w8">{SENT_COPY.contact}</h3>
-        <p className="b2 t2">{[sent.contact.displayName, sent.contact.email].filter(Boolean).join(' · ')}</p>
-      </div>
+      {toCompany ? (
+        <div className="sent-contact">
+          <h3 className="b2 w8">{SENT_COPY.contact}</h3>
+          <p className="b2 t2">{[sent.contact.displayName, sent.contact.email].filter(Boolean).join(' · ')}</p>
+        </div>
+      ) : null}
     </>
   )
 }
 
-type SectionProps = { id: string; appliedAt: string; onFailed: (text: string) => void }
+type SectionProps = { id: string; appliedAt: string; toCompany: boolean; onFailed: (text: string) => void }
 
-const SentCopySection = ({ id, appliedAt, onFailed }: SectionProps) => {
-  const { sent, unread, failed, retry } = useSentCopy(id)
+const SentCopySection = ({ id, appliedAt, toCompany, onFailed }: SectionProps) => {
+  const { sent, failed, retry } = useSentCopy(id)
+  if (!toCompany && sent?.copy !== 'KEPT') return null
   return (
     <section className="section sent-section">
       <h2 className="sect">{SENT_COPY.title}</h2>
-      {sent?.copy === 'KEPT' && sent.sentAt && monthDayOf(sent.sentAt) !== monthDayOf(appliedAt) ? <p className="c1 t3">{SENT_COPY.sentOn(monthDayOf(sent.sentAt))}</p> : null}
+      {sent?.copy === 'KEPT' && sent.sentAt && dateLabel(sent.sentAt) !== dateLabel(appliedAt) ? <p className="c1 t3">{SENT_COPY.sentOn(dateLabel(sent.sentAt))}</p> : null}
       {sent ? (
-        <SentCopyBody id={id} sent={sent} onFailed={onFailed} />
-      ) : unread ? (
-        <p className="b2 t3">{SENT_COPY.unread}</p>
+        <SentCopyBody id={id} sent={sent} toCompany={toCompany} onFailed={onFailed} />
       ) : failed ? (
         <ErrorState boxed title={SENT_COPY.failed} onRetry={retry} />
       ) : (

@@ -6,12 +6,58 @@ test('saving a profile sends only what was changed, so a newer change elsewhere 
   await page.locator('.mp-edit textarea').fill('검사 소개')
   await page.getByRole('button', { name: '저장' }).click()
   await expect.poll(() => fake.of('PATCH /me/profile').length).toBe(1)
-  expect(fake.of('PATCH /me/profile')[0]!.body).toEqual({ intro: '검사 소개' })
+  expect(fake.of('PATCH /me/profile')[0]!.body).toEqual({ intro: '검사 소개', expectedUpdatedAt: expect.any(String) })
 })
 
-test('a skill list changed elsewhere is said before it is replaced', async ({ page, fake }) => {
+const SENTENCE = '다른 곳에서 먼저 바뀌었어요. 한 번 더 저장해 주세요.'
+type Mine = { userId: string; headline: string; skills: string[]; updatedAt: string }
+
+test('a change elsewhere to an untouched field is saved over without a question', async ({ page, fake }) => {
   await fake.signIn('personal')
-  const mine = await fake.read<{ skills: string[] }>('/me/profile')
+  await page.goto('/me?edit=1')
+  await page.locator('.mp-edit textarea').fill('검사 소개')
+  await fake.write('/me/profile', { headline: '다른 곳에서 바꾼 한 줄' })
+  const now = await fake.read<Mine>('/me/profile')
+  await page.getByRole('button', { name: '저장' }).click()
+  await expect(page.getByText('프로필을 저장했어요')).toBeVisible()
+  expect(fake.of('PATCH /me/profile')).toHaveLength(2)
+  expect(fake.of('PATCH /me/profile')[1]!.body).toEqual({ intro: '검사 소개', expectedUpdatedAt: now.updatedAt })
+  expect((await fake.read<Mine>('/me/profile')).headline).toBe('다른 곳에서 바꾼 한 줄')
+})
+
+test('the same field changed elsewhere keeps what was typed and the second press replaces it', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  await page.goto('/me?edit=1')
+  const intro = page.locator('.mp-edit textarea')
+  await intro.fill('내가 쓴 소개')
+  await fake.write('/me/profile', { intro: '다른 곳의 소개' })
+  const now = await fake.read<Mine>('/me/profile')
+  const save = page.getByRole('button', { name: '저장' })
+  await save.click()
+  await expect(page.getByText(SENTENCE)).toBeVisible()
+  await expect(intro).toHaveValue('내가 쓴 소개')
+  await save.click()
+  await expect(page.getByText('프로필을 저장했어요')).toBeVisible()
+  expect(fake.of('PATCH /me/profile').map((sent) => sent.body)).toHaveLength(2)
+  expect(fake.of('PATCH /me/profile')[1]!.body).toEqual({ intro: '내가 쓴 소개', expectedUpdatedAt: now.updatedAt })
+})
+
+test('a second press after a lost answer does not say it changed elsewhere', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  await page.goto('/me?edit=1')
+  await page.locator('.mp-edit textarea').fill('검사 소개')
+  fake.fail('PATCH /me/profile', 'lost')
+  const save = page.getByRole('button', { name: '저장' })
+  await save.click()
+  await expect(page.getByText('연결이 끊겨서 저장됐는지 확인하지 못했어요. 다시 눌러 주세요.')).toBeVisible()
+  await save.click()
+  await expect(page.getByText('프로필을 저장했어요')).toBeVisible()
+  await expect(page.getByText(SENTENCE)).toHaveCount(0)
+})
+
+test('an API without updatedAt saves as before and still says a changed skill list', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  const { updatedAt: _, ...mine } = await fake.read<Mine>('/me/profile')
   let skills = mine.skills
   fake.answer('GET /me/profile', () => ({ ...mine, skills }))
   await page.goto('/me?edit=1')
@@ -19,10 +65,11 @@ test('a skill list changed elsewhere is said before it is replaced', async ({ pa
   skills = [...mine.skills, '다른 탭에서 더한 기술']
   const save = page.getByRole('button', { name: '저장' })
   await save.click()
-  await expect(page.getByText('다른 곳에서 먼저 바뀌었어요. 한 번 더 저장해 주세요.')).toBeVisible()
+  await expect(page.getByText(SENTENCE)).toBeVisible()
   expect(fake.of('PATCH /me/profile')).toHaveLength(0)
   await save.click()
   await expect.poll(() => fake.of('PATCH /me/profile').length).toBe(1)
+  expect(fake.of('PATCH /me/profile')[0]!.body).toEqual({ skills: mine.skills.slice(1) })
 })
 
 test('a draft kept over a cut session brings back only what was typed, and still warns about a list', async ({ page, fake }) => {
@@ -33,7 +80,7 @@ test('a draft kept over a cut session brings back only what was typed, and still
   await page.goto('/me?edit=1')
   const session = await page.evaluate(() => localStorage.getItem('push-web-session'))
   await page.getByRole('button', { name: `${mine.skills[0]} 빼기` }).click()
-  fake.fail('GET /me/profile', 401)
+  fake.fail('PATCH /me/profile', 401)
   fake.fail('POST /auth/refresh', 401)
   await page.getByRole('button', { name: '저장' }).click()
   await expect(page).toHaveURL(/\/login/)
@@ -51,8 +98,8 @@ test('a draft kept over a cut session brings back only what was typed, and still
   await save.click()
   await expect(page.getByText('다른 곳에서 먼저 바뀌었어요. 한 번 더 저장해 주세요.')).toBeVisible()
   await save.click()
-  await expect.poll(() => fake.of('PATCH /me/profile').length).toBe(1)
-  expect(fake.of('PATCH /me/profile')[0]!.body).toEqual({ skills: mine.skills.slice(1) })
+  await expect.poll(() => fake.of('PATCH /me/profile').length).toBe(2)
+  expect(fake.of('PATCH /me/profile')[1]!.body).toEqual({ skills: mine.skills.slice(1), expectedUpdatedAt: expect.any(String) })
 
   await page.evaluate(([key, value]) => sessionStorage.setItem(key!, value!), [key, JSON.stringify({ ...mine, headline: '예전 초안' })])
   await page.goto('/me?edit=1')

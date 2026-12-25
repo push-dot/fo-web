@@ -216,6 +216,8 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
   if (tail === '/me/profile' && method === 'GET') return json(200, { data: meProfile })
   if (tail === '/me/profile' && method === 'PATCH') {
     const payload = await readJson(input, init)
+    if (payload.expectedUpdatedAt != null && payload.expectedUpdatedAt !== meProfile.updatedAt)
+      return json(409, { error: { code: 'PROFILE_CHANGED', message: 'the profile changed since it was read' } })
     const careers = asCareers(payload.careers)
     const skills = asStrings(payload.skills)
     setMeProfile({

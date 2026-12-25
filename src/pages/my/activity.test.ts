@@ -30,7 +30,7 @@ describe('apply filter', () => {
   })
 
   it('reads company and applied date', () => {
-    expect(appliedLine({ company: '모아페이', appliedAt: new Date(2026, 9, 20, 10).toISOString(), createdAt: '' })).toBe('모아페이 · 10월 20일 지원')
+    expect(appliedLine({ company: '모아페이', appliedAt: '2026-10-19T15:30:00Z', createdAt: '' })).toBe('모아페이 · 10월 20일 지원')
   })
 
   it('names the agent in the fit note', () => {
