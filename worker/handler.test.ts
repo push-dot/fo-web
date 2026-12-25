@@ -397,6 +397,10 @@ describe('HTML is not rewritten on the way', () => {
     expect(staticRules(path)).toEqual([['Cache-Control', PAGE_CACHE]])
   })
 
+  it('lets pictures be reused for a day without pinning them', () => {
+    expect(staticRules('/images/*')).toEqual([['Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800']])
+  })
+
   it('keeps build files cacheable and transformable', () => {
     expect(staticRules('/assets/*')).toEqual([['Cache-Control', 'public, max-age=31536000, immutable']])
     expect(staticRules('/*').map(([name]) => name)).not.toContain('Cache-Control')
