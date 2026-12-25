@@ -69,7 +69,7 @@ export type LandingPlan = {
 
 export const HERO_SHOT: LandingShot = {
   name: HERO_SHOT_NAME,
-  alt: 'Push Bot 앱 홈 화면에서 공고와 지원 현황을 보여 주는 모습',
+  alt: '회사별 Bot 여섯 개의 새 소식이 목록으로 보이는 Push Bot 앱 홈 화면',
 }
 
 export const LANDING_STEPS: readonly LandingStep[] = [

@@ -29,26 +29,26 @@ export const LANDING_FEATURES: readonly LandingFeature[] = [
   {
     title: '채용 공고 분석',
     body: '공고 링크나 글을 보내면 직무 요건과 내 경력을 비교해 줘요. 어디에 맞춰 서류를 고칠지도 짚어 줘요.',
-    name: 'shot-analysis',
-    alt: '채용 공고의 직무 요건과 내 경력을 비교한 Push Bot 분석 화면',
+    name: 'shot-analysis-v2',
+    alt: '새벽항해 백엔드 엔지니어 공고의 자격 요건, 우대 사항, 준비할 것을 Push Bot이 정리해 준 대화 화면',
   },
   {
     title: '서류 작성과 수정',
     body: '이력서와 자기소개서 초안을 쓰고, 공고에 맞게 다듬어요. 고친 내용은 버전으로 남아요.',
-    name: 'shot-resume',
-    alt: '공고에 맞춰 이력서와 자기소개서를 고치는 Push Bot 화면',
+    name: 'shot-resume-v2',
+    alt: '자기소개서 문단을 Push Bot이 고쳐 쓰고 고친 이유를 설명해 주는 대화 화면',
+  },
+  {
+    title: '보관함',
+    body: '올린 파일과 Bot이 쓴 서류를 한곳에 모아 둬요. 공고마다 고친 이력서도 바로 찾을 수 있어요.',
+    name: 'shot-library-v2',
+    alt: '이력서와 자기소개서 파일, 북마크한 공고를 모아 둔 Push Bot 보관함 화면',
   },
   {
     title: '지원 관리',
     body: '지원한 공고와 전형 단계를 한곳에서 봐요. 면접 일정과 메모도 함께 정리해요.',
-    name: 'shot-applications',
-    alt: '지원한 공고와 전형 단계를 정리한 Push Bot 화면',
-  },
-  {
-    title: '끝나면 알림',
-    body: '분석과 서류 수정이 끝나면 iPhone 알림으로 알려 줘요. 기다리는 동안 다른 일을 해도 돼요.',
-    name: 'shot-materials',
-    alt: '분석과 서류 수정이 끝났다는 알림을 보여 주는 Push Bot 화면',
+    name: 'shot-applications-v2',
+    alt: '지원한 공고 여섯 개와 각 공고의 전형 단계를 보여 주는 지원 내역 화면',
   },
 ]
 
