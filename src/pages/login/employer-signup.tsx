@@ -74,6 +74,9 @@ const EmployerSignup = ({
   const keepMail = (wait: number, expiresAt = new Date(Date.now() + MAIL_CODE_TTL_MS).toISOString()) =>
     keepSignup({ step: 'mail', displayName, email: input?.email ?? email, expiresAt, resendAt: Date.now() + wait * 1000 })
 
+  const keepStep = (next: 'business' | 'phone', kept: string) =>
+    keepSignup({ step: next, displayName, email: input?.email ?? email, token: kept, expiresAt: new Date(Date.now() + MAIL_CODE_TTL_MS).toISOString(), resendAt: 0 })
+
   const restart = (copy: string) => {
     keepSignup(null)
     setToken('')
@@ -131,7 +134,7 @@ const EmployerSignup = ({
   const checkMail = async (code: string) => {
     try {
       const checked = await authEmailSignupCode(input?.email ?? email, code)
-      keepSignup(null)
+      keepStep('business', checked.token)
       setToken(checked.token)
       setStep('business')
     } catch (caught) {
@@ -143,6 +146,7 @@ const EmployerSignup = ({
   const verifyBusiness = async (business: BusinessInput) => {
     try {
       await authEmailSignupBusiness(token, business)
+      keepStep('phone', token)
       setStep('phone')
     } catch (caught) {
       if (signupRestart(caught)) return restart(SIGNUP_RESTART)
@@ -210,7 +214,7 @@ const EmployerSignup = ({
           <h1>{SIGNUP_BUSINESS_TITLE}</h1>
           <p>{SIGNUP_BUSINESS_LEAD}</p>
         </header>
-        <BusinessForm onVerify={verifyBusiness} />
+        <BusinessForm autoFocus onVerify={verifyBusiness} />
       </main>
     )
   }
@@ -225,7 +229,7 @@ const EmployerSignup = ({
         onVerify={checkPhone}
         onResend={resendPhone}
         onChange={() => {
-          keepSignup(null)
+          keepStep('phone', token)
           setStep('phone')
         }}
       />

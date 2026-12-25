@@ -8,7 +8,7 @@ import { digitsOf, formatBno, formatStartDt } from '../utils/verify-input'
 import { verifyFailure } from '../utils/verify-failure'
 import VerifyField from './verify-field'
 
-const BusinessForm = ({ onVerify }: { onVerify: (input: BusinessInput) => Promise<void> }) => {
+const BusinessForm = ({ onVerify, autoFocus }: { onVerify: (input: BusinessInput) => Promise<void>; autoFocus?: boolean }) => {
   const [bNo, setBNo] = useState('')
   const [pNm, setPNm] = useState('')
   const [startDt, setStartDt] = useState('')
@@ -55,7 +55,7 @@ const BusinessForm = ({ onVerify }: { onVerify: (input: BusinessInput) => Promis
         </p>
       ) : null}
       <form className="auth-stack" onSubmit={(event) => void submit(event)}>
-        <VerifyField label={LABEL_BNM} hint={VERIFY_NAME_HINT} value={bNm} onChange={setBNm} />
+        <VerifyField autoFocus={autoFocus} label={LABEL_BNM} hint={VERIFY_NAME_HINT} value={bNm} onChange={setBNm} />
         <VerifyField
           label={LABEL_BNO}
           value={formatBno(bNo)}

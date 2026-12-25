@@ -2,7 +2,7 @@ import { browserSessionStorage } from '../../../shared/utils/storage/browser-sto
 import { SIGNUP_KEPT_KEY } from '../constants'
 
 export type SignupKept = {
-  step: 'mail' | 'phoneCode'
+  step: 'mail' | 'business' | 'phone' | 'phoneCode'
   displayName: string
   email: string
   token?: string
