@@ -33,6 +33,30 @@ test.describe('a page the app opens in the browser', () => {
     await expect(page).toHaveURL(new RegExp(`/postings/${ID}$`))
   })
 
+  for (const name of ['로그인', '회원가입']) {
+    test(`the header ${name} link comes back to the posting after signing in`, async ({ page, fake }) => {
+      await posting(fake)
+      await page.goto(`/postings/${ID}?from=app`)
+      await page.getByRole('banner').getByRole('link', { name, exact: true }).click()
+      await page.getByRole('button', { name: '휴대폰 번호로 시작하기' }).click()
+      await page.getByRole('textbox', { name: '휴대폰 번호' }).fill('01012345678')
+      await page.getByRole('button', { name: '인증번호 받기' }).click()
+      await page.getByRole('textbox', { name: '인증번호 6자리' }).fill('123456')
+      await page.getByRole('button', { name: '확인', exact: true }).click()
+      await expect(page).toHaveURL(new RegExp(`/postings/${ID}\\?from=app$`))
+    })
+  }
+
+  test('a 1.4 legal page that lost the connection shows itself once it is back', async ({ page, context, fake }) => {
+    fake.answer('GET /legal', () => ({ version: '1.4', effectiveOn: '2027-02-20', previous: null }))
+    fake.fail('GET /legal', 'offline')
+    await page.goto('/terms/1.4')
+    await expect(page.getByRole('button', { name: '다시 시도' })).toBeVisible()
+    await context.setOffline(true)
+    await context.setOffline(false)
+    await expect(page.getByRole('article')).toContainText('버전 1.4')
+  })
+
   test('a posting cut off while loading says so and shows when tried again', async ({ page, fake }) => {
     const { company } = await posting(fake)
     for (let at = 0; at < 8; at += 1) fake.fail(`GET /postings/${ID}`, 'offline')

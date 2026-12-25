@@ -1,12 +1,9 @@
-import { useQueryClient, type QueryClient } from '@tanstack/react-query'
-
 import { useAuthMe } from '../../features/auth'
 import { sessionStore } from '../../shared/auth/session'
 import ConfirmDialog from '../../shared/ui/confirm-dialog'
 import { SWITCH_BODY, SWITCH_CONFIRM, SWITCH_KEEP, SWITCH_NOW, SWITCH_OTHER, SWITCH_TITLE } from './constants'
 
-const SwitchAccountDialog = ({ onContinue, onKeep }: { onContinue: (queryClient: QueryClient) => void; onKeep: () => void }) => {
-  const queryClient = useQueryClient()
+const SwitchAccountDialog = ({ onContinue, onKeep }: { onContinue: () => void; onKeep: () => void }) => {
   const me = useAuthMe(true)
   return (
     <ConfirmDialog
@@ -20,7 +17,7 @@ const SwitchAccountDialog = ({ onContinue, onKeep }: { onContinue: (queryClient:
       }
       confirmLabel={SWITCH_CONFIRM}
       cancelLabel={SWITCH_KEEP}
-      onConfirm={() => onContinue(queryClient)}
+      onConfirm={onContinue}
       onClose={onKeep}
     />
   )

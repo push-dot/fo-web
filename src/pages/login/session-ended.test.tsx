@@ -30,7 +30,6 @@ describe('a session ended by the server', () => {
 const COMPANY_TAB = '/login?accountType=EMPLOYER'
 const session = (accountType: 'PERSONAL' | 'EMPLOYER') =>
   ({ accessToken: 'at', refreshToken: 'rt', user: { id: 'u1', accountType } }) as unknown as Parameters<typeof sessionStore.save>[0]
-const queries = { clear: () => {} }
 
 describe('the cut-session line', () => {
   afterEach(() => sessionStore.clear())
@@ -38,7 +37,7 @@ describe('the cut-session line', () => {
   it('stays away after the person signs out, or deletes the account here', async () => {
     for (const revoke of [true, false]) {
       sessionStore.save(session('PERSONAL'))
-      const leaving = signOut(queries, { revoke })
+      const leaving = signOut({ revoke })
       if (sessionStore.load()) sessionStore.expire()
       await leaving
       expect(render()).not.toContain(SESSION_ENDED_NOTE)
@@ -49,7 +48,7 @@ describe('the cut-session line', () => {
     sessionStore.save(session('PERSONAL'))
     sessionStore.expire()
     sessionStore.save(session('PERSONAL'))
-    await signOut(queries, { revoke: false })
+    await signOut({ revoke: false })
     expect(render()).not.toContain(SESSION_ENDED_NOTE)
   })
 

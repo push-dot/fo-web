@@ -19,7 +19,6 @@ import {
   authEmailSignupPhone as authEmailSignupPhoneOp,
   authEmailVerify as authEmailVerifyOp,
 } from '../../../shared/api/operations'
-import type { QueryClient } from '@tanstack/react-query'
 import { cookieSession } from '../../../shared/auth/cookie-session'
 import { sessionStore } from '../../../shared/auth/session'
 
@@ -53,14 +52,13 @@ export const authPhoneVerify = (...args: Parameters<typeof authPhoneVerifyOp>) =
 
 let revoking: Promise<unknown> | null = null
 
-export const signOut = async (queryClient: Pick<QueryClient, 'clear'>, { revoke = true } = {}) => {
+export const signOut = async ({ revoke = true } = {}) => {
   const refreshToken = sessionStore.load()?.refreshToken
   if (revoke && (cookieSession || refreshToken))
     await (revoking ??= authLogout(cookieSession ? undefined : refreshToken)
       .catch(() => undefined)
       .finally(() => (revoking = null)))
   sessionStore.clear()
-  queryClient.clear()
 }
 
 export const authEmailSignup = (...args: Parameters<typeof authEmailSignupOp>) =>

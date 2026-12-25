@@ -1,7 +1,7 @@
 import type { InvitePreview } from '@push/api-client'
 import { ApiError, companiesAcceptInvite, companiesInvitePreview } from '../../features/company'
 import { brandColor } from '@push/shared'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
@@ -56,7 +56,6 @@ const CompanyHead = ({ invite, title, children, done }: { invite: InvitePreview;
 const InvitePage = () => {
   const { token = '' } = useParams()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const session = useSession()
   const personal = session?.user.accountType === 'PERSONAL'
   const preview = useQuery({ queryKey: ['invite', token], queryFn: () => companiesInvitePreview(token), retry: false })
@@ -191,7 +190,7 @@ const InvitePage = () => {
             type="button"
             className="auth-btn pri"
             onClick={async () => {
-              await signOut(queryClient)
+              await signOut()
               saveReturnTo(`/invites/${token}`)
               navigate('/login?accountType=EMPLOYER')
             }}

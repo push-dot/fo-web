@@ -20,26 +20,20 @@ beforeEach(() => {
 })
 
 describe('signOut', () => {
-  it('revokes the refresh token, then drops the session and the cached reads', async () => {
-    const queryClient = { clear: vi.fn() }
-    await signOut(queryClient)
+  it('revokes the refresh token, then drops the session', async () => {
+    await signOut()
     expect(authLogout).toHaveBeenCalledWith('rt-1')
     expect(store.session).toBeNull()
-    expect(queryClient.clear).toHaveBeenCalled()
   })
 
   it('still signs out when the revoke fails', async () => {
     authLogout.mockRejectedValueOnce(new Error('offline'))
-    const queryClient = { clear: vi.fn() }
-    await signOut(queryClient)
+    await signOut()
     expect(store.session).toBeNull()
-    expect(queryClient.clear).toHaveBeenCalled()
   })
 
   it('skips the revoke for a deleted account', async () => {
-    const queryClient = { clear: vi.fn() }
-    await signOut(queryClient, { revoke: false })
+    await signOut({ revoke: false })
     expect(authLogout).not.toHaveBeenCalled()
-    expect(queryClient.clear).toHaveBeenCalled()
   })
 })

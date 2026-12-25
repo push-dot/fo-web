@@ -23,14 +23,14 @@ describe('replaceSession', () => {
 
   it('revokes the old refresh token and keeps the new session', async () => {
     cookie.on = false
-    await replaceSession(session('new'), { clear: vi.fn() })
+    await replaceSession(session('new'))
     expect(logout).toHaveBeenCalledWith('refresh-old')
     expect(sessionStore.load()?.user.id).toBe('new')
   })
 
   it('does not log out with a cookie session, where that would end the new one', async () => {
     cookie.on = true
-    await replaceSession(session('new'), { clear: vi.fn() })
+    await replaceSession(session('new'))
     expect(logout).not.toHaveBeenCalled()
     expect(sessionStore.load()?.user.id).toBe('new')
   })

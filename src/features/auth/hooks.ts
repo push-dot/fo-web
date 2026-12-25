@@ -7,7 +7,6 @@ import { askToOpenOutside } from '../../shared/utils/outside-store'
 import type { OAuthProvider } from './utils/login-providers'
 import { savePendingLogin } from './utils/pending-login'
 import { authStart, signOut } from './api/fetchers'
-import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CALLBACK_PATH } from './constants'
 
@@ -50,10 +49,9 @@ export const useOAuthStart = () => {
 }
 
 export const useSignOut = () => {
-  const queryClient = useQueryClient()
   const navigate = useNavigate()
   return async (options?: { revoke?: boolean }) => {
-    await signOut(queryClient, options)
+    await signOut(options)
     navigate('/')
   }
 }

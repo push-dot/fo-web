@@ -37,7 +37,7 @@ const servedStatus = (): ReleaseStatus | undefined => {
   }
 }
 
-export const useLegalStatus = (enabled = true) =>
+export const useLegalStatus = (enabled = true, reloadFailedOnReconnect = false) =>
   useQuery({
     queryKey: ['legal'],
     queryFn: (): Promise<ReleaseStatus> => withinDeadline(legalStatus()),
@@ -47,5 +47,5 @@ export const useLegalStatus = (enabled = true) =>
     retry: false,
     staleTime: (query) => (query.state.dataUpdatedAt ? Infinity : 0),
     refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
+    refetchOnReconnect: (query) => reloadFailedOnReconnect && query.state.status === 'error',
   })

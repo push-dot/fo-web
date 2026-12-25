@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 
 import AgentMark from '../shared/ui/agent-mark'
 import Icon from '../shared/ui/icon'
+import { saveReturnTo } from '../shared/auth/return-path'
 import { useSession } from '../shared/auth/use-session'
 import { isAuthChrome } from './auth-chrome'
 import { AUTH_BIZ, AUTH_LOGOUT, CONTENT_ID, FOOTER_BUSINESS, FOOTER_LINKS, FOOTER_MARK, HEADER_SEARCH_LABEL, NAV } from './constants'
@@ -148,10 +149,10 @@ const Shell = () => {
                 <AccountMenu />
               ) : (
                 <>
-                  <NavLink to="/login" className="btn sec sm">
+                  <NavLink to="/login" className="btn sec sm" onClick={() => saveReturnTo(`${location.pathname}${location.search}`)}>
                     {NAV.login}
                   </NavLink>
-                  <NavLink to="/signup" className="btn pri sm">
+                  <NavLink to="/signup" className="btn pri sm" onClick={() => saveReturnTo(`${location.pathname}${location.search}`)}>
                     {NAV.signup}
                   </NavLink>
                 </>
