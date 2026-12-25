@@ -1,7 +1,7 @@
 import type { CompanyPosting } from '@push/api-client'
 import { describe, expect, it } from 'vitest'
 
-import { agoLabel, deadlineLabel, filterRows, statusOf, subLine } from './posting-view'
+import { agoLabel, deadlineLabel, filterRows, statusOf, subLine, badgeOf, STATUS_BADGE } from './posting-view'
 
 const posting = (patch: Partial<CompanyPosting>): CompanyPosting => ({
   id: 'p',
@@ -53,5 +53,15 @@ describe('posting row view', () => {
     const rows = [posting({ id: 'a' }), posting({ id: 'b', status: 'DRAFT' }), posting({ id: 'c', closedAt: '2026-09-30T00:00:00.000Z' })]
     expect(filterRows(rows, 'draft').map((row) => row.id)).toEqual(['b'])
     expect(filterRows(rows, 'all')).toHaveLength(3)
+  })
+})
+
+describe('badgeOf', () => {
+  it('marks a posting past its deadline as closed until the company moves it', () => {
+    const now = Date.parse('2026-12-26T00:01:00+09:00')
+    const posting = { status: 'OPEN' as const, closedAt: null, deadline: '2026-12-25' }
+    expect(badgeOf(posting, now)).toBe(STATUS_BADGE.CLOSED)
+    expect(badgeOf({ ...posting, deadline: '2026-12-26' }, now)).toBe(STATUS_BADGE.OPEN)
+    expect(badgeOf({ ...posting, deadline: null }, now)).toBe(STATUS_BADGE.OPEN)
   })
 })

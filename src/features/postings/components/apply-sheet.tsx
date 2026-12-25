@@ -10,7 +10,7 @@ import { CONTACT_KEY, useContact } from '../api/hooks'
 import { contactRequired, missingContact } from '../utils/apply-contact'
 import {
   errorSourceId,
-  isApplicationWithdrawnError,
+  isApplicationWithdrawnError, isDeadlinePassedError,
   consentMessage,
   isConsentError,
   isFileNotCheckedError,
@@ -28,7 +28,7 @@ import Icon from '../../../shared/ui/icon'
 import OriginalRemovedNotice from '../../../shared/ui/original-removed-notice'
 import type { ListedSource } from '../../../shared/api/sources'
 import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
-import { APPLY_SOURCES_FAILED, APPLY_TITLE, FILE_NOT_CHECKED_MAX_RETRIES, FILE_NOT_CHECKED_RETRY_MS, SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED } from '../constants'
+import { APPLY_SOURCES_FAILED, APPLY_TITLE, FILE_NOT_CHECKED_MAX_RETRIES, FILE_NOT_CHECKED_RETRY_MS, SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED, DEADLINE_PASSED_NOTE } from '../constants'
 import { isOriginalRemoved, isRepeatRemoved } from '../../profile'
 import { serverReason } from '../../../shared/utils/server-reason'
 
@@ -90,6 +90,7 @@ const ApplySheet = ({
   const [consentError, setConsentError] = useState<string | null>(null)
   const [sampleBlocked, setSampleBlocked] = useState(false)
   const [withdrawnBlocked, setWithdrawnBlocked] = useState(false)
+  const [deadlinePassed, setDeadlinePassed] = useState(false)
   const [removedIds, setRemovedIds] = useState<string[]>([])
   const [retrying, setRetrying] = useState(false)
   const [notChecked, setNotChecked] = useState(false)
@@ -161,6 +162,14 @@ const ApplySheet = ({
       if (isApplicationWithdrawnError(error)) {
         setWithdrawnBlocked(true)
         clearRetry()
+        retries.current = 0
+        void queryClient.invalidateQueries({ queryKey: ['posting', postingId] })
+        void queryClient.invalidateQueries({ queryKey: ['postings'] })
+        apply.reset()
+        return
+      }
+      if (isDeadlinePassedError(error)) {
+        setDeadlinePassed(true)
         retries.current = 0
         void queryClient.invalidateQueries({ queryKey: ['posting', postingId] })
         void queryClient.invalidateQueries({ queryKey: ['postings'] })
@@ -350,6 +359,13 @@ const ApplySheet = ({
             <span className="t2">{SAMPLE_APPLY_BLOCKED}</span>
           </span>
         </div>
+      ) : deadlinePassed ? (
+        <div className="apply-error c1" role="alert">
+          <Icon name="warn" size={18} className="red" />
+          <span>
+            <span className="t2">{DEADLINE_PASSED_NOTE}</span>
+          </span>
+        </div>
       ) : notChecked ? (
         <div className="apply-error c1" role="alert">
           <Icon name="warn" size={18} className="red" />
@@ -374,7 +390,7 @@ const ApplySheet = ({
           type="button"
           className="btn pri"
           aria-busy={apply.isPending || retrying}
-          disabled={!companyName || !sources.data || !consent || (picked.length === 0 && !me) || apply.isPending || retrying || contact.isPending || sampleBlocked || withdrawnBlocked}
+          disabled={!companyName || !sources.data || !consent || (picked.length === 0 && !me) || apply.isPending || retrying || contact.isPending || sampleBlocked || withdrawnBlocked || deadlinePassed}
           onClick={startApply}
         >
           {apply.isPending || retrying ? (

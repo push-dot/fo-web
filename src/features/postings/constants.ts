@@ -184,3 +184,5 @@ export const EDITOR_FIELDS: readonly (readonly [string, readonly string[]])[] = 
 export const EDITOR_MERGED = '그사이에 동료가 바꾼 내용을 불러왔어요. 확인하고 다시 저장해 주세요.'
 export const editorMergedBoth = (labels: string[]) => `동료도 바꾼 칸(${labels.join(', ')})은 입력한 내용을 그대로 뒀어요. 확인하고 다시 저장해 주세요.`
 export const editorFieldRefused = (label: string) => `‘${label}’ 칸을 확인해 주세요.`
+
+export const DEADLINE_PASSED_NOTE = '지원 기간이 끝났어요.'

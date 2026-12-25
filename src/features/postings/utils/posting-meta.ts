@@ -3,6 +3,7 @@ import { DESCRIPTION_LIMIT, LOADING_TITLE, SITE_ORIGIN } from '../../../shared/s
 import type { PageMeta } from '../../../shared/seo/page-meta'
 import { EMPLOYMENT_SCHEMA_TYPE, KST_END_OF_DAY, POSTING_MISSING_TITLE, REMOTE_LOCATION } from '../constants'
 import { statusOf } from './posting-view'
+import { isDeadlinePassed } from '../../../shared/utils/format'
 
 type PostingMetaSource = Pick<
   PostingDetail,
@@ -17,7 +18,7 @@ const summarize = (text: string) => {
 const deadlineAt = (deadline: string) => (/^\d{4}-\d{2}-\d{2}$/.test(deadline) ? `${deadline}${KST_END_OF_DAY}` : deadline)
 
 export const isPostingClosed = (posting: Pick<PostingMetaSource, 'status' | 'closedAt' | 'deadline'>, now = Date.now()) =>
-  statusOf(posting) !== 'OPEN' || (!!posting.deadline && Date.parse(deadlineAt(posting.deadline)) < now)
+  statusOf(posting) !== 'OPEN' || isDeadlinePassed(posting.deadline, new Date(now))
 
 const locationFields = (location: string) => {
   if (!REMOTE_LOCATION.test(location)) {

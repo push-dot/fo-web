@@ -1,5 +1,6 @@
 import type { CreatePostingInput, EmploymentType, JobCategory, PostingDetail } from '@push/api-client'
-import { EMPLOYMENT_TYPES, JOB_CATEGORIES, BulletField, CAREER_RANGES, POSTING_CLOSE, careerRangeOf, stripBullets, withBullets, bulletProblem, SkillEditor, afterPostingClose, afterPostingSave, editorFailure, mergeEdits, editorMergedBoth, EDITOR_MERGED, EDITOR_FAILED, postingsClose, postingsCreate, postingsUpdate, uploadsImage, conditionsFromText, draftFields, draftOverlay, useEmployerPosting, isPostingGone, PostingGone } from '../../features/postings'
+import { EMPLOYMENT_TYPES, JOB_CATEGORIES, BulletField, CAREER_RANGES, POSTING_CLOSE, careerRangeOf, stripBullets, withBullets, bulletProblem, SkillEditor, afterPostingClose, afterPostingSave, editorFailure, mergeEdits, editorMergedBoth, EDITOR_MERGED, EDITOR_FAILED, postingsClose, postingsCreate, postingsUpdate, uploadsImage, conditionsFromText, draftFields, draftOverlay, useEmployerPosting, isPostingGone, PostingGone, STATUS_CLOSED } from '../../features/postings'
+import { isDeadlinePassed } from '../../shared/utils/format'
 import { brandColor } from '@push/shared'
 import { IMAGE_MAX_BYTES, IMAGE_TOO_LARGE } from '../../shared/utils/image-limit'
 import { ApiError } from '../../features/postings'
@@ -277,6 +278,7 @@ const PostingEditorPage = () => {
     <main className="page biz-page">
       <header className="head biz-bar">
         <h1 className="h1">{id ? EDITOR_TITLE : NEW_POSTING}</h1>
+        {detail.data && isDeadlinePassed(detail.data.deadline) ? <span className="badge grey">{STATUS_CLOSED}</span> : null}
         {id ? (
           <Link className="btn sec sm" to={`/postings/${id}`}>
             <Icon name="eye" size={16} width={2.2} />

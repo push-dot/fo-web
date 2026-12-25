@@ -24,6 +24,12 @@ import { everyPage } from '../../../shared/utils/every-page'
 export const useOffers = (box: 'received' | 'sent', enabled = true) =>
   useQuery({ queryKey: ['offers', box], queryFn: () => everyPage((page) => meOffers(box, page)), enabled })
 
+export const useAcceptedOffer = (postingId: string, enabled: boolean) => {
+  const received = useOffers('received', enabled)
+  const archived = useArchivedOffers(enabled)
+  return [received, archived].some((list) => list.data?.data.some((offer) => offer.status === 'ACCEPTED' && offer.posting?.id === postingId))
+}
+
 export const useArchivedOffers = (enabled = true) =>
   useQuery({
     queryKey: ['offers', 'archived'],
