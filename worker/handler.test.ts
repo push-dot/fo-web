@@ -185,6 +185,16 @@ describe('other pages', () => {
     expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/terms" />`)
   })
 
+  it.each([
+    { path: '/terms/1.1', title: '이용약관 · Push' },
+    { path: '/privacy/1.1', title: '개인정보 처리방침 · Push' },
+  ])('serves $path with 200 and its title, and no version that was never published', async ({ path, title }) => {
+    const response = await get(path, BROWSER)
+    expect(response.status).toBe(200)
+    expect(await response.text()).toContain(`<title>${title}</title>`)
+    expect((await get(path.replace('1.1', '9.9'), BROWSER)).status).toBe(404)
+  })
+
   it('answers an unknown path with a real 404 and noindex for everyone', async () => {
     const backend = api({})
     const response = await get('/no-such-page', BROWSER)

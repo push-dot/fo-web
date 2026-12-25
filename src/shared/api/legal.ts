@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { LEGAL_PAGE_VERSIONS } from './legal-versions'
 import { legalStatus } from './operations'
 
-export { LEGAL_PAGE_VERSIONS, LEGAL_VERSION_14 } from './legal-versions'
+export { LEGAL_PAGE_VERSIONS, LEGAL_VERSION_11, LEGAL_VERSION_14 } from './legal-versions'
 
 const LEGAL_STATUS_TIMEOUT_MS = 3000
 

@@ -1,7 +1,7 @@
 import { Link, NavLink } from 'react-router-dom'
-import { legalEffectiveLabel, type LegalBlock } from '@push/shared'
-import { LEGAL_VERSION_14, shownVersion, useLegalStatus } from '../../shared/api/legal'
-import { LEGAL_DOC, LEGAL_DOC_BY_VERSION, LEGAL_PATH, LEGAL_TABS, appliesFromNotice, previousVersionLink, type LegalKind } from './constants'
+import { LEGAL_VERSION, legalEffectiveLabel, type LegalBlock } from '@push/shared'
+import { LEGAL_VERSION_11, LEGAL_VERSION_14, shownVersion, useLegalStatus } from '../../shared/api/legal'
+import { EARLIEST_VERSION_NOTICE, LEGAL_DOC, LEGAL_DOC_BY_VERSION, LEGAL_PATH, LEGAL_TABS, appliesFromNotice, previousVersionLink, type LegalKind } from './constants'
 
 const Block = ({ block, label }: { block: LegalBlock; label: string }) => {
   if (block.kind === 'paragraph') return <p className="b2 t2">{block.text}</p>
@@ -51,6 +51,12 @@ const LegalPage = ({ kind, version }: { kind: LegalKind; version?: string }) => 
   const shown = version ?? shownVersion(legal.data)
   const doc = LEGAL_DOC_BY_VERSION[shown]?.(legal.data?.effectiveOn ?? null)[kind] ?? LEGAL_DOC[kind]
   const release = shown === LEGAL_VERSION_14 && kind !== 'paidTerms' ? legal.data : undefined
+  const hasEarliest = kind === 'terms' || kind === 'privacy'
+  const earliestLink = (
+    <Link className="w7" to={`${LEGAL_PATH[kind]}/${LEGAL_VERSION_11}`}>
+      {previousVersionLink(LEGAL_VERSION_11)}
+    </Link>
+  )
   return (
     <main className="page legal">
       <article>
@@ -71,8 +77,11 @@ const LegalPage = ({ kind, version }: { kind: LegalKind; version?: string }) => 
             <Link className="w7" to={`${LEGAL_PATH[kind]}/${release.previous.version}`}>
               {previousVersionLink(release.previous.version)}
             </Link>
+            {hasEarliest ? <> · {earliestLink}</> : null}
           </p>
         ) : null}
+        {hasEarliest && shown === LEGAL_VERSION ? <p className="b2 t2 legal-date">{earliestLink}</p> : null}
+        {shown === LEGAL_VERSION_11 ? <p className="b2 t2 legal-date">{EARLIEST_VERSION_NOTICE}</p> : null}
         <div className="legal-body">
           {doc.intro.map((block, index) => (
             <Block key={index} block={block} label={tableLabel(doc.title, doc.intro, block)} />

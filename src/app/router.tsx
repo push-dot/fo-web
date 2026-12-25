@@ -1,7 +1,7 @@
 import { useState, type ComponentType } from 'react'
 import { Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router-dom'
 import { LEGAL_VERSION } from '@push/shared'
-import { LEGAL_VERSION_14 } from '../shared/api/legal-versions'
+import { LEGAL_VERSION_11, LEGAL_VERSION_14 } from '../shared/api/legal-versions'
 import { isWebView } from '../shared/utils/bridge'
 import PostingPage from '../pages/posting/posting-page'
 import ProfilePage from '../pages/profile/profile-page'
@@ -56,6 +56,8 @@ export const appRoutes = (webView: boolean) =>
           <Route path="/support" handle={ROUTE_HANDLE.support} lazy={page(() => import('../pages/support/support-page'))} />
           <Route path="/privacy-consent" handle={ROUTE_HANDLE.privacyConsent} lazy={legal('privacyConsent')} />
           <Route path="/marketing-consent" handle={ROUTE_HANDLE.marketingConsent} lazy={legal('marketingConsent')} />
+          <Route path={`/terms/${LEGAL_VERSION_11}`} handle={ROUTE_HANDLE.terms} lazy={legal('terms', LEGAL_VERSION_11)} />
+          <Route path={`/privacy/${LEGAL_VERSION_11}`} handle={ROUTE_HANDLE.privacy} lazy={legal('privacy', LEGAL_VERSION_11)} />
           <Route path={`/terms/${LEGAL_VERSION}`} handle={ROUTE_HANDLE.terms} lazy={legal('terms', LEGAL_VERSION)} />
           <Route path={`/privacy/${LEGAL_VERSION}`} handle={ROUTE_HANDLE.privacy} lazy={legal('privacy', LEGAL_VERSION)} />
           <Route path={`/privacy-consent/${LEGAL_VERSION}`} handle={ROUTE_HANDLE.privacyConsent} lazy={legal('privacyConsent', LEGAL_VERSION)} />
