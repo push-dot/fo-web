@@ -1,0 +1,151 @@
+import type { ApiErrorBody, Session } from '@push/api-client'
+import { expect, test as base, type Page, type Route } from '@playwright/test'
+import { createServer, type ViteDevServer } from 'vite'
+
+type Mock = typeof import('../src/shared/api/mock/index')
+type SessionModule = typeof import('../src/shared/auth/session')
+
+const API = 'https://push-be.youngjoon568.workers.dev/api/v1'
+const SESSION_KEY = 'push-web-session'
+
+export type Persona = Parameters<Mock['mockSession']>[0]
+export type Fault = 500 | 422 | 401 | 'offline'
+export type Sent = { method: string; path: string; body: unknown; text: string }
+
+export const SENTENCE = '지금은 저장할 수 없어요'
+
+const parsed = (text: string): unknown => {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return text
+  }
+}
+
+export class FakeServer {
+  readonly sent: Sent[] = []
+  readonly leaks: string[] = []
+  private faults = new Map<string, Fault[]>()
+  private answers = new Map<string, () => unknown>()
+  private gates = new Map<string, Promise<void>>()
+
+  constructor(
+    private page: Page,
+    private origin: string,
+    private mock: Mock,
+    private session: SessionModule,
+  ) {}
+
+  async start() {
+    await this.page.context().route('**/*', (route) => this.handle(route))
+  }
+
+  async signIn(kind: Persona) {
+    const session: Session = this.mock.mockSession(kind)
+    this.mock.setMockPersona(kind)
+    this.session.sessionStore.save(session)
+    await this.page.addInitScript(
+      ([key, value]) => {
+        if (sessionStorage.getItem('e2e-signed')) return
+        sessionStorage.setItem('e2e-signed', '1')
+        localStorage.setItem(key!, value!)
+      },
+      [SESSION_KEY, JSON.stringify(session)],
+    )
+  }
+
+  fail(key: string, fault: Fault) {
+    this.faults.set(key, [...(this.faults.get(key) ?? []), fault])
+  }
+
+  async read<T>(path: string): Promise<T> {
+    const response = await this.mock.mockFetch(`${API}${path}`, { headers: { Authorization: 'Bearer e2e' } })
+    return ((await response.json()) as { data: T }).data
+  }
+
+  answer<T>(key: string, data: () => T) {
+    this.answers.set(key, data)
+  }
+
+  hold(key: string) {
+    let release = () => {}
+    this.gates.set(key, new Promise<void>((resolve) => (release = resolve)))
+    return () => {
+      this.gates.delete(key)
+      release()
+    }
+  }
+
+  of(key: string) {
+    return this.sent.filter((item) => `${item.method} ${item.path}` === key)
+  }
+
+  private async handle(route: Route) {
+    const request = route.request()
+    const url = request.url()
+    if (url.startsWith(this.origin) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue()
+    if (!url.startsWith(`${API}/`)) {
+      this.leaks.push(url)
+      return route.abort()
+    }
+    const method = request.method()
+    const path = new URL(url).pathname.slice(new URL(API).pathname.length)
+    const key = `${method} ${path}`
+    const bytes = request.postDataBuffer()
+    const text = bytes?.toString('utf8') ?? ''
+    this.sent.push({ method, path, body: parsed(text), text })
+    await this.gates.get(key)
+    const fault = this.faults.get(key)?.shift()
+    if (fault === 'offline') return route.abort('internetdisconnected')
+    const response = fault
+      ? this.failure(fault)
+      : this.answers.has(key)
+        ? Response.json({ data: this.answers.get(key)!() })
+        : await this.mock.mockFetch(new Request(url, { method, headers: await request.allHeaders().then(clean), body: bytes ? new Uint8Array(bytes) : null }))
+    await route.fulfill({
+      status: response.status,
+      headers: { ...Object.fromEntries(response.headers), 'access-control-allow-origin': this.origin, 'access-control-allow-credentials': 'true' },
+      body: Buffer.from(await response.arrayBuffer()),
+    })
+  }
+
+  private failure(status: 500 | 422 | 401) {
+    const error: ApiErrorBody =
+      status === 422
+        ? { code: 'UNSUPPORTED_CLAIM', message: 'refused', userMessage: SENTENCE }
+        : status === 401
+          ? { code: 'UNAUTHENTICATED', message: 'expired' }
+          : { code: 'INTERNAL', message: 'internal error' }
+    return Response.json({ error }, { status })
+  }
+}
+
+const clean = (headers: Record<string, string>) => Object.fromEntries(Object.entries(headers).filter(([name]) => !name.startsWith(':')))
+
+export const test = base.extend<{ fake: FakeServer }, { vite: ViteDevServer }>({
+  vite: [
+    async ({}, use) => {
+      const vite = await createServer({
+        mode: 'test',
+        appType: 'custom',
+        logLevel: 'error',
+        server: { middlewareMode: true, hmr: false, watch: null },
+        optimizeDeps: { noDiscovery: true },
+      })
+      await use(vite)
+      await vite.close()
+    },
+    { scope: 'worker' },
+  ],
+  fake: async ({ page, baseURL, vite }, use) => {
+    vite.moduleGraph.invalidateAll()
+    const mock = (await vite.ssrLoadModule('/src/shared/api/mock/index.ts')) as Mock
+    const session = (await vite.ssrLoadModule('/src/shared/auth/session.ts')) as SessionModule
+    const fake = new FakeServer(page, new URL(baseURL!).origin, mock, session)
+    await fake.start()
+    await use(fake)
+    expect(fake.leaks).toEqual([])
+  },
+})
+
+export { expect }
