@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import { useCurrentNotice } from '../api/hooks'
 import { NOTICE_ACTION, NOTICE_CLOSE, NOTICE_PATH } from '../constants'
 import { readDismissedNotice, saveDismissedNotice, visibleNotice } from '../utils/notice'

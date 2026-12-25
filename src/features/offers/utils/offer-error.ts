@@ -1,5 +1,5 @@
 import { ApiError } from '@push/api-client'
-import { unanswered } from '../../../shared/utils/server-reason'
+import { unanswered } from '@web/core/utils/server-reason'
 
 export type OfferFailure = { blocked: true } | { blocked: false; message: string }
 

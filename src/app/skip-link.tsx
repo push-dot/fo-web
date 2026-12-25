@@ -1,4 +1,4 @@
-import { CONTENT_ID } from './constants'
+import { CONTENT_ID } from '@web/core/routes/constants'
 import { SKIP_TO_CONTENT } from './shell-texts'
 
 const SkipLink = () => (

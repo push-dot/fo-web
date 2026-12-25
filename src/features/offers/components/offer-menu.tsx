@@ -1,12 +1,12 @@
 import { OFFER_MENU_COPY, offerBlockConfirm } from '@push/shared'
 import { useState } from 'react'
 
-import ConfirmDialog from '../../../shared/ui/confirm-dialog'
-import Icon from '../../../shared/ui/icon'
-import type { IconName } from '../../../shared/ui/icon-paths'
-import Menu from '../../../shared/ui/menu'
-import Popover from '../../../shared/ui/popover'
-import type { MenuItem } from '../../../shared/ui/types'
+import ConfirmDialog from '@web/ui/confirm-dialog'
+import Icon from '@web/ui/icon'
+import type { IconName } from '@web/ui/icon-paths'
+import Menu from '@web/ui/menu'
+import Popover from '@web/ui/popover'
+import type { MenuItem } from '@web/ui/types'
 import { OFFER_MENU } from '../constants'
 import type { OfferMenuKey } from '@push/shared'
 

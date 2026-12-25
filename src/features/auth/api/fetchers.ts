@@ -18,9 +18,9 @@ import {
   authEmailSignupPhoneSend as authEmailSignupPhoneSendOp,
   authEmailSignupPhone as authEmailSignupPhoneOp,
   authEmailVerify as authEmailVerifyOp,
-} from '../../../shared/api/operations'
-import { cookieSession } from '../../../shared/auth/cookie-session'
-import { sessionStore } from '../../../shared/auth/session'
+} from '@web/core/api/operations'
+import { cookieSession } from '@web/core/session/cookie-session'
+import { sessionStore } from '@web/core/session/session'
 
 export const authMe = (...args: Parameters<typeof fetchAuthMe>) => fetchAuthMe(...args)
 

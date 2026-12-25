@@ -2,11 +2,11 @@ import { brandColor } from '@push/shared'
 import type { ApplicantDetail } from '@push/api-client'
 import { Fragment } from 'react'
 
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import { careerRows, type DocChip } from '../utils/applicant-view'
 import { documentText } from '../utils/document-text'
 import { DOCUMENT_EMPTY, FILE_DOWNLOAD, SHEET_CAREERS, SHEET_INTRO, SHEET_LIVE, SHEET_SKILLS } from '../constants'
-import { memberInitials } from '../../../shared/utils/format'
+import { memberInitials } from '@web/core/utils/format'
 
 type Profile = NonNullable<ApplicantDetail['applicant']>
 

@@ -2,8 +2,8 @@ import { useQueryClient, useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import ConfirmDialog from '../../../shared/ui/confirm-dialog'
-import { useSingleFlight } from '../../../shared/utils/use-single-flight'
+import ConfirmDialog from '@web/ui/confirm-dialog'
+import { useSingleFlight } from '@web/core/utils/use-single-flight'
 import { COMMENT_MAX, DISCARD_COPY, EDIT_COPY } from '../constants'
 import { editFailure } from '../utils/edit'
 

@@ -1,5 +1,5 @@
 import { expect, test } from './fake'
-import { APP_STORE_URL } from '../src/shared/config/app-store'
+import { APP_STORE_URL } from '@web/core/config/app-store'
 import { violationsOf } from './axe'
 
 const WIDTHS = [375, 768, 1440] as const

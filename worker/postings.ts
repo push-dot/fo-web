@@ -2,7 +2,7 @@ import type { EmploymentType } from '@push/api-client'
 import { z } from 'zod/v4'
 import { EMPLOYMENT_SCHEMA_TYPE } from '../src/features/postings/constants'
 import { JOB_PAGE_SIZE } from '../src/pages/jobs/constants'
-import { SITE_ORIGIN } from '../src/shared/seo/constants'
+import { SITE_ORIGIN } from '@web/core/seo/constants'
 import { API_BASE_URL, API_TIMEOUT_MS, POSTINGS_CACHE_SECONDS, POSTINGS_MAX, REQUIREMENTS_MAX } from './constants'
 
 const capped = <T extends z.ZodType>(item: T, max: number) => z.array(item).transform((items) => items.slice(0, max))

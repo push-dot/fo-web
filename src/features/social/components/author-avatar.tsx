@@ -2,8 +2,8 @@ import type { SocialAuthor } from '@push/api-client'
 import { brandColor } from '@push/shared'
 
 import { authorLabel } from '../utils/author-label'
-import { assetUrl } from '../../../shared/api/client'
-import { initials } from '../../../shared/utils/format'
+import { assetUrl } from '@web/core/api/client'
+import { initials } from '@web/core/utils/format'
 
 const AuthorAvatar = ({ author, size }: { author: SocialAuthor; size: 36 | 40 | 48 }) => {
   const name = authorLabel(author)

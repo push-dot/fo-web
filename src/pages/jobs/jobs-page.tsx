@@ -3,12 +3,12 @@ import { CAREER_YEARS, chipLabel, EMPLOYMENT_TYPES, JOB_CATEGORIES, withDeadline
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
-import Icon from '../../shared/ui/icon'
-import Popover from '../../shared/ui/popover'
-import Skeleton from '../../shared/ui/skeleton'
-import StateBlock from '../../shared/ui/state-block'
-import ErrorState from '../../shared/ui/error-state'
-import { useNearEnd } from '../../shared/utils/use-near-end'
+import Icon from '@web/ui/icon'
+import Popover from '@web/ui/popover'
+import Skeleton from '@web/ui/skeleton'
+import StateBlock from '@web/ui/state-block'
+import ErrorState from '@web/ui/error-state'
+import { useNearEnd } from '@web/ui/use-near-end'
 import { EMPTY_FILTERS, FILTER_RESET, FILTERED_EMPTY, FILTERED_EMPTY_HINT, JOB_PAGE_SIZE, JOBS_ERROR, JOBS_MORE_ERROR, JOB_SORTS, LOADING_MORE, SORT_LABEL, sortFrom, type JobSort } from './constants'
 
 const readList = (params: URLSearchParams, key: string) =>

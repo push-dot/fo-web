@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { usePaymentsOpen } from '../../billing'
-import { api } from '../../../shared/api/client'
-import { loadMock } from '../../../shared/api/mock-loader'
-import { isMock, isWebView, pushEnv, send, webViewFrom } from '../../../shared/utils/bridge'
+import { usePaymentsOpen } from '@web/features/billing'
+import { api } from '@web/core/api/client'
+import { loadMock } from '@web/core/api/mock-loader'
+import { isMock, isWebView, pushEnv, send, webViewFrom } from '@web/core/utils/bridge'
 import { MOCK_FIT_DELAY_MS } from '../constants'
 import {
   FIT_COMPARING,

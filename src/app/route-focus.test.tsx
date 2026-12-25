@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 
-import { CONTENT_ID } from './constants'
+import { CONTENT_ID } from '@web/core/routes/constants'
 import ScrollRoot from './scroll-root'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })

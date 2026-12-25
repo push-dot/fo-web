@@ -8,7 +8,7 @@ import {
 import { conversationsDelete, conversationsRename, conversationsAll, conversationsMessages, conversationsTurns } from './fetchers'
 import { ApiError, type AccessMode, type ConversationListItem, type ListEnvelope, type Settings } from '@push/api-client'
 import { useSettings } from '../../auth'
-import { meConsents, mePatchConsents, meUpdateSettings } from '../../../shared/api/operations'
+import { meConsents, mePatchConsents, meUpdateSettings } from '@web/core/api/operations'
 import { AI_NOTICE_VERSION, shownAccessMode } from '../constants'
 
 export const useEmployerConversations = () =>

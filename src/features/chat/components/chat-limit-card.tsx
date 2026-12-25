@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import { CHAT_BUY, CHAT_UPGRADE, LIMIT_ADMIN_ONLY, LIMIT_REFILL, LIMIT_TITLE, LIMIT_TITLE_ULTRA } from '../utils/chat-copy'
 import { CHAT_CREDITS_CLOSED } from '../constants'
 

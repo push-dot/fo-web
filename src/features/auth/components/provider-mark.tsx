@@ -1,7 +1,7 @@
-import AppleMark from '../../../shared/ui/apple-mark'
-import GithubMark from '../../../shared/ui/github-mark'
-import GoogleMark from '../../../shared/ui/google-mark'
-import Icon from '../../../shared/ui/icon'
+import AppleMark from '@web/ui/apple-mark'
+import GithubMark from '@web/ui/github-mark'
+import GoogleMark from '@web/ui/google-mark'
+import Icon from '@web/ui/icon'
 import type { ButtonProvider } from '../types'
 
 const ProviderMark = ({ provider }: { provider: ButtonProvider }) => {

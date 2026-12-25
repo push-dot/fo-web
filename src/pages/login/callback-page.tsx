@@ -3,9 +3,9 @@ import { ApiError, authExchange, clearPendingLogin, readPendingLogin, PhoneConse
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
-import { takePkceVerifier } from '../../shared/auth/pkce'
-import { takeReturnTo } from '../../shared/auth/return-path'
-import { sessionStore } from '../../shared/auth/session'
+import { takePkceVerifier } from '@web/core/session/pkce'
+import { takeReturnTo } from '@web/core/session/return-path'
+import { sessionStore } from '@web/core/session/session'
 import { emailTakenCopy } from '../../features/auth'
 import LoginPage from './login-page'
 import { CALLBACK_WAITING, EMPLOYER_WORKSPACE_REQUIRED_DETAIL, SIGN_IN_CANCELLED } from './constants'

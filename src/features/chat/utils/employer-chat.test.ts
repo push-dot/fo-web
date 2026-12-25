@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canUseEmployerAi } from '../../billing'
+import { canUseEmployerAi } from '@web/features/billing'
 import { POSTING_DRAFT_REPLY, REVIEW_REPLY, parsePostingDraft } from './employer-chat'
 import { intentLocked, pdfLocked } from './plan-lock'
 

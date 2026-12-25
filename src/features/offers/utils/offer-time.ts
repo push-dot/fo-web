@@ -1,4 +1,4 @@
-import { dateLabel, daysApart, relativeTime } from '../../../shared/utils/format'
+import { dateLabel, daysApart, relativeTime } from '@web/core/utils/format'
 
 const WEEK_DAYS = 7
 

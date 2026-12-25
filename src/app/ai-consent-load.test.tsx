@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, expect, it, vi } from 'vitest'
 
-import { requestAiNotice } from '../shared/utils/ai-notice-store'
+import { requestAiNotice } from '@web/core/utils/ai-notice-store'
 import AiConsentHost from './ai-consent-host'
 
 const file = vi.hoisted(() => ({ broken: true }))

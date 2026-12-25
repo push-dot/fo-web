@@ -3,7 +3,7 @@ import {
   meDeleteAccount as meDeleteAccountOp,
   meUnblockUser as meUnblockUserOp,
   meBlockUser as meBlockUserOp,
-} from '../../../shared/api/operations'
+} from '@web/core/api/operations'
 
 export const meUpdateSettings = (...args: Parameters<typeof meUpdateSettingsOp>) =>
   meUpdateSettingsOp(...args)

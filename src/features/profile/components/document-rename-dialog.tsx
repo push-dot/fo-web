@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import Dialog from '../../../shared/ui/dialog'
-import Icon from '../../../shared/ui/icon'
+import Dialog from '@web/ui/dialog'
+import Icon from '@web/ui/icon'
 import { CANCEL_LABEL, DOCUMENT_RENAME, SAVE_LABEL } from '../constants'
 
 type DocumentRenameDialogProps = {

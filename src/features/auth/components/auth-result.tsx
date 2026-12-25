@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import Icon from '../../../shared/ui/icon'
-import type { IconName } from '../../../shared/ui/icon-paths'
+import Icon from '@web/ui/icon'
+import type { IconName } from '@web/ui/icon-paths'
 import type { ResultTone } from '../types'
 
 const AuthResult = ({

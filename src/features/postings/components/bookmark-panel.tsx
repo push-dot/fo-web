@@ -1,11 +1,11 @@
 import { useBookmarks } from '../api/hooks'
-import { LOAD_FAIL } from '../../../shared/ui/page-state'
-import CardSkeletons from '../../../shared/ui/card-skeletons'
-import StateBlock from '../../../shared/ui/state-block'
-import ErrorState from '../../../shared/ui/error-state'
+import { LOAD_FAIL } from '@web/ui/page-state'
+import CardSkeletons from '@web/ui/card-skeletons'
+import StateBlock from '@web/ui/state-block'
+import ErrorState from '@web/ui/error-state'
 import PostingCard from './posting-card'
-import { ACTIVITY_LOAD_ERROR } from '../../../shared/ui/constants'
-import { listTotal } from '../../../shared/utils/format'
+import { ACTIVITY_LOAD_ERROR } from '@web/ui/constants'
+import { listTotal } from '@web/core/utils/format'
 import { BOOKMARK_EMPTY, BOOKMARK_EMPTY_SUB, bookmarkCount } from '../constants'
 
 const BookmarkPanel = () => {

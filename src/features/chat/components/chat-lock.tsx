@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { usePaymentsOpen } from '../../billing'
+import { usePaymentsOpen } from '@web/features/billing'
 import { useMyCompany, PLANS_LINK } from '../../company'
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import { useChatActions } from '../hooks'
 import { lockAdminNote, lockBody, LOCK_REVIEW_ONLY, LOCK_TITLE, REVIEW_ASK } from '../utils/chat-copy'
 

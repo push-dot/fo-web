@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { meBlocks as fetchBlocks } from '../../../shared/api/operations'
+import { meBlocks as fetchBlocks } from '@web/core/api/operations'
 import { authMe, meSettings } from './fetchers'
-import { everyPage } from '../../../shared/utils/every-page'
+import { everyPage } from '@web/core/utils/every-page'
 
 export const useAuthMe = (enabled = true) =>
   useQuery({ queryKey: ['auth', 'me'], queryFn: () => authMe(), enabled })

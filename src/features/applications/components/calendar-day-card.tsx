@@ -1,6 +1,6 @@
 import type { CalendarEvent } from '@push/api-client'
 
-import { clockLabel } from '../../../shared/utils/format'
+import { clockLabel } from '@web/core/utils/format'
 import { CALENDAR_EMPTY } from '../constants'
 import { dayTitle, eventsOn, eventTone, isOwnEntry } from '../utils/calendar'
 import CalendarEntryMenu from './calendar-entry-menu'

@@ -1,6 +1,6 @@
 import { ApiError } from '@push/api-client'
 import { EDITOR_CONFLICT, EDITOR_FAILED, EDITOR_FIELDS, editorFieldRefused } from '../constants'
-import { serverReason } from '../../../shared/utils/server-reason'
+import { serverReason } from '@web/core/utils/server-reason'
 
 export const editorFailure = (error: unknown, fallback: string = EDITOR_FAILED) => {
   const reason = serverReason(error)

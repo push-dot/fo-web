@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-import Toast, { useToast } from '../../../shared/ui/toast'
+import Toast, { useToast } from '@web/ui/toast'
 import { BLOCK_COPY } from '../../settings'
 
 const BlockChangeToast = ({ blocked }: { blocked?: boolean }) => {

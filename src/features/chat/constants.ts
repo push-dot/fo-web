@@ -1,6 +1,6 @@
 import { type ToolRunState, ApiError, type AccessMode } from '@push/api-client'
 import type { ApprovalFailure } from './utils/chat-gate'
-import { retryAfterSec } from '../../shared/api/retry-after'
+import { retryAfterSec } from '@web/core/api/retry-after'
 
 export const DRAFT_TOOL = 'draft_posting'
 
@@ -12,7 +12,7 @@ export const DEFAULT_ACCESS_MODE = 'AUTO' as const
 
 export const CHAT_LOADING = '대화를 불러오고 있어요'
 
-export { AI_NOTICE_VERSION } from '../../shared/config/ai-consent'
+export { AI_NOTICE_VERSION } from '@web/core/config/ai-consent'
 
 export const AI_NOTICE_TITLE = '에이전트를 쓰기 전에 확인해 주세요'
 

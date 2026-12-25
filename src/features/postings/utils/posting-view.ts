@@ -2,7 +2,7 @@ import { EMPLOYMENT_TYPES, type CompanyPosting, type PostingStatus } from '@push
 import { careerLabel } from '@push/shared'
 
 import { AGENT_DRAFT, DEADLINE_NONE, DEADLINE_OPEN, STATUS_CLOSED, STATUS_DRAFT, STATUS_OPEN, draftBy, postedBy } from '../constants'
-import { dateLabel, daysApart, isDeadlinePassed } from '../../../shared/utils/format'
+import { dateLabel, daysApart, isDeadlinePassed } from '@web/core/utils/format'
 
 export const STATUS_BADGE: Record<PostingStatus, { label: string; tone: 'green' | 'orange' | 'grey' }> = {
   OPEN: { label: STATUS_OPEN, tone: 'green' },

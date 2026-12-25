@@ -1,4 +1,4 @@
-import { canInterviewPrep, canUploadExternalPdf, type EmployerPlanId } from '../../billing'
+import { canInterviewPrep, canUploadExternalPdf, type EmployerPlanId } from '@web/features/billing'
 import type { ChatIntent } from './employer-chat'
 
 export const intentLocked = (intent: ChatIntent, plan: EmployerPlanId): 'PRO' | 'ULTRA' | null =>

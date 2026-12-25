@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, expect, it, vi } from 'vitest'
 
-import { askToOpenOutside } from '../shared/utils/outside-store'
+import { askToOpenOutside } from '@web/core/utils/outside-store'
 import OutsideBrowserHost from './outside-browser-host'
 
 describe('the outside browser notice', () => {

@@ -1,4 +1,4 @@
-import StateBlock from '../../../shared/ui/state-block'
+import StateBlock from '@web/ui/state-block'
 import { OFFER_PICK, OFFER_PICK_HINT } from '../constants'
 
 const OfferPick = () => (

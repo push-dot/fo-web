@@ -4,14 +4,14 @@ import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 
 import { companiesInvite } from '../api/fetchers'
-import { serverReason } from '../../../shared/utils/server-reason'
-import { useSingleFlight } from '../../../shared/utils/use-single-flight'
+import { serverReason } from '@web/core/utils/server-reason'
+import { useSingleFlight } from '@web/core/utils/use-single-flight'
 import { inviteHint } from '../utils/invite-hint'
-import { isFreeMail } from '../../../shared/utils/free-mail'
+import { isFreeMail } from '@web/core/utils/free-mail'
 import { inviteLimitCopy, INVITE_BAD_MAIL, INVITE_CANCEL, INVITE_DIALOG_TITLE, INVITE_EMAIL, INVITE_FAILED_SEND, INVITE_FREE_MAIL, INVITE_SUBMIT, MEMBERS_CLOSE, inviteFullNote, inviteLead, seatPlan } from '../constants'
-import { canInvite } from '../../billing'
-import Dialog from '../../../shared/ui/dialog'
-import Icon from '../../../shared/ui/icon'
+import { canInvite } from '@web/features/billing'
+import Dialog from '@web/ui/dialog'
+import Icon from '@web/ui/icon'
 
 const COMPLETE_MAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/
 

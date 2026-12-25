@@ -1,9 +1,9 @@
 import { useSearchParams } from 'react-router-dom'
 
 import { useArchivedOffers, useOffer, useOfferMessages, useOffers } from '../api/hooks'
-import { useSession } from '../../../shared/auth/use-session'
-import ErrorState from '../../../shared/ui/error-state'
-import Toast, { useToast } from '../../../shared/ui/toast'
+import { useSession } from '@web/core/session/use-session'
+import ErrorState from '@web/ui/error-state'
+import Toast, { useToast } from '@web/ui/toast'
 import { OFFER_LOAD_ERROR, OFFERS_PATH } from '../constants'
 import { viewerBox } from '@push/shared'
 import OfferList from './offer-list'

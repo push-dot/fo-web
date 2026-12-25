@@ -1,9 +1,9 @@
 import type { ConversationListItem } from '@push/api-client'
 import { Link } from 'react-router-dom'
-import { relativeTime } from '../../../shared/utils/format'
+import { relativeTime } from '@web/core/utils/format'
 import { queueAhead } from '../utils/chat-copy'
 import { CHAT_NEW, CHAT_RENAME_LABEL } from '../constants'
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import { chatListMark, conversationBusy } from '../utils/chat-list-mark'
 import ChatDelete from './chat-delete'
 

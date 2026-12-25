@@ -1,16 +1,16 @@
 import { EMPLOYMENT_TYPES } from '../api'
 import { brandColor, careerLabel } from '@push/shared'
-import { brandGradient } from '../../../shared/utils/brand/brand'
+import { brandGradient } from '@web/core/utils/brand/brand'
 import { Link } from 'react-router-dom'
-import { assetUrl } from '../../../shared/api/client'
-import { dDay } from '../../../shared/utils/format'
+import { assetUrl } from '@web/core/api/client'
+import { dDay } from '@web/core/utils/format'
 import type { PostingView } from '../../../shared/api/mock'
-import Icon from '../../../shared/ui/icon'
-import Toast from '../../../shared/ui/toast'
-import type { ToastTone } from '../../../shared/ui/types'
+import Icon from '@web/ui/icon'
+import Toast from '@web/ui/toast'
+import type { ToastTone } from '@web/ui/types'
 import PostingActions from './posting-actions'
 import PostingSections from './posting-sections'
-import { NAV } from '../../../app/constants'
+import { NAV } from '@web/core/routes/constants'
 
 const BrowserPosting = ({ posting, message, tone, onToast }: { posting: PostingView; message: string | null; tone?: ToastTone; onToast: (text: string, options?: { tone: 'err' }) => void }) => {
   const dday = dDay(posting.deadline)

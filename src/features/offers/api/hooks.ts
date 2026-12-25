@@ -15,12 +15,12 @@ import type { Offer } from '@push/api-client'
 import { OFFER_MENU_COPY, offerMenu, type OfferBox, type OfferMenuKey } from '@push/shared'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { useToast } from '../../../shared/ui/toast'
+import type { useToast } from '@web/ui/toast'
 import { OFFER_ACCEPTED, OFFER_DECLINED } from '../constants'
 import { blockedSend, type ThreadEntry } from '../utils/thread-entries'
 import { offerToast, type OfferToast } from '../utils/offer-toast'
-import { everyPage } from '../../../shared/utils/every-page'
-import { useSingleFlight } from '../../../shared/utils/use-single-flight'
+import { everyPage } from '@web/core/utils/every-page'
+import { useSingleFlight } from '@web/core/utils/use-single-flight'
 
 export const useOffers = (box: 'received' | 'sent', enabled = true) =>
   useQuery({ queryKey: ['offers', box], queryFn: () => everyPage((page) => meOffers(box, page)), enabled })

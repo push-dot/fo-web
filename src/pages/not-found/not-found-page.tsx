@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
-import PageState from '../../shared/ui/page-state'
-import KeptText from '../../shared/ui/kept-text'
+import PageState from '@web/ui/page-state'
+import KeptText from '@web/ui/kept-text'
 import { NOT_FOUND } from './constants'
 
 const NotFoundPage = ({ kept = '' }: { kept?: string }) => {

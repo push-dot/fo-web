@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { FollowRow } from '../../features/profile'
 import { PostingCard } from '../../features/postings'
-import { sessionStore } from '../../shared/auth/session'
+import { sessionStore } from '@web/core/session/session'
 import SettingsPage from './settings-page'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })

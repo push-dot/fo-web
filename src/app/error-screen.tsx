@@ -1,5 +1,5 @@
-import Icon from '../shared/ui/icon'
-import PageState, { LOAD_FAIL } from '../shared/ui/page-state'
+import Icon from '@web/ui/icon'
+import PageState, { LOAD_FAIL } from '@web/ui/page-state'
 
 const ErrorScreen = ({ onHome, onRetry }: { onHome?: () => void; onRetry: () => void }) => (
   <PageState

@@ -1,8 +1,8 @@
-import { APPLICATION_PAGE_OFFERED } from '../src/shared/config/application-page'
-import { OLDER_LEGAL_HANDLE, ROUTE_HANDLE } from '../src/app/constants'
+import { APPLICATION_PAGE_OFFERED } from '@web/core/config/application-page'
+import { OLDER_LEGAL_HANDLE, ROUTE_HANDLE } from '@web/core/routes/constants'
 import { LEGAL_VERSION } from '@push/shared'
-import { LEGAL_VERSION_11, LEGAL_VERSION_14 } from '../src/shared/api/legal-versions'
-import type { PageMeta } from '../src/shared/seo/page-meta'
+import { LEGAL_VERSION_11, LEGAL_VERSION_14 } from '@web/core/api/legal-versions'
+import type { PageMeta } from '@web/core/seo/page-meta'
 
 export type RouteKind = 'posting' | 'jobs' | 'static'
 

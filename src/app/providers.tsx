@@ -1,9 +1,9 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, type ReactNode } from 'react'
 
-import { sessionStore } from '../shared/auth/session'
-import { useSession } from '../shared/auth/use-session'
-import { forgetStored } from '../shared/utils/stored-detail'
+import { sessionStore } from '@web/core/session/session'
+import { useSession } from '@web/core/session/use-session'
+import { forgetStored } from '@web/core/utils/stored-detail'
 import AiConsentHost from './ai-consent-host'
 import OutsideBrowserHost from './outside-browser-host'
 import { queryClient } from './query-client'

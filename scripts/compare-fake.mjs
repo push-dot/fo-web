@@ -114,7 +114,7 @@ const [person, company] = await Promise.all([login(accounts.person), login(membe
 const fakeServer = async (persona) => {
   vite.moduleGraph.invalidateAll()
   const mock = await vite.ssrLoadModule('/src/shared/api/mock/index.ts')
-  const { sessionStore } = await vite.ssrLoadModule('/src/shared/auth/session.ts')
+  const { sessionStore } = await vite.ssrLoadModule('/packages/core/session/session.ts')
   return async (path, signed = true) => {
     mock.setMockPersona(persona)
     sessionStore.save(mock.mockSession(persona))

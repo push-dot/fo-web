@@ -2,17 +2,17 @@ import type { CalendarEvent } from '@push/api-client'
 import { useState } from 'react'
 
 import { useCalendar, useGoogleIntegration } from '../api/hooks'
-import ErrorState from '../../../shared/ui/error-state'
-import Icon from '../../../shared/ui/icon'
-import Skeleton from '../../../shared/ui/skeleton'
-import Toast, { useToast } from '../../../shared/ui/toast'
+import ErrorState from '@web/ui/error-state'
+import Icon from '@web/ui/icon'
+import Skeleton from '@web/ui/skeleton'
+import Toast, { useToast } from '@web/ui/toast'
 import CalendarAddDialog from './calendar-add-dialog'
 import CalendarDayCard from './calendar-day-card'
 import CalendarGrid from './calendar-grid'
 import CalendarRemoveDialog from './calendar-remove-dialog'
 import { CALENDAR_COPY, EVENT_KINDS } from '../constants'
 import { staleEntry } from '../utils/calendar-failure'
-import { focusHeading } from '../../../shared/ui/focus'
+import { focusHeading } from '@web/ui/focus'
 
 const monthStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1)
 

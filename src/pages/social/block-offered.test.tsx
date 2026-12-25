@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CommentItem } from '../../features/social'
 import { ProfileTools } from '../../features/profile'
-import { sessionStore } from '../../shared/auth/session'
+import { sessionStore } from '@web/core/session/session'
 import PostPage from './post-page'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })

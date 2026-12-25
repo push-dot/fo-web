@@ -1,6 +1,6 @@
 import { ApiError } from '@push/api-client'
 
-import { IMAGE_MAX_BYTES, IMAGE_TOO_LARGE } from '../../../shared/utils/image-limit'
+import { IMAGE_MAX_BYTES, IMAGE_TOO_LARGE } from '@web/core/utils/image-limit'
 import { DOCUMENT_BLANK_FILE, PHOTO_TYPES, PROFILE_PHOTO } from '../constants'
 
 export const photoProblem = (file: Pick<File, 'type' | 'size'>) => {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import Icon from '../../../shared/ui/icon'
-import Popover from '../../../shared/ui/popover'
+import Icon from '@web/ui/icon'
+import Popover from '@web/ui/popover'
 import { NOTIFICATION_TITLE } from '../constants'
 import NotificationPanel from './notification-panel'
 

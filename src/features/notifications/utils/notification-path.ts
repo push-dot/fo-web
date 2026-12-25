@@ -1,6 +1,6 @@
 import type { WebNotification } from '@push/api-client'
 
-import { APPLICATION_PAGE_OFFERED } from '../../../shared/config/application-page'
+import { APPLICATION_PAGE_OFFERED } from '@web/core/config/application-page'
 import { NOTICE_PATH } from '../constants'
 
 const APPLICATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

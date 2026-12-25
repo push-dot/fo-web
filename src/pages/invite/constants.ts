@@ -1,4 +1,4 @@
-import { APP_STORE_LABEL, APP_STORE_PENDING } from '../../shared/config/app-store'
+import { APP_STORE_LABEL, APP_STORE_PENDING } from '@web/core/config/app-store'
 
 export const INVITE_CODE_LENGTH = 8
 

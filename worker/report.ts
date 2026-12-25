@@ -1,4 +1,4 @@
-import { redactInviteCode } from '../src/shared/utils/redact-invite'
+import { redactInviteCode } from '@web/core/utils/redact-invite'
 import {
   REPORT_BODY_MAX,
   REPORT_FIELD_MAX,

@@ -20,10 +20,10 @@ import {
   meUpdateProfile as meUpdateProfileOp,
   uploadsImage,
   sourcesUpload,
-} from '../../../shared/api/operations'
+} from '@web/core/api/operations'
 import type { SourceItem } from '@push/api-client'
 import { isPushDocument, archivedRevision, blobTypeFor } from '../utils/documents'
-import { rememberSource } from '../../../shared/api/sources'
+import { rememberSource } from '@web/core/api/sources'
 
 export const profilesGet = (...args: Parameters<typeof fetchProfile>) => fetchProfile(...args)
 

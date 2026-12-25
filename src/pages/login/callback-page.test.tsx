@@ -5,8 +5,8 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
-import { savePkceVerifier } from '../../shared/auth/pkce'
-import { saveReturnTo, takeReturnTo } from '../../shared/auth/return-path'
+import { savePkceVerifier } from '@web/core/session/pkce'
+import { saveReturnTo, takeReturnTo } from '@web/core/session/return-path'
 import CallbackPage from './callback-page'
 import LoginPage from './login-page'
 

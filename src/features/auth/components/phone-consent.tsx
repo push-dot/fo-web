@@ -1,10 +1,10 @@
-import { hostHref } from '../../../shared/config/hosts'
+import { hostHref } from '@web/core/config/hosts'
 import type { Session } from '@push/api-client'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
-import { shownVersion, useLegalStatus } from '../../../shared/api/legal'
+import { shownVersion, useLegalStatus } from '@web/core/api/legal'
 import { meUpdateTerms } from '../api/fetchers'
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import AuthCheck from './auth-check'
 import { CONSENT_ALL, CONSENT_LEAD, CONSENT_SUBMIT, CONSENT_TITLE, OPTIONAL_TAG, REQUIRED_TAG, TERMS_AGE, TERMS_MARKETING, TERMS_PRIVACY_POLICY, TERMS_PRIVACY, TERMS_SERVICE, TERMS_VIEW, TERM_VIEW } from './copy'
 import { LOGIN_FAILED_COPY } from '../constants'

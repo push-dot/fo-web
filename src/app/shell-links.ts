@@ -1,4 +1,4 @@
-import { NAV } from './constants'
+import { NAV } from '@web/core/routes/constants'
 
 export const EMPLOYER_LINKS = [
   { to: '/employer/chat', label: NAV.chat },

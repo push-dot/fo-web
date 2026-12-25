@@ -11,7 +11,7 @@ import {
   postsCreate as postsCreateOp,
   postsEdit as postsEditOp,
   postsEditComment as postsEditCommentOp,
-} from '../../../shared/api/operations'
+} from '@web/core/api/operations'
 
 export const postsGet = (...args: Parameters<typeof fetchPost>) => fetchPost(...args)
 

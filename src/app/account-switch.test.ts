@@ -6,7 +6,7 @@ vi.hoisted(() => {
   vi.stubGlobal('localStorage', { getItem: (key: string) => stored.get(key) ?? null, setItem: (key: string, value: string) => void stored.set(key, value), removeItem: (key: string) => void stored.delete(key) })
 })
 
-const { sessionStore } = await import('../shared/auth/session')
+const { sessionStore } = await import('@web/core/session/session')
 const { queryClient } = await import('./query-client')
 await import('./providers')
 

@@ -1,6 +1,6 @@
 import type { Application, ApplicationStage } from '@push/api-client'
 
-import { dateLabel } from '../../../shared/utils/format'
+import { dateLabel } from '@web/core/utils/format'
 
 export type ApplyFilter = 'all' | 'active' | 'done'
 

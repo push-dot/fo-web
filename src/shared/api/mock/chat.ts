@@ -1,5 +1,5 @@
 import type { A2uiFrame, Conversation, ConversationListItem, ConversationTurn, Message, StreamEvent } from '@push/api-client'
-import { sessionStore } from '../../auth/session'
+import { sessionStore } from '@web/core/session/session'
 import { assistantReply, type ChatIntent } from '../../../features/chat/utils/employer-chat'
 import { CHAT_SCRIPTS, CHAT_SEED_ATTACHMENTS, CHAT_TURNS, type ChatScriptName } from './chat-scripts'
 import { CHAT_SEEDS, DRAFT_REPLY } from './fixtures'

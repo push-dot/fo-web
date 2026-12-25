@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { signOut } from '../../features/auth'
-import { sessionStore } from '../../shared/auth/session'
+import { sessionStore } from '@web/core/session/session'
 import { LOGIN_EMPLOYER_TITLE, LOGIN_PERSONAL_TITLE, SESSION_ENDED_NOTE } from './constants'
 import LoginPage from './login-page'
 

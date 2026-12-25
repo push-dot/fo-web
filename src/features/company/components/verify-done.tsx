@@ -2,7 +2,7 @@ import type { Company } from '@push/api-client'
 import { Link } from 'react-router-dom'
 import { LABEL_BNO, LABEL_ROLE, LABEL_STATUS, ROLE_ADMIN, ROLE_MEMBER, VERIFY_AI_POSTING, VERIFY_DONE_ADMIN, VERIFY_DONE_LEAD, VERIFY_FIRST_POSTING, VERIFY_STATUS, PLANS_LINK } from '../constants'
 import { formatBno } from '../utils/verify-input'
-import AgentMark from '../../../shared/ui/agent-mark'
+import AgentMark from '@web/ui/agent-mark'
 
 const VerifyDone = ({ company }: { company: Company }) => (
   <>

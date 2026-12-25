@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { saveReturnTo } from '../shared/auth/return-path'
-import { useSession } from '../shared/auth/use-session'
+import { saveReturnTo } from '@web/core/session/return-path'
+import { useSession } from '@web/core/session/use-session'
 import { CompanyOnly, employerGate, needsLogin, gateAccount } from '../features/auth'
 
 const RequireAuth = () => {

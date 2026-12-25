@@ -18,7 +18,7 @@ vi.mock('../../features/search/utils/recent-searches', () => ({
   removeRecentSearch: () => [],
   clearRecentSearches: () => undefined,
 }))
-vi.mock('../../shared/auth/use-session', () => ({ useSession: () => ({ accountType: 'PERSONAL' }) }))
+vi.mock('../../../packages/core/session/use-session', () => ({ useSession: () => ({ accountType: 'PERSONAL' }) }))
 
 const idle = (): Query => ({ isLoading: false, isError: false, refetch: () => undefined })
 const empty = (): Query => ({ ...idle(), data: { data: [], page: { total: 0 } } })

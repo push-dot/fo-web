@@ -1,5 +1,5 @@
 import { CAREER_STATUSES, TENURES } from '../api'
-import Popover from '../../../shared/ui/popover'
+import Popover from '@web/ui/popover'
 import { HUB_STATUS_ORDER } from '../constants'
 import type { HubDraft } from '../types'
 import { countApplied } from '../utils/hub-filters'

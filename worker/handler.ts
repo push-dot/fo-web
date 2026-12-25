@@ -10,8 +10,8 @@ import { logReport } from './report'
 import { matchRoute, NOT_FOUND_META } from './routes'
 import { headersFor } from './security-headers'
 import { jobsRedirect } from './jobs-redirect'
-import { hostMove } from '../src/shared/config/hosts'
-import { sideOf, type Side } from '../src/shared/config/side'
+import { hostMove } from '@web/core/config/hosts'
+import { sideOf, type Side } from '@web/core/config/side'
 import { sideFile, sideStartPage } from './hosts'
 
 export type Env = { ASSETS: { fetch: (input: Request | string) => Promise<Response> } }

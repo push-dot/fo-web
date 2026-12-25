@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sessionStore } from '../../../shared/auth/session'
+import { sessionStore } from '@web/core/session/session'
 import { click, currentPath, fakeServer, mount, refusal, shown, unmount, until } from '../../../shared/test/screen'
 import { ADMIN_TRANSFER, DELETE_FAILED, REAUTH, WITHDRAW_CONFIRM } from '../constants'
 import WithdrawDialog from './withdraw-dialog'

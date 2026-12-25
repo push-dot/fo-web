@@ -1,6 +1,6 @@
 import type { A2uiAnswerContext, A2uiResultActionId } from '@push/api-client'
-import { A2UI_ACTION } from '../../../shared/a2ui/constants'
-import type { SurfaceAction } from '../../../shared/a2ui'
+import { A2UI_ACTION } from '@web/ui/a2ui/constants'
+import type { SurfaceAction } from '@web/ui/a2ui'
 
 export type SurfaceHandlers = {
   waiting: string | undefined

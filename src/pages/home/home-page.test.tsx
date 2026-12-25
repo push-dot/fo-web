@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { APP_STORE_PENDING } from '../../shared/config/app-store'
+import { APP_STORE_PENDING } from '@web/core/config/app-store'
 import { LANDING_FAQS, LANDING_FEATURES, LANDING_PLAN_CREDIT_NOTE, LANDING_PLANS, LANDING_STEPS } from './constants'
 import HomePage from './home-page'
 

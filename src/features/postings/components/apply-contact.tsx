@@ -3,9 +3,9 @@ import { useState, type FormEvent, type InputHTMLAttributes } from 'react'
 
 import { codeDigits, formatPhone, toE164, validPhone } from '../../auth'
 import { contactPhoneSend, meSendContactEmail, meVerifyContactEmail, meVerifyContactPhone } from '../api/fetchers'
-import ConfirmDialog from '../../../shared/ui/confirm-dialog'
-import Dialog from '../../../shared/ui/dialog'
-import Icon from '../../../shared/ui/icon'
+import ConfirmDialog from '@web/ui/confirm-dialog'
+import Dialog from '@web/ui/dialog'
+import Icon from '@web/ui/icon'
 import { APPLY_CLOSE } from '../utils/apply-copy'
 import { CONTACT_CODE, CONTACT_CONFIRM, CONTACT_CTA, CONTACT_DONE, CONTACT_EMAIL, CONTACT_LEAD, CONTACT_PHONE, CONTACT_SEND, CONTACT_TAKEN_CLOSE, CONTACT_TAKEN_TITLE, CONTACT_TITLE, CONTACT_USE_EMAIL, contactFailure, emailCodeSent, emailVerified, localPhone, movedToast, phoneTaken, takenCopy, validEmail } from '../utils/apply-contact'
 

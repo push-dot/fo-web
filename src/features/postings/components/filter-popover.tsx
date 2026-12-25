@@ -2,9 +2,9 @@ import { CAREER_YEARS, EMPLOYMENT_TYPES, JOB_CATEGORIES } from '../api'
 import { searchHangul } from '@push/shared'
 import { useState } from 'react'
 
-import ErrorState from '../../../shared/ui/error-state'
-import Icon from '../../../shared/ui/icon'
-import Popover from '../../../shared/ui/popover'
+import ErrorState from '@web/ui/error-state'
+import Icon from '@web/ui/icon'
+import Popover from '@web/ui/popover'
 import { FILTER_CHIPS, FILTER_FIELD, LOCATIONS_FAILED, LOCATIONS_LOADING, SKILL_OPTIONS, SKILL_SEARCH, type FilterKey, type JobFilters } from '../constants'
 
 type Option = { value: string; label: string; count?: number }

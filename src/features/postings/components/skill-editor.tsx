@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import { SKILL_ADD, SKILL_ADD_PLACEHOLDER, SKILL_REMOVE } from '../constants'
 
 const SKILL_MAX = 30

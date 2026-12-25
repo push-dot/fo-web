@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { sessionStore } from '../../../shared/auth/session'
+import { sessionStore } from '@web/core/session/session'
 import { data, fakeServer, fill, mount, refusal, shown, submit, unmount, until } from '../../../shared/test/screen'
 import ChatRename from './chat-rename'
 

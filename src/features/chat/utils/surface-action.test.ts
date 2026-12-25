@@ -1,6 +1,6 @@
 import type { A2uiResultActionId } from '@push/api-client'
 import { describe, expect, it, vi } from 'vitest'
-import type { SurfaceAction } from '../../../shared/a2ui'
+import type { SurfaceAction } from '@web/ui/a2ui'
 import { routeSurfaceAction, type SurfaceHandlers } from './surface-action'
 
 const action = (name: string, context: Record<string, unknown>, surfaceId = 's1'): SurfaceAction =>

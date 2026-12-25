@@ -3,8 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createPortal } from 'react-dom'
 
 import { calendarDelete } from '../api/hooks'
-import ConfirmDialog from '../../../shared/ui/confirm-dialog'
-import { useSingleFlight } from '../../../shared/utils/use-single-flight'
+import ConfirmDialog from '@web/ui/confirm-dialog'
+import { useSingleFlight } from '@web/core/utils/use-single-flight'
 import { CALENDAR_COPY } from '../constants'
 import { staleEntry } from '../utils/calendar-failure'
 

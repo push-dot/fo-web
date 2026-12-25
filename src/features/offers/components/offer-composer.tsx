@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import { OFFER_MESSAGE, OFFER_MESSAGE_PLACEHOLDER, OFFER_SEND } from '../constants'
 
 type OfferComposerProps = { sending: boolean; onSend: (body: string) => Promise<unknown>; onType: (text: string) => void }

@@ -1,6 +1,6 @@
 import { ApiError, type PostCategory } from '@push/api-client'
 
-import { serverReason } from '../../../shared/utils/server-reason'
+import { serverReason } from '@web/core/utils/server-reason'
 import { EDIT_COPY, PICTURE_COPY } from '../constants'
 
 export type Edited = { editedAt?: string | null }

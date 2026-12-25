@@ -1,6 +1,6 @@
 import type { Career } from '@push/api-client'
 import { useState } from 'react'
-import Dialog from '../../../shared/ui/dialog'
+import Dialog from '@web/ui/dialog'
 import { careerProblem } from '../utils/entry-rules'
 import { CAREER_LIMITS, CANCEL_LABEL, CAREER_ADD, CAREER_DONE, CAREER_EDIT, CAREER_FIELDS, DELETE_LABEL } from '../constants'
 
