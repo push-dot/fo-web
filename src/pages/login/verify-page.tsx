@@ -1,4 +1,3 @@
-import type { QueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { authMe, AuthPasswordField, authEmailVerify, verifyOutcome, VerifyExpired, VerifyInvalid, pathAfterAuth } from '../../features/auth'
@@ -34,13 +33,13 @@ const VerifyPage = () => {
     void verify()
   }
 
-  const verify = async (queryClient?: QueryClient) => {
+  const verify = async (replace = false) => {
     if (!token) return
     setError(null)
     setPending(true)
     try {
       const session = await authEmailVerify(token, password)
-      if (queryClient) await replaceSession(session, queryClient)
+      if (replace) await replaceSession(session)
       else sessionStore.save(session)
       const email = await authMe().then(
         (me) => me.email,
@@ -99,9 +98,9 @@ const VerifyPage = () => {
       </form>
       {asking ? (
         <SwitchAccountDialog
-          onContinue={(queryClient) => {
+          onContinue={() => {
             setAsking(false)
-            void verify(queryClient)
+            void verify(true)
           }}
           onKeep={() => navigate('/')}
         />

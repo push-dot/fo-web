@@ -3,7 +3,6 @@ import { CAREER_YEARS, chipLabel, EMPLOYMENT_TYPES, JOB_CATEGORIES, withDeadline
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
-import { useSession } from '../../shared/auth/use-session'
 import Icon from '../../shared/ui/icon'
 import Popover from '../../shared/ui/popover'
 import Skeleton from '../../shared/ui/skeleton'
@@ -30,7 +29,6 @@ const labelsFor = (facet: FilterKey, filters: JobFilters) => {
 }
 
 const JobsPage = () => {
-  useSession()
   const [params, setParams] = useSearchParams()
   const sort = sortFrom(params.get('sort'))
   const filters: JobFilters = {
