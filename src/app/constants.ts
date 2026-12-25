@@ -20,6 +20,8 @@ export const NAV = {
   signup: '회원가입',
 } as const
 
+export const HEADER_SEARCH_LABEL = '상단 검색'
+
 export const ACCOUNT_MENU = {
   label: '계정 메뉴',
   settings: '설정',

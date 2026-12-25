@@ -5,14 +5,14 @@ import AgentMark from '../shared/ui/agent-mark'
 import Icon from '../shared/ui/icon'
 import { useSession } from '../shared/auth/use-session'
 import { isAuthChrome } from './auth-chrome'
-import { AUTH_BIZ, AUTH_LOGOUT, CONTENT_ID, FOOTER_BUSINESS, FOOTER_LINKS, FOOTER_MARK, NAV } from './constants'
+import { AUTH_BIZ, AUTH_LOGOUT, CONTENT_ID, FOOTER_BUSINESS, FOOTER_LINKS, FOOTER_MARK, HEADER_SEARCH_LABEL, NAV } from './constants'
 import AuthLogo from '../shared/ui/auth-logo'
 import { BRAND, SEARCH_PLACEHOLDER } from '../shared/ui/constants'
 import AccountMenu from './account-menu'
 import SkipLink from './skip-link'
 import { EMPLOYER_LINKS, topEndLinks } from './shell-links'
 import TabBar from './tab-bar'
-import { tabBarShown } from './tab-items'
+import { LOCKED_HINT, tabBarShown } from './tab-items'
 import { useNotifications, NotificationBell, NoticeBanner } from '../features/notifications'
 import { useOffers } from '../features/offers'
 import { useAuthMe, useSignOut } from '../features/auth'
@@ -100,6 +100,7 @@ const Shell = () => {
                       <path d="M6.5 10.5h11a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19v-7a1.5 1.5 0 0 1 1.5-1.5Zm2-.2V7.5a3.5 3.5 0 0 1 7 0v2.8" />
                     </svg>
                   ) : null}
+                  {!session && link.lock ? <span className="sr-only">{LOCKED_HINT}</span> : null}
                 </NavLink>
               ))}
               {employer
@@ -115,6 +116,7 @@ const Shell = () => {
               <form
                 className="sbox"
                 role="search"
+                aria-label={HEADER_SEARCH_LABEL}
                 onSubmit={(event: FormEvent) => {
                   event.preventDefault()
                   const next = new URLSearchParams()
