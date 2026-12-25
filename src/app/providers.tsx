@@ -9,7 +9,12 @@ import OutsideBrowserHost from './outside-browser-host'
 export const shouldRetry = (failureCount: number, error: unknown) =>
   !(error instanceof ApiError && error.status < 500) && failureCount < 1
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetry, staleTime: 30_000 } } })
+export const queryDefaults = {
+  queries: { retry: shouldRetry, staleTime: 30_000, networkMode: 'always', refetchOnReconnect: true },
+  mutations: { networkMode: 'always' },
+} as const
+
+const queryClient = new QueryClient({ defaultOptions: queryDefaults })
 
 sessionStore.subscribe(() => {
   if (!sessionStore.load()) queryClient.clear()

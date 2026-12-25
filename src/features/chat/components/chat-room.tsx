@@ -31,7 +31,7 @@ import ChatLimitCard from './chat-limit-card'
 import ChatLock from './chat-lock'
 import ChatStarter from './chat-starter'
 import ChatThreadList from './chat-thread-list'
-import { AI_NOTICE_TITLE, APPROVAL_FAILURE, CHAT_BUSY, CHAT_FAILED, CHAT_LOADING, PDF_LOCK, stopFailedText, streamErrorText } from '../constants'
+import { CHAT_PEOPLE_FAILED, CHAT_PEOPLE_RETRY, AI_NOTICE_TITLE, APPROVAL_FAILURE, CHAT_BUSY, CHAT_FAILED, CHAT_LOADING, PDF_LOCK, stopFailedText, streamErrorText } from '../constants'
 
 const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 'thread' }) => {
   const location = useLocation()
@@ -57,7 +57,12 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
   const postings = useMyPostings()
   const peoplePostings = applicantPostings(postings.data?.data ?? [], routed.postingId)
   const applicants = useApplicantsByPosting(peoplePostings.map((item) => item.id))
-  const people: ChatPerson[] = chatPeople(peoplePostings, applicants)
+  const people: ChatPerson[] = chatPeople(peoplePostings, applicants.lists)
+  const peopleFailed = postings.isError || applicants.failed
+  const retryPeople = () => {
+    if (postings.isError) void postings.refetch()
+    applicants.retry()
+  }
   const session = useChatSession({
     id,
     people,
@@ -197,6 +202,14 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
         <Link className="text-link" to="/employer/verify">
           {VERIFY_LINK}
         </Link>
+      ) : null}
+      {peopleFailed ? (
+        <p className="b2" role="alert">
+          {CHAT_PEOPLE_FAILED}{' '}
+          <button type="button" className="text-link" onClick={retryPeople}>
+            {CHAT_PEOPLE_RETRY}
+          </button>
+        </p>
       ) : null}
       {session.answerFailure ? (
         <p className="b2" role="alert">

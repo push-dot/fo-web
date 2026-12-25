@@ -9,6 +9,7 @@ import { useSession } from '../../../shared/auth/use-session'
 import { postingsBookmark, postingsUnbookmark } from '../api/fetchers'
 import Toast, { useToast } from '../../../shared/ui/toast'
 import { BOOKMARK_FAILED } from '../constants'
+import { serverReason } from '../../../shared/utils/server-reason'
 
 const PostingCard = ({ posting }: { posting: Posting }) => {
   const session = useSession()
@@ -22,7 +23,7 @@ const PostingCard = ({ posting }: { posting: Posting }) => {
       await queryClient.invalidateQueries({ queryKey: ['posting', posting.id] })
       await queryClient.invalidateQueries({ queryKey: ['bookmarks'] })
     },
-    onError: () => toast.show(BOOKMARK_FAILED, { tone: 'err' }),
+    onError: (error) => toast.show(serverReason(error) ?? BOOKMARK_FAILED, { tone: 'err' }),
   })
   const onBookmark = () => {
     if (!session) {

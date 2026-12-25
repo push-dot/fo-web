@@ -40,4 +40,19 @@ describe('ErrorScreen', () => {
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex')
     act(() => root.unmount())
   })
+
+  it('loads the page again when the network comes back', async () => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const reload = vi.spyOn(window.location, 'reload').mockImplementation(() => {})
+    const root = createRoot(document.createElement('div'))
+    const router = createMemoryRouter([
+      { path: '/', element: <p>page</p>, loader: () => Promise.reject(new Error('chunk')), errorElement: <RouteError /> },
+    ])
+    await act(async () => root.render(<RouterProvider router={router} />))
+    expect(reload).not.toHaveBeenCalled()
+    act(() => void window.dispatchEvent(new Event('online')))
+    expect(reload).toHaveBeenCalledOnce()
+    act(() => root.unmount())
+  })
 })

@@ -19,11 +19,11 @@ const PostingPage = ({ notFound }: { notFound?: ReactNode }) => {
   const toast = useToast()
   const askable = isWebView() || isMock() || isPostingId(id)
   const load = () => (askable ? (postingsGet(id) as Promise<PostingView>) : Promise.reject(new Error('not a posting id')))
-  const { data: p, error } = useDetail(['posting', id], load, (item) => item.company)
+  const { data: p, error, refetch } = useDetail(['posting', id], load, (item) => item.company)
   const missing = !isWebView() && (!askable || isPostingGone(error))
   usePageMeta(isWebView() ? undefined : postingPageMeta({ posting: missing ? undefined : p, failed: missing || !!error }))
   if (missing) return notFound
-  if (!p) return <Status error={!!error} what="공고" />
+  if (!p) return <Status error={!!error} what="공고" onRetry={() => void refetch()} />
   if (!isWebView()) return <BrowserPosting posting={p} message={toast.message} tone={toast.tone} onToast={toast.show} />
   const dday = dDay(p.deadline)
   const career = careerLabel(p)

@@ -9,7 +9,7 @@ import Skeleton from '../../shared/ui/skeleton'
 import StateBlock from '../../shared/ui/state-block'
 import ErrorState from '../../shared/ui/error-state'
 import { useNearEnd } from './use-near-end'
-import { EMPTY_FILTERS, FILTER_RESET, FILTERED_EMPTY, FILTERED_EMPTY_HINT, JOB_PAGE_SIZE, JOBS_ERROR, JOB_SORTS, LOADING_MORE, SORT_LABEL, sortFrom, type JobSort } from './constants'
+import { EMPTY_FILTERS, FILTER_RESET, FILTERED_EMPTY, FILTERED_EMPTY_HINT, JOB_PAGE_SIZE, JOBS_ERROR, JOBS_MORE_ERROR, JOB_SORTS, LOADING_MORE, SORT_LABEL, sortFrom, type JobSort } from './constants'
 
 const readList = (params: URLSearchParams, key: string) =>
   (params.get(key) ?? '')
@@ -113,6 +113,9 @@ const JobsPage = () => {
                 facet={chip.key}
                 draft={draft}
                 locations={locationQuery.data ?? []}
+                locationsPending={locationQuery.isLoading}
+                locationsFailed={locationQuery.isError}
+                onRetryLocations={() => void locationQuery.refetch()}
                 total={countQuery.data?.page.total ?? listQuery.data?.pages[0]?.page.total}
                 onChange={setDraft}
                 onClose={() => setFacet(null)}
@@ -173,7 +176,9 @@ const JobsPage = () => {
             <PostingCard key={posting.id} posting={posting} />
           ))}
         </div>
-        {hasNextPage ? (
+        {listQuery.isFetchNextPageError ? (
+          <ErrorState title={JOBS_MORE_ERROR} onRetry={() => void fetchNextPage()} />
+        ) : hasNextPage ? (
           <div ref={moreRef} className="jobs-loader c1 t3">
             <span className="jobs-spin" />
             {LOADING_MORE}

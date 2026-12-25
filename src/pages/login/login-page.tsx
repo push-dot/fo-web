@@ -177,7 +177,7 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
                 error={error}
               />
             </div>
-            <button type="submit" className="auth-btn pri" disabled={busy}>
+            <button type="submit" aria-busy={pending} className="auth-btn pri" disabled={busy}>
               {LOGIN_SUBMIT_COPY}
             </button>
           </form>

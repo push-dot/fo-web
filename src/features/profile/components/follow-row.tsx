@@ -8,6 +8,7 @@ import { initials } from '../../../shared/utils/format'
 import Toast, { useToast } from '../../../shared/ui/toast'
 import { FOLLOW_FAILED, FOLLOWING_LABEL } from '../constants'
 import { followLine } from '../utils/follow-line'
+import { serverReason } from '../../../shared/utils/server-reason'
 
 const FollowRow = ({ profile }: { profile: Profile }) => {
   const queryClient = useQueryClient()
@@ -15,7 +16,7 @@ const FollowRow = ({ profile }: { profile: Profile }) => {
   const unfollow = useMutation({
     mutationFn: () => profilesUnfollow(profile.userId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['follows'] }),
-    onError: () => toast.show(FOLLOW_FAILED, { tone: 'err' }),
+    onError: (error) => toast.show(serverReason(error) ?? FOLLOW_FAILED, { tone: 'err' }),
   })
   return (
     <li className="my-row">

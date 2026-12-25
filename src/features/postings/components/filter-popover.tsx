@@ -2,9 +2,10 @@ import { CAREER_YEARS, EMPLOYMENT_TYPES, JOB_CATEGORIES } from '../api'
 import { searchHangul } from '@push/shared'
 import { useState } from 'react'
 
+import ErrorState from '../../../shared/ui/error-state'
 import Icon from '../../../shared/ui/icon'
 import Popover from '../../../shared/ui/popover'
-import { FILTER_CHIPS, FILTER_FIELD, SKILL_OPTIONS, SKILL_SEARCH, type FilterKey, type JobFilters } from '../constants'
+import { FILTER_CHIPS, FILTER_FIELD, LOCATIONS_FAILED, LOCATIONS_LOADING, SKILL_OPTIONS, SKILL_SEARCH, type FilterKey, type JobFilters } from '../constants'
 
 type Option = { value: string; label: string; count?: number }
 
@@ -20,6 +21,9 @@ const FilterPopover = ({
   facet,
   draft,
   locations,
+  locationsPending,
+  locationsFailed,
+  onRetryLocations,
   total,
   onChange,
   onClose,
@@ -28,6 +32,9 @@ const FilterPopover = ({
   facet: FilterKey
   draft: JobFilters
   locations: { location: string; count: number }[]
+  locationsPending?: boolean
+  locationsFailed?: boolean
+  onRetryLocations?: () => void
   total: number | undefined
   onChange: (next: JobFilters) => void
   onClose: () => void
@@ -46,6 +53,12 @@ const FilterPopover = ({
           <Icon name="search" size={20} />
           <input value={skillQuery} placeholder={SKILL_SEARCH} onChange={(event) => setSkillQuery(event.target.value)} />
         </label>
+      ) : null}
+      {facet === 'location' && locationsFailed ? <ErrorState title={LOCATIONS_FAILED} onRetry={onRetryLocations} /> : null}
+      {facet === 'location' && locationsPending ? (
+        <p className="b2 t3" role="status">
+          {LOCATIONS_LOADING}
+        </p>
       ) : null}
       {optionsFor(facet, locations, skillQuery).map((option) => {
         const on = selected.includes(option.value)

@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { authMe, AuthPasswordField, LOGIN_FAILED_COPY, authEmailVerify, verifyOutcome, VerifyExpired, VerifyInvalid, pathAfterAuth } from '../../features/auth'
+import { authMe, AuthPasswordField, authEmailVerify, verifyOutcome, VerifyExpired, VerifyInvalid, pathAfterAuth } from '../../features/auth'
 import { takeSignupReturnTo } from '../../shared/auth/return-path'
 import { sessionStore } from '../../shared/auth/session'
 import { PASSWORD_LENGTH_COPY } from '../../features/auth'
 import { passwordError } from '../../features/auth'
-import { CONFIRM_PASSWORD_PLACEHOLDER, PASSWORD_HINT, PASSWORD_LABEL, SET_PASSWORD_CONFIRM_LABEL, SET_PASSWORD_LEAD, SET_PASSWORD_MISMATCH, SET_PASSWORD_SUBMIT, SET_PASSWORD_SUBMITTING, SET_PASSWORD_TITLE } from './constants'
+import { CONFIRM_PASSWORD_PLACEHOLDER, PASSWORD_HINT, PASSWORD_LABEL, PASSWORD_SAVE_FAILED, SET_PASSWORD_CONFIRM_LABEL, SET_PASSWORD_LEAD, SET_PASSWORD_MISMATCH, SET_PASSWORD_SUBMIT, SET_PASSWORD_SUBMITTING, SET_PASSWORD_TITLE } from './constants'
 
 type FormError = { field: 'password' | 'confirm' | 'form'; text: string }
 
@@ -41,7 +41,7 @@ const VerifyPage = () => {
       const outcome = verifyOutcome(caught)
       if (outcome.view === 'expired') setExpired(outcome.email)
       else if (outcome.view === 'invalid') setView('invalid')
-      else setError({ field: outcome.field, text: outcome.field === 'password' ? PASSWORD_LENGTH_COPY : LOGIN_FAILED_COPY })
+      else setError({ field: outcome.field, text: outcome.field === 'password' ? PASSWORD_LENGTH_COPY : PASSWORD_SAVE_FAILED })
       setPending(false)
     }
   }
@@ -83,7 +83,7 @@ const VerifyPage = () => {
             {error.text}
           </p>
         ) : null}
-        <button type="submit" className={pending || !password || !confirm ? 'auth-btn pri dis' : 'auth-btn pri'} disabled={pending}>
+        <button type="submit" aria-busy={pending} className={pending || !password || !confirm ? 'auth-btn pri dis' : 'auth-btn pri'} disabled={pending}>
           {pending ? SET_PASSWORD_SUBMITTING : SET_PASSWORD_SUBMIT}
         </button>
       </form>

@@ -157,7 +157,7 @@ const CodeStep = ({
             </button>
           </div>
         </div>
-        <button type="submit" className={again || code.length === 6 ? 'auth-btn pri' : 'auth-btn pri dis'} disabled={pending}>
+        <button type="submit" aria-busy={pending} className={again || code.length === 6 ? 'auth-btn pri' : 'auth-btn pri dis'} disabled={pending}>
           {again ? copy.resend : CODE_SUBMIT}
         </button>
       </form>

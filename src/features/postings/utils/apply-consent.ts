@@ -1,9 +1,13 @@
 import { ApiError } from '@push/api-client'
+import { APPLY_CONSENT_ERROR, APPLY_CONSENT_REQUIRED_ERROR } from './apply-copy'
 
 export const isConsentError = (error: unknown) =>
   error instanceof ApiError &&
   ((error.status === 403 && error.code === 'APPLY_CONSENT_REQUIRED') ||
     (error.status === 400 && error.code === 'VALIDATION_ERROR' && error.details?.field === 'companyConsent.version'))
+
+export const consentMessage = (error: unknown) =>
+  error instanceof ApiError && error.code === 'APPLY_CONSENT_REQUIRED' ? APPLY_CONSENT_REQUIRED_ERROR : APPLY_CONSENT_ERROR
 
 export const isSamplePostingError = (error: unknown) =>
   error instanceof ApiError && error.status === 409 && error.code === 'SAMPLE_POSTING'

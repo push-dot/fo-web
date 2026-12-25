@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { savePkceVerifier } from '../../shared/auth/pkce'
 import { saveReturnTo, takeReturnTo } from '../../shared/auth/return-path'
@@ -99,5 +99,25 @@ describe('callback page', () => {
 
   it('says sign-in failed on a provider error', async () => {
     expect(await comeBack('PROVIDER_ERROR')).toEqual({ search: '?accountType=EMPLOYER', dialog: 'GitHub 로그인에 실패했어요', wanted: '/postings/1' })
+  })
+
+  it('says it is signing in while the server has not answered', async () => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    savePkceVerifier('verifier')
+    vi.stubGlobal('fetch', () => new Promise(() => {}))
+    const host = document.createElement('div')
+    const root = createRoot(host)
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter initialEntries={['/auth/callback?code=c&state=s']}>
+            <CallbackPage />
+          </MemoryRouter>
+        </QueryClientProvider>,
+      )
+    })
+    expect(host.querySelector('[role="status"]')?.textContent).toBe('로그인하고 있어요')
+    act(() => root.unmount())
+    vi.unstubAllGlobals()
   })
 })

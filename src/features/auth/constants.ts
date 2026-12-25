@@ -28,6 +28,8 @@ export const PHONE_TAKEN_HEAD = '이 번호는 '
 
 export const PHONE_TAKEN_TAIL = ' 계정과 연결돼 있어요.'
 
+export const PHONE_TAKEN_APPLE = 'Apple로 가입한 계정이에요. 지금은 Push 앱에서 로그인해 주세요.'
+
 export const PHONE_TAKEN_OTHER = '이 번호는 다른 계정과 연결돼 있어요.'
 
 export const PHONE_OTHER = '다른 번호 입력하기'
@@ -49,6 +51,8 @@ export const CODE_RESEND = '인증번호 다시 받기'
 export const CODE_WRONG = '인증번호가 맞지 않아요. 다시 확인해 주세요.'
 
 export const CODE_EXPIRED = '인증번호가 만료됐어요. 새 번호를 받아 주세요.'
+
+export const CODE_SEND_FAILED = '인증번호를 보내지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 export const CODE_SEND_LATER = '잠시 후에 다시 받을 수 있어요.'
 

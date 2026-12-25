@@ -4,11 +4,13 @@ import { cookieFetch, cookieSession, refreshFromCookie } from '../auth/cookie-se
 import { readAccessToken, sessionStore } from '../auth/session'
 import { accessToken } from '../auth/token-source'
 import { isMock, isWebView, pushEnv } from '../utils/bridge'
+import { withTimeout } from '../utils/with-timeout'
 import { loadMock } from './mock-loader'
 
 export const apiBaseUrl =
   pushEnv().apiBaseUrl ?? import.meta.env.VITE_API_BASE_URL ?? 'https://push-be.youngjoon568.workers.dev/api/v1'
 const mockTransport = isMock()
+const REFRESH_TIMEOUT_MS = 15_000
 
 const mockFetch: typeof fetch = (input, init) => loadMock().then((mock) => mock.mockFetch(input, init))
 
@@ -18,18 +20,20 @@ const refreshUrl = () => `${apiBaseUrl.replace(/\/+$/, '')}/auth/refresh`
 
 const isAuthFailure = (error: unknown) => error instanceof ApiError && (error.status === 401 || error.status === 403)
 
-const refreshWithToken = async (refreshToken: string): Promise<Session> => {
-  const transport = mockTransport ? mockFetch : fetch
-  const response = await transport(refreshUrl(), {
-    method: 'POST',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refreshToken }),
+const refreshWithToken = (refreshToken: string): Promise<Session> =>
+  withTimeout(REFRESH_TIMEOUT_MS, async (signal) => {
+    const transport = mockTransport ? mockFetch : fetch
+    const response = await transport(refreshUrl(), {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+      signal,
+    })
+    if (!response.ok) throw new ApiError('refresh failed', 'HTTP_ERROR', response.status)
+    const body = (await response.json()) as { data?: Session }
+    if (!body.data?.accessToken) throw new ApiError('invalid refresh response', 'INVALID_REFRESH_TOKEN', 401)
+    return body.data
   })
-  if (!response.ok) throw new ApiError('refresh failed', 'HTTP_ERROR', response.status)
-  const body = (await response.json().catch(() => ({}))) as { data?: Session }
-  if (!body.data?.accessToken) throw new ApiError('invalid refresh response', 'INVALID_REFRESH_TOKEN', 401)
-  return body.data
-}
 
 const refreshStored = async (current: Session | null): Promise<Session> => {
   if (cookieSession) {
@@ -51,7 +55,7 @@ const refresh = createRefresher({
   load: sessionStore.load,
   save: sessionStore.save,
   clear: () => {
-    if (sessionStore.load()) sessionStore.clear()
+    if (sessionStore.load()) sessionStore.expire()
   },
   isAuthFailure,
   lock: refreshLock,

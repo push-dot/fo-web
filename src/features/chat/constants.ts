@@ -145,3 +145,5 @@ export const streamErrorText = (error: unknown, paymentsOpen = true) => {
     DEFAULT_STREAM_ERROR_TEXT
   )
 }
+export const CHAT_PEOPLE_FAILED = '지원자 목록을 불러오지 못했어요'
+export const CHAT_PEOPLE_RETRY = '다시 시도'
