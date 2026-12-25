@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useId, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { AuthCheck } from '../../auth'
@@ -27,7 +27,7 @@ import ErrorState from '../../../shared/ui/error-state'
 import Icon from '../../../shared/ui/icon'
 import OriginalRemovedNotice from '../../../shared/ui/original-removed-notice'
 import type { ListedSource } from '../../../shared/api/sources'
-import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
+import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_CONSENT_NEEDED, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
 import { APPLY_SOURCES_FAILED, APPLY_TITLE, FILE_NOT_CHECKED_MAX_RETRIES, FILE_NOT_CHECKED_RETRY_MS, SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED, DEADLINE_PASSED_NOTE } from '../constants'
 import { isOriginalRemoved, isRepeatRemoved } from '../../profile'
 import { serverReason } from '../../../shared/utils/server-reason'
@@ -87,6 +87,7 @@ const ApplySheet = ({
   const [required, setRequired] = useState<ContactMissing[] | null>(null)
   const [pickedIds, setPickedIds] = useState<string[] | null>(null)
   const [consent, setConsent] = useState(false)
+  const consentHintId = useId()
   const [consentError, setConsentError] = useState<string | null>(null)
   const [sampleBlocked, setSampleBlocked] = useState(false)
   const [withdrawnBlocked, setWithdrawnBlocked] = useState(false)
@@ -184,7 +185,7 @@ const ApplySheet = ({
     },
   })
   const startApply = () => {
-    if (sending.current || retryTimer.current !== null) return
+    if (!consent || sending.current || retryTimer.current !== null) return
     sending.current = true
     setNotChecked(false)
     apply.mutate()
@@ -383,6 +384,11 @@ const ApplySheet = ({
           </span>
         </div>
       ) : null}
+      {companyName && !consent ? (
+        <p id={consentHintId} className="c1 t3">
+          {APPLY_CONSENT_NEEDED}
+        </p>
+      ) : null}
       <div className="sheet-actions apply-actions">
         <button type="button" className="btn sec" disabled={apply.isPending} onClick={onClose}>
           {APPLY_CANCEL}
@@ -391,7 +397,9 @@ const ApplySheet = ({
           type="button"
           className="btn pri"
           aria-busy={apply.isPending || retrying}
-          disabled={!companyName || !sources.data || !consent || (picked.length === 0 && !me) || apply.isPending || retrying || contact.isPending || sampleBlocked || withdrawnBlocked || deadlinePassed}
+          aria-disabled={!consent || undefined}
+          aria-describedby={consent ? undefined : consentHintId}
+          disabled={!companyName || !sources.data || (picked.length === 0 && !me) || apply.isPending || retrying || contact.isPending || sampleBlocked || withdrawnBlocked || deadlinePassed}
           onClick={startApply}
         >
           {apply.isPending || retrying ? (

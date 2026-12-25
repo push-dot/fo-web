@@ -1,7 +1,10 @@
-import type { ApplicationStage, EmployerStage } from '@push/api-client'
+import { ApiError, type ApplicationStage, type EmployerStage } from '@push/api-client'
 import { useQueries, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { integrationsGoogle as fetchGoogle } from '../../../shared/api/operations'
 import {
+  applicationsGet,
+  applicationsSent,
+  applicationsWithdraw,
   applicationsList,
   calendarEvents,
   postingsApplicant,
@@ -13,6 +16,52 @@ import { everyPage } from '../../../shared/utils/every-page'
 
 export const useApplications = (enabled = true) =>
   useQuery({ queryKey: ['applications'], queryFn: () => everyPage(applicationsList), enabled })
+
+const absent = (error: unknown) => error instanceof ApiError && (error.status === 404 || error.status === 400)
+
+export const useApplication = (id: string) => {
+  const query = useQuery({
+    queryKey: ['application', id],
+    queryFn: () => applicationsGet(id),
+    refetchOnWindowFocus: 'always',
+    retry: (count, error) => !absent(error) && count < 1,
+  })
+  return { application: query.data, gone: absent(query.error), failed: query.isError, retry: () => void query.refetch() }
+}
+
+export type WithdrawOutcome = 'done' | 'moved' | 'failed'
+
+export const useWithdrawApplication = (id: string, postingId: string | null | undefined, onOutcome: (outcome: WithdrawOutcome) => void) => {
+  const client = useQueryClient()
+  const refresh = () =>
+    Promise.all([['application', id], ['applications'], ['posting', postingId], ['calendar']].map((queryKey) => client.invalidateQueries({ queryKey })))
+  return useMutation({
+    mutationFn: async (revision: number): Promise<WithdrawOutcome> => {
+      try {
+        await applicationsWithdraw(id, revision)
+        return 'done'
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.status !== 409) return 'failed'
+        const latest = await applicationsGet(id).catch(() => null)
+        if (!latest) return 'failed'
+        return latest.stage === 'WITHDRAWN' ? 'done' : 'moved'
+      }
+    },
+    onSuccess: async (outcome) => {
+      await refresh()
+      onOutcome(outcome)
+    },
+  })
+}
+
+export const useSentCopy = (id: string) => {
+  const query = useQuery({
+    queryKey: ['application', id, 'sent'],
+    queryFn: () => applicationsSent(id),
+    retry: (count, error) => !absent(error) && count < 1,
+  })
+  return { sent: query.data, unread: absent(query.error), failed: query.isError, retry: () => void query.refetch() }
+}
 
 export const useCalendar = (from: string, to: string, enabled: boolean) =>
   useQuery({

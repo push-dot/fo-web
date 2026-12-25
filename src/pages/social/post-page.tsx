@@ -207,7 +207,7 @@ const PostPage = () => {
             <Icon name="arrowUp" size={20} width={2.4} />
           </button>
         </form>
-        {error ? <p className="auth-error">{error}</p> : null}
+        {error ? <p className="auth-error" role="alert">{error}</p> : null}
       </section>
       {editing && owns ? <ComposerSheet initialCategory={null} post={post} onClose={() => setEditing(false)} onType={setTyped} /> : null}
       {reporting ? <ReportDialog targetType="post" targetId={post.id} onClose={() => setReporting(false)} block={{ label: BLOCK_COPY.action, onSelect: () => setBlocking(true) }} /> : null}

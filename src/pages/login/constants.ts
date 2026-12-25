@@ -154,3 +154,10 @@ export const CALLBACK_WAITING = '로그인하고 있어요'
 export const PASSWORD_SAVE_FAILED = '비밀번호를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 export const SESSION_ENDED_NOTE = '로그인이 끊겼어요. 다시 로그인해 주세요.'
+
+export const SWITCH_TITLE = '다른 계정으로 로그인돼 있어요'
+export const SWITCH_NOW = '지금은 '
+export const SWITCH_OTHER = '다른 계정'
+export const SWITCH_BODY = '으로 로그인돼 있어요. 비밀번호를 만들면 이 브라우저에서 로그아웃돼요.'
+export const SWITCH_CONFIRM = '로그아웃하고 계속'
+export const SWITCH_KEEP = '지금 계정 유지하기'

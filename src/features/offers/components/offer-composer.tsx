@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 
 import Icon from '../../../shared/ui/icon'
 import { OFFER_MESSAGE, OFFER_MESSAGE_PLACEHOLDER, OFFER_SEND } from '../constants'
@@ -7,6 +7,7 @@ type OfferComposerProps = { sending: boolean; onSend: (body: string) => Promise<
 
 const OfferComposer = ({ sending, onSend, onType }: OfferComposerProps) => {
   const [draft, setDraft] = useState('')
+  const busy = useRef(false)
   const body = draft.trim()
   const write = (text: string) => {
     setDraft(text)
@@ -14,10 +15,16 @@ const OfferComposer = ({ sending, onSend, onType }: OfferComposerProps) => {
   }
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (!body || sending) return
+    if (!body || sending || busy.current) return
+    busy.current = true
     onSend(body).then(
-      () => write(''),
-      () => undefined,
+      () => {
+        busy.current = false
+        write('')
+      },
+      () => {
+        busy.current = false
+      },
     )
   }
   return (

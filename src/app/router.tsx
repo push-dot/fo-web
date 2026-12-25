@@ -6,6 +6,7 @@ import { isWebView } from '../shared/utils/bridge'
 import type { LegalKind } from '../pages/legal/constants'
 import { askPostingEarly } from './early-posting'
 import RequireAuth from './require-auth'
+import { APPLICATION_PAGE_OFFERED } from '../shared/config/application-page'
 import RouteError from './route-error'
 import WebViewNotFound from './web-view-not-found'
 import ScrollRoot from './scroll-root'
@@ -86,6 +87,7 @@ export const appRoutes = (webView: boolean) =>
             <Route path="/social" handle={ROUTE_HANDLE.social} lazy={page(() => import('../pages/social/social-page'))} />
             <Route path="/posts/:id" handle={ROUTE_HANDLE.post} lazy={page(() => import('../pages/social/post-page'))} />
             <Route path="/me" handle={ROUTE_HANDLE.my} lazy={page(() => import('../pages/my/my-page'))} />
+            {APPLICATION_PAGE_OFFERED ? <Route path="/applications/:id" handle={ROUTE_HANDLE.application} lazy={page(() => import('../pages/applications/application-page'))} /> : null}
             <Route path="/offers" handle={ROUTE_HANDLE.offers} lazy={page(() => import('../pages/offers/offers-page'))} />
             <Route path="/offers/:id" handle={ROUTE_HANDLE.offer} lazy={page(() => import('../pages/offers/offer-detail-page'))} />
             <Route path="/notifications" handle={ROUTE_HANDLE.notifications} lazy={page(() => import('../pages/notifications/notifications-page'))} />

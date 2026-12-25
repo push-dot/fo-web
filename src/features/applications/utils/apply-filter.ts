@@ -16,7 +16,9 @@ export const filterApplications = <T extends Pick<Application, 'stage'>>(items: 
 
 export { applicationStageTone as stageTone } from './stage-label'
 
-export const appliedLine = (item: Pick<Application, 'company' | 'appliedAt' | 'createdAt'>) => {
+export const appliedDay = (item: Pick<Application, 'appliedAt' | 'createdAt'>) => {
   const date = new Date(item.appliedAt ?? item.createdAt)
-  return `${item.company} · ${date.getMonth() + 1}월 ${date.getDate()}일 지원`
+  return `${date.getMonth() + 1}월 ${date.getDate()}일 지원`
 }
+
+export const appliedLine = (item: Pick<Application, 'company' | 'appliedAt' | 'createdAt'>) => `${item.company} · ${appliedDay(item)}`

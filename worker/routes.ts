@@ -1,3 +1,4 @@
+import { APPLICATION_PAGE_OFFERED } from '../src/shared/config/application-page'
 import { OLDER_LEGAL_HANDLE, ROUTE_HANDLE } from '../src/app/constants'
 import { LEGAL_VERSION } from '@push/shared'
 import { LEGAL_VERSION_11, LEGAL_VERSION_14 } from '../src/shared/api/legal-versions'
@@ -48,6 +49,7 @@ export const APP_ROUTES: AppRoute[] = [
   route('/social', ROUTE_HANDLE.social),
   route('/posts/:id', ROUTE_HANDLE.post),
   route('/me', ROUTE_HANDLE.my),
+  ...(APPLICATION_PAGE_OFFERED ? [route('/applications/:id', ROUTE_HANDLE.application)] : []),
   route('/offers', ROUTE_HANDLE.offers),
   route('/offers/:id', ROUTE_HANDLE.offer),
   route('/notifications', ROUTE_HANDLE.notifications),

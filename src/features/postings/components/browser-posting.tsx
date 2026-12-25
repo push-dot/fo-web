@@ -1,4 +1,4 @@
-import { EMPLOYMENT_TYPES, workConditionLines } from '../api'
+import { EMPLOYMENT_TYPES } from '../api'
 import { brandColor, careerLabel } from '@push/shared'
 import { brandGradient } from '../../../shared/utils/brand/brand'
 import { Link } from 'react-router-dom'
@@ -9,22 +9,13 @@ import Icon from '../../../shared/ui/icon'
 import Toast from '../../../shared/ui/toast'
 import type { ToastTone } from '../../../shared/ui/types'
 import PostingActions from './posting-actions'
+import PostingSections from './posting-sections'
 import { NAV } from '../../../app/constants'
-
-const longDate = (iso: string | null) => {
-  if (!iso) return null
-  const [year, month, day] = iso.slice(0, 10).split('-').map(Number)
-  if (!year || !month || !day) return null
-  return `${year}년 ${month}월 ${day}일`
-}
 
 const BrowserPosting = ({ posting, message, tone, onToast }: { posting: PostingView; message: string | null; tone?: ToastTone; onToast: (text: string, options?: { tone: 'err' }) => void }) => {
   const dday = dDay(posting.deadline)
-  const duties = posting.description.split('\n').map((line) => line.trim()).filter(Boolean)
   const career = careerLabel(posting)
   const employment = EMPLOYMENT_TYPES.find((item) => item.key === posting.employmentType)?.label
-  const conditions = workConditionLines(posting.workConditions)
-  const deadline = longDate(posting.deadline)
   return (
     <main className="page browser-posting">
       <Link to="/jobs" className="back b2">
@@ -56,60 +47,7 @@ const BrowserPosting = ({ posting, message, tone, onToast }: { posting: PostingV
             </p>
           </header>
           <div className="hr" />
-          {duties.length ? (
-            <section className="section">
-              <h2 className="sect">하는 일</h2>
-              <ul className="b1 t2">
-                {duties.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-          {posting.requirements.length ? (
-            <section className="section">
-              <h2 className="sect">자격 요건</h2>
-              <ul className="b1 t2">
-                {posting.requirements.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-          {posting.preferred?.length ? (
-            <section className="section">
-              <h2 className="sect">우대 사항</h2>
-              <ul className="b1 t2">
-                {posting.preferred.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-          {conditions.length || deadline ? (
-            <section className="section">
-              <h2 className="sect">근무 조건</h2>
-              <div className="card cond b1">
-                {conditions.map((line, index) => {
-                  const split = line.indexOf(' · ')
-                  const label = split >= 0 ? line.slice(0, split) : ''
-                  const value = split >= 0 ? line.slice(split + 3) : line
-                  return (
-                    <span key={`${line}-${index}`} className="cond-row">
-                      <span className="t3">{label}</span>
-                      <span>{value}</span>
-                    </span>
-                  )
-                })}
-                {deadline ? (
-                  <span className="cond-row">
-                    <span className="t3">마감</span>
-                    <span>{deadline}</span>
-                  </span>
-                ) : null}
-              </div>
-            </section>
-          ) : null}
+          <PostingSections posting={posting} />
         </div>
         <PostingActions posting={posting} onToast={onToast} />
       </div>

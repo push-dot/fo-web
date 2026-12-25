@@ -13,6 +13,14 @@ export const usePostingList = (sort: 'latest' | 'deadline' | 'popular') => {
   })
 }
 
+export const useAppliedPosting = (id: string | null | undefined) =>
+  useQuery({
+    queryKey: ['posting', id],
+    queryFn: () => postingsGet(id ?? ''),
+    enabled: Boolean(id),
+    retry: false,
+  })
+
 export const useMyPostings = () =>
   useQuery({ queryKey: ['company-postings'], queryFn: () => postingsMine() })
 

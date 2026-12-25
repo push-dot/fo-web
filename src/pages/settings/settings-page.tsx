@@ -19,6 +19,7 @@ import { meConsents, mePatchConsents } from '../../shared/api/operations'
 import { AI_NOTICE_VERSION, botAiSwitchLive } from '../../shared/config/ai-consent'
 import { AI_TRANSFER_APP_ON_HINT, AI_TRANSFER_DESCRIPTION, AI_TRANSFER_DESCRIPTION_PERSONAL, AI_TRANSFER_FAILED, AI_TRANSFER_LABEL, AI_TRANSFER_OFF_BODY_EMPLOYER, AI_TRANSFER_OFF_BODY_PERSONAL_APP, AI_TRANSFER_OFF_BODY_PERSONAL_BASE, AI_TRANSFER_OFF_CONFIRM, AI_TRANSFER_OFF_PENDING, AI_TRANSFER_OFF_TITLE, AI_TRANSFER_OFF_WAITING, AI_TRANSFER_STATE_OFF, AI_TRANSFER_WAIT_NOTICE_MS, CAREER_VISIBILITY, CONSENT_COPY, CONTACT_VISIBILITY, HIDE_COMPANY_LABEL, LOCALES, LOCALE_NOTE, LOGIN_LABEL, LOGOUT_TITLE, REFERENCE_AGREE, REFERENCE_DECLINE, REFERENCE_FAILED, REFERENCE_OFF, REFERENCE_ON, REFERENCE_ROWS, REFERENCE_TITLE, REFERENCE_VERSION, SETTINGS_CHANNEL_NOTE, SETTINGS_GROUPS, SETTINGS_LABELS, SETTINGS_LOAD_ERROR, SETTINGS_SAVE_FAILED, SUPPORT_MAIL, THEME_LABEL } from './constants'
 import { serverReason } from '../../shared/utils/server-reason'
+import { useSingleFlight } from '../../shared/utils/use-single-flight'
 
 const AiNoticeDialog = lazy(() =>
   import('../../features/chat').then((module) => ({ default: module.AiNoticeDialog })),
@@ -60,13 +61,14 @@ const SettingsPage = () => {
     },
     onError: () => toast.show(REFERENCE_FAILED, { tone: 'err' }),
   })
+  const saveReferenceOnce = useSingleFlight<ConsentPatch>(saveReference.mutate)
   const changeReference = (next: boolean) => {
     if (saveReference.isPending) return
     if (next) {
       setReferenceOpen(true)
       return
     }
-    saveReference.mutate({ referenceData: false })
+    saveReferenceOnce({ referenceData: false })
   }
   const saveAiTransfer = useMutation({
     mutationFn: (patch: ConsentPatch) => mePatchConsents(patch),
@@ -98,6 +100,7 @@ const SettingsPage = () => {
       setAiNoticeOpen(false)
     },
   })
+  const saveAiNoticeOnce = useSingleFlight<void>(saveAiNotice.mutate)
   const personal = session?.user.accountType !== 'EMPLOYER'
   const aiOn = Boolean(consents.data?.aiTransfer?.at)
   const changeAiTransfer = (next: boolean) => {
@@ -315,7 +318,7 @@ const SettingsPage = () => {
           <AiNoticeDialog
             pending={saveAiNotice.isPending}
             failed={saveAiNotice.isError}
-            onConfirm={() => saveAiNotice.mutate()}
+            onConfirm={() => saveAiNoticeOnce()}
             onClose={() => setAiNoticeOpen(false)}
           />
         </Suspense>
@@ -328,7 +331,7 @@ const SettingsPage = () => {
           declineLabel={REFERENCE_DECLINE}
           onAgree={() => {
             setReferenceOpen(false)
-            saveReference.mutate({ referenceData: true, referenceDataVersion: REFERENCE_VERSION })
+            saveReferenceOnce({ referenceData: true, referenceDataVersion: REFERENCE_VERSION })
           }}
           onClose={() => setReferenceOpen(false)}
         />
