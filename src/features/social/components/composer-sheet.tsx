@@ -10,6 +10,7 @@ import Dialog from '../../../shared/ui/dialog'
 import Icon from '../../../shared/ui/icon'
 import UploadNote from '../../../shared/ui/upload-note'
 import { invalidFields, type ComposeField } from '../utils/compose-fields'
+import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 
 const CATEGORY_OPTIONS = POST_CATEGORIES.filter((item) => item.key)
 
@@ -43,11 +44,12 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
     },
     onError: () => setError('글을 올리지 못했어요. 잠시 후 다시 시도해 주세요.'),
   })
+  const createOnce = useSingleFlight<void>(create.mutate)
   const submit = () => {
     setTouched({ category: true, title: true, body: true })
     if (invalid.category || invalid.title || invalid.body) return
     setError(null)
-    create.mutate()
+    createOnce()
   }
   const shown = (field: ComposeField) => touched[field] && invalid[field]
   return (
