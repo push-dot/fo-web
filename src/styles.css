@@ -1880,3 +1880,5 @@ html:has(.browser .mtab){scroll-padding-bottom:calc(64px + env(safe-area-inset-b
 .post-item{position:relative}
 .post-item>.post-more{position:absolute;top:14px;right:0;margin:0}
 .post-item .post-head,.post-item .my-post>.c1:first-child{padding-right:44px}
+.browser .post-list [style*="contain"]{contain:layout style!important}
+.browser .post-list [style*="contain"]:has(.pop){z-index:1}
