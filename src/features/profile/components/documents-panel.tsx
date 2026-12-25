@@ -53,8 +53,14 @@ const DocumentsPanel = () => {
   const hasUnknown = sources.some((item) => item.origin !== 'AI' && item.textQuality === 'UNKNOWN')
   const refetch = query.refetch
   const refresh = () => queryClient.invalidateQueries({ queryKey: SOURCES_KEY })
+  const removeSurely = (item: SourceItem) =>
+    removeDocument(item).catch(async (error: unknown) => {
+      await refresh()
+      if (queryClient.getQueryData<SourceItem[]>(SOURCES_KEY)?.some((source) => source.id === item.id) === false) return
+      throw error
+    })
   const { hidden, start, undo } = useUndoDelete<SourceItem>({
-    remove: removeDocument,
+    remove: removeSurely,
     onDone: refresh,
     onFail: (retry, error) =>
       toast.show(documentDeleteNotice(error), {
@@ -142,6 +148,7 @@ const DocumentsPanel = () => {
       },
       onError: (error) => {
         if (cancelledRef.current.delete(file)) return
+        void refresh()
         const unreadable = uploadErrorProblem(error)
         if (unreadable) setProblem({ name: file.name, text: unreadable })
         else toast.show(serverReason(error) ?? DOCUMENT_UPLOAD_FAILED, { tone: 'err' })

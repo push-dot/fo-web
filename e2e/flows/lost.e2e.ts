@@ -25,3 +25,82 @@ test('a registration whose answer was half lost is finished by pressing again', 
   await expect(submit).toHaveCount(0)
   expect(fake.of('POST /companies/verify')).toHaveLength(1)
 })
+
+test('a message whose answer was lost is not sent twice by pressing again', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  await page.goto('/offers/offer-1')
+  const box = page.getByRole('textbox', { name: '메시지' })
+  await box.fill('검사 메시지')
+  fake.fail('POST /me/offers/offer-1/messages', 'offline')
+  await box.press('Enter')
+  await expect(page.getByText('잠시 뒤에 다시 시도해 주세요.')).toBeVisible()
+  await box.press('Enter')
+  await expect(box).toHaveValue('')
+  const [first, second] = fake.of('POST /me/offers/offer-1/messages')
+  expect(second!.key).toBe(first!.key)
+})
+
+test('a declined offer whose answer was lost is not called a failure', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  const offer = await fake.read<Record<string, unknown>>('/me/offers/offer-1')
+  let status = 'SENT'
+  fake.answer('GET /me/offers/offer-1', () => ({ ...offer, status }))
+  await page.goto('/offers/offer-1')
+  fake.fail('POST /me/offers/offer-1/decline', 'offline')
+  const release = fake.hold('POST /me/offers/offer-1/decline')
+  await page.getByRole('button', { name: '거절' }).click()
+  status = 'DECLINED'
+  release()
+  await expect(page.getByText('제안을 거절했어요').last()).toBeVisible()
+  await expect(page.getByText('잠시 뒤에 다시 시도해 주세요.')).toHaveCount(0)
+})
+
+test('a switch whose save was answered too late shows what the server holds', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  const settings = await fake.read<Record<string, unknown>>('/me/settings')
+  let notifyDeadline = true
+  fake.answer('GET /me/settings', () => ({ ...settings, notifyDeadline }))
+  await page.goto('/settings')
+  const first = page.getByRole('switch').first()
+  await expect(first).toBeChecked()
+  fake.fail('PATCH /me/settings', 'offline')
+  const release = fake.hold('PATCH /me/settings')
+  await first.click()
+  notifyDeadline = false
+  release()
+  await expect(first).not.toBeChecked()
+  await expect(page.getByText('설정을 저장하지 못했어요')).toHaveCount(0)
+})
+
+test('an upload whose answer was lost shows the file that arrived', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  const [first] = await fake.read<Record<string, unknown>[]>('/sources')
+  const files: unknown[] = []
+  fake.answer('GET /sources', () => files)
+  await page.goto('/me?tab=documents')
+  await expect(page.getByRole('button', { name: '파일 등록' })).toBeVisible()
+  fake.fail('POST /sources', 'offline')
+  const release = fake.hold('POST /sources')
+  await page.locator('input[type=file]').setInputFiles({ name: '도착.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') })
+  files.push({ ...first, id: 'arrived', fileName: '도착.pdf', origin: 'UPLOAD' })
+  release()
+  await expect(page.getByRole('button', { name: /도착.*더 보기/ })).toBeVisible()
+})
+
+test('a delete whose answer was lost is not called a failure', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  const [first] = await fake.read<Record<string, unknown>[]>('/sources')
+  let files: unknown[] = [{ ...first, id: 'gone', fileName: '지움.pdf', origin: 'UPLOAD' }]
+  fake.answer('GET /sources', () => files)
+  await page.clock.install()
+  await page.goto('/me?tab=documents')
+  await page.getByRole('button', { name: /지움.*더 보기/ }).click()
+  await page.getByRole('menuitem', { name: '서류 삭제하기' }).click()
+  fake.fail('DELETE /sources/gone', 'offline')
+  await page.getByRole('dialog').getByRole('button', { name: '삭제' }).click()
+  files = []
+  await page.clock.fastForward(10_000)
+  await expect.poll(() => fake.of('DELETE /sources/gone').length).toBe(1)
+  await expect(page.getByRole('button', { name: /지움/ })).toHaveCount(0)
+  await expect(page.getByText('서류를 삭제하지 못했어요')).toHaveCount(0)
+})

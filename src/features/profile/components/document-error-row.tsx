@@ -14,7 +14,9 @@ const DocumentErrorRow = ({
   onClose: () => void
 }) => {
   const row = useRef<HTMLDivElement>(null)
-  useEffect(() => row.current?.scrollIntoView?.({ block: 'center' }), [name, text])
+  useEffect(() => {
+    row.current?.scrollIntoView?.({ block: 'center' })
+  }, [name, text])
   return (
     <div ref={row} className="doc-line err" role="alert">
       <span className="doc-warn">

@@ -6,8 +6,7 @@ import { NOT_FOUND } from './constants'
 const NotFoundPage = ({ kept = '' }: { kept?: string }) => {
   const navigate = useNavigate()
   return (
-    <PageState top={<span className="nf-code num">404</span>} title={NOT_FOUND.title} body={NOT_FOUND.body}>
-      {kept.trim() ? <KeptText text={kept} /> : null}
+    <PageState top={<span className="nf-code num">404</span>} title={NOT_FOUND.title} body={NOT_FOUND.body} extra={kept.trim() ? <KeptText text={kept} /> : null}>
       <button type="button" className="btn sec" onClick={() => navigate(-1)}>
         {NOT_FOUND.back}
       </button>

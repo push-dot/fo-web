@@ -31,3 +31,33 @@ test('a page file that is missing is said, not a blank page', async ({ page, fak
   await page.goto('/settings')
   await expect(page.getByRole('heading', { name: '페이지를 불러오지 못했어요' })).toBeVisible()
 })
+
+test('a logo the server refuses as no picture is not to be tried again later', async ({ page, fake }) => {
+  await fake.signIn('employer')
+  await page.goto('/me')
+  fake.fail('POST /uploads/images', 400)
+  await page.locator('input[type=file]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('x') })
+  await expect(page.getByText('JPG, PNG, WebP 사진만 올릴 수 있어요.')).toBeVisible()
+})
+
+test('typed words kept on a page that is gone stand above the buttons', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  await page.goto('/offers/offer-1')
+  await page.getByRole('textbox', { name: '메시지' }).fill('검사 메시지')
+  for (const key of ['POST /me/offers/offer-1/messages', 'GET /me/offers/offer-1', 'GET /me/offers/offer-1']) fake.fail(key, 404)
+  await page.getByRole('textbox', { name: '메시지' }).press('Enter')
+  const box = (await page.getByRole('textbox', { name: '쓰던 글' }).boundingBox())!
+  const back = (await page.getByRole('button', { name: '이전으로' }).boundingBox())!
+  expect(box.y + box.height).toBeLessThanOrEqual(back.y)
+})
+
+test('a second refused file and a closed refusal leave the page standing', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  await page.goto('/me?tab=documents')
+  const file = page.locator('input[type=file]')
+  for (const name of ['첫째.txt', '둘째.txt']) await file.setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from('x') })
+  await expect(page.getByRole('alert')).toContainText('둘째')
+  await page.getByRole('alert').getByRole('button', { name: '닫기' }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(file).toHaveCount(1)
+})
