@@ -231,6 +231,19 @@ describe('other pages', () => {
     },
   )
 
+  it.each([
+    ['/terms/1.4', '/terms', '이용약관 · Push'],
+    ['/privacy/1.4', '/privacy', '개인정보 처리방침 · Push'],
+    ['/privacy-consent/1.4', '/privacy-consent', '개인정보 수집·이용 동의 · Push'],
+    ['/marketing-consent/1.4', '/marketing-consent', '마케팅 정보 수신 동의 · Push'],
+  ])('gives %s the title and canonical of %s', async (path, canonical, title) => {
+    const html = await (await get(path, BROWSER)).text()
+
+    expect(html).toContain(`<title>${title}</title>`)
+    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}${canonical}" />`)
+    expect(meta(html, 'robots')).toBeUndefined()
+  })
+
   it('keeps the current paid terms findable under the unversioned address', async () => {
     const html = await (await get('/paid-terms/1.3', BROWSER)).text()
 
