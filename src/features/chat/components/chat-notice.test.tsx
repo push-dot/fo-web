@@ -138,6 +138,17 @@ describe('chat AI notice', () => {
     vi.clearAllMocks()
   })
 
+  it('says why a picked file was not attached', async () => {
+    operations.meConsents.mockResolvedValue({ referenceData: false, updatedAt: null, aiTransfer: { version: AI_NOTICE_VERSION, at: '2026-12-23T00:00:00.000Z' } })
+    await render()
+    const input = container.querySelector<HTMLInputElement>('input[type=file]')
+    Object.defineProperty(input, 'files', { value: [new File([], 'a.pdf', { type: 'application/pdf' })] })
+    await act(async () => {
+      input?.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    expect(container.querySelector('[role=alert]')?.textContent).toContain('내용이 없는 파일')
+  })
+
   it('shows the notice without a composer until the transfer is confirmed', async () => {
     await render()
     expect(container.textContent).toContain(AI_NOTICE_TITLE)

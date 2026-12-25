@@ -19,7 +19,7 @@ import { createSurfaceHost, type SurfaceAction } from '../../../shared/a2ui'
 import type { ChatIntent } from '../utils/employer-chat'
 import { pdfLocked } from '../utils/plan-lock'
 import { PLAN_NAME } from '../../billing'
-import { useToast } from '../../../shared/ui/toast'
+import Toast, { useToast } from '../../../shared/ui/toast'
 import { pdfProblem } from '../utils/pdf-problem'
 import LoadFail from '../../../shared/ui/load-fail'
 import type { ChatActions, ChatPerson } from '../types'
@@ -179,7 +179,7 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
       onApplication={setApplicationId}
       onFile={(next) => {
         const problem = next && pdfProblem(next)
-        if (problem) toast.show(problem)
+        if (problem) toast.show(problem, { tone: 'err' })
         else setFile(next)
       }}
       onStop={stop}
@@ -275,6 +275,7 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
           />
         )}
       </ChatApp>
+      <Toast message={toast.message} tone={toast.tone} />
     </ChatActionsContext.Provider>
   )
 }
