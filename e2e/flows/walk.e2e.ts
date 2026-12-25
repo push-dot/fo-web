@@ -1,0 +1,38 @@
+import { expect, test } from '../fake'
+import { NARROW } from './steps'
+
+test.describe('a signed-in person', () => {
+  test.use(NARROW)
+
+  test.beforeEach(async ({ fake }) => {
+    await fake.signIn('personal')
+  })
+
+  test('a double press adds one schedule', async ({ page, fake }) => {
+    await page.goto('/me?tab=activity&chip=calendar')
+    await page.getByRole('button', { name: '일정 추가' }).click()
+    const sheet = page.getByRole('dialog')
+    await sheet.getByLabel('날짜').fill('2026-12-28')
+    await sheet.getByLabel('시간').fill('10:00')
+    await sheet.getByRole('textbox', { name: '일정 이름' }).fill('검사')
+    const release = fake.hold('POST /calendar/events')
+    await sheet.locator('button[type=submit]').dblclick()
+    await page.waitForTimeout(500)
+    release()
+    await expect(sheet).toBeHidden()
+    expect(fake.of('POST /calendar/events')).toHaveLength(1)
+  })
+
+  test('a double press sends one offer', async ({ page, fake }) => {
+    await page.goto('/profiles/u-haeun')
+    await page.getByRole('button', { name: '제안하기' }).click()
+    const sheet = page.getByRole('dialog')
+    await sheet.getByRole('textbox', { name: '메시지' }).fill('검사')
+    const release = fake.hold('POST /profiles/u-haeun/offer')
+    await sheet.locator('.offer-send').dblclick()
+    await page.waitForTimeout(500)
+    release()
+    await expect(sheet).toBeHidden()
+    expect(fake.of('POST /profiles/u-haeun/offer')).toHaveLength(1)
+  })
+})
