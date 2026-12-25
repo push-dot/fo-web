@@ -37,7 +37,7 @@ describe('route meta', () => {
     await visit('/', ROUTE_HANDLE.home)
     expect(document.title).toBe('Push Bot — 취업 준비를 맡기는 AI 비서')
     expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(
-      `${SITE_ORIGIN}/images/push-bot/shot-home.png`,
+      `${SITE_ORIGIN}/share.png`,
     )
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/`)
   })

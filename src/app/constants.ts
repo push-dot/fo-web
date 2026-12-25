@@ -47,7 +47,6 @@ export const ROUTE_HANDLE = {
       title: 'Push Bot — 취업 준비를 맡기는 AI 비서',
       absoluteTitle: true,
       description: '공고 분석부터 서류 수정, 지원 관리까지. 취업 준비를 맡기는 AI 비서 Push Bot을 iPhone에서 만나 보세요.',
-      image: '/images/push-bot/shot-home.png',
     },
   },
   jobs: meta('채용 공고', '개발자·디자이너·기획자 채용 공고를 직무, 경력, 지역별로 모아 봐요.'),
