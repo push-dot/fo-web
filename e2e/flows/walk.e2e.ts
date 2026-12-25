@@ -308,12 +308,15 @@ test.describe('blocking a person', () => {
   const sent = (fake: FakeServer) => fake.sent.filter((item) => item.method === 'POST' && item.path.endsWith('/me/blocks'))
 
   test('says what a block does, sends once and stays on the profile', async ({ page, fake }) => {
+    const [first] = await fake.read<{ userId: string }[]>('/profiles')
+    fake.answer(`GET /profiles/${first!.userId}`, () => ({ ...first, blocked: sent(fake).length > 0 }))
     const { person, ask } = await open(page, fake)
     await expect(ask).toContainText('서로의 글, 댓글, 프로필, 제안이 보이지 않고 팔로우가 끊겨요')
     await ask.getByRole('button', { name: '차단하기' }).dblclick()
     await expect(ask).toBeHidden()
     await expect(page.getByText('차단했어요')).toBeVisible()
     await expect(page.getByRole('heading', { name: person.displayName })).toBeVisible()
+    await expect(page.getByText('차단한 사람이에요.')).toBeVisible()
     expect(sent(fake)).toHaveLength(1)
     expect(sent(fake)[0]!.body).toEqual({ userId: person.userId })
   })
