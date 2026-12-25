@@ -306,7 +306,7 @@ const PostingEditorPage = () => {
         >
           <label className="field">
             <span>{LABEL_TITLE}</span>
-            <input value={form.title} onChange={(event) => patch({ title: event.target.value })} />
+            <input maxLength={300} value={form.title} onChange={(event) => patch({ title: event.target.value })} />
           </label>
           <div className="editor-row three">
             <label className="field editor-select">
@@ -352,7 +352,7 @@ const PostingEditorPage = () => {
           <div className="editor-row two">
             <label className="field">
               <span>{LABEL_LOCATION}</span>
-              <input value={form.location} onChange={(event) => patch({ location: event.target.value })} />
+              <input maxLength={80} value={form.location} onChange={(event) => patch({ location: event.target.value })} />
             </label>
             <label className={deadlineRefused ? 'field err' : 'field'}>
               <span>{LABEL_DEADLINE}</span>

@@ -77,6 +77,7 @@ const ChatComposer = ({
         </div>
       ) : null}
       <textarea
+        maxLength={20_000}
         id="chat-input"
         rows={1}
         className="b1"

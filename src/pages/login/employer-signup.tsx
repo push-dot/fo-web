@@ -227,7 +227,7 @@ const EmployerSignup = ({
         <label className="auth-block">
           <span className="auth-label">{NAME_LABEL}</span>
           <span className="auth-control">
-            <input
+            <input maxLength={80}
               value={displayName}
               autoComplete="name"
               required
