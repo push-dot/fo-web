@@ -2,7 +2,7 @@ import type { Posting, PostingDetail } from '@push/api-client'
 import { career } from './fixtures-profiles'
 import { koreaDateIn } from './dates'
 
-export type PostingView = PostingDetail & { industry?: string; preferred?: string[] }
+export type PostingView = PostingDetail & { preferred?: string[] }
 
 export const listing = (item: Partial<Posting> & Pick<Posting, 'id' | 'company' | 'title' | 'location' | 'createdAt'>): Posting => ({
   jobCategory: 'dev',
@@ -15,6 +15,11 @@ export const listing = (item: Partial<Posting> & Pick<Posting, 'id' | 'company' 
   bookmarked: false,
   applied: false,
   sourceUrl: null,
+  closedAt: null,
+  isSample: false,
+  revision: 1,
+  status: 'OPEN',
+  applicationWithdrawn: false,
   ...item,
 })
 
@@ -28,7 +33,7 @@ export const LISTINGS: Posting[] = [
     deadline: koreaDateIn(13),
     bookmarked: true,
     sourceUrl: 'https://careers.moapay.kr/jobs/1182',
-    createdAt: '2026-10-20T12:00:00Z',
+    createdAt: '2026-10-20T12:00:00.000Z',
   }),
   listing({
     id: 'p2',
@@ -40,7 +45,7 @@ export const LISTINGS: Posting[] = [
     careerMin: 0,
     careerMax: null,
     deadline: koreaDateIn(22),
-    createdAt: '2026-10-20T11:00:00Z',
+    createdAt: '2026-10-20T11:00:00.000Z',
   }),
   listing({
     id: 'p3',
@@ -50,7 +55,7 @@ export const LISTINGS: Posting[] = [
     skills: ['Go', 'gRPC'],
     deadline: koreaDateIn(20),
     bookmarked: true,
-    createdAt: '2026-10-20T10:00:00Z',
+    createdAt: '2026-10-20T10:00:00.000Z',
   }),
   listing({
     id: 'p9',
@@ -63,7 +68,7 @@ export const LISTINGS: Posting[] = [
     deadline: koreaDateIn(13),
     sourceUrl: 'https://career.nuricloud.kr/jobs/208',
     bookmarked: true,
-    createdAt: '2026-10-20T09:00:00Z',
+    createdAt: '2026-10-20T09:00:00.000Z',
   }),
   listing({
     id: 'p5',
@@ -74,7 +79,7 @@ export const LISTINGS: Posting[] = [
     careerMin: 1,
     careerMax: 3,
     deadline: koreaDateIn(24),
-    createdAt: '2026-10-20T08:00:00Z',
+    createdAt: '2026-10-20T08:00:00.000Z',
   }),
   listing({
     id: 'p6',
@@ -85,7 +90,7 @@ export const LISTINGS: Posting[] = [
     careerMin: 7,
     careerMax: 9,
     deadline: koreaDateIn(2),
-    createdAt: '2026-10-20T07:00:00Z',
+    createdAt: '2026-10-20T07:00:00.000Z',
   }),
   listing({
     id: 'p7',
@@ -96,7 +101,7 @@ export const LISTINGS: Posting[] = [
     careerMin: 1,
     careerMax: 3,
     deadline: koreaDateIn(3),
-    createdAt: '2026-10-20T06:00:00Z',
+    createdAt: '2026-10-20T06:00:00.000Z',
   }),
   listing({
     id: 'p8',
@@ -106,7 +111,7 @@ export const LISTINGS: Posting[] = [
     skills: ['Kubernetes', 'AWS'],
     deadline: koreaDateIn(4),
     bookmarked: true,
-    createdAt: '2026-10-20T05:00:00Z',
+    createdAt: '2026-10-20T05:00:00.000Z',
   }),
   listing({
     id: 'p10',
@@ -116,7 +121,7 @@ export const LISTINGS: Posting[] = [
     skills: ['Swift', 'SwiftUI'],
     deadline: koreaDateIn(5),
     bookmarked: true,
-    createdAt: '2026-10-20T04:00:00Z',
+    createdAt: '2026-10-20T04:00:00.000Z',
   }),
   listing({
     id: 'p11',
@@ -126,7 +131,7 @@ export const LISTINGS: Posting[] = [
     location: '서울 마포구',
     skills: ['Figma'],
     deadline: koreaDateIn(6),
-    createdAt: '2026-10-20T03:00:00Z',
+    createdAt: '2026-10-20T03:00:00.000Z',
   }),
   listing({
     id: 'p12',
@@ -137,7 +142,7 @@ export const LISTINGS: Posting[] = [
     skills: ['Kafka', 'Python', 'AWS'],
     deadline: koreaDateIn(18),
     bookmarked: true,
-    createdAt: '2026-10-20T02:00:00Z',
+    createdAt: '2026-10-20T02:00:00.000Z',
   }),
   listing({
     id: 'p13',
@@ -148,7 +153,7 @@ export const LISTINGS: Posting[] = [
     careerMin: 1,
     careerMax: 3,
     deadline: koreaDateIn(21),
-    createdAt: '2026-10-20T01:00:00Z',
+    createdAt: '2026-10-20T01:00:00.000Z',
   }),
   listing({
     id: 'p14',
@@ -159,7 +164,7 @@ export const LISTINGS: Posting[] = [
     careerMin: 1,
     careerMax: 3,
     deadline: koreaDateIn(35),
-    createdAt: '2026-10-15T01:00:00Z',
+    createdAt: '2026-10-15T01:00:00.000Z',
     isSample: true,
   }),
   listing({
@@ -171,7 +176,7 @@ export const LISTINGS: Posting[] = [
     careerMin: 1,
     careerMax: 3,
     deadline: koreaDateIn(38),
-    createdAt: '2026-10-14T01:00:00Z',
+    createdAt: '2026-10-14T01:00:00.000Z',
     applied: true,
     applicationWithdrawn: true,
   }),
@@ -198,18 +203,15 @@ export const JOB_BODY: Partial<PostingView> = {
 export const POSTING_DETAILS: Record<string, Partial<PostingView>> = {
   p1: {
     ...JOB_BODY,
-    industry: '핀테크',
     workConditions: { 근무지: '서울 강남구 테헤란로 152', '근무 형태': '주 3일 출근 · 유연 근무' },
   },
   p9: {
     ...JOB_BODY,
-    industry: '클라우드',
     workConditions: { 근무지: '성남 판교 테헤란로 152', '근무 형태': '주 3일 출근 · 유연 근무' },
   },
 }
 
 export const APP_POSTING_BODY: Partial<PostingView> = {
-  industry: '핀테크',
   skills: ['Kotlin', 'Spring Boot', 'JPA', 'Kafka'],
   description: '결제 승인·취소 API를 설계하고 개발해요\n정산 배치의 성능과 정확도를 높여요',
   requirements: ['Kotlin 또는 Java로 4년 이상 서버 개발', 'Spring Boot, JPA 실무 경험'],

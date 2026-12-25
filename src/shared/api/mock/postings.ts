@@ -1,11 +1,14 @@
 import { TERMINAL_APPLICANT_STAGES, applicantCounts, applicantDetail, applicantSummary, applicantsByPosting, applyPostingPatch, asEmploymentType, asJobCategory, asStage, careerMinOf, companyPosting, companyPostings, deadlineOf, employerOwnsPostings, json, listings, ownedPostingResponse, pageOf, present, readJson, recordOf, revisionConflict, routeTail, signedOf, slicePage, stringList, syncListing, toCard, bumpCompanyPostingSeq, companyPostingSeq } from './core'
 
+const withoutWithdrawn = <T extends { withdrawn: number }>({ withdrawn: _withdrawn, ...counts }: T) => counts
+
 export const handleEmployerPostings = async (method: string, url: URL, pathname: string, input: RequestInfo | URL, init?: RequestInit) => {
   const tail = routeTail(pathname)
   if (method === 'GET' && tail === '/companies/me/postings') {
     const signed = signedOf(input, init)
     const items = employerOwnsPostings() ? companyPostings.map((item) => present(item, signed)) : []
-    return json(200, pageOf(url, items))
+    const cards = items.map((item) => ({ ...toCard(item), applicantCount: item.applicantCount, newApplicantCount: item.newApplicantCount, createdBy: item.createdBy, draftSource: item.draftSource }))
+    return json(200, pageOf(url, cards))
   }
   if (method === 'POST' && tail === '/postings') {
     const payload = await readJson(input, init)
@@ -73,13 +76,13 @@ export const handleEmployerPostings = async (method: string, url: URL, pathname:
     })
   }
   const countsMatch = tail.match(/^\/postings\/([^/]+)\/applicant-counts$/)
-  if (countsMatch && method === 'GET') return json(200, { data: applicantCounts(decodeURIComponent(countsMatch[1] ?? '')) })
+  if (countsMatch && method === 'GET') return json(200, { data: withoutWithdrawn(applicantCounts(decodeURIComponent(countsMatch[1] ?? ''))) })
   const applicantsMatch = tail.match(/^\/postings\/([^/]+)\/applicants$/)
   if (applicantsMatch && method === 'GET') {
     const postingId = decodeURIComponent(applicantsMatch[1] ?? '')
     const stage = url.searchParams.get('stage')
     const records = (applicantsByPosting.get(postingId) ?? []).filter((item) => !stage || item.application.stage === stage)
-    return json(200, slicePage(url, records.map(applicantSummary), (item) => item.applicationId))
+    return json(200, slicePage(url, records.map(applicantSummary), (item) => item.applicationId, false))
   }
   const closeMatch = tail.match(/^\/postings\/([^/]+)\/close$/)
   if (closeMatch && method === 'POST') {

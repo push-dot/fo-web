@@ -14,12 +14,12 @@ const apply = (id: string, sourceIds: string[] = []) =>
   })
 
 describe('sample posting mock', () => {
-  it('marks exactly one listed posting as a sample and leaves the others without the flag', async () => {
+  it('marks exactly one listed posting as a sample and marks every other one as not a sample', async () => {
     const page = await get<{ data: { id: string; isSample?: boolean }[] }>('/postings?limit=100')
     const samples = page.data.filter((item) => item.isSample === true)
 
     expect(samples.map((item) => item.id)).toEqual(['p14'])
-    expect(page.data.filter((item) => item.isSample === false)).toHaveLength(0)
+    expect(page.data.filter((item) => item.isSample === false)).toHaveLength(page.data.length - 1)
   })
 
   it('returns isSample on the detail and rejects an application with SAMPLE_POSTING', async () => {

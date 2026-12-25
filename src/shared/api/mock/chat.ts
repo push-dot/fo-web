@@ -353,7 +353,7 @@ export const handleEmployerChat = async (method: string, url: URL, pathname: str
     const conversation = bucket.conversations.find((item) => item.id === id)
     if (!conversation) return json(404, { error: { code: 'NOT_FOUND', message: '대화를 찾지 못했어요' } })
     const items = bucket.messages.get(id) ?? []
-    if (method === 'GET') return json(200, { data: [...items].reverse(), page: { nextCursor: null, hasMore: false, total: items.length } })
+    if (method === 'GET') return json(200, { data: [...items].reverse(), page: { nextCursor: null, hasMore: false } })
     const payload = await readJson(input, init)
     if (mockSwitch('chat-limit')) return creditsSpent()
     if (interviewBlocked(payload)) return planRequired('PRO', 'Pro부터 면접 질문을 만들 수 있어요')
@@ -441,7 +441,7 @@ export const handleEmployerChat = async (method: string, url: URL, pathname: str
       ...turn,
       events: turn.events.map((event) => answeredFrame(event, answers)),
     }))
-    return json(200, { data, page: { nextCursor: null, hasMore: false, total: data.length } })
+    return json(200, { data, page: { nextCursor: null, hasMore: false } })
   }
   if (method === 'GET' && tail === '/conversations') {
     const audience = url.searchParams.get('audience')
@@ -450,7 +450,7 @@ export const handleEmployerChat = async (method: string, url: URL, pathname: str
       audience && audience !== 'EMPLOYER'
         ? []
         : [...bucket.conversations].sort((left, right) => right.updatedAt.localeCompare(left.updatedAt)).map((conversation) => conversationListItem(bucket, conversation))
-    return json(200, { data: items, page: { nextCursor: null, hasMore: false, total: items.length } })
+    return json(200, { data: items, page: { nextCursor: null, hasMore: false } })
   }
   if (method === 'POST' && tail === '/conversations') {
     const payload = await readJson(input, init)

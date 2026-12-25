@@ -6,7 +6,7 @@ import { APP_PROFILES, HUB_PROFILES, LISTINGS, SEARCH_BOARDS } from './fixtures'
 import { handleBilling, handleContact, handleInvite, handleOAuth, handlePhone, setFlag, switchResponse, tokenExpired } from './account'
 import { handleEmployerChat } from './chat'
 import { handleCommunity } from './community'
-import { APP_VIEWER_ID, MEMBER_EMAIL, MEMBER_USER, REPEAT_MARK, TAKEN_EMAILS, allSources, catalogPage, companyRecord, detailFor, failure, feed, filteredPostings, hubProfiles, json, libraryItem, listings, loginPersona, matches, mockSession, mockSwitch, ownedPostingResponse, persona, present, profileById, readJson, routeTail, signedOf, withFlags } from './core'
+import { APP_VIEWER_ID, MEMBER_EMAIL, MEMBER_USER, REPEAT_MARK, TAKEN_EMAILS, allSources, catalogPage, companyRecord, detailFor, failure, feed, filteredPostings, hubProfiles, json, libraryItem, listings, loginPersona, matches, mockSession, mockSwitch, ownedPostingResponse, persona, present, profileById, readJson, routeTail, sentPost, signedOf, withFlags } from './core'
 import { handleEmployerPostings } from './postings'
 
 export { MOCK_SWITCHES, mockFit, mockPersona, mockSession, mockSwitch, setMockPersona, setMockSwitches } from './core'
@@ -66,6 +66,9 @@ export const mockFetch: typeof fetch = async (input, init) => {
   if (employerChat) return employerChat
   const employerPosting = await handleEmployerPostings(method, url, pathname, input, init)
   if (employerPosting) return employerPosting
+  if (method === 'GET' && !signed && (/^\/(posts|profiles)(\/|$)/.test(tail) || (tail === '/search' && url.searchParams.get('type') !== 'postings'))) {
+    return json(401, { error: { code: 'UNAUTHENTICATED', message: 'missing bearer token', userMessage: '다시 로그인해 주세요', requestId: 'mock', details: null } })
+  }
   if (method === 'GET' && pathname.endsWith('/postings/locations')) {
     const counts = new Map<string, number>()
     for (const item of listings) counts.set(item.location, (counts.get(item.location) ?? 0) + 1)
@@ -130,11 +133,12 @@ export const mockFetch: typeof fetch = async (input, init) => {
       const data = board
         ? board.peopleIds.map(profileById)
         : searchHangul(hubProfiles, q, (item) => [item.displayName, item.headline]).map((row) => withFlags(row.item))
-      return json(200, { data, page: { nextCursor: null, hasMore: false, total: board?.people ?? data.length } })
+      const cards = data.map(({ following: _following, offered: _offered, ...card }) => card)
+      return json(200, { data: cards, page: { nextCursor: null, hasMore: false, total: board?.people ?? data.length } })
     }
     if (type === 'posts') {
       const data = searchHangul(feed, q, (item) => [item.title, item.body]).map((row) => row.item)
-      return json(200, { data, page: { nextCursor: null, hasMore: false, total: board?.posts ?? data.length } })
+      return json(200, { data: data.map(sentPost), page: { nextCursor: null, hasMore: false, total: board?.posts ?? data.length } })
     }
     const found = board
       ? board.postingIds.flatMap((id) => listings.filter((item) => item.id === id))
@@ -161,7 +165,7 @@ export const mockFetch: typeof fetch = async (input, init) => {
     const id = pathname.match(/\/profiles\/([^/]+)$/)?.[1] ?? HUB_PROFILES[0]!.userId
     const app = isWebView() ? APP_PROFILES[id === APP_VIEWER_ID ? 'me' : id] : undefined
     const profile = app ? withFlags(app) : profileById(id)
-    return json(200, { data: mockSwitch('offer-blocked') ? { ...profile, blockedMe: true } : profile })
+    return json(200, { data: { blocked: false, verifiedCompany: null, ...profile } })
   }
   if (method === 'POST' && matches(pathname, '/auth/email/signup')) {
     const payload = await readJson(input, init)

@@ -6,6 +6,7 @@ export const party = (id: string, displayName: string, companyName: string | nul
   avatarUrl: null,
   companyName,
   headline,
+  kind: companyName ? ('COMPANY' as const) : ('PERSON' as const),
 })
 
 export const ME_PARTY = party('u1', '김서준', null, '')

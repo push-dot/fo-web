@@ -33,7 +33,6 @@ const BrowserPosting = ({ posting, message, tone, onToast }: { posting: PostingV
                 {[...posting.company][0]}
               </span>
               <span className="b1 w7">{posting.company}</span>
-              {posting.industry ? <span className="badge grey">{posting.industry}</span> : null}
             </div>
             <h1 className="h1">{posting.title}</h1>
             <p className="b1 t2">

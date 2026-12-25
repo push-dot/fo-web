@@ -13,14 +13,13 @@ import { offerFailure } from '../utils/offer-error'
 import { profilesOffer } from '../api/fetchers'
 import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 
-type OfferTarget = Profile & { blockedMe?: boolean }
 
-type Props = { profile: OfferTarget; onClose: () => void; onSent: (message: string) => void; onType?: (text: string) => void; onGone?: () => void }
+type Props = { profile: Profile; onClose: () => void; onSent: (message: string) => void; onType?: (text: string) => void; onGone?: () => void }
 
 const OfferSheet = ({ profile, onClose, onSent, onType, onGone }: Props) => {
   const [message, setMessage] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [blocked, setBlocked] = useState(profile.blockedMe === true)
+  const [blocked, setBlocked] = useState(profile.blocked === true)
   const ready = message.trim().length >= 1 && message.trim().length <= OFFER_MAX
   const category = JOB_CATEGORIES.find((item) => item.key === profile.jobCategory)?.label
   const status = CAREER_STATUSES.find((item) => item.key === profile.careerStatus)?.label
