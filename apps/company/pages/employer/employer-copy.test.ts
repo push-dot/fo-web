@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { EMPLOYER_POSTING_NOTE } from '@web/features/postings'
 import { applicantKicker, draftMeta, lockAdminNote } from '@web/features/chat'
 import { PAYMENTS_CLOSED, PLAN_ACTION_FAILED, planActionError } from '@web/features/billing'
-import { AI_POSTING, AI_REVIEW, CHAT_ASSISTANT, CHAT_TITLE, INVITE_PERKS, VERIFY_LEAD, polishAsk } from './constants'
+import { AI_POSTING, AI_REVIEW, INVITE_PERKS, VERIFY_LEAD, polishAsk } from './constants'
 import { VERIFY_AI_POSTING, VERIFY_DONE_LEAD } from '@web/features/company'
 
 describe('employer copy', () => {
@@ -15,8 +15,6 @@ describe('employer copy', () => {
     expect(VERIFY_AI_POSTING).toBe('에이전트로 공고 만들기')
     expect(AI_POSTING).toBe('AI로 만들기')
     expect(AI_REVIEW).toBe('서류 검토하기')
-    expect(CHAT_TITLE).toBe('에이전트')
-    expect(CHAT_ASSISTANT).toBe('에이전트')
     expect(INVITE_PERKS).toContain('에이전트 대화 (회사가 함께 봐요)')
   })
 })
