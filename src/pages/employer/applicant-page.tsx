@@ -14,6 +14,7 @@ import ErrorState from '../../shared/ui/error-state'
 import Toast, { useToast } from '../../shared/ui/toast'
 import { AI_INTERVIEW, AI_REVIEW, APPLICANT_FAILED, APPLICANT_LOADING, DOCS_NONE, HUB_PROFILE, POSTINGS_TITLE, STAGE_CONFLICT, STAGE_ENDED, STAGE_POSTING_CLOSED, STAGE_RETRY, STAGE_RETRY_NOTE, APPLICANTS_TITLE, FILE_FAILED, stageFailed, stageMoved, stageNotice } from './constants'
 import { memberInitials, dateLabel } from '../../shared/utils/format'
+import NotFoundPage from '../not-found/not-found-page'
 
 type Failure = { stage: EmployerStage; final: string | null }
 
@@ -34,6 +35,7 @@ const ApplicantPage = () => {
       saveFile(await (await postingsApplicantFile(id ?? '', applicationId ?? '', file.id)).blob(), file.name),
     onError: () => toast.show(FILE_FAILED, { tone: 'err' }),
   })
+  if (!detail.data && detail.error instanceof ApiError && detail.error.status === 404) return <NotFoundPage />
   if (!id || !applicationId || detail.isError) {
     return (
       <main className="page biz-page">

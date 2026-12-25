@@ -57,4 +57,25 @@ test.describe('a signed-in person', () => {
     await expect(sheet).toBeHidden()
     expect(fake.of('POST /profiles/u-haeun/offer')).toHaveLength(1)
   })
+
+  test('an offer that is gone says so without a retry', async ({ page, fake }) => {
+    fake.fail('GET /me/offers/nobody', 404)
+    fake.fail('GET /me/offers/nobody', 404)
+    await page.goto('/offers/nobody')
+    await expect(page.getByRole('heading', { name: '페이지를 찾을 수 없어요' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '다시 시도' })).toHaveCount(0)
+  })
+})
+
+test.describe('a company', () => {
+  test.use(NARROW)
+
+  test('an applicant that is gone says so without a retry', async ({ page, fake }) => {
+    await fake.signIn('employer')
+    fake.fail('GET /postings/job-1/applicants/nobody', 404)
+    fake.fail('GET /postings/job-1/applicants/nobody', 404)
+    await page.goto('/employer/postings/job-1/applicants/nobody')
+    await expect(page.getByRole('heading', { name: '페이지를 찾을 수 없어요' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '다시 시도' })).toHaveCount(0)
+  })
 })
