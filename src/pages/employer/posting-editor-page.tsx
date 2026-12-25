@@ -94,6 +94,8 @@ const toInput = (form: EditorForm, create: boolean): CreatePostingInput => ({
 
 const PostingEditorPage = () => {
   const imageNoteId = useId()
+  const imageRef = useRef<HTMLInputElement>(null)
+  const barImageRef = useRef<HTMLInputElement>(null)
   const barNoteId = useId()
   const session = useSession()
   const { id } = useParams()
@@ -306,22 +308,22 @@ const PostingEditorPage = () => {
             <div className="editor-tile" style={{ background: brandColor(company.data?.name ?? 'push') }}>
               {assetUrl(form.imageUrl) ? <img src={assetUrl(form.imageUrl)} alt="" /> : <b>{[...companyName][0] ?? ''}</b>}
             </div>
-            <label className="btn sec sm editor-image" aria-describedby={imageNoteId}>
+            <button type="button" className="btn sec sm editor-image" disabled={upload.isPending} aria-describedby={imageNoteId} onClick={() => imageRef.current?.click()}>
               <Icon name="image" size={16} />
               {IMAGE_CHANGE}
-              <input
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                disabled={upload.isPending}
-                aria-describedby={imageNoteId}
-                onChange={(event) => {
-                  const file = event.target.files?.[0]
-                  if (file) upload.mutate(file)
-                  event.target.value = ''
-                }}
-              />
-            </label>
+            </button>
+            <input
+              ref={imageRef}
+              type="file"
+              accept="image/*"
+              hidden
+              aria-describedby={imageNoteId}
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                if (file) upload.mutate(file)
+                event.target.value = ''
+              }}
+            />
             <UploadNote id={imageNoteId} className="c1 t3 editor-upload-note" />
             <div className="biz-hr" />
             <div className="editor-company c1 t3">
@@ -340,11 +342,22 @@ const PostingEditorPage = () => {
       </div>
       <div className="bottom-bar biz-sticky editor-bar">
         <UploadNote id={barNoteId} className="c1 t3 editor-bar-note" />
-        <label className="btn sec lg msq editor-image" aria-label={IMAGE_CHANGE} aria-describedby={barNoteId}>
+        <button type="button" className="btn sec lg msq editor-image" aria-label={IMAGE_CHANGE} disabled={upload.isPending} aria-describedby={barNoteId} onClick={() => barImageRef.current?.click()}>
           <Icon name="image" size={20} />
           <span className="msq-text">{IMAGE_CHANGE}</span>
-          <input type="file" accept="image/*" className="sr-only" disabled={upload.isPending} aria-describedby={barNoteId} onChange={(event) => event.target.files?.[0] && upload.mutate(event.target.files[0])} />
-        </label>
+        </button>
+        <input
+          ref={barImageRef}
+          type="file"
+          accept="image/*"
+          hidden
+          aria-describedby={barNoteId}
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            if (file) upload.mutate(file)
+            event.target.value = ''
+          }}
+        />
         <button type="button" className="btn sec lg" disabled={disabled || Boolean(closedAt)} onClick={saveDraft}>
           {SAVE_DRAFT}
         </button>

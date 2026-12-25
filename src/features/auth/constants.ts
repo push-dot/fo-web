@@ -183,3 +183,11 @@ export const PASSWORD_LENGTH_COPY = '비밀번호가 너무 짧아요. 8자 이�
 export const EMAIL_TAKEN_PERSONAL_COPY = '이 이메일은 개인 계정으로 가입되어 있어요'
 
 export const EMAIL_TAKEN_EMPLOYER_COPY = '이 이메일은 기업 계정으로 가입되어 있어요. 기업 계정은 다른 이메일로 만들어 주세요.'
+
+export const COMPANY_ONLY = {
+  title: '기업 계정으로 볼 수 있는 화면이에요',
+  body: '기업 계정은 다른 이메일로 만들어 주세요.',
+  signup: '기업 계정 만들기',
+  signupTo: '/signup?accountType=EMPLOYER',
+  home: '홈으로 가기',
+} as const

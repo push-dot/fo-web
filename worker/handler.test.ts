@@ -329,6 +329,7 @@ describe('other pages', () => {
     const response = await get('/assets/old-chunk.js', BROWSER, env)
 
     expect(response.status).toBe(404)
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
     expect(await response.text()).toBe('')
     expect(env.ASSETS.fetch).not.toHaveBeenCalled()
   })

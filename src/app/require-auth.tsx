@@ -1,12 +1,13 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { saveReturnTo } from '../shared/auth/return-path'
 import { useSession } from '../shared/auth/use-session'
-import { employerGate, needsLogin, gateAccount } from '../features/auth'
+import { CompanyOnly, employerGate, needsLogin, gateAccount } from '../features/auth'
 
 const RequireAuth = () => {
   const location = useLocation()
   const session = useSession()
   const gate = employerGate(location.pathname, gateAccount(session))
+  if (gate === 'login' && session?.user.accountType === 'PERSONAL' && location.pathname.startsWith('/employer/')) return <CompanyOnly />
   if (needsLogin(location.pathname, session !== null) || gate === 'login') {
     saveReturnTo(`${location.pathname}${location.search}`)
     return <Navigate to="/login" replace />

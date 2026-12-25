@@ -56,6 +56,7 @@ export const CALENDAR_COPY = {
   prev: '이전 달',
   next: '다음 달',
   add: '일정 추가',
+  loadFailed: '일정을 불러오지 못했어요',
   google: { on: 'Google 캘린더 연결됨', off: 'Google 연결 안 됨' },
   dialogTitle: '어떤 일정을 추가할까요?',
   titleLabel: '일정 이름',

@@ -84,8 +84,8 @@ const ProfileEditForm = ({
           </span>
           <input
             ref={photoRef}
-            className="file-input"
             type="file"
+            hidden
             accept={PHOTO_ACCEPT}
             aria-describedby={photoNoteId}
             onChange={(event) => {
