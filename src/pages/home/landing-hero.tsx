@@ -1,6 +1,7 @@
 import AppStoreButton from './app-store-button'
 import { HERO_SHOT } from './constants'
 import PhoneShot from './phone-shot'
+import { HERO_SHOT_SIZES } from './shot-sources'
 
 const LandingHero = () => (
   <section className="pb-hero pb-wrap" aria-labelledby="pb-hero-title">
@@ -14,7 +15,7 @@ const LandingHero = () => (
         <AppStoreButton />
       </div>
     </div>
-    <PhoneShot {...HERO_SHOT} eager className="pb-phone-hero" />
+    <PhoneShot {...HERO_SHOT} sizes={HERO_SHOT_SIZES} eager className="pb-phone-hero" />
   </section>
 )
 

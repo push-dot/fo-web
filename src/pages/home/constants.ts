@@ -1,6 +1,7 @@
 import bookmarks from '@push/design-system/assets/icons-3d/bookmark.svg'
 import jobs from '@push/design-system/assets/icons-3d/brief.svg'
 import activity from '@push/design-system/assets/icons-3d/chart.svg'
+import { HERO_SHOT_NAME } from './shot-sources'
 
 export const HOME_SHORTCUTS = [
   { key: 'jobs', label: '채용공고', hint: '조건으로 골라 보기', to: '/jobs', login: false },
@@ -51,7 +52,7 @@ export const SHOT_WIDTH = 1320
 export const SHOT_HEIGHT = 2868
 
 export type LandingShot = {
-  src: string
+  name: string
   alt: string
 }
 
@@ -83,7 +84,7 @@ export type LandingFaq = {
 }
 
 export const HERO_SHOT: LandingShot = {
-  src: '/images/push-bot/shot-home.png',
+  name: HERO_SHOT_NAME,
   alt: 'Push Bot 앱 홈 화면에서 공고와 지원 현황을 보여 주는 모습',
 }
 
@@ -91,25 +92,25 @@ export const LANDING_FEATURES: readonly LandingFeature[] = [
   {
     title: '채용 공고 분석',
     body: '공고 링크나 글을 보내면 직무 요건과 내 경력을 비교해 줘요. 어디에 맞춰 서류를 고칠지도 짚어 줘요.',
-    src: '/images/push-bot/shot-analysis.png',
+    name: 'shot-analysis',
     alt: '채용 공고의 직무 요건과 내 경력을 비교한 Push Bot 분석 화면',
   },
   {
     title: '서류 작성과 수정',
     body: '이력서와 자기소개서 초안을 쓰고, 공고에 맞게 다듬어요. 고친 내용은 버전으로 남아요.',
-    src: '/images/push-bot/shot-resume.png',
+    name: 'shot-resume',
     alt: '공고에 맞춰 이력서와 자기소개서를 고치는 Push Bot 화면',
   },
   {
     title: '지원 관리',
     body: '지원한 공고와 전형 단계를 한곳에서 봐요. 면접 일정과 메모도 함께 정리해요.',
-    src: '/images/push-bot/shot-applications.png',
+    name: 'shot-applications',
     alt: '지원한 공고와 전형 단계를 정리한 Push Bot 화면',
   },
   {
     title: '끝나면 알림',
     body: '분석과 서류 수정이 끝나면 iPhone 알림으로 알려 줘요. 기다리는 동안 다른 일을 해도 돼요.',
-    src: '/images/push-bot/shot-materials.png',
+    name: 'shot-materials',
     alt: '분석과 서류 수정이 끝났다는 알림을 보여 주는 Push Bot 화면',
   },
 ]

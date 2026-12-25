@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -96,7 +97,13 @@ describe('HomePage landing', () => {
       expect(image).toContain('height="2868"')
       expect(image).toMatch(/alt="[^"]*[가-힣][^"]*"/)
     }
-    expect(images[0]).toContain('src="/images/push-bot/shot-home.png"')
+    expect(images[0]).toContain('src="/images/push-bot/shot-home-660.webp"')
+    for (const image of images) {
+      const files = [...image.matchAll(/\/images\/push-bot\/[\w-]+\.webp/g)].map((match) => match[0])
+      expect(files).toHaveLength(4)
+      for (const file of files) expect(existsSync(`public${file}`)).toBe(true)
+      expect(image).toMatch(/sizes="[^"]+px"/)
+    }
     expect(images[0]).toContain('loading="eager"')
     for (const image of images.slice(1)) expect(image).toContain('loading="lazy"')
   })
