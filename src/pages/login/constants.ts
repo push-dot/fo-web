@@ -150,3 +150,5 @@ export const APPLE_APP_NOTE = 'Apple로 가입했다면 지금은 Push 앱에서
 export const CALLBACK_WAITING = '로그인하고 있어요'
 
 export const PASSWORD_SAVE_FAILED = '비밀번호를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'
+
+export const SESSION_ENDED_NOTE = '로그인이 끊겼어요. 다시 로그인해 주세요.'

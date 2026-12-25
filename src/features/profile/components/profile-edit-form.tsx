@@ -5,7 +5,7 @@ import { uploadAvatar } from '../api/fetchers'
 import { assetUrl } from '../../../shared/api/client'
 import Icon from '../../../shared/ui/icon'
 import UploadNote from '../../../shared/ui/upload-note'
-import { CANCEL_LABEL, CAREER_ADD, PHOTO_TYPES, PROFILE_EDIT, PROFILE_EDIT_SUB, PROFILE_FIELDS, PROFILE_LIMITS, PROFILE_PHOTO, SAVE_LABEL, TENURE_LABEL, TENURE_MAX } from '../constants'
+import { CANCEL_LABEL, CAREER_ADD, CAREER_LIMITS, PHOTO_TYPES, PROFILE_EDIT, PROFILE_EDIT_SUB, PROFILE_FIELDS, PROFILE_LIMITS, PROFILE_PHOTO, SAVE_LABEL, TENURE_LABEL, TENURE_MAX } from '../constants'
 import CareerDialog from './career-dialog'
 import { careerSpan, countLabel } from '../utils/my-rules'
 import { careerStatusTone as statusTone } from '../utils/career-status'
@@ -194,14 +194,16 @@ const ProfileEditForm = ({
                 </button>
               </div>
             ))}
-            <button
-              type="button"
-              className="btn line sm mp-career-add"
-              onClick={() => setCareer({ index: null })}
-            >
-              <Icon name="plus" size={16} />
-              {CAREER_ADD}
-            </button>
+            {draft.careers.length >= CAREER_LIMITS.count ? null : (
+              <button
+                type="button"
+                className="btn line sm mp-career-add"
+                onClick={() => setCareer({ index: null })}
+              >
+                <Icon name="plus" size={16} />
+                {CAREER_ADD}
+              </button>
+            )}
           </div>
         </div>
         <div>

@@ -253,3 +253,15 @@ export const FOLLOW_FAILED = '팔로우를 바꾸지 못했어요. 잠시 후 �
 export const FOLLOW_UNAVAILABLE = '지금은 팔로우할 수 없는 사람이에요.'
 
 export const LINK_COPY_FAILED = '링크를 복사하지 못했어요. 주소창에서 복사해 주세요.'
+
+export const CAREER_LIMITS = { count: 30, name: 200, description: 500 }
+
+export const SKILL_LIMITS = { count: 50, name: 40 }
+
+export const CAREER_PROBLEM = {
+  format: '연도와 월을 2024-03처럼 적어 주세요.',
+  future: '시작은 이번 달까지만 고를 수 있어요.',
+  order: '종료가 시작보다 빨라요. 날짜를 확인해 주세요.',
+}
+
+export const LINK_PROBLEM = '주소를 확인해 주세요. 예: github.com/name'

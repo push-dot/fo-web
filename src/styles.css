@@ -639,7 +639,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .mp-tl-rail{display:flex;flex-direction:column;align-items:center}
 .browser .mp-tl-dot{width:12px;height:12px;margin-top:6px;border-radius:6px;background:var(--ac)}
 .browser .mp-tl-line{flex:1;width:2px;margin-top:4px;background:var(--line)}
-.browser .mp-tl-copy{display:flex;flex-direction:column;gap:2px;padding-bottom:22px}
+.browser .mp-tl-copy{display:flex;flex-direction:column;gap:2px;padding-bottom:22px;min-width:0;overflow-wrap:anywhere}
 .browser .mp-tl-desc{margin-top:4px}
 .browser .mp-edit{display:flex;flex-direction:column;gap:28px;max-width:720px}
 .browser .mp-photo{display:flex;align-items:center;gap:20px}
