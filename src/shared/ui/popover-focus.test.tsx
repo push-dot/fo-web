@@ -25,6 +25,24 @@ const Host = () => {
 }
 
 describe('popover focus', () => {
+  it('gives the focus back to the tapped button when the browser only focused its container', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    host.tabIndex = -1
+    const root = createRoot(host)
+    await act(async () => root.render(<Host />))
+    const open = host.querySelector<HTMLButtonElement>('#open')!
+
+    await act(async () => {
+      host.focus()
+      open.click()
+    })
+    await act(async () => void window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
+
+    expect(document.activeElement).toBe(open)
+    act(() => root.unmount())
+    host.remove()
+  })
+
   it('takes the focus, gives it back on Escape and closes when the focus leaves', async () => {
     const host = document.body.appendChild(document.createElement('div'))
     const root = createRoot(host)

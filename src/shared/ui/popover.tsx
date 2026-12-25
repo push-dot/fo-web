@@ -4,6 +4,24 @@ import { NARROW, useMedia } from '../utils/use-media'
 import { useEscape } from './dialog'
 import { FOCUSABLE, menuStep, rememberOpener, returnFocus, trapTab } from './focus'
 
+let pressed: HTMLElement | null = null
+
+if (typeof document !== 'undefined') {
+  document.addEventListener(
+    'click',
+    (event) => {
+      pressed = event.target instanceof Element ? event.target.closest<HTMLElement>('button,a[href]') : null
+    },
+    true,
+  )
+}
+
+const pressedOrFocused = () => {
+  const active = document.activeElement
+  if (pressed?.isConnected && active?.contains(pressed)) return pressed
+  return active instanceof HTMLElement ? active : null
+}
+
 const GAP = 8
 
 const TAB_BAR = 64
@@ -21,7 +39,7 @@ const Popover = ({ label, onClose, className, style, children }: PopoverProps) =
   const narrow = useMedia(NARROW)
   const tabbed = useMedia('(max-width: 1024px)')
   const ref = useRef<HTMLDivElement>(null)
-  const [opener] = useState(() => (document.activeElement instanceof HTMLElement ? document.activeElement : null))
+  const [opener] = useState(pressedOrFocused)
   const [up, setUp] = useState(false)
   useEscape(onClose)
   useLayoutEffect(() => {
