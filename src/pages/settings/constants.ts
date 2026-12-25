@@ -109,3 +109,4 @@ export const AI_TRANSFER_OFF_WAITING = 'AI 사용을 끄고 있어요. 10초쯤 
 export const AI_TRANSFER_WAIT_NOTICE_MS = 2_000
 
 export const AI_TRANSFER_FAILED = '바꾸지 못했어요. 잠시 후 다시 해 주세요.'
+export const SETTINGS_SAVE_FAILED = '설정을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'

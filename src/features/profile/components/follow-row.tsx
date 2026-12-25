@@ -5,14 +5,17 @@ import { Link } from 'react-router-dom'
 
 import { profilesUnfollow } from '../api/fetchers'
 import { initials } from '../../../shared/utils/format'
-import { FOLLOWING_LABEL } from '../constants'
+import Toast, { useToast } from '../../../shared/ui/toast'
+import { FOLLOW_FAILED, FOLLOWING_LABEL } from '../constants'
 import { followLine } from '../utils/follow-line'
 
 const FollowRow = ({ profile }: { profile: Profile }) => {
   const queryClient = useQueryClient()
+  const toast = useToast()
   const unfollow = useMutation({
     mutationFn: () => profilesUnfollow(profile.userId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['follows'] }),
+    onError: () => toast.show(FOLLOW_FAILED, { tone: 'err' }),
   })
   return (
     <li className="my-row">
@@ -28,6 +31,7 @@ const FollowRow = ({ profile }: { profile: Profile }) => {
       <button type="button" className="btn sec sm" aria-pressed="true" disabled={unfollow.isPending} onClick={() => unfollow.mutate()}>
         {FOLLOWING_LABEL}
       </button>
+      <Toast message={toast.message} tone={toast.tone} />
     </li>
   )
 }

@@ -7,6 +7,8 @@ export const saveReturnTo = (value: string) => {
   browserSessionStorage()?.setItem(RETURN_TO_KEY, sanitizeReturnTo(value))
 }
 
+export const peekReturnTo = () => sanitizeReturnTo(browserSessionStorage()?.getItem(RETURN_TO_KEY) ?? null)
+
 export const takeReturnTo = () => {
   const storage = browserSessionStorage()
   const stored = storage?.getItem(RETURN_TO_KEY) ?? null

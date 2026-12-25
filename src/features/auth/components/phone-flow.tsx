@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 
 import { authPhoneSend, authPhoneVerify } from '../api/fetchers'
 import { withCleanup } from '../../../shared/utils/with-cleanup'
-import type { OAuthProvider } from '../utils/login-providers'
+import { loginProviders, type OAuthProvider } from '../utils/login-providers'
 import Icon from '../../../shared/ui/icon'
 import AuthAlert from './auth-alert'
 import AuthBack from './auth-back'
@@ -169,7 +169,7 @@ const PhoneFlow = ({
                 </span>
               </div>
               <div className="auth-stack tight">
-                {taken.provider ? (
+                {taken.provider && loginProviders('PERSONAL').includes(taken.provider) ? (
                   <button type="button" className="auth-btn line" onClick={() => taken.provider && onProvider(taken.provider)}>
                     <ProviderMark provider={taken.provider} />
                     {providerLogin(PROVIDER_NAME[taken.provider])}

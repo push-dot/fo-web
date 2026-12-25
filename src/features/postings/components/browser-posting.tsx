@@ -7,6 +7,7 @@ import { dDay } from '../../../shared/utils/format'
 import type { PostingView } from '../../../shared/api/mock'
 import Icon from '../../../shared/ui/icon'
 import Toast from '../../../shared/ui/toast'
+import type { ToastTone } from '../../../shared/ui/types'
 import PostingActions from './posting-actions'
 import { NAV } from '../../../app/constants'
 
@@ -17,7 +18,7 @@ const longDate = (iso: string | null) => {
   return `${year}년 ${month}월 ${day}일`
 }
 
-const BrowserPosting = ({ posting, message, onToast }: { posting: PostingView; message: string | null; onToast: (text: string) => void }) => {
+const BrowserPosting = ({ posting, message, tone, onToast }: { posting: PostingView; message: string | null; tone?: ToastTone; onToast: (text: string, options?: { tone: 'err' }) => void }) => {
   const dday = dDay(posting.deadline)
   const duties = posting.description.split('\n').map((line) => line.trim()).filter(Boolean)
   const career = careerLabel(posting)
@@ -112,7 +113,7 @@ const BrowserPosting = ({ posting, message, onToast }: { posting: PostingView; m
         </div>
         <PostingActions posting={posting} onToast={onToast} />
       </div>
-      <Toast message={message} />
+      <Toast message={message} tone={tone} />
     </main>
   )
 }

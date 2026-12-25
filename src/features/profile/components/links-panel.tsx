@@ -15,6 +15,7 @@ import { LINK_ADD, LINK_ADD_FAILED, LINK_ADDED, LINK_DELETE, LINK_EMPTY, LINK_FA
 import LinkAddDialog from './link-add-dialog'
 import LinkRow from './link-row'
 import { guessLinkKind } from '../utils/my-rules'
+import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 
 const LINKS_KEY = ['links']
 
@@ -35,6 +36,7 @@ const LinksPanel = () => {
     },
     onError: () => toast.show(LINK_ADD_FAILED, { tone: 'err' }),
   })
+  const addOnce = useSingleFlight(add.mutate)
   const restore = useMutation({ mutationFn: (id: string) => restoreLink(id), onSettled: refresh })
   const remove = useMutation({
     mutationFn: (link: UserLink) => removeLink(link.id),
@@ -125,7 +127,7 @@ const LinksPanel = () => {
       {adding ? (
         <LinkAddDialog
           busy={add.isPending}
-          onAdd={(url) => add.mutate(url)}
+          onAdd={addOnce}
           onClose={() => setAdding(false)}
         />
       ) : null}

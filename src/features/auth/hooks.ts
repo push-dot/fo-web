@@ -1,11 +1,14 @@
 import type { AccountType } from '@push/api-client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPkce, savePkceVerifier } from '../../shared/auth/pkce'
+import { saveReturnTo } from '../../shared/auth/return-path'
+import { inAppBrowser } from '../../shared/utils/in-app-browser'
+import { askToOpenOutside } from '../../shared/utils/outside-store'
 import type { OAuthProvider } from './utils/login-providers'
 import { savePendingLogin } from './utils/pending-login'
 import { authStart, signOut } from './api/fetchers'
 import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CALLBACK_PATH } from './constants'
 
 export const useOAuthStart = () => {
@@ -14,6 +17,10 @@ export const useOAuthStart = () => {
 
   const start = async (provider: OAuthProvider, accountType: AccountType) => {
     setFailed(null)
+    if (provider === 'google' && inAppBrowser()) {
+      askToOpenOutside(accountType)
+      return
+    }
     setPending(true)
     try {
       const { verifier, challenge } = await createPkce()
@@ -41,4 +48,12 @@ export const useSignOut = () => {
     await signOut(queryClient, options)
     navigate('/')
   }
+}
+
+export const useNextParam = () => {
+  const [params] = useSearchParams()
+  const next = params.get('next')
+  useEffect(() => {
+    if (next) saveReturnTo(next)
+  }, [next])
 }

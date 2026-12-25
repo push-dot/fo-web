@@ -1,5 +1,5 @@
 import type { AccountType, Session } from '@push/api-client'
-import { ApiError, AccountTypeControl, AuthAlert, AuthPasswordField, AuthProviderButton, authEmailLogin, LOGIN_FAILED_COPY, PROVIDER_NAME, VERIFY_MAIL_RESEND, useOAuthStart, PhoneConsent, PhoneFlow, termsOutcome, type LoginState, pathAfterAuth } from '../../features/auth'
+import { ApiError, AccountTypeControl, AuthAlert, AuthPasswordField, AuthProviderButton, authEmailLogin, LOGIN_FAILED_COPY, PROVIDER_NAME, VERIFY_MAIL_RESEND, useOAuthStart, useNextParam, PhoneConsent, PhoneFlow, termsOutcome, type LoginState, pathAfterAuth } from '../../features/auth'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { withCleanup } from '../../shared/utils/with-cleanup'
@@ -8,12 +8,13 @@ import { sessionStore } from '../../shared/auth/session'
 import { loginProviders } from '../../features/auth'
 import Dialog from '../../shared/ui/dialog'
 import GoogleMark from '../../shared/ui/google-mark'
-import { BAD_CREDENTIALS_COPY, EMAIL_OR, EMPLOYER_EMAIL_LABEL, EMPLOYER_INVITE_NOTE, FORGOT_COPY, GOOGLE_CONTINUE, LOGIN_EMPLOYER_LEAD, LOGIN_EMPLOYER_TITLE, LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_METHOD, PASSWORD_LABEL, SIGNUP_LINK_COPY, SOCIAL_FAIL_CONFIRM, SOCIAL_FAIL_DETAIL, SOCIAL_FAIL_TAIL, UNVERIFIED_TAIL, UNVERIFIED_TITLE } from './constants'
+import { APPLE_APP_NOTE, BAD_CREDENTIALS_COPY, EMAIL_OR, EMPLOYER_EMAIL_LABEL, EMPLOYER_INVITE_NOTE, FORGOT_COPY, GOOGLE_CONTINUE, LOGIN_EMPLOYER_LEAD, LOGIN_EMPLOYER_TITLE, LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_METHOD, PASSWORD_LABEL, SIGNUP_LINK_COPY, SOCIAL_FAIL_CONFIRM, SOCIAL_FAIL_DETAIL, SOCIAL_FAIL_TAIL, UNVERIFIED_TAIL, UNVERIFIED_TITLE } from './constants'
 
 const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
   const navigate = useNavigate()
   const location = useLocation()
   const [params] = useSearchParams()
+  useNextParam()
   const [accountType, setAccountType] = useState<AccountType>(
     initialType ?? (params.get('accountType') === 'EMPLOYER' ? 'EMPLOYER' : 'PERSONAL'),
   )
@@ -208,6 +209,7 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
               ),
             )}
           </div>
+          {loginProviders('PERSONAL').includes('apple') ? null : <p className="auth-aside">{APPLE_APP_NOTE}</p>}
         </>
       )}
     </main>

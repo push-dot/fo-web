@@ -390,3 +390,4 @@ export const planSwitchLabel = (
   if (!hasPlan) return PLAN_SUBSCRIBE
   return `${name}${endsWithVowel(name) ? '로' : '으로'} ${higher ? '올리기' : '바꾸기'}`
 }
+export const INVITES_FAILED = '보낸 초대를 불러오지 못했어요'

@@ -5,14 +5,14 @@ import { useState } from 'react'
 import { useSession } from '../../../shared/auth/use-session'
 import Icon from '../../../shared/ui/icon'
 import Toast, { useToast } from '../../../shared/ui/toast'
-import { LINK_COPIED, OFFER_ONCE } from '../constants'
+import { FOLLOW_FAILED, LINK_COPIED, OFFER_ONCE } from '../constants'
 import { OfferSheet } from '../../offers'
 import { profilesFollow, profilesUnfollow } from '../api/fetchers'
 
 const ProfileTools = ({ profile }: { profile: Profile }) => {
   const session = useSession()
   const queryClient = useQueryClient()
-  const { message, show } = useToast()
+  const { message, tone, show } = useToast()
   const [offerOpen, setOfferOpen] = useState(false)
   const self = session?.user.id === profile.userId
   const follow = useMutation({
@@ -20,6 +20,7 @@ const ProfileTools = ({ profile }: { profile: Profile }) => {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['profile', profile.userId] })
     },
+    onError: () => show(FOLLOW_FAILED, { tone: 'err' }),
   })
   const share = async () => {
     const url = window.location.href
@@ -71,7 +72,7 @@ const ProfileTools = ({ profile }: { profile: Profile }) => {
           }}
         />
       ) : null}
-      <Toast message={message} />
+      <Toast message={message} tone={tone} />
     </>
   )
 }

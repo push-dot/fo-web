@@ -50,6 +50,7 @@ const ProfileEditForm = ({
   }))
   const [photo, setPhoto] = useState(assetUrl(profile.avatarUrl))
   const [career, setCareer] = useState<{ index: number | null } | null>(null)
+  const [uploading, setUploading] = useState(false)
   const patch = (next: Partial<ProfileDraft>) => setDraft((current) => ({ ...current, ...next }))
   const status = CAREER_STATUSES.find((item) => item.key === draft.careerStatus)
   const editing = career?.index == null ? null : (draft.careers[career.index] ?? null)
@@ -70,7 +71,7 @@ const ProfileEditForm = ({
         className="mp-edit"
         onSubmit={(event) => {
           event.preventDefault()
-          onSave(draft)
+          if (!uploading) onSave(draft)
         }}
       >
         <div className="mp-photo">
@@ -92,12 +93,14 @@ const ProfileEditForm = ({
               const file = event.target.files?.[0]
               event.target.value = ''
               if (!file) return
+              setUploading(true)
               uploadAvatar(file)
                 .then((image) => {
                   patch({ avatarKey: image.key })
                   setPhoto(assetUrl(image.url))
                 })
                 .catch(onPhotoFail)
+                .finally(() => setUploading(false))
             }}
           />
         </div>
@@ -196,7 +199,7 @@ const ProfileEditForm = ({
           <button type="button" className="btn sec" onClick={onCancel}>
             {CANCEL_LABEL}
           </button>
-          <button type="submit" className="btn pri" disabled={busy || !draft.displayName.trim()}>
+          <button type="submit" className="btn pri" disabled={busy || uploading || !draft.displayName.trim()}>
             {SAVE_LABEL}
           </button>
         </div>

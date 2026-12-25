@@ -6,7 +6,7 @@ import { EMAIL_TAKEN_EMPLOYER_COPY, EMAIL_TAKEN_PERSONAL_COPY, PASSWORD_LENGTH_C
 export type OAuthProvider = 'google' | 'apple' | 'github'
 export type LoginProvider = OAuthProvider | 'phone' | 'email'
 
-const PERSONAL_PROVIDERS: LoginProvider[] = ['google', 'apple', 'github', 'phone']
+const PERSONAL_PROVIDERS: LoginProvider[] = ['google', 'github', 'phone']
 const EMPLOYER_PROVIDERS: LoginProvider[] = ['google', 'email']
 
 export const loginProviders = (accountType: AccountType): LoginProvider[] =>
