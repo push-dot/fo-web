@@ -32,7 +32,7 @@ import ChatLimitCard from './chat-limit-card'
 import ChatLock from './chat-lock'
 import ChatStarter from './chat-starter'
 import ChatThreadList from './chat-thread-list'
-import { CHAT_PEOPLE_FAILED, CHAT_PEOPLE_RETRY, AI_NOTICE_TITLE, APPROVAL_FAILURE, CHAT_BUSY, CHAT_FAILED, CHAT_GONE, CHAT_LOADING, PDF_LOCK, stopFailedText, streamErrorText } from '../constants'
+import { CHAT_PEOPLE_FAILED, CHAT_PEOPLE_RETRY, AI_NOTICE_TITLE, APPROVAL_FAILURE, CHAT_BUSY, CHAT_FAILED, CHAT_GONE, CHAT_LOADING, CHAT_WRITING, PDF_LOCK, stopFailedText, streamErrorText } from '../constants'
 
 const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 'thread' }) => {
   const location = useLocation()
@@ -41,6 +41,9 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
   const route = useRef<(action: SurfaceAction) => void>(() => undefined)
   const [surfaces] = useState(() => createSurfaceHost((action) => route.current(action)))
   const routed = chatRouteState(location.state)
+  useEffect(() => {
+    if ((location.state as { typing?: boolean } | null)?.typing) document.getElementById('chat-input')?.focus()
+  }, [])
   const { plan, settled } = useEmployerPlan()
   const admin = useMyCompany().data?.role === 'ADMIN'
   const payable = usePaymentsOpen()
@@ -240,7 +243,7 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
         activeId={id}
         title={id ? title : undefined}
         dock={dock}
-        announce={session.announce}
+        announce={session.announce || (session.sending ? CHAT_WRITING : '')}
       >
         {start ? (
           <div className="chat-col">
@@ -286,11 +289,19 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
 
 const ChatRoom = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 'thread' }) => {
   const { consent, confirm } = useAiNotice()
-  if (aiTransferAllowed(consent.data)) return <ChatRoomBody id={id} screen={screen} />
+  const allowed = aiTransferAllowed(consent.data)
+  const agreed = useRef(false)
+  useEffect(() => {
+    if (allowed && agreed.current) document.getElementById('chat-input')?.focus()
+  }, [allowed])
+  if (allowed) return <ChatRoomBody id={id} screen={screen} />
   if (consent.data) {
     return (
       <ChatApp screen={screen}>
-        <AiNotice pending={confirm.isPending} failed={confirm.isError} onConfirm={() => confirm.mutate()} />
+        <AiNotice pending={confirm.isPending} failed={confirm.isError} onConfirm={() => {
+          agreed.current = true
+          confirm.mutate()
+        }} />
       </ChatApp>
     )
   }

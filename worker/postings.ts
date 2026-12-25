@@ -18,6 +18,7 @@ const postingSummary = z.object({
 
 const postingDetail = postingSummary.extend({
   description: z.string().catch(''),
+  imageUrl: z.string().nullable().catch(null),
   requirements: capped(z.string(), REQUIREMENTS_MAX).catch([]),
   createdAt: z.string(),
   employmentType: z.custom<EmploymentType>((value) => typeof value === 'string' && value in EMPLOYMENT_SCHEMA_TYPE),

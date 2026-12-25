@@ -17,6 +17,7 @@ export type PageMeta = {
   image?: string
   imageWidth?: number
   imageHeight?: number
+  card?: 'summary' | 'summary_large_image'
   path?: string
   noindex?: boolean
   jsonLd?: Record<string, unknown>
@@ -51,9 +52,9 @@ const setLink = (doc: Document, rel: string, href: string) => {
 export const pageTitle = (title?: string, absolute = false) =>
   title && absolute ? title : title ? `${title}${TITLE_SEPARATOR}${SITE_NAME}` : SITE_NAME
 
-export const shareImage = ({ image, imageWidth, imageHeight }: PageMeta) =>
+export const shareImage = ({ image, imageWidth, imageHeight, card = 'summary' }: PageMeta) =>
   image
-    ? { path: image, width: imageWidth, height: imageHeight, card: 'summary' }
+    ? { path: image, width: imageWidth, height: imageHeight, card }
     : { path: SHARE_IMAGE_PATH, width: SHARE_IMAGE_WIDTH, height: SHARE_IMAGE_HEIGHT, card: 'summary_large_image' }
 
 export const applyPageMeta = (doc: Document, meta: PageMeta) => {

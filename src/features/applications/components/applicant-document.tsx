@@ -4,6 +4,7 @@ import { Fragment } from 'react'
 
 import Icon from '../../../shared/ui/icon'
 import { careerRows, type DocChip } from '../utils/applicant-view'
+import { documentText } from '../utils/document-text'
 import { DOCUMENT_EMPTY, FILE_DOWNLOAD, SHEET_CAREERS, SHEET_INTRO, SHEET_LIVE, SHEET_SKILLS } from '../constants'
 import { memberInitials } from '../../../shared/utils/format'
 
@@ -26,9 +27,10 @@ const ApplicantDocument = ({ chip, name, sub, profile, now, downloading = false,
     )
   }
   const careers = careerRows(profile?.careers ?? [], now)
+  const text = documentText(chip.content)
   const sections = [
-    chip.content
-      ? { title: SHEET_INTRO, body: <p className="b2 t2 resume-intro">{chip.content}</p> }
+    text
+      ? { title: SHEET_INTRO, body: <p className="b2 t2 resume-intro">{text}</p> }
       : null,
     careers.length
       ? {

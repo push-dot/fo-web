@@ -5,14 +5,19 @@ import { HERO_SHOT_NAME, HERO_SHOT_SIZES, shotSrcSet } from '../src/pages/home/s
 import { isPostingClosed, postingMeta, postingPageMeta } from '../src/features/postings/utils/posting-meta'
 import { SITE_ORIGIN } from '../src/shared/seo/constants'
 import type { PageMeta } from '../src/shared/seo/page-meta'
-import { HOME_INTRO, HOME_LINKS, INVITE_PREFIX, NOT_FOUND } from './constants'
+import { API_BASE_URL, HOME_INTRO, HOME_LINKS, INVITE_PREFIX, NOT_FOUND, UNSHOWABLE_PICTURE } from './constants'
 import { escapeHtml, type PageContent } from './html'
 import type { PostingDetail, PostingSummary } from './postings'
 
 const postingLine = ({ company, location }: PostingSummary) => [company, location].filter(Boolean).join(' · ')
 
+const sharePicture = ({ imageUrl, isSample }: PostingDetail): Partial<PageMeta> =>
+  imageUrl && !isSample && !UNSHOWABLE_PICTURE.test(imageUrl)
+    ? { image: new URL(imageUrl, API_BASE_URL).href, card: 'summary_large_image' }
+    : {}
+
 export const postingPage = (posting: PostingDetail, now = Date.now()): PageContent => ({
-  meta: postingMeta(posting, now),
+  meta: { ...postingMeta(posting, now), ...sharePicture(posting) },
   body: [
     '<article>',
     `<h1>${escapeHtml(posting.title)}</h1>`,
