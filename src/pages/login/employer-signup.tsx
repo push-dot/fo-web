@@ -1,5 +1,5 @@
 import type { BusinessInput } from '@push/api-client'
-import { ApiError, AccountTypeControl, AuthCheck, CodeStep, RepresentativePhone, TERM_VIEW, TERMS_PRIVACY_POLICY, authEmailSignup, authEmailSignupBusiness, authEmailSignupCode, authEmailSignupPhone, authEmailSignupPhoneSend, sendCooldown, signupRestart, toE164, type CodeCopy } from '../../features/auth'
+import { ApiError, AccountTypeControl, AuthCheck, CodeStep, RepresentativePhone, TERM_VIEW, TERMS_PRIVACY_POLICY, authEmailSignup, authEmailSignupBusiness, authEmailSignupCode, authEmailSignupPhone, authEmailSignupPhoneSend, sendCooldown, signupRestart, toE164, keepSignup, readSignupKept, MAIL_CODE_TTL_MS, type CodeCopy } from '../../features/auth'
 import { CODE_CHANGE, CODE_EXPIRED, CODE_LIMIT_DETAIL, CODE_PLACEHOLDER, CODE_RESEND, CODE_TITLE, CODE_WRONG, CODE_LEAD_TAIL, MAIL_CODE_CHANGE, MAIL_CODE_EXPIRED, MAIL_CODE_LEAD_TAIL, MAIL_CODE_LIMIT_DETAIL, MAIL_CODE_PLACEHOLDER, MAIL_CODE_RESEND, MAIL_CODE_TITLE, MAIL_CODE_WRONG, SIGNUP_RESTART, codeLimitTitle, mailCodeLimitTitle } from '../../features/auth'
 import { EMAIL_TAKEN_EMPLOYER_COPY, EMAIL_TAKEN_PERSONAL_COPY } from '../../features/auth'
 import { emailSignupInput, emailTakenCopy } from '../../features/auth'
@@ -50,16 +50,20 @@ const EmployerSignup = ({
   const id = useId()
   const emailLabelId = `${id}label`
   const emailErrorId = `${id}error`
-  const [step, setStep] = useState<Step>('form')
-  const [displayName, setDisplayName] = useState('')
-  const [email, setEmail] = useState(initialEmail)
-  const [terms, setTerms] = useState(false)
+  const [kept] = useState(() => {
+    const found = readSignupKept()
+    return found && (!initialEmail || found.email === initialEmail) ? found : null
+  })
+  const [step, setStep] = useState<Step>(kept?.step ?? 'form')
+  const [displayName, setDisplayName] = useState(kept?.displayName ?? '')
+  const [email, setEmail] = useState(kept?.email ?? initialEmail)
+  const [terms, setTerms] = useState(Boolean(kept))
   const [error, setError] = useState<string | null>(null)
   const [taken, setTaken] = useState(false)
   const [pending, setPending] = useState(false)
-  const [cooldown, setCooldown] = useState(0)
-  const [token, setToken] = useState('')
-  const [phone, setPhone] = useState('')
+  const [cooldown, setCooldown] = useState(() => Math.max(0, Math.ceil(((kept?.resendAt ?? 0) - Date.now()) / 1000)))
+  const [token, setToken] = useState(kept?.token ?? '')
+  const [phone, setPhone] = useState(kept?.phone ?? '')
   const version = shownVersion(useLegalStatus().data)
   const emailTaken = error === EMAIL_TAKEN_PERSONAL_COPY || error === EMAIL_TAKEN_EMPLOYER_COPY
   const freeMail = error === FREE_MAIL_SIGNUP_COPY
@@ -67,13 +71,18 @@ const EmployerSignup = ({
   const blocked = !terms || taken
   const input = emailSignupInput({ email, accountType: 'EMPLOYER', displayName, terms, termsVersion: version })
 
+  const keepMail = (wait: number, expiresAt = new Date(Date.now() + MAIL_CODE_TTL_MS).toISOString()) =>
+    keepSignup({ step: 'mail', displayName, email: input?.email ?? email, expiresAt, resendAt: Date.now() + wait * 1000 })
+
   const restart = (copy: string) => {
+    keepSignup(null)
     setToken('')
     setError(copy)
     setStep('form')
   }
 
   const showTaken = (accountType: unknown) => {
+    keepSignup(null)
     setTaken(true)
     setError(emailTakenCopy(accountType))
     setStep('form')
@@ -82,6 +91,7 @@ const EmployerSignup = ({
   const sendMail = async () => {
     if (!input) return 0
     const sent = await authEmailSignup(input)
+    keepMail(sent.cooldownSeconds, sent.expiresAt)
     return sent.cooldownSeconds
   }
 
@@ -100,6 +110,7 @@ const EmployerSignup = ({
       } catch (caught) {
         const wait = sendCooldown(caught)
         if (wait !== null) {
+          keepMail(wait)
           setCooldown(wait)
           setStep('mail')
           return
@@ -120,6 +131,7 @@ const EmployerSignup = ({
   const checkMail = async (code: string) => {
     try {
       const checked = await authEmailSignupCode(input?.email ?? email, code)
+      keepSignup(null)
       setToken(checked.token)
       setStep('business')
     } catch (caught) {
@@ -141,6 +153,7 @@ const EmployerSignup = ({
   const sendPhone = async (typed: string) => {
     try {
       const sent = await authEmailSignupPhoneSend(token, toE164(typed))
+      keepSignup({ step: 'phoneCode', displayName, email, token, phone: typed, expiresAt: sent.expiresAt, resendAt: Date.now() + sent.cooldownSeconds * 1000 })
       setCooldown(sent.cooldownSeconds)
       setPhone(typed)
       setStep('phoneCode')
@@ -152,12 +165,14 @@ const EmployerSignup = ({
 
   const resendPhone = async () => {
     const sent = await authEmailSignupPhoneSend(token, toE164(phone))
+    keepSignup({ step: 'phoneCode', displayName, email, token, phone, expiresAt: sent.expiresAt, resendAt: Date.now() + sent.cooldownSeconds * 1000 })
     return sent.cooldownSeconds
   }
 
   const checkPhone = async (code: string) => {
     try {
       await authEmailSignupPhone(token, toE164(phone), code)
+      keepSignup(null)
       navigate('/auth/verify', { state: { token } })
     } catch (caught) {
       if (signupRestart(caught)) return restart(SIGNUP_RESTART)
@@ -180,6 +195,7 @@ const EmployerSignup = ({
         onVerify={checkMail}
         onResend={sendMail}
         onChange={() => {
+          keepSignup(null)
           setStep('form')
           setError(null)
           setTaken(false)
@@ -208,7 +224,10 @@ const EmployerSignup = ({
         cooldownSeconds={cooldown}
         onVerify={checkPhone}
         onResend={resendPhone}
-        onChange={() => setStep('phone')}
+        onChange={() => {
+          keepSignup(null)
+          setStep('phone')
+        }}
       />
     )
   }

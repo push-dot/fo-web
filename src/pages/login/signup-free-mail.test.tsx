@@ -35,6 +35,7 @@ describe('employer sign-up with free mail', () => {
   let container: HTMLDivElement | undefined
 
   beforeEach(() => {
+    sessionStorage.clear()
     signup.mockReset()
     legal.status.mockReset().mockRejectedValue(new Error('down'))
     container = document.createElement('div')
