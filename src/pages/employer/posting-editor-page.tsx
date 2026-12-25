@@ -1,6 +1,7 @@
 import type { CreatePostingInput, EmploymentType, JobCategory, PostingDetail } from '@push/api-client'
 import { EMPLOYMENT_TYPES, JOB_CATEGORIES, BulletField, CAREER_RANGES, POSTING_CLOSE, careerRangeOf, stripBullets, withBullets, SkillEditor, afterPostingClose, afterPostingSave, editorFailure, mergeEdits, editorMergedBoth, EDITOR_MERGED, EDITOR_FAILED, postingsClose, postingsCreate, postingsUpdate, uploadsImage, conditionsFromText, draftFields, draftOverlay, useEmployerPosting, isPostingGone, PostingGone } from '../../features/postings'
 import { brandColor } from '@push/shared'
+import { IMAGE_MAX_BYTES, IMAGE_TOO_LARGE } from '../../shared/utils/image-limit'
 import { ApiError } from '../../features/postings'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
@@ -198,6 +199,11 @@ const PostingEditorPage = () => {
     onSuccess: ({ key, url }) => setForm((current) => ({ ...current, imageKey: key, imageUrl: url })),
     onError: () => setError(IMAGE_FAILED),
   })
+  const pickImage = (file: File) => {
+    if (file.size > IMAGE_MAX_BYTES) return setError(IMAGE_TOO_LARGE)
+    setError(null)
+    upload.mutate(file)
+  }
   useEffect(() => {
     if (error) errorRef.current?.scrollIntoView({ block: 'center' })
   }, [error])
@@ -393,7 +399,7 @@ const PostingEditorPage = () => {
               aria-describedby={imageNoteId}
               onChange={(event) => {
                 const file = event.target.files?.[0]
-                if (file) upload.mutate(file)
+                if (file) pickImage(file)
                 event.target.value = ''
               }}
             />
@@ -427,7 +433,7 @@ const PostingEditorPage = () => {
           aria-describedby={barNoteId}
           onChange={(event) => {
             const file = event.target.files?.[0]
-            if (file) upload.mutate(file)
+            if (file) pickImage(file)
             event.target.value = ''
           }}
         />
