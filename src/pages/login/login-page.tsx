@@ -141,7 +141,7 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
           setAccountType(next)
         }}
       />
-      {sessionStore.expired() ? (
+      {sessionStore.expired() && !(employer && sessionStore.expiredType() === 'PERSONAL') ? (
         <p className="auth-aside" role="status">
           {SESSION_ENDED_NOTE}
         </p>
