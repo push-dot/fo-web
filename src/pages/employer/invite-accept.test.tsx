@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { sessionStore } from '../../shared/auth/session'
 import { click, data, fakeServer, mount, refusal, shown, unmount, until } from '../../shared/test/screen'
-import { INVITE_ACCEPT_FAILED, INVITE_EMAIL_ACCEPT, INVITE_OTHER_TITLE, inviteWelcome } from './constants'
+import { INVITE_ACCEPT_FAILED, INVITE_ALREADY_MEMBER, INVITE_EMAIL_ACCEPT, INVITE_USED_WHY, INVITE_OTHER_TITLE, inviteWelcome } from './constants'
 import InvitePage from './invite-page'
 
 const user = { id: 'u-jiho', displayName: '한지호', locale: 'ko' as const, accountType: 'EMPLOYER' as const, companyId: null, companyRole: null }
@@ -51,6 +51,22 @@ describe('accepting a company invite', () => {
     await until(() => expect(shown()).toContain(INVITE_ACCEPT_FAILED))
     expect(shown()).not.toContain(inviteWelcome('모아페이'))
     expect(sessionStore.load()?.user.companyId).toBeNull()
+  })
+
+  it('says why an account that already has a company cannot join', async () => {
+    await open(refusal(409, 'CONFLICT', { reason: 'ALREADY_MEMBER' }))
+
+    await click(INVITE_EMAIL_ACCEPT)
+
+    await until(() => expect(shown()).toContain(INVITE_ALREADY_MEMBER))
+  })
+
+  it('says an invite was already used, not that it was cancelled', async () => {
+    await open(refusal(409, 'CONFLICT', { reason: 'ACCEPTED' }))
+
+    await click(INVITE_EMAIL_ACCEPT)
+
+    await until(() => expect(shown()).toContain(INVITE_USED_WHY))
   })
 
   it('says it is another account when the invite went to a different email', async () => {
