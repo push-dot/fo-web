@@ -1,4 +1,6 @@
+import { ApiError } from '@push/api-client'
 import { useLegalStatus } from '../shared/api/legal'
+import Status from '../shared/ui/status'
 import { usePageMeta } from '../shared/seo/use-page-meta'
 import LegalPage from '../pages/legal/legal-page'
 import type { LegalKind } from '../pages/legal/constants'
@@ -6,10 +8,12 @@ import NotFoundPage from '../pages/not-found/not-found-page'
 import { ROUTE_HANDLE } from './constants'
 
 const ReleasedLegalPage = ({ kind, version }: { kind: LegalKind; version: string }) => {
-  const legal = useLegalStatus()
+  const legal = useLegalStatus(true, true)
   const released = legal.data?.version === version
-  usePageMeta(legal.isPending ? undefined : released ? ROUTE_HANDLE[kind].meta : ROUTE_HANDLE.notFound.meta)
+  const unread = !legal.data && legal.isError && !(legal.error instanceof ApiError && legal.error.status === 404)
+  usePageMeta(legal.isPending || unread ? undefined : released ? ROUTE_HANDLE[kind].meta : ROUTE_HANDLE.notFound.meta)
   if (legal.isPending) return <main className="page legal" />
+  if (unread) return <Status error what="약관" onRetry={() => void legal.refetch()} />
   return released ? <LegalPage kind={kind} version={version} /> : <NotFoundPage />
 }
 

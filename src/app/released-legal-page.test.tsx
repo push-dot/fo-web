@@ -71,6 +71,18 @@ describe.each(CASES)('1.4 address for $kind', ({ kind, doc }) => {
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex')
   })
 
+  it('asks to try again when the status could not be read, then opens', async () => {
+    legal.status.mockRejectedValueOnce(new ApiError('offline', 'NETWORK_ERROR', 0, null)).mockResolvedValue(status('1.4'))
+    const page = await mount(kind)
+    expect(page.textContent).not.toContain(NOT_FOUND.title)
+    expect(document.head.querySelector('meta[name="robots"]')).toBeNull()
+    await act(async () => {
+      [...page.querySelectorAll('button')].find((button) => button.textContent === '다시 시도')?.click()
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(page.textContent).toContain(legalEffectiveLabel(doc))
+  })
+
   it('draws nothing until the server answers', async () => {
     legal.status.mockImplementation(() => new Promise(() => {}))
     const page = await mount(kind)

@@ -30,6 +30,8 @@ export class FakeServer {
   private lists = new Map<string, unknown[][]>()
   private gates = new Map<string, Promise<void>>()
   private replies = new Map<string, Response>()
+  private cut = false
+  busy = 0
 
   constructor(
     private page: Page,
@@ -39,7 +41,14 @@ export class FakeServer {
   ) {}
 
   async start() {
-    await this.page.context().route('**/*', (route) => this.handle(route))
+    await this.page.context().route('**/*', async (route) => {
+      this.busy += 1
+      try {
+        await this.handle(route)
+      } finally {
+        this.busy -= 1
+      }
+    })
   }
 
   async signIn(kind: Persona) {
@@ -54,6 +63,18 @@ export class FakeServer {
       },
       [SESSION_KEY, JSON.stringify(session)],
     )
+  }
+
+  sessionText(kind: Persona) {
+    return JSON.stringify(this.mock.mockSession(kind))
+  }
+
+  expire() {
+    this.cut = true
+  }
+
+  restoreSignIn() {
+    this.cut = false
   }
 
   fail(key: string, fault: Fault) {
@@ -105,7 +126,9 @@ export class FakeServer {
     const text = bytes?.toString('utf8') ?? ''
     this.sent.push({ method, path, body: parsed(text), text, key: request.headers()['idempotency-key'] })
     await this.gates.get(key)
-    const fault = this.faults.get(key)?.shift()
+    if (path === '/auth/phone/verify' || path === '/auth/email/login') this.cut = false
+    const refused = this.cut && (path === '/auth/refresh' || !!request.headers()['authorization'])
+    const fault = refused ? 401 : this.faults.get(key)?.shift()
     if (fault === 'offline') return route.abort('internetdisconnected')
     const forward = async () => this.mock.mockFetch(new Request(url, { method, headers: await request.allHeaders().then(clean), body: bytes ? new Uint8Array(bytes) : null }))
     const sameKey = request.headers()['idempotency-key']
