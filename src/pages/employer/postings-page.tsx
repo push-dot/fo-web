@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { AI_POSTING, NEW_POSTING, POSTING_CLOSED, POSTING_CLOSE_BODY, POSTING_CLOSE_FAILED, POSTING_CLOSE_TITLE, POSTINGS_EMPTY, POSTINGS_FAILED, POSTINGS_LOADING, POSTINGS_TITLE } from './constants'
+import { AI_POSTING, NEW_POSTING, POSTING_CLOSED, POSTING_CLOSE_BODY, POSTING_CLOSE_FAILED, POSTING_CLOSE_TITLE, POSTINGS_EMPTY, POSTINGS_FILTER_EMPTY, POSTINGS_FAILED, POSTINGS_LOADING, POSTINGS_TITLE } from './constants'
 import { FILTER_ALL } from '../../features/applications'
 import { POSTING_CLOSE, POSTINGS_HEAD, STATUS_CLOSED, STATUS_DRAFT, STATUS_OPEN, useMyPostings, afterListPostingClose, postingsClose, PostingRow, FILTERS, filterRows, type PostingFilter } from '../../features/postings'
 import ConfirmDialog from '../../shared/ui/confirm-dialog'
@@ -71,7 +71,7 @@ const PostingsPage = () => {
         ))}
       </div>
       {visible.length === 0 ? (
-        <StateBlock icon="brief" title={POSTINGS_EMPTY} boxed />
+        <StateBlock icon="brief" title={filter !== 'all' && rows.length > 0 ? POSTINGS_FILTER_EMPTY[filter] : POSTINGS_EMPTY} boxed />
       ) : (
         <div className="box biz-card posting-cols">
           <div className="biz-head c1 w7 t3" aria-hidden="true">

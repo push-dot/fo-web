@@ -112,6 +112,7 @@ export const NEW_POSTING = '새 공고'
 export const AI_POSTING = 'AI로 만들기'
 
 export const POSTINGS_EMPTY = '등록한 공고가 없어요'
+export const POSTINGS_FILTER_EMPTY = { open: '게시 중인 공고가 없어요', draft: '초안이 없어요', closed: '마감한 공고가 없어요' }
 
 export const POSTINGS_LOADING = '공고를 불러오고 있어요'
 
