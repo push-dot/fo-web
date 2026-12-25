@@ -29,11 +29,11 @@ export type PostingDetail = z.infer<typeof postingDetail>
 
 export type ApiResult<T> = { status: number; data: T | null }
 
-const getData = async <T>(path: string, schema: z.ZodType<T>): Promise<ApiResult<T>> => {
+export const getData = async <T>(path: string, schema: z.ZodType<T>, timeout = API_TIMEOUT_MS): Promise<ApiResult<T>> => {
   try {
     const response = await fetch(`${API_BASE_URL}/${path}`, {
       headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(API_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeout),
     })
     if (!response.ok) return { status: response.status, data: null }
     const body = z.object({ data: schema }).safeParse(await response.json())

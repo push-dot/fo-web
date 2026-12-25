@@ -1,10 +1,7 @@
-import type { LegalStatus } from '@push/api-client'
-import { LEGAL_VERSION } from '@push/shared'
 import { useQuery } from '@tanstack/react-query'
-import { LEGAL_PAGE_VERSIONS } from './legal-versions'
 import { legalStatus } from './operations'
 
-export { LEGAL_PAGE_VERSIONS, LEGAL_VERSION_11, LEGAL_VERSION_14 } from './legal-versions'
+export { LEGAL_PAGE_VERSIONS, LEGAL_VERSION_11, LEGAL_VERSION_14, shownVersion } from './legal-versions'
 
 const LEGAL_STATUS_TIMEOUT_MS = 3000
 
@@ -28,6 +25,3 @@ export const useLegalStatus = (enabled = true) =>
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   })
-
-export const shownVersion = (status: LegalStatus | undefined) =>
-  LEGAL_PAGE_VERSIONS.find((version) => version === status?.version) ?? LEGAL_VERSION

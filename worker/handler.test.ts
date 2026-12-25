@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HERO_SHOT } from '../src/pages/home/constants'
 import PhoneShot from '../src/pages/home/phone-shot'
 import { HERO_SHOT_SIZES } from '../src/pages/home/shot-sources'
@@ -63,6 +63,10 @@ const get = (path: string, agent = GOOGLEBOT, env: Env = assets()) =>
 const meta = (html: string, key: string) => html.match(new RegExp(`<meta (?:name|property)="${key}" content="([^"]*)" />`))?.[1]
 
 const count = (html: string, pattern: RegExp) => html.match(pattern)?.length ?? 0
+
+beforeEach(() => {
+  api({})
+})
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -261,6 +265,7 @@ describe('other pages', () => {
     ['/privacy-consent/1.4', '/privacy-consent', '개인정보 수집·이용 동의 · Push'],
     ['/marketing-consent/1.4', '/marketing-consent', '마케팅 정보 수신 동의 · Push'],
   ])('gives %s the title and canonical of %s', async (path, canonical, title) => {
+    api({ legal: { version: '1.4', effectiveOn: '2027-02-20', previous: null } })
     const html = await (await get(path, BROWSER)).text()
 
     expect(html).toContain(`<title>${title}</title>`)
@@ -335,6 +340,56 @@ describe('other pages', () => {
     expect(response.status).toBe(200)
     expect(meta(html, 'robots')).toBe('noindex')
     expect(html).toContain('<title>설정 · Push</title>')
+  })
+})
+
+describe('HTML compression', () => {
+  const ask = (path: string, init: RequestInit = {}) => handler.fetch(new Request(`https://preview.push.example${path}`, init), assets())
+  const gunzip = (response: Response) => new Response(response.body!.pipeThrough(new DecompressionStream('gzip'))).text()
+
+  it.each([
+    ['/support', 200],
+    ['/no-such-page', 404],
+  ])('sends %s with gzip to a client that accepts it', async (path, status) => {
+    const plain = await ask(path)
+    const zipped = await ask(path, { headers: { 'Accept-Encoding': 'br, gzip' } })
+
+    expect(plain.headers.get('Content-Encoding')).toBeNull()
+    expect(zipped.status).toBe(status)
+    expect(zipped.headers.get('Content-Encoding')).toBe('gzip')
+    expect(zipped.headers.get('Vary')).toBe('User-Agent, Accept-Encoding')
+    expect(zipped.headers.get('Cache-Control')).toContain('no-transform')
+    expect(await gunzip(zipped)).toBe(await plain.text())
+  })
+
+  it('answers HEAD with the headers and no body', async () => {
+    const head = await ask('/support', { method: 'HEAD', headers: { 'Accept-Encoding': 'gzip' } })
+
+    expect(head.headers.get('Content-Encoding')).toBe('gzip')
+    expect(await head.text()).toBe('')
+  })
+
+  it('sends plain HTML to a client that refuses gzip', async () => {
+    const refused = await ask('/support', { headers: { 'Accept-Encoding': 'gzip;q=0, br' } })
+
+    expect(refused.headers.get('Content-Encoding')).toBeNull()
+    expect(await refused.text()).toContain('<div id="root"></div>')
+  })
+
+  it('sends plain HTML when Cloudflare added gzip for a client that sent no Accept-Encoding', async () => {
+    const request = Object.assign(new Request('https://preview.push.example/support', { headers: { 'Accept-Encoding': 'br, gzip' } }), { cf: { clientAcceptEncoding: '' } })
+
+    const response = await handler.fetch(request, assets())
+
+    expect(response.headers.get('Content-Encoding')).toBeNull()
+  })
+
+  it('reads what the browser sent when Cloudflare replaced the header', async () => {
+    const request = Object.assign(new Request('https://preview.push.example/support'), { cf: { clientAcceptEncoding: 'gzip, br' } })
+
+    const response = await handler.fetch(request, assets())
+
+    expect(response.headers.get('Content-Encoding')).toBe('gzip')
   })
 })
 
@@ -523,7 +578,7 @@ describe('people in a browser or the app WebView', () => {
     expect(backend).not.toHaveBeenCalled()
     expect(response.status).toBe(200)
     expect(html).toContain('<div id="root"></div>')
-    expect(response.headers.get('Vary')).toBe('User-Agent')
+    expect(response.headers.get('Vary')).toBe('User-Agent, Accept-Encoding')
   })
 
   it('keep the security headers and lose the shell ETag', async () => {
