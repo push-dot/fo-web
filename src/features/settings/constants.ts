@@ -46,21 +46,21 @@ export const ADMIN_TRANSFER = {
 export const BLOCKED_COPY = {
   title: '차단한 사람',
   back: '설정',
-  intro: '차단한 사람은 나에게 제안이나 메시지를 보낼 수 없어요.',
-  note: '차단을 풀면 이 사람이 보낸 지난 제안이 받은 제안 목록에 다시 보여요. 차단하거나 풀어도 상대에게는 알리지 않아요.',
+  intro: '차단한 사람과 나는 서로의 글, 댓글, 프로필, 제안을 볼 수 없어요.',
+  note: '차단을 풀면 서로 다시 보이지만, 팔로우는 돌아오지 않아요. 차단하거나 풀어도 상대에게는 알리지 않아요.',
   empty: '차단한 사람이 없어요.',
   unblock: '차단 해제',
   failed: '차단을 풀지 못했어요. 잠시 후 다시 시도해 주세요.',
   loadFailed: '차단한 사람을 불러오지 못했어요.',
 } as const
 
-export const BLOCK_OFFERED: boolean = false
+export const BLOCK_OFFERED: boolean = true
 
 export const BLOCK_COPY = {
   action: '차단하기',
   menu: '더 보기',
   title: (name: string) => `${name}님을 차단할까요?`,
-  body: '팔로우가 서로 끊기고, 이 사람의 글·댓글·제안·메시지가 오지 않아요. 상대에게 알리지 않고, 설정의 \'차단한 사람\'에서 풀 수 있어요.',
+  body: '서로의 글, 댓글, 프로필, 제안이 보이지 않고 팔로우가 끊겨요. 상대에게는 알리지 않아요. 설정의 \'차단한 사람\'에서 풀 수 있지만, 팔로우는 돌아오지 않아요.',
   unblocked: '차단을 풀었어요',
   done: '차단했어요',
   failed: '차단하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.',

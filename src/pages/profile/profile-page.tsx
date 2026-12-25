@@ -1,7 +1,8 @@
-import { CAREER_STATUSES, BrowserProfile, isProfileGone, profilesGet, profileStats, VerifiedCompanyBadge } from '../../features/profile'
+import { CAREER_STATUSES, BlockChangeToast, BlockedProfile, BrowserProfile, isProfileGone, profilesGet, profileStats, VerifiedCompanyBadge } from '../../features/profile'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useAuthMe } from '../../features/auth'
+import { useSession } from '../../shared/auth/use-session'
 import { assetUrl } from '../../shared/api/client'
 import { isWebView, send, webViewFrom } from '../../shared/utils/bridge'
 import { initials, periodLabel, roleLabel } from '../../shared/utils/format'
@@ -12,11 +13,19 @@ import NotFoundPage from '../not-found/not-found-page'
 const ProfilePage = () => {
   const { id = '' } = useParams()
   const me = useAuthMe()
-  const { data: p, error } = useDetail(['profile', id], () => profilesGet(id), (p) => p.displayName, 'always')
+  const session = useSession()
+  const { data: p, error, isPlaceholderData } = useDetail(['profile', id], () => profilesGet(id), (p) => p.displayName, 'always')
   const [typed, setTyped] = useState('')
   if (!isWebView() && isProfileGone(error)) return <NotFoundPage kept={typed} />
-  if (!p) return <Status error={!!error} what="프로필" />
-  if (!isWebView()) return <BrowserProfile profile={p} onType={setTyped} />
+  if (!p || (isPlaceholderData && session && session.user.id !== id)) return <Status error={!!error} what="프로필" />
+  const blocked = 'blocked' in p && p.blocked === true
+  if (blocked || !isWebView())
+    return (
+      <>
+        {blocked ? <BlockedProfile profile={p} /> : <BrowserProfile profile={p} onType={setTyped} />}
+        <BlockChangeToast key={p.userId} blocked={blocked} />
+      </>
+    )
   const mine = me.data?.id === p.userId
   const status = CAREER_STATUSES.find((s) => s.key === p.careerStatus)?.label
   const stats = profileStats(p, webViewFrom())

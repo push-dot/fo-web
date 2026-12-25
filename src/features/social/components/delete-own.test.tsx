@@ -63,9 +63,12 @@ afterEach(() => {
 })
 
 describe('deleting one’s own comment', () => {
-  it('offers the menu only on the reader’s own comment', async () => {
+  it('offers delete only on the reader’s own comment', async () => {
     await commentView({ author: { id: 'u2', displayName: '하늘' } })
-    expect(button('좋은 글이에요 댓글 메뉴')).toBeUndefined()
+    await click('좋은 글이에요 댓글 메뉴')
+    expect(button('신고하기')).toBeDefined()
+    expect(button('삭제하기')).toBeUndefined()
+    expect(button('수정하기')).toBeUndefined()
   })
 
   it('asks first, sends once on a double press and reports success', async () => {

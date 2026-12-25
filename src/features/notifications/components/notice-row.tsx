@@ -3,12 +3,18 @@ import type { WebNotification } from '@push/api-client'
 import { relativeTime } from '../../../shared/utils/format'
 import { NOTIFICATION_KIND } from '../constants'
 
-type NoticeRowProps = { notice: WebNotification; onOpen: (notice: WebNotification) => void }
+type NoticeRowProps = { notice: WebNotification; onOpen: (notice: WebNotification) => void; stays?: boolean }
 
-const NoticeRow = ({ notice, onOpen }: NoticeRowProps) => {
+const NoticeRow = ({ notice, onOpen, stays = false }: NoticeRowProps) => {
+  const done = stays && !!notice.readAt
   const kind = NOTIFICATION_KIND[notice.type] ?? NOTIFICATION_KIND.NOTICE
   return (
-    <button type="button" className={notice.readAt ? 'notif-row read' : 'notif-row'} onClick={() => onOpen(notice)}>
+    <button
+      type="button"
+      className={['notif-row', notice.readAt ? 'read' : '', stays ? 'stays' : ''].filter(Boolean).join(' ')}
+      aria-disabled={done || undefined}
+      onClick={() => (done ? undefined : onOpen(notice))}
+    >
       <span className="notif-ic" style={{ background: kind.color }} aria-hidden="true">
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d={kind.path} />

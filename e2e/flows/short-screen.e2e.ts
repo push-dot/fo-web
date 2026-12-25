@@ -34,6 +34,55 @@ test.describe('a short screen, as at 400% zoom', () => {
   })
 })
 
+test.describe('a phone held sideways', () => {
+  test.use({ viewport: { width: 844, height: 390 } })
+
+  test('keeps only the apply bar on a posting', async ({ page, fake }) => {
+    await openPosting(page, fake)
+    const bar = await page.locator('.bottom-bar').boundingBox()
+    expect(await covered(page)).toBe(bar!.height)
+    await expect(page.locator('.job-aside')).toHaveCSS('position', 'static')
+  })
+
+  test('lets the header and the tab bar scroll away with the list', async ({ page }) => {
+    await page.goto('/jobs')
+    await expect(page.locator('.mtab')).toBeAttached()
+    expect(await covered(page)).toBe(0)
+  })
+})
+
+test.describe('a small phone held upright', () => {
+  test.use({ viewport: { width: 320, height: 568 } })
+
+  test('keeps the header and the apply bar in place', async ({ page, fake }) => {
+    await openPosting(page, fake)
+    await expect(page.locator('.hd')).toHaveCSS('position', 'sticky')
+    await expect(page.locator('.bottom-bar')).toHaveCSS('position', 'fixed')
+  })
+})
+
+test.describe('the room left above an open keyboard', () => {
+  test.use({ viewport: { width: 360, height: 300 } })
+
+  test('nothing lies over the field being typed in', async ({ page, fake }) => {
+    await fake.signIn('employer')
+    await page.goto('/employer/postings/new')
+    await expect(page.locator('.editor-bar')).toBeAttached()
+    const fields = page.locator('main textarea, main input:not([type=checkbox]):not([type=radio]):not([type=file])')
+    expect(await fields.count()).toBeGreaterThan(2)
+    for (const field of await fields.all()) {
+      if (!(await field.isVisible())) continue
+      await field.focus()
+      expect(
+        await field.evaluate((element) => {
+          const box = element.getBoundingClientRect()
+          return element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + Math.min(box.height, 40) / 2))
+        }),
+      ).toBe(true)
+    }
+  })
+})
+
 test.describe('a printed posting', () => {
   test('leaves out the bars and their buttons', async ({ page, fake }) => {
     await page.setViewportSize({ width: 794, height: 1123 })
@@ -41,4 +90,12 @@ test.describe('a printed posting', () => {
     await page.emulateMedia({ media: 'print' })
     await expect(page.locator('.job-bar')).toBeHidden()
   })
+})
+
+test('a printed legal page leaves out its tab row', async ({ page }) => {
+  await page.goto('/terms')
+  await expect(page.locator('.legal .tabs')).toBeVisible()
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.legal .tabs')).toBeHidden()
+  await expect(page.locator('.legal h1')).toBeVisible()
 })

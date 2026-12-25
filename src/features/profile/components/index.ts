@@ -1,3 +1,5 @@
+export { default as BlockChangeToast } from './block-change-toast'
+export { default as BlockedProfile } from './blocked-profile'
 export { default as BrowserProfile } from './browser-profile'
 export { default as CareerDialog } from './career-dialog'
 export { default as DocumentErrorRow } from './document-error-row'

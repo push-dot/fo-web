@@ -1,3 +1,4 @@
+export const NOTIFICATION_READ_FAILED = '알림을 읽음으로 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'
 export const NOTIFICATION_NOTE = '에이전트 작업 완료 알림은 앱에서 받아요'
 
 export const NOTIFICATION_EMPTY = '아직 받은 알림이 없어요.'
