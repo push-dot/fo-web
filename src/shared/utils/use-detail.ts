@@ -23,13 +23,14 @@ const write = (key: string, data: unknown) => {
   }
 }
 
-export const useDetail = <T extends object>(key: unknown[], load: () => Promise<T>, titleOf: (data: T) => string) => {
+export const useDetail = <T extends object>(key: unknown[], load: () => Promise<T>, titleOf: (data: T) => string, refetchOnWindowFocus: boolean | 'always' = true) => {
   const id = JSON.stringify(key)
   const qc = useQueryClient()
   const { pathname } = useLocation()
   const native = nativeDetailFor(pathname)
   const q = useQuery({
     queryKey: key,
+    refetchOnWindowFocus,
     queryFn: async () => {
       const data = await load()
       write(id, data)
