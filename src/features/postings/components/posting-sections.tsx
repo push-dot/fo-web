@@ -1,9 +1,10 @@
 import type { PostingView } from '../../../shared/api/mock'
 import { workConditionLines } from '../api'
+import { koreaDay } from '../../../shared/utils/format'
 
 const longDate = (iso: string | null) => {
   if (!iso) return null
-  const [year, month, day] = iso.slice(0, 10).split('-').map(Number)
+  const [year, month, day] = koreaDay(iso).split('-').map(Number)
   if (!year || !month || !day) return null
   return `${year}년 ${month}월 ${day}일`
 }

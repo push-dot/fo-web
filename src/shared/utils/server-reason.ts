@@ -10,3 +10,5 @@ export const serverReason = (error: unknown) =>
 export const unanswered = (error: unknown) => error instanceof ApiError && error.status === 0
 
 export const unavailable = (error: unknown) => error instanceof ApiError && (error.status === 403 || error.status === 404)
+
+export const profileChanged = (error: unknown) => error instanceof ApiError && error.code === 'PROFILE_CHANGED'

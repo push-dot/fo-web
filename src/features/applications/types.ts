@@ -1,6 +1,6 @@
 import type { Application, ApplicantDetail } from '@push/api-client'
 
-export type OwnApplication = Application & { postingId?: string | null }
+export type OwnApplication = Application & { postingId?: string | null; sentToCompany?: boolean }
 
 type Profile = NonNullable<ApplicantDetail['applicant']>
 

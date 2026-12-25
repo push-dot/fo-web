@@ -113,3 +113,60 @@ test('a signed-in reader asks for the posting with a token, so the view counts',
   release()
   expect((await asked).headers()['authorization']).toMatch(/^Bearer /)
 })
+
+const openGuestPosting = async (page: Page, fake: FakeServer) => {
+  const posting = await shownPosting(fake)
+  const release = await serve(page, { path: `/postings/${POSTING}`, posting })
+  await expect(page.locator('#first h1')).toBeVisible()
+  return release
+}
+
+const early = (page: Page, name: string) => page.locator('#first').getByRole('button', { name, exact: true }).filter({ visible: true }).first()
+
+const takenOver = async (page: Page, release: () => void) => {
+  release()
+  await expect(page.locator('#first')).toHaveCount(0)
+  await expect(page.locator('#root h1')).toBeVisible()
+}
+
+test('지원하기 pressed early opens what it opens today, once', async ({ page, fake }) => {
+  const release = await openGuestPosting(page, fake)
+  await early(page, '지원하기').click()
+  await early(page, '지원하기').click()
+  await takenOver(page, release)
+  await expect(page.getByRole('dialog')).toHaveCount(1)
+})
+
+test('북마크 pressed early leads to the sign-in, as the last press', async ({ page, fake }) => {
+  const release = await openGuestPosting(page, fake)
+  await early(page, '지원하기').click()
+  await early(page, '북마크').click()
+  release()
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(await page.evaluate(() => sessionStorage.getItem('push-return-to'))).toBe(`/postings/${POSTING}`)
+})
+
+test('a link pressed afterwards drops the press', async ({ page, fake }) => {
+  const release = await openGuestPosting(page, fake)
+  await early(page, '북마크').click()
+  await page.evaluate(() => document.querySelector('#first main a')!.addEventListener('click', (event) => event.preventDefault()))
+  await page.locator('#first main a').first().click()
+  await takenOver(page, release)
+  expect(new URL(page.url()).pathname).toBe(`/postings/${POSTING}`)
+})
+
+test('공유 says it is not ready until the app has taken over', async ({ page, fake }) => {
+  const release = await openGuestPosting(page, fake)
+  await expect(early(page, '공유')).toHaveAttribute('aria-disabled', 'true')
+  await expect(early(page, '공유')).toHaveCSS('opacity', '0.45')
+  await takenOver(page, release)
+  await expect(page.locator('#root').getByRole('button', { name: '공유' }).filter({ visible: true }).first()).not.toHaveAttribute('aria-disabled', 'true')
+})
+
+test('a press after the take over is not done again', async ({ page, fake }) => {
+  const release = await openGuestPosting(page, fake)
+  await takenOver(page, release)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(new URL(page.url()).pathname).toBe(`/postings/${POSTING}`)
+})

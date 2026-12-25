@@ -18,7 +18,7 @@ const WithdrawApplication = ({ application, onDone, onFailed }: Props) => {
     onDone(WITHDRAW_COPY.done)
   })
   const send = useSingleFlight<number>(withdraw.mutate)
-  if ((BLOCKED_APPLICATION_STAGES as readonly string[]).includes(application.stage)) return null
+  if (application.sentToCompany === false || (BLOCKED_APPLICATION_STAGES as readonly string[]).includes(application.stage)) return null
   return (
     <>
       <button type="button" className="btn sec application-withdraw" onClick={() => setAsking(true)}>

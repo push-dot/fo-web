@@ -139,6 +139,7 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
         type="button"
         className={`btn pri lg ${className}${applied || blocked ? ' dis' : ''}`}
         disabled={applied || blocked !== null}
+        data-press="apply"
         aria-describedby={blocked && noteId ? noteId : undefined}
         onClick={onApply}
       >
@@ -147,11 +148,11 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
     )
   const secondary = (className: string) => (
     <>
-      <button type="button" className={`btn sec ${className}${posting.bookmarked ? ' on' : ''}`} aria-label={BOOKMARK_LABEL} aria-pressed={posting.bookmarked} disabled={bookmark.isPending} onClick={onBookmark}>
+      <button type="button" className={`btn sec ${className}${posting.bookmarked ? ' on' : ''}`} aria-label={BOOKMARK_LABEL} data-press="bookmark" aria-pressed={posting.bookmarked} disabled={bookmark.isPending} onClick={onBookmark}>
         <Icon name="bookmark" size={18} width={2.2} filled={posting.bookmarked} />
         <span className="job-lbl">{BOOKMARK_LABEL}</span>
       </button>
-      <button type="button" className={`btn sec ${className}`} aria-label={SHARE_LABEL} onClick={() => void share()}>
+      <button type="button" className={`btn sec ${className}`} aria-label={SHARE_LABEL} data-press="share" onClick={() => void share()}>
         <Icon name="share" size={18} width={2.2} />
         <span className="job-lbl">{SHARE_LABEL}</span>
       </button>

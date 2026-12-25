@@ -1,5 +1,7 @@
 import type { Application, ApplicationStage } from '@push/api-client'
 
+import { dateLabel } from '../../../shared/utils/format'
+
 export type ApplyFilter = 'all' | 'active' | 'done'
 
 const DONE_STAGES: ApplicationStage[] = ['OFFER', 'ACCEPTED', 'REJECTED', 'WITHDRAWN']
@@ -16,9 +18,6 @@ export const filterApplications = <T extends Pick<Application, 'stage'>>(items: 
 
 export { applicationStageTone as stageTone } from './stage-label'
 
-export const appliedDay = (item: Pick<Application, 'appliedAt' | 'createdAt'>) => {
-  const date = new Date(item.appliedAt ?? item.createdAt)
-  return `${date.getMonth() + 1}월 ${date.getDate()}일 지원`
-}
+export const appliedDay = (item: Pick<Application, 'appliedAt' | 'createdAt'>) => `${dateLabel(item.appliedAt ?? item.createdAt)} 지원`
 
 export const appliedLine = (item: Pick<Application, 'company' | 'appliedAt' | 'createdAt'>) => `${item.company} · ${appliedDay(item)}`
