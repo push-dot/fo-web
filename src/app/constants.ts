@@ -32,7 +32,6 @@ export const FOOTER_LINKS = [
   { label: '이용약관', to: '/terms' },
   { label: '개인정보 처리방침', to: '/privacy' },
   { label: '고객센터', to: '/support' },
-  { label: '기업 서비스' },
 ] as const
 export const FOOTER_MARK = '© 2026 Push'
 export const FOOTER_BUSINESS = businessLines(LEGAL_OPERATOR)

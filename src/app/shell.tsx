@@ -167,15 +167,11 @@ const Shell = () => {
               {BRAND.slice(0, -1)}
               <i>{BRAND.slice(-1)}</i>
             </span>
-            {FOOTER_LINKS.map((link) =>
-              'to' in link ? (
-                <Link key={link.label} to={link.to} className={link.to === '/privacy' ? 'w7' : undefined}>
-                  {link.label}
-                </Link>
-              ) : (
-                <span key={link.label}>{link.label}</span>
-              ),
-            )}
+            {FOOTER_LINKS.map((link) => (
+              <Link key={link.label} to={link.to} className={link.to === '/privacy' ? 'w7' : undefined}>
+                {link.label}
+              </Link>
+            ))}
             <span className="ft-mark">{FOOTER_MARK}</span>
           </div>
           {FOOTER_BUSINESS.length === 0 ? null : (
