@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useMyProfile } from '../api/hooks'
 import { meUpdateProfile } from '../api/fetchers'
@@ -9,6 +10,8 @@ import { EDIT_PARAM, PROFILE_LOAD_FAILED, PROFILE_PHOTO, PROFILE_SAVE_FAILED, PR
 import ProfileEditForm from './profile-edit-form'
 import type { ProfileDraft } from '../types'
 import ProfileView from './profile-view'
+
+const editButtons = () => [...document.querySelectorAll<HTMLElement>('.mp button')]
 
 const ProfileForm = () => {
   const queryClient = useQueryClient()
@@ -23,6 +26,20 @@ const ProfileForm = () => {
       else next.delete(EDIT_PARAM)
       return next
     })
+  const opener = useRef(0)
+  const wasEditing = useRef(editing)
+  useEffect(() => {
+    if (wasEditing.current === editing) return
+    wasEditing.current = editing
+    if (!editing) return editButtons()[opener.current]?.focus()
+    const heading = document.querySelector<HTMLElement>('h1')
+    heading?.setAttribute('tabindex', '-1')
+    heading?.focus()
+  }, [editing])
+  const edit = () => {
+    opener.current = Math.max(0, editButtons().indexOf(document.activeElement as HTMLElement))
+    setEditing(true)
+  }
   const save = useMutation({
     mutationFn: (draft: ProfileDraft) =>
       meUpdateProfile({
@@ -56,7 +73,7 @@ const ProfileForm = () => {
           onPhotoFail={() => toast.show(PROFILE_PHOTO.failed, { tone: 'err' })}
         />
       ) : (
-        <ProfileView profile={query.data} onEdit={() => setEditing(true)} />
+        <ProfileView profile={query.data} onEdit={edit} />
       )}
       <Toast message={toast.message} tone={toast.tone} action={toast.action} />
     </>

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 
 import { useCalendar, useGoogleIntegration } from '../api/hooks'
+import ErrorState from '../../../shared/ui/error-state'
 import Icon from '../../../shared/ui/icon'
+import Skeleton from '../../../shared/ui/skeleton'
 import Toast, { useToast } from '../../../shared/ui/toast'
 import CalendarAddDialog from './calendar-add-dialog'
 import CalendarDayCard from './calendar-day-card'
@@ -61,10 +63,16 @@ const CalendarPanel = () => {
           </span>
         ))}
       </div>
-      <div className="cal-split">
-        <CalendarGrid month={month} events={list} today={today} selected={selected} onPick={setPicked} />
-        <CalendarDayCard day={selected} events={list} loaded={Boolean(events.data)} />
-      </div>
+      {events.data ? (
+        <div className="cal-split">
+          <CalendarGrid month={month} events={list} today={today} selected={selected} onPick={setPicked} />
+          <CalendarDayCard day={selected} events={list} loaded />
+        </div>
+      ) : events.isError ? (
+        <ErrorState boxed title={CALENDAR_COPY.loadFailed} onRetry={() => void events.refetch()} />
+      ) : (
+        <Skeleton rows={6} />
+      )}
       {adding ? (
         <CalendarAddDialog
           day={selected}

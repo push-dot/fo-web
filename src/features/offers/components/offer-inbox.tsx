@@ -24,10 +24,10 @@ const OfferInbox = ({ selectedId }: { selectedId?: string }) => {
   const offerQuery = useOffer(selectedId)
   const messagesQuery = useOfferMessages(selectedId)
   const lists = { received, sent, archived }
-  const count = (key: OfferView) => lists[key].data?.page.total ?? lists[key].data?.data.length ?? 0
+  const count = (key: OfferView) => lists[key].data && (lists[key].data.page.total ?? lists[key].data.data.length)
   const current = lists[view]
   const items = current.data?.data ?? []
-  const single = !selectedId && Boolean(current.data) && items.length === 0
+  const single = !selectedId && (current.isError || (Boolean(current.data) && items.length === 0))
   const listPath = view === 'received' ? OFFERS_PATH : `${OFFERS_PATH}?box=${view}`
   const offer = offerQuery.data
   const viewerId = session?.user.id
@@ -56,7 +56,7 @@ const OfferInbox = ({ selectedId }: { selectedId?: string }) => {
   return (
     <main className="page inbox-page">
       <div className={['inbox', selectedId ? 'is-thread' : 'is-list', single ? 'single' : ''].filter(Boolean).join(' ')}>
-        <OfferList view={view} items={items} ready={Boolean(current.data)} selectedId={selectedId} counts={{ received: count('received'), sent: count('sent'), archived: count('archived') }} />
+        <OfferList view={view} items={items} ready={Boolean(current.data)} failed={current.isError} onRetry={() => void current.refetch()} selectedId={selectedId} counts={{ received: count('received'), sent: count('sent'), archived: count('archived') }} />
         {single ? null : pane()}
       </div>
       <Toast message={toast.message} tone={toast.tone} action={toast.action} />

@@ -217,8 +217,8 @@ const DocumentsPanel = () => {
       <input
         ref={inputRef}
         id={inputId}
-        className="file-input"
         type="file"
+        hidden
         accept={ACCEPT}
         aria-describedby={noteId}
         onChange={(event) => {

@@ -99,10 +99,9 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
         <input
           ref={fileInput}
           type="file"
-          className="file-input"
+          hidden
           accept="image/*"
           multiple
-          tabIndex={-1}
           aria-describedby={noteId}
           onChange={(event) => {
             const picked = [...(event.target.files ?? [])]
