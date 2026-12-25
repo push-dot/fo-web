@@ -19,14 +19,15 @@ import type { useToast } from '../../../shared/ui/toast'
 import { OFFER_ACCEPTED, OFFER_DECLINED } from '../constants'
 import { blockedSend, type ThreadEntry } from '../utils/thread-entries'
 import { offerToast, type OfferToast } from '../utils/offer-toast'
+import { everyPage } from '../../../shared/utils/every-page'
 
 export const useOffers = (box: 'received' | 'sent', enabled = true) =>
-  useQuery({ queryKey: ['offers', box], queryFn: () => meOffers(box), enabled })
+  useQuery({ queryKey: ['offers', box], queryFn: () => everyPage((page) => meOffers(box, page)), enabled })
 
 export const useArchivedOffers = (enabled = true) =>
   useQuery({
     queryKey: ['offers', 'archived'],
-    queryFn: () => meOffers('received', { archived: 1 }),
+    queryFn: () => everyPage((page) => meOffers('received', { ...page, archived: 1 })),
     enabled,
   })
 

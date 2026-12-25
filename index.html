@@ -89,6 +89,12 @@
           })
           box.append(text, button)
           root.append(box)
+          var app = new MutationObserver(function () {
+            if (root.lastChild === box) return
+            box.remove()
+            app.disconnect()
+          })
+          app.observe(root, { childList: true })
         }
         addEventListener(
           'input',

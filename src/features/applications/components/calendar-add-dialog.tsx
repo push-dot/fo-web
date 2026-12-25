@@ -7,6 +7,7 @@ import Dialog from '../../../shared/ui/dialog'
 import Icon from '../../../shared/ui/icon'
 import { CALENDAR_COPY, EVENT_KINDS } from '../constants'
 import { dateInput, dayChip, localStart, timeChip } from '../utils/calendar'
+import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 
 const HOUR_MS = 3_600_000
 
@@ -34,6 +35,7 @@ const CalendarAddDialog = ({ day, onClose, onAdded, onFailed }: Props) => {
     },
     onError: onFailed,
   })
+  const addOnce = useSingleFlight<void>(add.mutate)
   const ready = title.trim().length > 0 && date.length > 0 && time.length > 0 && !add.isPending
   return (
     <Dialog label={CALENDAR_COPY.dialogTitle} onClose={onClose} className="cal-add">
@@ -47,7 +49,7 @@ const CalendarAddDialog = ({ day, onClose, onAdded, onFailed }: Props) => {
         className="cal-add-form"
         onSubmit={(event) => {
           event.preventDefault()
-          if (ready) add.mutate()
+          if (ready) addOnce()
         }}
       >
         <div className="cal-add-when">

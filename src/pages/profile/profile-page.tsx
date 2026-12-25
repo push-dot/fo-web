@@ -1,4 +1,4 @@
-import { CAREER_STATUSES, BrowserProfile, profilesGet, profileStats, VerifiedCompanyBadge } from '../../features/profile'
+import { CAREER_STATUSES, BrowserProfile, isProfileGone, profilesGet, profileStats, VerifiedCompanyBadge } from '../../features/profile'
 import { useParams } from 'react-router-dom'
 import { useAuthMe } from '../../features/auth'
 import { assetUrl } from '../../shared/api/client'
@@ -6,11 +6,13 @@ import { isWebView, send, webViewFrom } from '../../shared/utils/bridge'
 import { initials, periodLabel, roleLabel } from '../../shared/utils/format'
 import { useDetail } from '../../shared/utils/use-detail'
 import Status from '../../shared/ui/status'
+import NotFoundPage from '../not-found/not-found-page'
 
 const ProfilePage = () => {
   const { id = '' } = useParams()
   const me = useAuthMe()
   const { data: p, error } = useDetail(['profile', id], () => profilesGet(id), (p) => p.displayName)
+  if (!p && !isWebView() && isProfileGone(error)) return <NotFoundPage />
   if (!p) return <Status error={!!error} what="프로필" />
   if (!isWebView()) return <BrowserProfile profile={p} />
   const mine = me.data?.id === p.userId

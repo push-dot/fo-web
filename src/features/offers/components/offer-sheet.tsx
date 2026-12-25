@@ -11,6 +11,7 @@ import Icon from '../../../shared/ui/icon'
 import { OFFER_BLOCKED, OFFER_MAX, OFFER_SENT } from '../constants'
 import { offerFailure } from '../utils/offer-error'
 import { profilesOffer } from '../api/fetchers'
+import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 
 type OfferTarget = Profile & { blockedMe?: boolean }
 
@@ -31,6 +32,7 @@ const OfferSheet = ({ profile, onClose, onSent }: { profile: OfferTarget; onClos
       else setError(failure.message)
     },
   })
+  const sendOnce = useSingleFlight<void>(send.mutate)
   return (
     <Dialog label="제안하기" onClose={onClose} wide>
       <div className="offer-head">
@@ -62,7 +64,7 @@ const OfferSheet = ({ profile, onClose, onSent }: { profile: OfferTarget; onClos
         <p className="c1 t3">{`제안은 ${profile.displayName} 님의 알림과 제안함으로 전달돼요.`}</p>
       )}
       {error ? <p className="auth-error">{error}</p> : null}
-      <button type="button" className="btn pri lg block offer-send" disabled={!ready || blocked || send.isPending} onClick={() => send.mutate()}>
+      <button type="button" className="btn pri lg block offer-send" disabled={!ready || blocked || send.isPending} onClick={() => sendOnce()}>
         제안 보내기
       </button>
     </Dialog>

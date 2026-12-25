@@ -1,6 +1,7 @@
 import { withDeadlineWindow } from '@push/api-client'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { postingsGet, postingsList, postingsLocations, postingsMine, meBookmarks, meContact } from './fetchers'
+import { everyPage } from '../../../shared/utils/every-page'
 
 export const CONTACT_KEY = ['me', 'contact'] as const
 
@@ -16,7 +17,7 @@ export const useMyPostings = () =>
   useQuery({ queryKey: ['company-postings'], queryFn: () => postingsMine() })
 
 export const useBookmarks = (enabled = true) =>
-  useQuery({ queryKey: ['bookmarks'], queryFn: () => meBookmarks(), enabled })
+  useQuery({ queryKey: ['bookmarks'], queryFn: () => everyPage(meBookmarks), enabled })
 
 export const useContact = () => useQuery({ queryKey: CONTACT_KEY, queryFn: () => meContact() })
 
