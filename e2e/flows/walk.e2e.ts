@@ -8,6 +8,13 @@ test.describe('a signed-in person', () => {
     await fake.signIn('personal')
   })
 
+  test('a profile that is gone says so', async ({ page, fake }) => {
+    fake.fail('GET /profiles/nobody', 404)
+    fake.fail('GET /profiles/nobody', 404)
+    await page.goto('/profiles/nobody')
+    await expect(page.getByRole('heading', { name: '페이지를 찾을 수 없어요' })).toBeVisible()
+  })
+
   test('a double press adds one schedule', async ({ page, fake }) => {
     await page.goto('/me?tab=activity&chip=calendar')
     await page.getByRole('button', { name: '일정 추가' }).click()
