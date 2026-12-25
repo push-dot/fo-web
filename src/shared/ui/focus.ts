@@ -49,9 +49,10 @@ export const returnFocus = (opener: HTMLElement | null, closing: Element | null)
   if (!active || active === document.body || closing?.contains(active)) opener.focus()
 }
 
-export const focusHeading = (selector = 'main h1') => {
-  const heading = document.querySelector<HTMLElement>(selector)
-  if (!heading) return
-  heading.tabIndex = -1
-  heading.focus({ preventScroll: true })
-}
+export const focusHeading = (selector = 'main h1') =>
+  window.setTimeout(() => {
+    const heading = document.querySelector<HTMLElement>(selector)
+    if (!heading) return
+    heading.tabIndex = -1
+    heading.focus({ preventScroll: true })
+  })

@@ -120,6 +120,23 @@ describe('deleting one’s own post', () => {
     expect(own.querySelector('button')?.getAttribute('aria-label')).toBe('첫 글 글 메뉴')
   })
 
+  it('leaves focus on the page heading once the dialog is gone', async () => {
+    let answer = () => {}
+    calls.post.mockReturnValue(new Promise<void>((resolve) => (answer = resolve)))
+    const page = await show(
+      <>
+        <h1>소셜</h1>
+        <PostCard post={post('u1')} />
+      </>,
+    )
+    await click('첫 글 글 메뉴')
+    await click('삭제하기')
+    await confirm()
+    await act(async () => answer())
+    await settle()
+    expect(document.activeElement).toBe(page.querySelector('h1'))
+  })
+
   it('sends the DELETE and counts 404 as done', async () => {
     calls.post.mockRejectedValue(new ApiError('gone', 'NOT_FOUND', 404))
     await expect(postsDelete('p1')).resolves.toBeUndefined()

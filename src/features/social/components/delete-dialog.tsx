@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { DELETE_ACTION, type DeleteKind, DELETE_COPY } from '../constants'
@@ -12,10 +13,12 @@ const DeleteDialog = ({ kind, onDelete, onDeleted, onClose }: DeleteDialogProps)
   const remove = useMutation({
     mutationFn: onDelete,
     onSuccess: () => {
+      done.after = onDeleted
       onClose()
-      onDeleted()
     },
   })
+  const [done] = useState<{ after?: () => void }>(() => ({}))
+  useEffect(() => () => done.after?.(), [done])
   const removeOnce = useSingleFlight(remove.mutate)
   const copy = DELETE_COPY[kind]
   return createPortal(
