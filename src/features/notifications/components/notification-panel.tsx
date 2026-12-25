@@ -1,4 +1,5 @@
-import { useUnreadCount, useNotifications, useNoticeActions } from '../api/hooks'
+import { useHasUnread, useNotifications, useNoticeActions } from '../api/hooks'
+import Toast, { useToast } from '../../../shared/ui/toast'
 import Skeleton from '../../../shared/ui/skeleton'
 import StateBlock from '../../../shared/ui/state-block'
 import ErrorState from '../../../shared/ui/error-state'
@@ -7,6 +8,7 @@ import {
   NOTIFICATION_ERROR,
   NOTIFICATION_NOTE,
   NOTIFICATION_READ_ALL,
+  NOTIFICATION_READ_FAILED,
   NOTIFICATION_TITLE,
 } from '../constants'
 import NoticeRow from './notice-row'
@@ -16,8 +18,8 @@ const NotificationPanel = ({ onClose }: { onClose: () => void }) => {
   const query = useNotifications()
   const { read, open, stays } = useNoticeActions(onClose)
   const items = query.data?.data ?? []
-  const counted = useUnreadCount().data ?? 0
-  const unread = counted > 0 || items.some((notice) => !notice.readAt)
+  const unread = useHasUnread(items)
+  const { message, tone, show } = useToast()
   return (
     <>
       <div className="notif-head">
@@ -27,7 +29,7 @@ const NotificationPanel = ({ onClose }: { onClose: () => void }) => {
             type="button"
             className="c1 w7"
             disabled={read.isPending || !unread}
-            onClick={() => read.mutate('all')}
+            onClick={() => read.mutate('all', { onError: () => show(NOTIFICATION_READ_FAILED, { tone: 'err' }) })}
           >
             {NOTIFICATION_READ_ALL}
           </button>
@@ -49,6 +51,7 @@ const NotificationPanel = ({ onClose }: { onClose: () => void }) => {
       ) : null}
       <NearEnd hasMore={query.hasNextPage} loaded={items.length} failed={query.isFetchNextPageError} errorTitle={NOTIFICATION_ERROR} onMore={() => void query.fetchNextPage({ cancelRefetch: false })} />
       <p className="c1 t3 notif-foot">{NOTIFICATION_NOTE}</p>
+      <Toast message={message} tone={tone} />
     </>
   )
 }

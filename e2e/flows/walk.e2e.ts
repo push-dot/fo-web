@@ -844,3 +844,19 @@ for (const width of [390, 1280]) {
     await expect(page.getByText('차단한 사람이에요.')).toHaveCount(0)
   })
 }
+
+test('a failed read-all says so and stays off when nothing is unread', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  const item = { id: 'n1', type: 'NOTICE', title: '검사 알림', body: '내용', createdAt: '2026-12-01T00:00:00.000Z', readAt: null as string | null }
+  fake.answer('GET /me/notifications/unread', () => ({ count: item.readAt ? 0 : 1 }))
+  fake.paged('GET /me/notifications', [[item]])
+  fake.fail('POST /me/notifications/read', 'offline')
+  await page.goto('/notifications')
+  const all = page.getByRole('button', { name: '모두 읽음' })
+  await all.click()
+  await expect(page.getByText('알림을 읽음으로 바꾸지 못했어요.')).toBeVisible()
+  item.readAt = '2026-12-02T00:00:00.000Z'
+  await page.reload()
+  await expect(page.getByText('검사 알림')).toBeVisible()
+  await expect(all).toBeDisabled()
+})

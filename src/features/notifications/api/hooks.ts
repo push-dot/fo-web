@@ -12,6 +12,11 @@ export const useNotifications = (enabled = true) =>
 export const useUnreadCount = (enabled = true) =>
   useQuery({ queryKey: ['notifications', 'unread'], queryFn: () => meUnreadNotifications(), enabled })
 
+export const useHasUnread = (items: WebNotification[]) => {
+  const counted = useUnreadCount().data ?? 0
+  return counted > 0 || items.some((notice) => !notice.readAt)
+}
+
 export const useCurrentNotice = (enabled = true) =>
   useQuery({ queryKey: ['notifications', 'notice'], queryFn: () => meNotice(), enabled })
 
