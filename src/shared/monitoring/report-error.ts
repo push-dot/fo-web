@@ -17,6 +17,7 @@ export const reportError = (error: unknown) => {
       message: redactInviteCode(message).slice(0, MESSAGE_MAX),
       stack: redactInviteCode(stack).slice(0, STACK_MAX),
       path: redactInviteCode(window.location.pathname),
+      build: new URL(import.meta.url).pathname,
     })
     navigator.sendBeacon(REPORT_PATH, new Blob([body], { type: 'application/json' }))
   } catch {

@@ -107,3 +107,40 @@ export const AI_PANEL = {
   verify: '확인할 점',
   open: '대화에서 보기',
 } as const
+
+export const APPLICATION_STEPS = ['지원', '서류 통과', '면접', '결과'] as const
+
+export const APPLICATION_FLOW: Record<string, { step: number; headline: string }> = {
+  SCREENING: { step: 1, headline: '서류 통과' },
+  INTERVIEW: { step: 2, headline: '면접 진행 중' },
+  OFFER: { step: 3, headline: '합격' },
+  ACCEPTED: { step: 3, headline: '합격' },
+  REJECTED: { step: 3, headline: '불합격' },
+  WITHDRAWN: { step: 3, headline: '지원 취소' },
+}
+
+export const APPLICATION_FLOW_START = { step: 0, headline: '지원함' } as const
+
+export const SENT_COPY = {
+  title: '회사에 보낸 서류',
+  unread: '지원할 때 보낸 서류는 아직 여기에서 볼 수 없어요.',
+  none: '보관된 사본이 없어요.',
+  failed: '보낸 서류를 불러오지 못했어요.',
+  contact: '회사가 지금 보는 연락처',
+  profile: '프로필',
+  sentOn: (day: string) => `${day}에 보낸 서류예요.`,
+  fileFailed: '파일을 내려받지 못했어요. 잠시 후 다시 시도해 주세요.',
+  pages: (count: number) => `${count}쪽`,
+} as const
+
+export const APPLICATION_LOAD_ERROR = '지원 내역을 불러오지 못했어요.'
+
+export const WITHDRAW_COPY = {
+  button: '지원 취소하기',
+  title: '지원을 취소할까요?',
+  body: '취소하면 이 공고에 다시 지원할 수 없어요. 회사는 취소한 뒤에도 이미 받은 서류와 프로필을 볼 수 있어요.',
+  keep: '그대로 두기',
+  done: '지원을 취소했어요.',
+  failed: '지원을 취소하지 못했어요. 잠시 후 다시 시도해 주세요.',
+  moved: '그사이 전형 단계가 바뀌었어요. 확인하고 다시 시도해 주세요.',
+} as const

@@ -277,6 +277,19 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
   if (method === 'GET' && tail === '/applications') {
     return json(200, { data: applications, page: { nextCursor: null, hasMore: false, total: applications.length } })
   }
+  const withdrawn = method === 'PATCH' ? /^\/applications\/([^/]+)$/.exec(tail)?.[1] : undefined
+  if (withdrawn) {
+    const found = applications.find((item) => item.id === withdrawn)
+    if (!found) return failure(404, 'NOT_FOUND', '찾는 내용이 없어요')
+    found.stage = 'WITHDRAWN'
+    found.revision += 1
+    return json(200, { data: found })
+  }
+  const applied = method === 'GET' ? /^\/applications\/([^/]+)$/.exec(tail)?.[1] : undefined
+  if (applied) {
+    const found = applications.find((item) => item.id === applied)
+    return found ? json(200, { data: found }) : failure(404, 'NOT_FOUND', '찾는 내용이 없어요')
+  }
   if (method === 'GET' && tail === '/calendar/events') {
     const from = url.searchParams.get('from') ?? ''
     const to = url.searchParams.get('to') ?? ''

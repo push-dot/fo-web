@@ -68,6 +68,7 @@ export const ROUTE_HANDLE = {
   social: meta('소셜', undefined, true),
   post: meta('게시글', undefined, true),
   my: meta('마이', undefined, true),
+  application: meta('지원 내역', undefined, true),
   offers: meta('제안함', undefined, true),
   offer: meta('제안 상세', undefined, true),
   notifications: meta('알림', undefined, true),

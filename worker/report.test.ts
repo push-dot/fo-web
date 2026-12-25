@@ -49,6 +49,14 @@ describe('logReport', () => {
     expect((await logReport(request)).status).toBe(403)
   })
 
+  it('keeps the build and the browser, and no id or phone number of a person', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const body = JSON.stringify({ message: 'no 010-1234-5678', path: '/profiles/11111111-2222-4333-8444-555555555555', build: '/assets/index-DSlDR5VY.js' })
+    const agent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
+    expect((await logReport(post(body, { 'User-Agent': agent }))).status).toBe(204)
+    expect(JSON.parse(String(log.mock.calls.at(-1)?.[1]))).toEqual({ message: 'no [phone]', stack: '', path: '/profiles/[id]', build: '/assets/index-DSlDR5VY.js', browser: 'Safari 18 iOS' })
+  })
+
   it('answers 413 when the streamed body passes the cap, even without Content-Length', async () => {
     const chunk = new TextEncoder().encode('x'.repeat(REPORT_BODY_MAX))
     const stream = new ReadableStream({

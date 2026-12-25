@@ -69,7 +69,7 @@ const OfferSheet = ({ profile, onClose, onSent, onType, onGone }: Props) => {
       ) : (
         <p className="c1 t3">{`제안은 ${profile.displayName} 님의 알림과 제안함으로 전달돼요.`}</p>
       )}
-      {error ? <p className="auth-error">{error}</p> : null}
+      {error ? <p className="auth-error" role="alert">{error}</p> : null}
       <button type="button" className="btn pri lg block offer-send" disabled={!ready || blocked || send.isPending} onClick={() => sendOnce()}>
         제안 보내기
       </button>

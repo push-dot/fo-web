@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { notificationPath } from './notification-path'
+import { APPLICATION_PAGE_OFFERED } from '../../../shared/config/application-page'
 
 describe('notificationPath', () => {
   it('opens the terms for an operator notice', () => {
@@ -19,6 +20,11 @@ describe('notificationPath', () => {
         target: { kind: 'activity', id: 'applications' },
       }),
     ).toBe('/me?tab=activity&chip=applications')
+  })
+
+  it('opens the application named by a stage notice once its page is offered', () => {
+    const id = '11111111-1111-4111-8111-111111111111'
+    expect(notificationPath({ type: 'APPLICATION_STAGE', target: { kind: 'activity', id } })).toBe(APPLICATION_PAGE_OFFERED ? `/applications/${id}` : '/me?tab=activity&chip=applications')
   })
 
   it('opens 캘린더 for a calendar reminder', () => {

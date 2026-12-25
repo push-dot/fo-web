@@ -1,7 +1,9 @@
 import { brandColor } from '@push/shared'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import { useApplications } from '../api/hooks'
+import { APPLICATION_PAGE_OFFERED } from '../../../shared/config/application-page'
 import { LOAD_FAIL } from '../../../shared/ui/page-state'
 import Skeleton from '../../../shared/ui/skeleton'
 import StateBlock from '../../../shared/ui/state-block'
@@ -41,7 +43,13 @@ const ApplyPanel = () => {
               {[...item.company][0]}
             </span>
             <span className="my-apply-title" role="cell">
-              <span className="b1 w7 cap">{item.title}</span>
+              {APPLICATION_PAGE_OFFERED ? (
+                <Link to={`/applications/${item.id}`} className="b1 w7 cap my-apply-link">
+                  {item.title}
+                </Link>
+              ) : (
+                <span className="b1 w7 cap">{item.title}</span>
+              )}
               <span className="c1 t3">{appliedLine(item)}</span>
             </span>
             {typeof item.fitScore === 'number' ? (

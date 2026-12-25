@@ -11,6 +11,7 @@ import Icon from '../../shared/ui/icon'
 import StateBlock from '../../shared/ui/state-block'
 import ErrorState from '../../shared/ui/error-state'
 import Toast, { useToast } from '../../shared/ui/toast'
+import { useSingleFlight } from '../../shared/utils/use-single-flight'
 
 const FILTER_LABEL: Record<PostingFilter, string> = { all: FILTER_ALL, open: STATUS_OPEN, draft: STATUS_DRAFT, closed: STATUS_CLOSED }
 
@@ -31,6 +32,7 @@ const PostingsPage = () => {
     onError: () => toast.show(POSTING_CLOSE_FAILED, { tone: 'err' }),
     onSettled: () => setClosing(null),
   })
+  const closeOnce = useSingleFlight<CompanyPosting>(close.mutate)
   if (postings.isError) {
     return (
       <main className="page biz-page">
@@ -97,7 +99,7 @@ const PostingsPage = () => {
           confirmLabel={POSTING_CLOSE}
           danger
           busy={close.isPending}
-          onConfirm={() => close.mutate(closing)}
+          onConfirm={() => closeOnce(closing)}
           onClose={() => setClosing(null)}
         />
       ) : null}

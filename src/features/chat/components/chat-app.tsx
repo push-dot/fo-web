@@ -13,6 +13,7 @@ import ChatSide from './chat-side'
 import UsageMeter from './usage-meter'
 import { useChatUsage } from '../hooks'
 import { CHAT_DELETE_BODY, CHAT_DELETE_CONFIRM, CHAT_DELETE_TITLE, CHAT_NEW, chatDeleteError } from '../constants'
+import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 
 type ChatAppProps = {
   screen: 'list' | 'new' | 'thread'
@@ -36,6 +37,7 @@ const ChatApp = ({ screen, activeId, title, dock, announce, children }: ChatAppP
   const pendingConversation = pending
     ? conversations.data?.data.find((conversation) => conversation.id === pending.id)
     : undefined
+  const removeOnce = useSingleFlight<string, Parameters<typeof remove.mutate>[1] & object>(remove.mutate)
   const deleteBusy = remove.isPending || (pendingConversation ? conversationBusy(pendingConversation) : false)
 
   const requestDelete = (conversation: ConversationListItem) => {
@@ -53,7 +55,7 @@ const ChatApp = ({ screen, activeId, title, dock, announce, children }: ChatAppP
     if (!pending) return
     const id = pending.id
     setDeleteError(null)
-    remove.mutate(id, {
+    removeOnce(id, {
       onSuccess: () => {
         setPending(null)
         setDeleteError(null)

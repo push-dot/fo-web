@@ -248,7 +248,7 @@ describe('apply sheet', () => {
     }
     expect(consentText()).toContain(APPLY_CONSENT.refusal)
     expect(document.querySelector('.apply-lock')?.textContent).toBe(APPLY_LOCK)
-    expect(confirmButton()?.disabled).toBe(true)
+    expect(confirmButton()?.getAttribute('aria-disabled')).toBe('true')
   })
 
   it('enables apply after consent and sends the consent with the application', async () => {

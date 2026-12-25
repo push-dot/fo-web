@@ -1,5 +1,10 @@
+import type { SentCopy } from '../types'
 import { everyPage } from '../../../shared/utils/every-page'
 import {
+  applicationsGet as fetchApplication,
+  applicationsSent as fetchSent,
+  applicationsWithdraw as withdrawOp,
+  applicationsSentFile as fetchSentFile,
   applicationsList as fetchApplications,
   calendarEvents as fetchCalendar,
   postingsApplicant as fetchApplicant,
@@ -12,6 +17,14 @@ import {
 
 export const applicationsList = (...args: Parameters<typeof fetchApplications>) =>
   fetchApplications(...args)
+
+export const applicationsGet = (...args: Parameters<typeof fetchApplication>) => fetchApplication(...args)
+
+export const applicationsSent = (id: string) => fetchSent<SentCopy>(id)
+
+export const applicationsSentFile = (...args: Parameters<typeof fetchSentFile>) => fetchSentFile(...args)
+
+export const applicationsWithdraw = (...args: Parameters<typeof withdrawOp>) => withdrawOp(...args)
 
 export const calendarEvents = (...args: Parameters<typeof fetchCalendar>) => fetchCalendar(...args)
 

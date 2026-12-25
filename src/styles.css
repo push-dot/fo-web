@@ -412,7 +412,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .btn.line{background:var(--bg);color:var(--t1);box-shadow:inset 0 0 0 1px var(--fill2)}
 .browser .btn.danger{background:var(--redFill);color:#fff}
 .browser .btn.block{width:100%}
-.browser .btn:disabled,.browser .btn.dis{opacity:.45;cursor:default}
+.browser .btn:disabled,.browser .btn.dis,.browser .btn[aria-disabled="true"]{opacity:.45;cursor:default}
 .browser .ft{border-top:1px solid var(--line);margin-top:72px;padding:36px 0 48px;color:var(--t3);font-size:13px}
 .browser .ft .w7{color:var(--t2)}
 .browser .ft-mark{margin-left:auto}
@@ -1342,7 +1342,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .biz-docs{flex:none;display:flex;gap:6px;width:160px}
 .browser .biz-more{position:relative;display:flex;flex:none;width:42px}
 .browser .biz-pop{right:0;top:44px}
-.browser .biz-label{display:none}
+.browser .biz-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .browser .stage-pick{position:relative;flex:none;width:112px}
 .browser .stage-pick>.chip{width:100%;justify-content:space-between}
 .browser .stage-pick>.chip:disabled{opacity:1;cursor:default}
@@ -1458,7 +1458,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .biz-row:has(.biz-more)>.biz-main{padding-right:40px}
 .browser .biz-row>.biz-more{position:absolute;top:10px;right:8px}
 .browser .biz-docs:empty{display:none}
-.browser .biz-label{display:inline;margin-right:4px;color:var(--t3);font-weight:500}
+.browser .biz-label{position:static;width:auto;height:auto;clip-path:none;margin-right:4px;color:var(--t3);font-weight:500}
 .browser .stage-pick>.chip{width:auto}
 .browser .stage-pick{width:auto}
 .browser .resume-note{margin-left:0}
@@ -1937,3 +1937,22 @@ html:has(.browser .mtab){scroll-padding-bottom:calc(64px + env(safe-area-inset-b
 .sheet.report{display:flex;flex-direction:column;gap:12px}
 .cm-edit{display:grid;gap:8px}
 @media (forced-colors:active){.browser :is(input:not([type=checkbox],[type=radio],[type=file]),textarea,select){border:1px solid FieldText}.browser :is([aria-pressed=true],[aria-selected=true],[aria-current]:not([aria-current=false]),.cal-num.today){outline:2px solid Highlight;outline-offset:-2px}}
+
+.application-page{display:flex;flex-direction:column;gap:24px;max-width:720px}
+.application-page .head{display:flex;flex-direction:column;gap:12px}
+.application-page h1{overflow-wrap:anywhere}
+.application-stage{display:flex;flex-direction:column;gap:16px}
+.application-stage-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.application-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0;color:var(--t3);text-align:center}
+.application-steps li{border-top:4px solid var(--line);padding-top:8px}
+.application-steps li.on{border-color:var(--ac);color:var(--t1);font-weight:700}
+.my-apply-link{color:inherit}
+.browser .sent-section{display:flex;flex-direction:column;gap:12px}
+.browser .sent-section>:is(h2,p){margin:0}
+.browser .sent-item,.browser .sent-contact{display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+.browser .sent-item :is(h3,h4,p,ul),.browser .sent-contact :is(h3,p){margin:0;padding:0}
+.browser .sent-item h4{margin-top:8px}
+.browser .sent-text{white-space:pre-line}
+.browser .sent-file{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
+.browser .sent-careers{display:flex;flex-direction:column;gap:12px;list-style:none}
+.application-withdraw{align-self:flex-start}
