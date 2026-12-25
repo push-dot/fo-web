@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { expect, type FakeServer, test } from '../fake'
 import { NARROW } from './steps'
+import { BLOCK_OFFERED } from '../../src/features/settings/constants'
 
 const LONG = 'VeryLongNameWithoutAnySpaces'.repeat(3).slice(0, 80)
 
@@ -286,4 +287,212 @@ test('a reload on the sign-up code step keeps the step and asks for no new code'
   await page.getByRole('button', { name: '이메일 바꾸기' }).click()
   await page.reload()
   await expect(page.getByRole('button', { name: '인증 코드 받기' })).toBeVisible()
+})
+
+test.describe('blocking a person', () => {
+  test.skip(!BLOCK_OFFERED, 'the block action is held until the server covers it')
+  test.use(NARROW)
+
+  test.beforeEach(async ({ fake }) => {
+    await fake.signIn('personal')
+  })
+
+  const open = async (page: Page, fake: FakeServer) => {
+    const [first] = await fake.read<{ userId: string; displayName: string }[]>('/profiles')
+    await page.goto(`/profiles/${first!.userId}`)
+    await page.getByRole('button', { name: '더 보기' }).click()
+    await page.getByRole('menuitem', { name: '차단하기' }).click()
+    return { person: first!, ask: page.getByRole('dialog', { name: `${first!.displayName}님을 차단할까요?` }) }
+  }
+  const sent = (fake: FakeServer) => fake.sent.filter((item) => item.method === 'POST' && item.path.endsWith('/me/blocks'))
+
+  test('says what a block does, sends once and stays on the profile', async ({ page, fake }) => {
+    const { person, ask } = await open(page, fake)
+    await expect(ask).toContainText('팔로우가 서로 끊기고')
+    await ask.getByRole('button', { name: '차단하기' }).dblclick()
+    await expect(ask).toBeHidden()
+    await expect(page.getByText('차단했어요')).toBeVisible()
+    await expect(page.getByRole('heading', { name: person.displayName })).toBeVisible()
+    expect(sent(fake)).toHaveLength(1)
+    expect(sent(fake)[0]!.body).toEqual({ userId: person.userId })
+  })
+
+  test('keeps the question open when the connection is lost', async ({ page, fake }) => {
+    fake.fail('POST /me/blocks', 'offline')
+    const { ask } = await open(page, fake)
+    await ask.getByRole('button', { name: '차단하기' }).click()
+    await expect(ask.getByRole('alert')).toContainText('차단하지 못했어요')
+    await ask.getByRole('button', { name: '차단하기' }).click()
+    await expect(ask).toBeHidden()
+  })
+
+  test('is offered on another person\'s post and comment, never on one\'s own', async ({ page, fake }) => {
+    const me = await fake.read<{ id: string }>('/auth/me')
+    const [post] = await fake.read<{ id: string; author: { id: string; employer?: boolean } }[]>('/posts')
+    const author = (id: string, displayName: string) => ({ id, displayName })
+    fake.answer(`GET /posts/${post!.id}`, () => ({ ...post, author: author('other-1', '김다른') }))
+    fake.answer(`GET /posts/${post!.id}/comments`, () => [
+      { id: 'c1', author: author('other-2', '박다른'), body: '남의 댓글', createdAt: '2026-12-01T00:00:00.000Z' },
+      { id: 'c2', author: author(me.id, '나'), body: '내 댓글', createdAt: '2026-12-01T00:00:00.000Z' },
+    ])
+    await page.goto(`/posts/${post!.id}`)
+    await expect(page.getByRole('button', { name: '남의 댓글 댓글 메뉴' })).toBeVisible()
+    await page.getByRole('button', { name: '내 댓글 댓글 메뉴' }).click()
+    await expect(page.getByRole('menuitem', { name: '차단하기' })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: '더 보기', exact: true }).click()
+    await expect(page.getByRole('menuitem', { name: '차단하기' })).toBeVisible()
+  })
+})
+
+test('a company account can reach the people it blocked', async ({ page, fake }) => {
+  await fake.signIn('employer')
+  await page.goto('/settings')
+  await page.getByRole('link', { name: /차단한 사람/ }).click()
+  await expect(page).toHaveURL(/\/settings\/blocked/)
+})
+
+test.describe('a block the server enforces', () => {
+  test.use(NARROW)
+
+  test.beforeEach(async ({ fake }) => {
+    await fake.signIn('personal')
+  })
+
+  test('a blocked profile offers only to unblock', async ({ page, fake }) => {
+    const [first] = await fake.read<{ userId: string; displayName: string }[]>('/profiles')
+    let blocked = true
+    fake.answer(`GET /profiles/${first!.userId}`, () => ({ ...first, blocked }))
+    await page.goto(`/profiles/${first!.userId}`)
+    await expect(page.getByRole('heading', { name: first!.displayName })).toBeVisible()
+    await expect(page.getByRole('button', { name: '제안하기' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /^팔로우/ })).toHaveCount(0)
+    await page.getByRole('button', { name: '더 보기' }).click()
+    blocked = false
+    await page.getByRole('menuitem', { name: '차단 해제' }).click()
+    await expect(page.getByText('차단을 풀었어요')).toBeVisible()
+    await expect(page.getByRole('button', { name: '제안하기' })).toBeVisible()
+  })
+
+  test('blocking the author of a post that is then gone leaves the post', async ({ page, fake }) => {
+    test.skip(!BLOCK_OFFERED, 'the block action is held until the server covers it')
+    const [post] = await fake.read<{ id: string }[]>('/posts')
+    fake.answer(`GET /posts/${post!.id}`, () => ({ ...post, author: { id: 'other-1', displayName: '김다른' } }))
+    await page.goto(`/posts/${post!.id}`)
+    await page.getByRole('button', { name: '더 보기', exact: true }).click()
+    await page.getByRole('menuitem', { name: '차단하기' }).click()
+    for (let request = 0; request < 3; request += 1) fake.fail(`GET /posts/${post!.id}`, 404)
+    await page.getByRole('dialog').getByRole('button', { name: '차단하기' }).click()
+    await expect(page).toHaveURL(/\/social$/)
+  })
+
+  test('a refused follow and comment read as unavailable, not as a block', async ({ page, fake }) => {
+    const [first] = await fake.read<{ userId: string }[]>('/profiles')
+    fake.fail(`POST /users/${first!.userId}/follow`, 403)
+    fake.answer(`GET /profiles/${first!.userId}`, () => ({ ...first, following: false }))
+    await page.goto(`/profiles/${first!.userId}`)
+    await page.getByRole('button', { name: '팔로우', exact: true }).click()
+    await expect(page.getByText('지금은 팔로우할 수 없는 사람이에요.')).toBeVisible()
+    const [post] = await fake.read<{ id: string }[]>('/posts')
+    fake.fail(`POST /posts/${post!.id}/comments`, 404)
+    await page.goto(`/posts/${post!.id}`)
+    await page.getByRole('textbox', { name: '댓글', exact: true }).fill('검사')
+    await page.getByRole('button', { name: '보내기' }).click()
+    await expect(page.getByText('지금은 댓글을 남길 수 없는 글이에요.')).toBeVisible()
+  })
+})
+
+test.describe('pictures of a post', () => {
+  test.use(NARROW)
+
+  const compose = async (page: Page, fake: FakeServer) => {
+    await fake.signIn('personal')
+    await page.goto('/social')
+    await page.getByRole('button', { name: '글쓰기' }).first().click()
+    return page.getByRole('dialog')
+  }
+  const png = (name: string) => ({ name, mimeType: 'image/png', buffer: Buffer.from('89504e470d0a1a0a', 'hex') })
+
+  test('a wrong file is refused with the reason and nothing is sent', async ({ page, fake }) => {
+    const sheet = await compose(page, fake)
+    await sheet.locator('input[type=file]').setInputFiles({ name: 'a.gif', mimeType: 'image/gif', buffer: Buffer.from('GIF89a') })
+    await expect(sheet.getByText('JPG, PNG, WebP 사진만 올릴 수 있어요.')).toBeVisible()
+    await expect(sheet.locator('.cmp-files li')).toHaveCount(0)
+  })
+
+  test('a picked picture can be taken out again', async ({ page, fake }) => {
+    const sheet = await compose(page, fake)
+    await sheet.locator('input[type=file]').setInputFiles([png('a.png'), png('b.png')])
+    await sheet.getByRole('button', { name: 'a 빼기' }).click()
+    await expect(sheet.locator('.cmp-files li')).toHaveText(['b'])
+  })
+})
+
+test.describe('writing on the community', () => {
+  test.use(NARROW)
+
+  test.beforeEach(async ({ fake }) => {
+    await fake.signIn('personal')
+  })
+
+  const compose = async (page: Page) => {
+    await page.goto('/social')
+    await page.getByRole('button', { name: '글쓰기' }).first().click()
+    const sheet = page.getByRole('dialog', { name: '글쓰기' })
+    await sheet.locator('select').selectOption('daily')
+    await sheet.getByLabel('제목').fill('검사 제목')
+    await sheet.getByLabel('내용').fill('검사 내용')
+    return sheet
+  }
+
+  test('a post sent again after a lost connection carries the same key', async ({ page, fake }) => {
+    const sheet = await compose(page)
+    fake.fail('POST /posts', 'offline')
+    await sheet.getByRole('button', { name: '올리기' }).click()
+    await expect(sheet.getByText('인터넷 연결을 확인하고')).toBeVisible()
+    await sheet.getByRole('button', { name: '올리기' }).click()
+    await expect(sheet).toBeHidden()
+    const keys = fake.sent.filter((item) => item.method === 'POST' && item.path.endsWith('/posts')).map((item) => item.key)
+    expect(keys).toHaveLength(2)
+    expect(keys[1]).toBe(keys[0])
+  })
+
+  test('closing a written post asks first', async ({ page }) => {
+    const sheet = await compose(page)
+    await page.keyboard.press('Escape')
+    const ask = page.getByRole('dialog', { name: '쓰던 글을 버릴까요?' })
+    await ask.getByRole('button', { name: '계속 쓰기' }).click()
+    await expect(sheet.getByLabel('내용')).toHaveValue('검사 내용')
+    await sheet.getByRole('button', { name: '닫기' }).click()
+    await ask.getByRole('button', { name: '버리기' }).click()
+    await expect(sheet).toBeHidden()
+  })
+
+  test('copying a link says so when the browser refuses', async ({ page, fake }) => {
+    const [post] = await fake.read<{ id: string }[]>('/posts')
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) } })
+      document.execCommand = () => false
+    })
+    await page.goto(`/posts/${post!.id}`)
+    await page.getByRole('button', { name: '더 보기', exact: true }).click()
+    await page.getByRole('menuitem', { name: '링크 복사' }).click()
+    await expect(page.getByText('링크를 복사하지 못했어요')).toBeVisible()
+  })
+})
+
+test('a reply to a comment that is gone says so and reads the comments again', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  const [post] = await fake.read<{ id: string }[]>('/posts')
+  const comment = { id: 'c1', author: { id: 'other-2', displayName: '박다른' }, body: '지워질 댓글', createdAt: '2026-12-01T00:00:00.000Z' }
+  let deleted = false
+  fake.answer(`GET /posts/${post!.id}/comments`, () => [deleted ? { ...comment, body: '삭제된 댓글이에요', deleted: true } : comment])
+  await page.goto(`/posts/${post!.id}`)
+  await page.getByRole('button', { name: '답글 달기' }).click()
+  await page.getByRole('textbox', { name: '답글' }).fill('검사 답글')
+  deleted = true
+  fake.fail(`POST /posts/${post!.id}/comments`, 404)
+  await page.locator('.reply-actions .pri').click()
+  await expect(page.getByText('지금은 이 댓글에 답글을 남길 수 없어요.')).toBeVisible()
+  await expect(page.getByText('삭제된 댓글이에요')).toBeVisible()
 })

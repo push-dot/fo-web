@@ -3,15 +3,16 @@ import { POST_CATEGORIES } from '../api'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useId, useRef, useState } from 'react'
 
-import { COMPOSER_PROMPT, COMPOSER_ACTION, COMPOSE_CANCEL, COMPOSE_CATEGORY_HINT, COMPOSE_ERRORS, COMPOSE_SUBMIT, POST_BODY_MAX, POST_IMAGE_MAX, POST_TITLE_MAX } from '../constants'
+import { COMPOSER_PROMPT, COMPOSER_ACTION, COMPOSE_CANCEL, COMPOSE_CATEGORY_HINT, COMPOSE_ERRORS, COMPOSE_SUBMIT, POST_BODY_MAX, POST_IMAGE_MAX, POST_TITLE_MAX, PICTURE_COPY, PICTURE_TYPES, DISCARD_COPY } from '../constants'
 import { postsCreate, uploadsImage } from '../api/fetchers'
 import { displayName, lengthCount } from '../../../shared/utils/format'
+import ConfirmDialog from '../../../shared/ui/confirm-dialog'
 import Dialog from '../../../shared/ui/dialog'
 import Icon from '../../../shared/ui/icon'
 import UploadNote from '../../../shared/ui/upload-note'
 import { invalidFields, type ComposeField } from '../utils/compose-fields'
 import { useSingleFlight } from '../../../shared/utils/use-single-flight'
-import { serverReason } from '../../../shared/utils/server-reason'
+import { pictureProblem, postFailure } from '../utils/picture-problem'
 
 const CATEGORY_OPTIONS = POST_CATEGORIES.filter((item) => item.key)
 
@@ -25,6 +26,8 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
   const [files, setFiles] = useState<File[]>([])
   const [touched, setTouched] = useState({ category: false, title: false, body: false })
   const [error, setError] = useState<string | null>(null)
+  const uploads = useRef(new Map<File, string>())
+  const [leaving, setLeaving] = useState(false)
   const invalid = invalidFields({ category, title, body })
   const touch = (field: ComposeField) => setTouched((current) => ({ ...current, [field]: true }))
   const create = useMutation({
@@ -32,10 +35,14 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
       if (category === '') throw new Error('category')
       const imageKeys: string[] = []
       for (const file of files.slice(0, POST_IMAGE_MAX)) {
-        const form = new FormData()
-        form.set('file', file)
-        const uploaded = await uploadsImage(form)
-        imageKeys.push(uploaded.key)
+        let key = uploads.current.get(file)
+        if (!key) {
+          const form = new FormData()
+          form.set('file', file)
+          key = (await uploadsImage(form)).key
+          uploads.current.set(file, key)
+        }
+        imageKeys.push(key)
       }
       return postsCreate({ category, title: title.trim(), body: body.trim(), imageKeys })
     },
@@ -43,7 +50,7 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
       await queryClient.invalidateQueries({ queryKey: ['posts'] })
       onClose()
     },
-    onError: (failure) => setError(serverReason(failure) ?? '글을 올리지 못했어요. 잠시 후 다시 시도해 주세요.'),
+    onError: (failure) => setError(postFailure(failure)),
   })
   const createOnce = useSingleFlight<void>(create.mutate)
   const submit = () => {
@@ -53,11 +60,12 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
     createOnce()
   }
   const shown = (field: ComposeField) => touched[field] && invalid[field]
+  const leave = () => (title.trim() || body.trim() || files.length > 0 ? setLeaving(true) : onClose())
   return (
-    <Dialog label={COMPOSER_ACTION} onClose={onClose} wide>
+    <Dialog label={COMPOSER_ACTION} onClose={leave} wide>
       <div className="cmp-head">
         <h2 className="h2">{COMPOSER_ACTION}</h2>
-        <button type="button" className="hbtn cmp-close" aria-label="닫기" onClick={onClose}>
+        <button type="button" className="hbtn cmp-close" aria-label="닫기" onClick={leave}>
           <Icon name="close" size={18} width={2.4} />
         </button>
       </div>
@@ -95,7 +103,18 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
         />
         {shown('body') ? <span className="auth-error">{COMPOSE_ERRORS.body}</span> : null}
       </label>
-      {files.length > 0 ? <p className="c1 t3">{files.map((file) => displayName(file.name)).join(', ')}</p> : null}
+      {files.length > 0 ? (
+        <ul className="cmp-files">
+          {files.map((file, index) => (
+            <li key={`${index}-${file.name}`} className="c1 t3">
+              <span>{displayName(file.name)}</span>
+              <button type="button" className="hbtn" aria-label={PICTURE_COPY.remove(displayName(file.name))} disabled={create.isPending} onClick={() => setFiles((current) => current.filter((item) => item !== file))}>
+                <Icon name="close" size={14} width={2.4} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {error ? <p className="auth-error">{error}</p> : null}
       <UploadNote id={noteId} className="c1 t3" />
       <div className="cmp-foot">
@@ -103,26 +122,41 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
           ref={fileInput}
           type="file"
           hidden
-          accept="image/*"
+          accept={PICTURE_TYPES.join(',')}
           multiple
           aria-describedby={noteId}
           onChange={(event) => {
             const picked = [...(event.target.files ?? [])]
-            setFiles(picked.slice(0, POST_IMAGE_MAX))
-            setError(picked.length > POST_IMAGE_MAX ? `이미지는 ${POST_IMAGE_MAX}장까지 올릴 수 있어요.` : null)
+            event.target.value = ''
+            const fit = picked.filter((file) => !pictureProblem(file))
+            const refused = picked.map(pictureProblem).find(Boolean)
+            const next = [...files, ...fit]
+            setFiles(next.slice(0, POST_IMAGE_MAX))
+            setError(refused ?? (next.length > POST_IMAGE_MAX ? `이미지는 ${POST_IMAGE_MAX}장까지 올릴 수 있어요.` : null))
           }}
         />
         <button type="button" className="hbtn cmp-image" aria-label="사진 추가" aria-describedby={noteId} onClick={() => fileInput.current?.click()}>
           <Icon name="image" size={20} />
         </button>
         <span className="c1 t3 num cmp-count">{lengthCount(body.length, POST_BODY_MAX)}</span>
-        <button type="button" className="btn sec" onClick={onClose}>
+        <button type="button" className="btn sec" onClick={leave}>
           {COMPOSE_CANCEL}
         </button>
         <button type="button" className="btn pri" disabled={create.isPending} onClick={submit}>
           {COMPOSE_SUBMIT}
         </button>
       </div>
+      {leaving ? (
+        <ConfirmDialog
+          title={DISCARD_COPY.title}
+          body={DISCARD_COPY.body}
+          confirmLabel={DISCARD_COPY.confirm}
+          cancelLabel={DISCARD_COPY.cancel}
+          danger
+          onConfirm={onClose}
+          onClose={() => setLeaving(false)}
+        />
+      ) : null}
     </Dialog>
   )
 }

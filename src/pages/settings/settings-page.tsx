@@ -33,7 +33,7 @@ const SettingsPage = () => {
   const theme = useTheme()
   const toast = useToast()
   const sections = settingsSections(session?.user.accountType)
-  const blocks = useBlocks(sections.hub)
+  const blocks = useBlocks(true)
   const [dialog, setDialog] = useState<'logout' | 'withdraw' | null>(null)
   const [referenceOpen, setReferenceOpen] = useState(false)
   const [aiOffOpen, setAiOffOpen] = useState(false)
@@ -134,6 +134,15 @@ const SettingsPage = () => {
     saving.current.add(key)
     saveSettings.mutate(next)
   }
+  const blockedRow = (
+    <Link to="/settings/blocked" className="set-row">
+      <span className="set-copy">
+        <span className="b1">{BLOCKED_COPY.title}</span>
+      </span>
+      <span className="b2 t3">{blockedCount(blocks.data?.page.total ?? blocks.data?.data.length)}</span>
+      <Icon name="next" size={18} className="t3" />
+    </Link>
+  )
   const name = session?.user.displayName ?? ''
   const login = LOGIN_LABEL[account.data?.provider ?? ''] ?? ''
   return (
@@ -255,16 +264,11 @@ const SettingsPage = () => {
                       onChange={(contactVisibility) => patch({ contactVisibility })}
                     />
                   </SettingsRow>
-                  <Link to="/settings/blocked" className="set-row">
-                    <span className="set-copy">
-                      <span className="b1">{BLOCKED_COPY.title}</span>
-                    </span>
-                    <span className="b2 t3">{blockedCount(blocks.data?.page.total ?? blocks.data?.data.length)}</span>
-                    <Icon name="next" size={18} className="t3" />
-                  </Link>
+                  {blockedRow}
                 </div>
               </section>
             ) : null}
+            {sections.hub ? null : <section className="box">{blockedRow}</section>}
             <section className="box">
               <a href={SUPPORT_MAIL} className="set-row">
                 <span className="set-copy b1">{SETTINGS_LABELS.support}</span>

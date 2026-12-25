@@ -1,5 +1,5 @@
 import type { CreatePostingInput, EmploymentType, JobCategory, PostingDetail } from '@push/api-client'
-import { EMPLOYMENT_TYPES, JOB_CATEGORIES, BulletField, CAREER_RANGES, POSTING_CLOSE, careerRangeOf, stripBullets, withBullets, SkillEditor, afterPostingClose, afterPostingSave, editorFailure, mergeEdits, editorMergedBoth, EDITOR_MERGED, EDITOR_FAILED, postingsClose, postingsCreate, postingsUpdate, uploadsImage, conditionsFromText, draftFields, draftOverlay, useEmployerPosting, isPostingGone, PostingGone } from '../../features/postings'
+import { EMPLOYMENT_TYPES, JOB_CATEGORIES, BulletField, CAREER_RANGES, POSTING_CLOSE, careerRangeOf, stripBullets, withBullets, bulletProblem, SkillEditor, afterPostingClose, afterPostingSave, editorFailure, mergeEdits, editorMergedBoth, EDITOR_MERGED, EDITOR_FAILED, postingsClose, postingsCreate, postingsUpdate, uploadsImage, conditionsFromText, draftFields, draftOverlay, useEmployerPosting, isPostingGone, PostingGone } from '../../features/postings'
 import { brandColor } from '@push/shared'
 import { IMAGE_MAX_BYTES, IMAGE_TOO_LARGE } from '../../shared/utils/image-limit'
 import { ApiError } from '../../features/postings'
@@ -216,6 +216,7 @@ const PostingEditorPage = () => {
   const blocker = useUnsavedGuard(key, { ...form, base: baseline }, (!id || readyFor === id) && JSON.stringify(form) !== JSON.stringify(baseline))
   const submit = (status: 'OPEN' | 'DRAFT') => {
     if (formRef.current.title.trim().length === 0 || save.isPending || upload.isPending) return
+    if (bulletProblem(formRef.current.requirements) || bulletProblem(formRef.current.preferred)) return document.querySelector<HTMLElement>('textarea[aria-invalid]')?.focus()
     setError(null)
     const { deadline } = formRef.current
     const publishesDraft = status === 'OPEN' && detail.data?.status === 'DRAFT'
@@ -258,7 +259,7 @@ const PostingEditorPage = () => {
           </Link>
         ) : null}
       </span>
-      <BulletField label={label} value={form[key]} onChange={(next) => patch({ [key]: next })} />
+      <BulletField label={label} value={form[key]} problem={key === 'description' ? null : bulletProblem(form[key])} onChange={(next) => patch({ [key]: next })} />
     </div>
   )
   const saveDraft = () => (detail.data?.status === 'OPEN' && !closedAt ? setConfirm('draft') : submit('DRAFT'))

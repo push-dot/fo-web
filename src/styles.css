@@ -1030,6 +1030,9 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .field.cmp-body textarea{height:200px}
 .cmp-foot{display:flex;align-items:center;gap:10px;margin-top:4px}
 .cmp-count{margin-right:auto}
+.cmp-files{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.cmp-files li{display:flex;align-items:center;gap:8px}
+.cmp-files li span{flex:1;min-width:0;overflow-wrap:anywhere}
 @media (max-width:1024px){
 .browser .social-side,.browser .social-layout .popular{position:static}
 .social-cats{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px}
@@ -1074,6 +1077,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .chat-room-item{display:flex;align-items:center;gap:4px}
 .browser .chat-room-item .chat-link{flex:1;min-width:0}
 .browser .chat-room-item .hbtn{flex:none}
+.browser .chat-rename{display:flex;flex-direction:column;gap:14px;margin-top:14px}
 .browser .chat-room-item .hbtn:disabled{opacity:.45;cursor:default}
 .browser .chat-link{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;text-decoration:none;color:inherit;min-width:0}
 .browser .chat-link.on{background:var(--fill)}
@@ -1105,13 +1109,38 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .chat-av{width:36px;height:36px;border-radius:50%;font-size:11px}
 .browser .chat-av.co{border-radius:11px;font-size:15px}
 .browser .chat-say{display:flex;gap:12px}
-.browser .chat-say>.b1{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:break-word}
+.browser .chat-say>.b1{flex:1;min-width:0;overflow-wrap:anywhere}
+.browser .chat-say:has(>.chat-md>:first-child:is(ul,ol))>.ai-dot{visibility:hidden}
+.browser .chat-md{display:flex;flex-direction:column;gap:12px}
+.browser .chat-md>:is(h3,h4):not(:first-child){margin-top:8px}
+.browser .chat-md p,.browser .chat-md blockquote{white-space:pre-wrap;overflow-wrap:anywhere}
+.browser .chat-md h3,.browser .chat-md h4,.browser .chat-md ul,.browser .chat-md ol,.browser .chat-md blockquote{margin:0}
+.browser .chat-md ul,.browser .chat-md ol{padding-left:22px}
+.browser .chat-md li{overflow-wrap:anywhere}
+.browser .chat-md li+li{margin-top:4px}
+.browser .chat-md li[data-depth="1"]{margin-left:18px}
+.browser .chat-md li[data-depth="2"]{margin-left:36px}
+.browser .chat-md li[data-depth="3"]{margin-left:54px}
+.browser .chat-md blockquote{padding-left:12px;border-left:3px solid var(--fill2)}
+.browser .chat-md code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:var(--fill);border-radius:6px;padding:1px 5px}
+.browser .chat-code{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:8px;border-radius:14px;background:var(--fill)}
+.browser .chat-code>.chip{background:var(--bg)}
+.browser .chat-code>pre{align-self:stretch;margin:0;padding:4px 6px;overflow-x:auto;white-space:pre;font-size:14px;line-height:22px}
+.browser .chat-code.one{flex-direction:row-reverse;align-items:center;gap:8px}
+.browser .chat-code.one>pre{flex:1;min-width:0}
+.browser .chat-code.one>.chip{flex:none}
+.browser .chat-code code{background:none;padding:0;font-size:inherit}
+.browser .chat-table{overflow-x:auto;max-width:100%}
+.browser .chat-table table{width:max-content;border-collapse:collapse;font-size:14px;line-height:22px}
+.browser .chat-table th,.browser .chat-table td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;max-width:240px}
+.browser .chat-table th{font-weight:700;color:var(--t2)}
 .browser .ai-dot{width:8px;height:8px;border-radius:4px;flex:none;margin-top:8px;background:var(--ac)}
 .browser .ai-dot.ok{background:var(--green);margin-top:7px}
 .browser .ai-dot.err{background:var(--red);margin-top:7px}
 .browser .ai-dot.wait{background:var(--orange);margin-top:7px}
 .browser .ai-dot.stop{background:var(--ctl);margin-top:7px}
 .browser .chat-note{padding-left:20px}
+.browser .chat-say+.chat-questions,.browser .chat-questions+.chat-say,.browser :has(>.chat-say)>.a2ui-surface+.chat-say{margin-top:12px}
 .browser .chat-tool{display:flex;flex-direction:column;gap:4px}
 .browser .chat-tool-head{display:flex;gap:10px}
 .browser .chat-tool-result{display:flex;gap:8px;padding-left:4px}

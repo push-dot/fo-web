@@ -10,9 +10,11 @@ const sendFailure = (caught: unknown) =>
 const RepresentativePhone = ({
   initial = '',
   onSend,
+  onType,
 }: {
   initial?: string
   onSend: (phone: string) => Promise<void>
+  onType?: (phone: string) => void
 }) => {
   const [phone, setPhone] = useState(initial)
   const [error, setError] = useState<string | null>(null)
@@ -42,6 +44,7 @@ const RepresentativePhone = ({
       <form className="auth-stack" onSubmit={(event) => void submit(event)}>
         <span className="auth-control">
           <input
+            autoFocus
             type="tel"
             inputMode="numeric"
             autoComplete="tel-national"
@@ -49,7 +52,11 @@ const RepresentativePhone = ({
             placeholder="010-0000-0000"
             aria-label={REP_PHONE_LABEL}
             aria-describedby={error ? errorId : undefined}
-            onChange={(event) => setPhone(formatPhone(event.target.value))}
+            onChange={(event) => {
+              const typed = formatPhone(event.target.value)
+              setPhone(typed)
+              onType?.(typed)
+            }}
           />
         </span>
         {error ? (

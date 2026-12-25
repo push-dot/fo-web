@@ -1,3 +1,4 @@
+import { spokenText } from './utils/answer-text'
 import {
   createContext,
   useContext,
@@ -113,7 +114,7 @@ const titleOf = (text: string) => text.split('\n')[0]?.slice(0, 40) ?? text
 
 export const announcedText = (turn: ChatTurn, needed: { approvalNeeded: string; choiceNeeded?: string }) => {
   const waiting = turn.awaiting === 'approval' ? needed.approvalNeeded : turn.awaiting === 'choice' ? needed.choiceNeeded : ''
-  return [turnText(turn), waiting].filter(Boolean).join(' ')
+  return [spokenText(turnText(turn)), waiting].filter(Boolean).join(' ')
 }
 
 export const useChatSession = ({

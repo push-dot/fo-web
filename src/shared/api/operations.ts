@@ -99,6 +99,8 @@ export const conversationsDelete = (...args: Parameters<Api['conversations']['de
 
 export const conversationsList = (...args: Parameters<Api['conversations']['list']>) => api.conversations.list(...args)
 
+export const conversationsRename = (...args: Parameters<Api['conversations']['rename']>) => api.conversations.rename(...args)
+
 export const conversationsMessages = (...args: Parameters<Api['conversations']['messages']>) => api.conversations.messages(...args)
 
 export const conversationsTurns = (...args: Parameters<Api['conversations']['turns']>) => api.conversations.turns(...args)
@@ -207,11 +209,13 @@ export const postingsUnbookmark = (...args: Parameters<Api['postings']['unbookma
 
 export const postingsUpdate = (...args: Parameters<Api['postings']['update']>) => api.postings.update(...args)
 
-export const postsComment = (...args: Parameters<Api['posts']['comment']>) => api.posts.comment(...args)
+export const postsComment = (...[id, body, parentId]: Parameters<Api['posts']['comment']>) =>
+  sameKeyData<Awaited<ReturnType<Api['posts']['comment']>>>(`posts/${id}/comments`, { body, parentId })
 
 export const postsComments = (...args: Parameters<Api['posts']['comments']>) => api.posts.comments(...args)
 
-export const postsCreate = (...args: Parameters<Api['posts']['create']>) => api.posts.create(...args)
+export const postsCreate = (...[body]: Parameters<Api['posts']['create']>) =>
+  sameKeyData<Awaited<ReturnType<Api['posts']['create']>>>('posts', body)
 
 export const postsDelete = (...args: Parameters<Api['posts']['delete']>) => api.posts.delete(...args)
 

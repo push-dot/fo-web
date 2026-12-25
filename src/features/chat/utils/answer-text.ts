@@ -1,4 +1,5 @@
 import { parsePostingDraft, type PostingDraft } from './employer-chat'
+import { fencedBlocks, plainText } from './markdown'
 
 export type QuestionLine = { check: boolean; text: string }
 
@@ -12,6 +13,9 @@ export type AnswerPart =
 const FENCE = /```posting-draft[ \t]*\r?\n[\s\S]*?```/
 const NUMBERED = /^(\d{1,2})\.\s+(?!\d{1,2}\.)([\s\S]*)$/
 const CHECK = /^확인할 점\s*·\s*/
+const HEADING = /^#{1,6}\s[^\n]*$/
+
+export const startsWithHeading = (text: string) => /^\s*#{1,6}\s/.test(text)
 
 const question = (lines: string[]): Question => {
   const [first = '', ...rest] = lines
@@ -46,8 +50,7 @@ const questions = (block: string): Question[] | null => {
 }
 
 const textParts = (text: string): AnswerPart[] => {
-  const parts = text
-    .split(/\n{2,}/)
+  const parts = fencedBlocks(text)
     .map((block) => block.trim())
     .filter(Boolean)
     .reduce<AnswerPart[]>((parts, block) => {
@@ -61,11 +64,28 @@ const textParts = (text: string): AnswerPart[] => {
         ]
       return [...parts, { kind: 'questions', items, raw: [block] }]
     }, [])
-  return parts.map((part) =>
-    part.kind === 'questions' && !part.items.some((item) => item.lines.some((line) => line.check))
-      ? { kind: 'para', text: part.raw.join('\n\n') }
-      : part,
-  )
+  return parts
+    .map((part): AnswerPart =>
+      part.kind === 'questions' && !part.items.some((item) => item.lines.some((line) => line.check))
+        ? { kind: 'para', text: part.raw.join('\n\n') }
+        : part,
+    )
+    .reduce<AnswerPart[]>((merged, part) => {
+      const last = merged.at(-1)
+      if (part.kind === 'para' && last?.kind === 'para') return [...merged.slice(0, -1), { kind: 'para', text: `${last.text}\n\n${part.text}` }]
+      return [...merged, part]
+    }, [])
+}
+
+export const splitLead = (parts: AnswerPart[]): AnswerPart[] => {
+  const [first, ...rest] = parts
+  if (first?.kind !== 'para') return parts
+  const blocks = fencedBlocks(first.text)
+  const after = blocks.findIndex((block) => !HEADING.test(block.trim())) + 1
+  const lead = blocks.slice(0, after).join('\n\n')
+  const more = blocks.slice(after)
+  if (!after || !more.length) return parts
+  return [{ kind: 'para', text: lead }, { kind: 'para', text: more.join('\n\n') }, ...rest]
 }
 
 export const answerParts = (text: string): AnswerPart[] => {
@@ -91,3 +111,9 @@ export const questionsText = (items: Question[]) =>
       ].join('\n'),
     )
     .join('\n\n')
+
+export const spokenText = (text: string) =>
+  answerParts(text)
+    .map((part) => (part.kind === 'para' ? plainText(part.text) : part.kind === 'questions' ? plainText(questionsText(part.items)) : ''))
+    .filter(Boolean)
+    .join('\n')

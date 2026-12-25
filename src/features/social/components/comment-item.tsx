@@ -7,6 +7,7 @@ import EmployerBadge from './employer-badge'
 import OwnerMenu from './owner-menu'
 import { DELETE_COPY } from '../constants'
 import { useOwns } from '../hooks'
+import { BlockMenu, BLOCK_OFFERED } from '../../settings'
 
 type CommentItemProps = {
   comment: Comment
@@ -40,6 +41,7 @@ const CommentItem = ({ comment, reply = false, active = false, onReply, onDelete
       </button>
     </span>
     {owns ? <OwnerMenu kind="comment" label={`${comment.body.slice(0, 20)} ${DELETE_COPY.comment.menu}`} onDelete={onDelete} onDeleted={onDeleted} /> : null}
+    {!BLOCK_OFFERED || owns || comment.author.employer ? null : <BlockMenu person={comment.author} label={`${comment.body.slice(0, 20)} 댓글 메뉴`} />}
   </div>
   )
 }

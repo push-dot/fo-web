@@ -53,3 +53,16 @@ export const BLOCKED_COPY = {
   failed: '차단을 풀지 못했어요. 잠시 후 다시 시도해 주세요.',
   loadFailed: '차단한 사람을 불러오지 못했어요.',
 } as const
+
+export const BLOCK_OFFERED: boolean = false
+
+export const BLOCK_COPY = {
+  action: '차단하기',
+  menu: '더 보기',
+  title: (name: string) => `${name}님을 차단할까요?`,
+  body: '팔로우가 서로 끊기고, 이 사람의 글·댓글·제안·메시지가 오지 않아요. 상대에게 알리지 않고, 설정의 \'차단한 사람\'에서 풀 수 있어요.',
+  unblocked: '차단을 풀었어요',
+  done: '차단했어요',
+  failed: '차단하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.',
+  gone: '이미 탈퇴한 사람이에요.',
+} as const

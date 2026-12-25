@@ -87,3 +87,9 @@ export const applicationTrail = (
   })
   return { before, last }
 }
+
+export const quietFailure = (items: ThreadItem[], alerted: boolean): ThreadItem[] => {
+  const last = items.at(-1)
+  if (!alerted || last?.kind !== 'turn' || last.turn.ended !== 'failed') return items
+  return [...items.slice(0, -1), { ...last, turn: { ...last.turn, ended: null } }]
+}
