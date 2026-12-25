@@ -45,12 +45,12 @@ describe('applyPageMeta', () => {
     applyPageMeta(document, {
       title: 'Push Bot — 취업 준비를 맡기는 AI 비서',
       absoluteTitle: true,
-      image: '/images/push-bot/shot-home.png',
+      image: '/images/push-bot/shot-home-v2-660.webp',
       path: '/',
     })
     expect(document.title).toBe('Push Bot — 취업 준비를 맡기는 AI 비서')
     expect(content('meta[property="og:title"]')).toBe('Push Bot — 취업 준비를 맡기는 AI 비서')
-    expect(content('meta[property="og:image"]')).toBe(`${SITE_ORIGIN}/images/push-bot/shot-home.png`)
+    expect(content('meta[property="og:image"]')).toBe(`${SITE_ORIGIN}/images/push-bot/shot-home-v2-660.webp`)
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/`)
   })
 
