@@ -291,7 +291,7 @@ const PostingEditorPage = () => {
           className="editor-form"
           noValidate
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault()
+            if (event.key === 'Enter' && event.target instanceof HTMLInputElement && event.target.type !== 'file') event.preventDefault()
           }}
           onSubmit={(event: FormEvent<HTMLFormElement>) => {
             event.preventDefault()

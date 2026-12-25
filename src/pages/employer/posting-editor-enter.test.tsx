@@ -27,6 +27,10 @@ describe('Enter in the posting editor', () => {
       act(() => void input.dispatchEvent(enter))
       expect(enter.defaultPrevented).toBe(true)
     }
+    const file = container.querySelector('#posting-form')?.appendChild(Object.assign(document.createElement('input'), { type: 'file' }))
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    act(() => void file?.dispatchEvent(enter))
+    expect(enter.defaultPrevented).toBe(false)
     act(() => root.unmount())
   })
 })
