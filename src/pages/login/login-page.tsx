@@ -1,5 +1,5 @@
 import type { AccountType, Session } from '@push/api-client'
-import { ApiError, AccountTypeControl, AuthAlert, AuthPasswordField, AuthProviderButton, authEmailLogin, LOGIN_FAILED_COPY, PROVIDER_NAME, VERIFY_MAIL_RESEND, useOAuthStart, PhoneConsent, PhoneFlow, termsOutcome, type LoginState, pathAfterAuth } from '../../features/auth'
+import { ApiError, AccountTypeControl, AuthAlert, AuthPasswordField, AuthProviderButton, authEmailLogin, LOGIN_FAILED_COPY, PROVIDER_NAME, VERIFY_MAIL_RESEND, useOAuthStart, useNextParam, PhoneConsent, PhoneFlow, termsOutcome, type LoginState, pathAfterAuth } from '../../features/auth'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { withCleanup } from '../../shared/utils/with-cleanup'
@@ -14,6 +14,7 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
   const navigate = useNavigate()
   const location = useLocation()
   const [params] = useSearchParams()
+  useNextParam()
   const [accountType, setAccountType] = useState<AccountType>(
     initialType ?? (params.get('accountType') === 'EMPLOYER' ? 'EMPLOYER' : 'PERSONAL'),
   )
