@@ -369,6 +369,34 @@ describe('sitemap', () => {
   })
 })
 
+describe('Google site ownership file', () => {
+  const PATH = '/google2385b40e2e4b70b1.html'
+
+  it('answers GET and HEAD with 200 and no redirect', async () => {
+    const response = await get(PATH)
+    const head = await handler.fetch(new Request(`https://preview.push.example${PATH}`, { method: 'HEAD' }), assets())
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Location')).toBeNull()
+    expect(response.headers.get('Content-Type')).toBe('text/html; charset=utf-8')
+    expect(await response.text()).toBe('google-site-verification: google2385b40e2e4b70b1.html')
+    expect(head.status).toBe(200)
+  })
+
+  it('is run by the worker and is not in the sitemap', () => {
+    expect(read('wrangler.jsonc')).toContain(`"${PATH}"`)
+    expect(sitemapXml).not.toContain('google')
+  })
+
+  it('leaves any other google file as the 404 page', async () => {
+    api({})
+    const response = await get('/google0000000000000000.html', BROWSER)
+
+    expect(response.status).toBe(404)
+    expect(await response.text()).toContain('<div id="root"></div>')
+  })
+})
+
 describe('invite link page', () => {
   it('serves the same HTML for every code without a code in the URL tags and calls no API', async () => {
     const backend = api({})

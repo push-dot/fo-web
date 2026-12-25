@@ -1,5 +1,5 @@
 import { isPostingId } from '../src/features/postings/utils/posting-missing'
-import { ALL_PAGES, ASSETS_PREFIX, ASSOCIATION_BODY, ASSOCIATION_PATH, CRAWLER_AGENT, HTML_CACHE_CONTROL, HTML_TYPE, JOBS_LIMIT, JSON_TYPE, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
+import { ALL_PAGES, ASSETS_PREFIX, ASSOCIATION_BODY, ASSOCIATION_PATH, CRAWLER_AGENT, GOOGLE_VERIFICATION_BODY, GOOGLE_VERIFICATION_PATH, HTML_CACHE_CONTROL, HTML_TYPE, JOBS_LIMIT, JSON_TYPE, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
 import { withContent, type PageContent } from './html'
 import { homePage, invitePage, isInvitePath, jobsPage, missingPostingPage, postingPage, routePage, withPostingUrls } from './pages'
 import { fetchPosting, fetchPostings } from './postings'
@@ -51,6 +51,12 @@ export const createHandler = (headersFile: string) => {
         return new Response(request.method === 'HEAD' ? null : ASSOCIATION_BODY, {
           status: 200,
           headers: { 'Content-Type': JSON_TYPE },
+        })
+      }
+      if (url.pathname === GOOGLE_VERIFICATION_PATH) {
+        return new Response(request.method === 'HEAD' ? null : GOOGLE_VERIFICATION_BODY, {
+          status: 200,
+          headers: { 'Content-Type': HTML_TYPE },
         })
       }
       if (url.pathname.startsWith(ASSETS_PREFIX)) return new Response(null, { status: NOT_FOUND })

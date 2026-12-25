@@ -49,3 +49,9 @@ export const ASSOCIATION_BODY =
   '{"applinks":{"details":[{"appIDs":["ZM52Z63VNJ.app.push.bot"],"components":[{"\/":"/invite/*"}]}]}}'
 
 export const JSON_TYPE = 'application/json'
+
+// eslint-disable-next-line coding-hooks/no-comments
+// Proves to Google Search Console that we own the site; it must stay for good.
+export const GOOGLE_VERIFICATION_PATH = '/google2385b40e2e4b70b1.html'
+
+export const GOOGLE_VERIFICATION_BODY = 'google-site-verification: google2385b40e2e4b70b1.html'
