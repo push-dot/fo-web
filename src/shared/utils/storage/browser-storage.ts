@@ -4,13 +4,20 @@ export type KeyValueStore = {
   removeItem: (key: string) => void
 }
 
-export const browserLocalStorage = (): KeyValueStore | null =>
-  typeof localStorage === 'undefined' ? null : localStorage
+const reach = (get: () => Storage): Storage | null => {
+  try {
+    return get() ?? null
+  } catch {
+    return null
+  }
+}
 
-export const browserSessionStorage = (): KeyValueStore | null =>
-  typeof sessionStorage === 'undefined' ? null : sessionStorage
+export const browserLocalStorage = (): KeyValueStore | null => reach(() => localStorage)
+
+export const browserSessionStorage = (): KeyValueStore | null => reach(() => sessionStorage)
 
 export const removeSessionKeys = (matches: (key: string) => boolean) => {
-  if (typeof sessionStorage === 'undefined') return
-  Object.keys(sessionStorage).filter(matches).forEach((key) => sessionStorage.removeItem(key))
+  const storage = reach(() => sessionStorage)
+  if (!storage) return
+  Object.keys(storage).filter(matches).forEach((key) => storage.removeItem(key))
 }
