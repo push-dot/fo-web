@@ -7,6 +7,7 @@ import { handleBilling, handleContact, handleInvite, handleOAuth, handlePhone, s
 import { handleEmployerChat } from './chat'
 import { handleCommunity } from './community'
 import { APP_VIEWER_ID, MEMBER_EMAIL, MEMBER_USER, REPEAT_MARK, TAKEN_EMAILS, allSources, catalogPage, companyRecord, detailFor, failure, feed, filteredPostings, hubProfiles, json, libraryItem, listings, loginPersona, matches, mockSession, mockSwitch, ownedPostingResponse, persona, present, profileById, readJson, routeTail, sentPost, signedOf, withFlags } from './core'
+import { refusal } from './refusals'
 import { handleEmployerPostings } from './postings'
 
 export { MOCK_SWITCHES, mockFit, mockPersona, mockSession, mockSwitch, setMockPersona, setMockSwitches } from './core'
@@ -15,7 +16,29 @@ export { queueBusyBody } from './chat'
 
 let signupEmail = ''
 
+const answers = new Map<string, { sent: string; status: number; body: string }>()
+
 export const mockFetch: typeof fetch = async (input, init) => {
+  const headers = new Headers(input instanceof Request ? input.headers : init?.headers)
+  const key = headers.get('Idempotency-Key')
+  const sent = typeof init?.body === 'string' ? init.body : ''
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+  if (!key || url.endsWith('/stream')) return answer(input, init)
+  const slot = `${key} ${url}`
+  const first = answers.get(slot)
+  if (first) {
+    if (first.sent !== sent) return failure(409, 'IDEMPOTENCY_CONFLICT', 'idempotency key conflict')
+    return new Response(first.body || null, { status: first.status, headers: first.body ? { 'Content-Type': 'application/json' } : {} })
+  }
+  const response = await answer(input, init)
+  if (response.ok) answers.set(slot, { sent, status: response.status, body: await response.clone().text() })
+  return response
+}
+
+export const signedFetch = (input: Parameters<typeof mockFetch>[0], init?: RequestInit) =>
+  mockFetch(input, init?.method && init.method !== 'GET' ? { ...init, headers: { Authorization: 'Bearer mock-access', ...init.headers } } : init)
+
+const answer: typeof fetch = async (input, init) => {
   const requestUrl = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const url = new URL(requestUrl, typeof location === 'undefined' ? 'http://localhost' : location.href)
   const pathname = url.pathname
@@ -25,6 +48,8 @@ export const mockFetch: typeof fetch = async (input, init) => {
   const tail = routeTail(pathname)
   const switched = (await switchResponse(method, tail, url, input, init)) ?? handlePhone(method, tail)
   if (switched) return switched
+  const refused = await refusal(method, pathname, signed, input, init)
+  if (refused) return refused
   if (method === 'GET' && tail === '/legal') {
     const released = mockSwitch('legal-14')
     const version = released ? LEGAL_VERSION_14 : LEGAL_VERSION

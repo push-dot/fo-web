@@ -68,7 +68,7 @@ const MembersPage = () => {
     </main>
   )
   if (companyQuery.isError || membersQuery.isError) {
-    const missing = companyQuery.error instanceof ApiError && companyQuery.error.code === 'COMPANY_NOT_FOUND'
+    const missing = companyQuery.error instanceof ApiError && companyQuery.error.code === 'NOT_FOUND'
     return frame(
       <>
         <h1 className="h1">{MEMBERS_TITLE}</h1>
