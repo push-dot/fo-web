@@ -97,7 +97,7 @@ describe('HomePage landing', () => {
       expect(image).toContain('height="2868"')
       expect(image).toMatch(/alt="[^"]*[가-힣][^"]*"/)
     }
-    expect(images[0]).toContain('src="/images/push-bot/shot-home-660.webp"')
+    expect(images[0]).toContain('src="/images/push-bot/shot-home-v2-660.webp"')
     for (const image of images) {
       const files = [...image.matchAll(/\/images\/push-bot\/[\w-]+\.webp/g)].map((match) => match[0])
       expect(files).toHaveLength(4)
@@ -106,6 +106,15 @@ describe('HomePage landing', () => {
     }
     expect(images[0]).toContain('loading="eager"')
     for (const image of images.slice(1)) expect(image).toContain('loading="lazy"')
+  })
+
+  it('shows four features, each with its own picture, in order', () => {
+    expect(LANDING_FEATURES.map((feature) => [feature.title, feature.name])).toEqual([
+      ['채용 공고 분석', 'shot-analysis-v2'],
+      ['서류 작성과 수정', 'shot-resume-v2'],
+      ['보관함', 'shot-library-v2'],
+      ['지원 관리', 'shot-applications-v2'],
+    ])
   })
 
   it('starts with h1 and nests h3 only below h2', () => {
