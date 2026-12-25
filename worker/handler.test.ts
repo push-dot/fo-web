@@ -369,6 +369,31 @@ describe('sitemap', () => {
   })
 })
 
+describe('home page without scripts', () => {
+  const noscript = (html: string) => html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? ''
+
+  it('says what Push and Push Bot are, with a feature, the calendar answer and the legal links', async () => {
+    const html = await (await get('/', BROWSER)).text()
+    const body = noscript(html)
+
+    expect(count(html, /<noscript>/g)).toBe(1)
+    expect(body).toContain('<h1>Push Bot</h1><p>Push는 채용 공고와 이력서를 한곳에서 보는 서비스이고, Push Bot은')
+    expect(body).toContain('<h2>채용 공고 분석</h2>')
+    expect(body).toContain('<h3>Google 캘린더를 연결하면 무엇을 하나요</h3><p>일정의 제목과 시간을 읽어')
+    for (const path of ['/privacy', '/terms', '/support']) expect(body).toContain(`href="${path}"`)
+    expect(body).toContain('support@push.devcyjoon.tech')
+    expect(body).toContain('<p>Push는 JavaScript가 켜져 있어야 이용할 수 있어요.')
+  })
+
+  it.each(['/no-such-page', '/support', '/jobs', '/invite/abc'])('keeps that content off %s', async (path) => {
+    api({ postings: [] })
+    const html = await (await get(path, BROWSER)).text()
+
+    expect(html).not.toContain('Google 캘린더를 연결하면')
+    expect(noscript(html)).toContain('JavaScript')
+  })
+})
+
 describe('Google site ownership file', () => {
   const PATH = '/google2385b40e2e4b70b1.html'
 

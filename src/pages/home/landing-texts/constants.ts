@@ -1,0 +1,85 @@
+export type LandingShot = {
+  name: string
+  alt: string
+}
+
+export type LandingFeature = LandingShot & {
+  title: string
+  body: string
+}
+
+export type LandingFaq = {
+  question: string
+  answer: string
+  link?: {
+    to: string
+    label: string
+  }
+}
+
+export const LANDING_HERO = {
+  title: 'Push Bot',
+  tagline: '취업 준비를 맡기는 AI 비서',
+  body: '공고 분석부터 서류 수정, 지원 알림까지 맡길 수 있어요.',
+} as const
+
+export const LANDING_FAQ_TITLE = '자주 묻는 질문'
+
+export const LANDING_FEATURES: readonly LandingFeature[] = [
+  {
+    title: '채용 공고 분석',
+    body: '공고 링크나 글을 보내면 직무 요건과 내 경력을 비교해 줘요. 어디에 맞춰 서류를 고칠지도 짚어 줘요.',
+    name: 'shot-analysis',
+    alt: '채용 공고의 직무 요건과 내 경력을 비교한 Push Bot 분석 화면',
+  },
+  {
+    title: '서류 작성과 수정',
+    body: '이력서와 자기소개서 초안을 쓰고, 공고에 맞게 다듬어요. 고친 내용은 버전으로 남아요.',
+    name: 'shot-resume',
+    alt: '공고에 맞춰 이력서와 자기소개서를 고치는 Push Bot 화면',
+  },
+  {
+    title: '지원 관리',
+    body: '지원한 공고와 전형 단계를 한곳에서 봐요. 면접 일정과 메모도 함께 정리해요.',
+    name: 'shot-applications',
+    alt: '지원한 공고와 전형 단계를 정리한 Push Bot 화면',
+  },
+  {
+    title: '끝나면 알림',
+    body: '분석과 서류 수정이 끝나면 iPhone 알림으로 알려 줘요. 기다리는 동안 다른 일을 해도 돼요.',
+    name: 'shot-materials',
+    alt: '분석과 서류 수정이 끝났다는 알림을 보여 주는 Push Bot 화면',
+  },
+]
+
+export const LANDING_FAQS: readonly LandingFaq[] = [
+  {
+    question: '무료로 쓸 수 있나요',
+    answer:
+      'FREE 플랜으로 매달 기본 크레딧을 받아 쓸 수 있어요. 크레딧이 더 필요하면 PRO나 ULTRA를 구독하면 돼요. 두 플랜은 더 좋은 AI 모델을 써서 대화 한 번에 크레딧이 더 들어요.',
+  },
+  {
+    question: 'Android도 있나요',
+    answer: '지금은 iPhone에서만 쓸 수 있어요.',
+  },
+  {
+    question: '내 서류는 안전한가요',
+    answer: '서류는 암호화된 통신으로 주고받고, 권한을 확인해 나만 볼 수 있게 보관해요. 지원하면 고른 서류와 이름, 연락처, 프로필이 기업에 전달돼요.',
+    link: {
+      to: '/privacy',
+      label: '개인정보 처리방침에서 자세히 보기',
+    },
+  },
+  {
+    question: 'Google 캘린더를 연결하면 무엇을 하나요',
+    answer: '일정의 제목과 시간을 읽어 앱에서 보여 주고, Bot이 답할 때 참고해요. 캘린더에는 내가 추가하거나 승인한 일정만 넣어요. 원래 있던 일정은 고치거나 지우지 않아요. 연결은 언제든 끊을 수 있어요.',
+    link: {
+      to: '/privacy',
+      label: '개인정보 처리방침에서 자세히 보기',
+    },
+  },
+  {
+    question: '계정은 어떻게 지우나요',
+    answer: '앱은 ‘마이’ › ‘계정’ › ‘회원 탈퇴’, 웹사이트는 ‘설정’ › ‘회원 탈퇴’를 누르면 돼요. Push와 Push Bot은 같은 계정이라 함께 탈퇴되고, 30일 안에 다시 로그인하면 복구할 수 있어요. 구독은 탈퇴해도 해지되지 않으니 먼저 해지해 주세요.',
+  },
+]

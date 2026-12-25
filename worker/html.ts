@@ -2,7 +2,7 @@ import { DEFAULT_DESCRIPTION, JSON_LD_ID, SITE_ORIGIN } from '../src/shared/seo/
 import { jsonLdText } from '../src/shared/seo/json-ld'
 import { pageTitle, shareImage, type PageMeta } from '../src/shared/seo/page-meta'
 
-export type PageContent = { status?: number; meta: PageMeta; body: string; head?: string }
+export type PageContent = { status?: number; meta: PageMeta; body: string; head?: string; keepNoscript?: boolean }
 
 type HeadTag = { existing: RegExp; html: string }
 
@@ -45,14 +45,15 @@ const headTags = (meta: PageMeta): HeadTag[] => {
   ]
 }
 
-export const withContent = (html: string, { meta, body, head: extra }: PageContent) => {
+export const withContent = (html: string, { meta, body, head: extra, keepNoscript }: PageContent) => {
   const tags = headTags(meta)
   const head = tags
     .reduce((text, tag) => text.replace(tag.existing, ''), html)
     .replace('</head>', () => `  ${[...tags.map((tag) => tag.html), extra].filter(Boolean).join('\n    ')}\n  </head>`)
   if (!body) return head
-  const noscript = `<noscript>${body}</noscript>`
-  return /<noscript>[\s\S]*?<\/noscript>/.test(head)
-    ? head.replace(/<noscript>[\s\S]*?<\/noscript>/, () => noscript)
-    : head.replace(/<body([^>]*)>/, (open) => `${open}\n    ${noscript}`)
+  const existing = /<noscript>([\s\S]*?)<\/noscript>/
+  const noscript = (kept: string) => `<noscript>${body}${keepNoscript && kept ? `<p>${kept}</p>` : ''}</noscript>`
+  return existing.test(head)
+    ? head.replace(existing, (_, kept: string) => noscript(kept))
+    : head.replace(/<body([^>]*)>/, (open) => `${open}\n    ${noscript('')}`)
 }
