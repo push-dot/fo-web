@@ -6,7 +6,7 @@ import Menu from '../../../shared/ui/menu'
 import Popover from '../../../shared/ui/popover'
 import Toast, { useToast } from '../../../shared/ui/toast'
 import { useUnblockPerson } from '../api/hooks'
-import { BLOCK_COPY, BLOCKED_COPY } from '../constants'
+import { BLOCK_COPY, BLOCK_OFFERED, BLOCKED_COPY } from '../constants'
 import BlockDialog from './block-dialog'
 
 type Props = { person: Pick<UserRef, 'id' | 'displayName'>; label?: string; blocked?: boolean }
@@ -16,6 +16,7 @@ const BlockMenu = ({ person, label = BLOCK_COPY.menu, blocked = false }: Props) 
   const [asking, setAsking] = useState(false)
   const { message, tone, show } = useToast()
   const unblock = useUnblockPerson(person.id, (failed) => show(failed ? BLOCKED_COPY.failed : BLOCK_COPY.unblocked, failed ? { tone: 'err' } : undefined))
+  if (!BLOCK_OFFERED && !blocked) return <Toast message={message} tone={tone} />
   return (
     <div className="post-more">
       <button type="button" className="hbtn" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}>

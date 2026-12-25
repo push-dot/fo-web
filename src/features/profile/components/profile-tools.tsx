@@ -8,11 +8,11 @@ import Icon from '../../../shared/ui/icon'
 import Toast, { useToast } from '../../../shared/ui/toast'
 import { FOLLOW_FAILED, FOLLOW_UNAVAILABLE, LINK_COPIED, LINK_COPY_FAILED, OFFER_ONCE } from '../constants'
 import { OfferSheet } from '../../offers'
-import { BlockMenu, BLOCK_OFFERED } from '../../settings'
+import { BlockMenu } from '../../settings'
 import { profilesFollow, profilesUnfollow } from '../api/fetchers'
 import { serverReason, unavailable } from '../../../shared/utils/server-reason'
 
-const ProfileTools = ({ profile }: { profile: Profile & { blocked?: boolean } }) => {
+const ProfileTools = ({ profile, onType }: { profile: Profile & { blocked?: boolean }; onType?: (text: string) => void }) => {
   const session = useSession()
   const queryClient = useQueryClient()
   const { message, tone, show } = useToast()
@@ -24,7 +24,10 @@ const ProfileTools = ({ profile }: { profile: Profile & { blocked?: boolean } })
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['profile', profile.userId] })
     },
-    onError: (error) => show(unavailable(error) ? FOLLOW_UNAVAILABLE : (serverReason(error) ?? FOLLOW_FAILED), { tone: 'err' }),
+    onError: (error) => {
+      show(unavailable(error) ? FOLLOW_UNAVAILABLE : (serverReason(error) ?? FOLLOW_FAILED), { tone: 'err' })
+      if (unavailable(error)) void queryClient.invalidateQueries({ queryKey: ['profile', profile.userId] })
+    },
   })
   const share = async () => {
     const url = window.location.href
@@ -60,7 +63,7 @@ const ProfileTools = ({ profile }: { profile: Profile & { blocked?: boolean } })
                 <Icon name="share" size={18} width={2.2} />
                 <span>공유</span>
               </button>
-              {self || !session || !(BLOCK_OFFERED || blocked) ? null : <BlockMenu blocked={blocked} person={{ id: profile.userId, displayName: profile.displayName }} />}
+              {self || !session ? null : <BlockMenu blocked={blocked} person={{ id: profile.userId, displayName: profile.displayName }} />}
             </div>
           </div>
           {self || blocked ? null : <p className="c1 t3">{OFFER_ONCE}</p>}
@@ -69,8 +72,14 @@ const ProfileTools = ({ profile }: { profile: Profile & { blocked?: boolean } })
       {offerOpen ? (
         <OfferSheet
           profile={profile}
-          onClose={() => setOfferOpen(false)}
+          onType={onType}
+          onGone={() => void queryClient.invalidateQueries({ queryKey: ['profile', profile.userId] })}
+          onClose={() => {
+            onType?.('')
+            setOfferOpen(false)
+          }}
           onSent={(text) => {
+            onType?.('')
             setOfferOpen(false)
             show(text)
             void queryClient.invalidateQueries({ queryKey: ['profile', profile.userId] })

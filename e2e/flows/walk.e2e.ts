@@ -370,8 +370,8 @@ test.describe('a block the server enforces', () => {
     await page.getByRole('button', { name: '더 보기' }).click()
     blocked = false
     await page.getByRole('menuitem', { name: '차단 해제' }).click()
-    await expect(page.getByText('차단을 풀었어요')).toBeVisible()
     await expect(page.getByRole('button', { name: '제안하기' })).toBeVisible()
+    await expect(page.getByText('차단을 풀었어요')).toBeVisible()
   })
 
   test('blocking the author of a post that is then gone leaves the post', async ({ page, fake }) => {
