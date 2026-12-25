@@ -4,11 +4,12 @@ import { Link, useSearchParams } from 'react-router-dom'
 
 import { saveReturnTo } from '../../shared/auth/return-path'
 import { useSession } from '../../shared/auth/use-session'
+import { SEARCH_PLACEHOLDER } from '../../shared/ui/constants'
 import Icon from '../../shared/ui/icon'
 import Skeleton from '../../shared/ui/skeleton'
 import StateBlock from '../../shared/ui/state-block'
 import ErrorState from '../../shared/ui/error-state'
-import { SEARCH_CLEAR, SEARCH_EMPTY_HINT, SEARCH_ERROR, SEARCH_LOGIN_COPY, SEARCH_PEOPLE_TITLE, SEARCH_PREVIEW_PEOPLE, SEARCH_PREVIEW_POSTINGS, SEARCH_TABS, searchAllPostings, searchEmptyTitle, type SearchType } from './constants'
+import { SEARCH_CLEAR, SEARCH_EMPTY_HINT, SEARCH_ERROR, SEARCH_HEADING, SEARCH_HOW_TO, SEARCH_LOGIN_COPY, SEARCH_PEOPLE_TITLE, SEARCH_PREVIEW_PEOPLE, SEARCH_PREVIEW_POSTINGS, SEARCH_TABS, searchAllPostings, searchEmptyTitle, type SearchType } from './constants'
 import { PersonRow, PostRow, PostingRow, SearchSide, clearRecentSearches, readRecentSearches, removeRecentSearch, saveRecentSearch, useSearchPeople, useSearchPostings, useSearchPosts } from '../../features/search'
 
 const isSearchType = (value: string | null): value is SearchType => SEARCH_TABS.some((tab) => tab.type === value)
@@ -170,6 +171,7 @@ const SearchPage = () => {
   return (
     <main className="page search-layout">
       <div className="search-main">
+        <h1 className="sr-only">{SEARCH_HEADING}</h1>
         <form
           className="search-field"
           role="search"
@@ -179,7 +181,7 @@ const SearchPage = () => {
           }}
         >
           <Icon name="search" size={20} width={2.2} />
-          <input aria-label="검색" value={draft} onChange={(event) => setDraft(event.target.value)} />
+          <input aria-label="검색" placeholder={SEARCH_PLACEHOLDER} value={draft} onChange={(event) => setDraft(event.target.value)} />
           {draft ? (
             <button
               type="button"
@@ -204,6 +206,7 @@ const SearchPage = () => {
             )
           })}
         </div>
+        {!ready && type === 'postings' ? <p className="search-note b2">{SEARCH_HOW_TO}</p> : null}
         {body}
       </div>
       <SearchSide

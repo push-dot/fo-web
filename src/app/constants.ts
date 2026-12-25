@@ -1,6 +1,5 @@
 import { LEGAL_OPERATOR, businessLines } from '@push/shared'
 
-export const BRAND = 'Push.'
 export const AUTH_BIZ = '기업'
 export const AUTH_LOGOUT = '로그아웃'
 export const CONTENT_ID = 'content'
@@ -20,8 +19,6 @@ export const NAV = {
   offers: '제안함',
   signup: '회원가입',
 } as const
-
-export const SEARCH_PLACEHOLDER = '공고, 사람, 글 검색'
 
 export const ACCOUNT_MENU = {
   label: '계정 메뉴',

@@ -5,7 +5,9 @@ import AgentMark from '../shared/ui/agent-mark'
 import Icon from '../shared/ui/icon'
 import { useSession } from '../shared/auth/use-session'
 import { isAuthChrome } from './auth-chrome'
-import { AUTH_BIZ, AUTH_LOGOUT, BRAND, CONTENT_ID, FOOTER_BUSINESS, FOOTER_LINKS, FOOTER_MARK, NAV, SEARCH_PLACEHOLDER } from './constants'
+import { AUTH_BIZ, AUTH_LOGOUT, CONTENT_ID, FOOTER_BUSINESS, FOOTER_LINKS, FOOTER_MARK, NAV } from './constants'
+import AuthLogo from '../shared/ui/auth-logo'
+import { BRAND, SEARCH_PLACEHOLDER } from '../shared/ui/constants'
 import AccountMenu from './account-menu'
 import SkipLink from './skip-link'
 import { EMPLOYER_LINKS, topEndLinks } from './shell-links'
@@ -66,10 +68,7 @@ const Shell = () => {
       {auth ? null : <SkipLink />}
       {auth ? (
         <header className="auth-bar">
-          <NavLink to="/" end className="auth-logo">
-            {BRAND.slice(0, -1)}
-            <i>{BRAND.slice(-1)}</i>
-          </NavLink>
+          <AuthLogo />
           {verifyBar && session ? (
             <>
               <span className="badge biz auth-biz">{AUTH_BIZ}</span>
