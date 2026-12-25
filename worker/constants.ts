@@ -39,6 +39,10 @@ export const XML_TYPE = 'application/xml; charset=utf-8'
 
 export const NOT_FOUND = 404
 
+export const UNAVAILABLE = 503
+
+export const RETRY_AFTER_SECONDS = 60
+
 export const ASSETS_PREFIX = '/assets/'
 
 export const INVITE_PREFIX = '/invite'

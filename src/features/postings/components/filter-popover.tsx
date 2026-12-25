@@ -28,7 +28,7 @@ const FilterPopover = ({
   facet: FilterKey
   draft: JobFilters
   locations: { location: string; count: number }[]
-  total: number
+  total: number | undefined
   onChange: (next: JobFilters) => void
   onClose: () => void
   onApply: () => void
@@ -69,7 +69,7 @@ const FilterPopover = ({
           초기화
         </button>
         <button type="button" className="btn pri sm" onClick={onApply}>
-          {`공고 ${total}개 보기`}
+          {total === undefined ? '공고 보기' : `공고 ${total}개 보기`}
         </button>
       </div>
     </Popover>

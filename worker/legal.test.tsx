@@ -103,7 +103,9 @@ describe('legal pages without scripts', () => {
       const browser = await rendered(path)
 
       if (path.endsWith('/1.4') && status?.version !== '1.4') {
-        expect(server.response.status).toBe(404)
+        expect(server.response.status).toBe(status ? 404 : 503)
+        expect(server.response.headers.get('Retry-After')).toBe(status ? null : '60')
+        expect(server.html.includes('name="robots"')).toBe(Boolean(status))
         expect(server.article).toBeNull()
         expect(server.html).not.toContain('버전 1.4')
         return
@@ -122,6 +124,16 @@ describe('legal pages without scripts', () => {
 
     expect(article?.querySelectorAll('table th').length).toBeGreaterThan(0)
     expect(article?.querySelectorAll('table td').length).toBeGreaterThan(0)
+  })
+
+  it('puts the status it used into the page, and nothing when it has none', async () => {
+    const element = (html: string) => html.match(/<script type="application\/json" id="push-legal-status">(.*?)<\/script>/)?.[1]
+    serve(released('1.4'))
+    expect(JSON.parse(element((await served('/terms')).html) ?? '')).toEqual({ version: '1.4', effectiveOn: '2027-02-20', previous: { version: '1.3' } })
+    expect(element((await served('/terms/1.3')).html)).toBeUndefined()
+
+    serve(null)
+    expect(element((await served('/terms')).html)).toBeUndefined()
   })
 
   it('asks for the status once and then reads it from the edge cache', async () => {

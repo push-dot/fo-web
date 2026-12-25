@@ -11,9 +11,15 @@ vi.mock('../../features/postings/api/hooks', () => ({
   usePostingLocations: () => ({}),
 }))
 
-vi.mock('@legendapp/list/react', () => ({
-  LegendList: () => <div data-legend-list="" />,
+vi.mock('../../features/postings/components/posting-card', () => ({
+  default: ({ posting }: { posting: { id: string } }) => <article data-card={posting.id} />,
 }))
+
+const answered = (count: number, total = count) => ({
+  ...list.current,
+  isSuccess: true,
+  data: { pages: [{ data: Array.from({ length: count }, (_, i) => ({ id: `p${i}` })), page: { total } }] },
+})
 
 const render = () =>
   renderToStaticMarkup(
@@ -27,10 +33,11 @@ describe('JobsPage states', () => {
     list.current = { isLoading: false, isError: false, isSuccess: false, data: undefined, hasNextPage: false }
   })
 
-  it('gives the card list the full page width instead of one grid cell', () => {
+  it('lays every card straight into the grid so the page has its full height on the first render', () => {
+    list.current = answered(36)
     const html = render()
-    expect(html).toContain('data-legend-list')
-    expect(html).not.toMatch(/class="[^"]*job-grid[^"]*"><div data-legend-list/)
+    expect(html).toMatch(/class="job-list"><div class="job-grid"><article data-card="p0"/)
+    expect(html.match(/data-card=/g)).toHaveLength(36)
   })
 
   it('shows an error with 다시 시도, not the empty state, when the list fails', () => {
