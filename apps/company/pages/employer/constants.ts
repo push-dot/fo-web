@@ -245,15 +245,11 @@ export const CLOSE_POSTING = '마감하기'
 
 export const CLOSED_STATE = '마감된 공고예요'
 
-export const CHAT_TITLE = '에이전트'
-
 export const CHAT_CREATING = '대화를 만들고 있어요'
 
 export const REFERENCE_POSTING = '참고 공고'
 
 export const POLISH_POSTING = '공고 다듬기'
-
-export const CHAT_ASSISTANT = '에이전트'
 
 export const PLANS_TITLE = '기업 플랜'
 
