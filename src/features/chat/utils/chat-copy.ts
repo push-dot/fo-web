@@ -27,6 +27,10 @@ export const TURN_ENDED = { stopped: '여기서 멈췄어요', failed: '답변�
 export const TURN_FAILED_HINT = '같은 질문을 다시 보내 주세요.'
 export const COPY = '복사'
 export const COPIED = '복사했어요'
+
+export const CODE_LABEL = '코드'
+
+export const TABLE_LABEL = '표'
 export const SAVE_PDF = 'PDF로 저장'
 export const OPEN_APPLICANT = '지원자 서류 열기'
 export const INTERVIEW_ASK = '면접 질문 만들어 줘'

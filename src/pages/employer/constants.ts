@@ -23,6 +23,10 @@ export const INVITE_ACCEPT_FAILED = '초대를 받지 못했어요. 링크를 �
 
 export const INVITE_ALREADY_MEMBER = '이미 회사에 속한 계정이에요. 한 계정은 한 회사에만 들어갈 수 있어요.'
 
+export const INVITE_DELETING_WHY = '삭제하고 있는 회사의 초대예요.'
+
+export const INVITE_DELETING_NEXT = '회사 관리자에게 확인해 주세요.'
+
 export const INVITE_USED_WHY = '이미 받은 초대예요.'
 
 export const INVITE_USED_NEXT = '초대받은 계정으로 로그인해 주세요.'

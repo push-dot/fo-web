@@ -332,6 +332,14 @@ export const handleEmployerChat = async (method: string, url: URL, pathname: str
     bucket.listMeta.delete(id)
     return new Response(null, { status: 204 })
   }
+  if (deletePath && method === 'PATCH') {
+    const found = chatBucket().conversations.find((item) => item.id === decodeURIComponent(deletePath[1] ?? ''))
+    if (!found) return json(404, { error: { code: 'NOT_FOUND', message: '대화를 찾지 못했어요' } })
+    const body = JSON.parse(String(init?.body ?? '{}')) as { title?: string }
+    found.title = body.title ?? found.title
+    found.revision += 1
+    return json(200, { data: found })
+  }
   const attachment = tail.match(/^\/conversations\/([^/]+)\/attachments$/)
   if (attachment && method === 'POST') {
     if ((companyMe()?.plan ?? null) !== 'ULTRA') return planRequired('ULTRA', 'Ultra에서 외부 PDF를 올릴 수 있어요')

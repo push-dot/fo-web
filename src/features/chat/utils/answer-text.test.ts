@@ -27,8 +27,7 @@ describe('answerParts', () => {
 
   it('keeps every item of a numbered block and leaves a list without check lines as text', () => {
     expect(answerParts('고르세요.\n\n1. 결제 승인\n2. 정산\n3. 둘 다')).toEqual([
-      { kind: 'para', text: '고르세요.' },
-      { kind: 'para', text: '1. 결제 승인\n2. 정산\n3. 둘 다' },
+      { kind: 'para', text: '고르세요.\n\n1. 결제 승인\n2. 정산\n3. 둘 다' },
     ])
     expect(answerParts('1. 첫 질문\n확인할 점 · 하나\n2. 둘째 질문').at(0)).toMatchObject({
       kind: 'questions',
@@ -147,8 +146,7 @@ describe('answerParts', () => {
   it('shows a posting-draft fence that does not parse as written', () => {
     const text = '썼어요.\n\n```posting-draft\n{"title": 1}\n```'
     expect(answerParts(text)).toEqual([
-      { kind: 'para', text: '썼어요.' },
-      { kind: 'para', text: '```posting-draft\n{"title": 1}\n```' },
+      { kind: 'para', text: '썼어요.\n\n```posting-draft\n{"title": 1}\n```' },
     ])
   })
 })

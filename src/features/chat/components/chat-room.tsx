@@ -7,7 +7,7 @@ import { usePaymentsOpen } from '../../billing'
 import { useEmployerPlan, useMyCompany, VERIFY_LINK } from '../../company'
 import { useAiNotice, useEmployerConversations, useEmployerMessages, useEmployerTurns, useAccessMode } from '../api/hooks'
 import { useMyPostings } from '../../postings'
-import { applicationTrail, threadItems, type LiveTurn } from '../utils/chat-thread'
+import { quietFailure, applicationTrail, threadItems, type LiveTurn } from '../utils/chat-thread'
 import { chatRouteState } from '../utils/chat-gate'
 import { applicantPostings, chatPeople } from '../utils/chat-people'
 import { EMPTY_TURN, turnRunning, waitingSurface } from '../utils/chat-turn'
@@ -90,7 +90,7 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
   const hasTurn = useSyncExternalStore(store.subscribe, store.has)
   const liveSurface = useSyncExternalStore(store.subscribe, store.surfaceId)
   const live: LiveTurn | null = shell && { ...shell, turn: hasTurn ? EMPTY_TURN : null }
-  const items = threadItems(storedMessages, storedTurns, live)
+  const items = quietFailure(threadItems(storedMessages, storedTurns, live), Boolean(session.alert))
   const trail = applicationTrail(items)
   const lastItem = items.at(-1)
   const waiting =

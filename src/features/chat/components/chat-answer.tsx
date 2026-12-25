@@ -1,13 +1,15 @@
 import { Fragment, type ReactNode } from 'react'
-import { answerParts } from '../utils/answer-text'
+import { answerParts, splitLead, startsWithHeading } from '../utils/answer-text'
 import ChatDraftCard from './chat-draft-card'
+import ChatMarkdown from './chat-markdown'
 import ChatQuestions from './chat-questions'
 import ChatSay from './chat-say'
 
 type ChatAnswerProps = { text: string; live: boolean; after: 'start' | 'plan'; insert?: ReactNode }
 
 const ChatAnswer = ({ text, live, after, insert }: ChatAnswerProps) => {
-  const parts = answerParts(text)
+  const noted = after === 'plan' && !startsWithHeading(text)
+  const parts = insert || noted ? splitLead(answerParts(text)) : answerParts(text)
   return (
     <>
       {parts.map((part, index) => {
@@ -17,10 +19,12 @@ const ChatAnswer = ({ text, live, after, insert }: ChatAnswerProps) => {
             <ChatQuestions items={part.items} caret={live && last} />
           ) : part.kind === 'draft' ? (
             <ChatDraftCard draft={part.draft} />
-          ) : after === 'plan' && index === 0 ? (
-            <p className="c1 t3 chat-note">{part.text}</p>
+          ) : noted && index === 0 ? (
+            <div className="c1 t3 chat-note chat-md">
+              <ChatMarkdown text={part.text} live={live && last} />
+            </div>
           ) : (
-            <ChatSay text={part.text} soft={Boolean(insert) && index > 0} />
+            <ChatSay text={part.text} soft={Boolean(insert) && index > 0} live={live && last} />
           )
         return (
           <Fragment key={index}>

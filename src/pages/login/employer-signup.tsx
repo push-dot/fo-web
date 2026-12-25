@@ -4,13 +4,14 @@ import { CODE_CHANGE, CODE_EXPIRED, CODE_LIMIT_DETAIL, CODE_PLACEHOLDER, CODE_RE
 import { EMAIL_TAKEN_EMPLOYER_COPY, EMAIL_TAKEN_PERSONAL_COPY } from '../../features/auth'
 import { emailSignupInput, emailTakenCopy } from '../../features/auth'
 import { BusinessForm } from '../../features/company'
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { shownVersion, useLegalStatus } from '../../shared/api/legal'
 import { isFreeMail } from '../../shared/utils/free-mail'
 import { withCleanup } from '../../shared/utils/with-cleanup'
 import Icon from '../../shared/ui/icon'
+import { useStepHistory } from './use-step-history'
 import { EMAIL_LABEL, FREE_MAIL_SIGNUP_COPY, LOGIN_SUBMIT_COPY, NAME_LABEL, SIGNUP_BUSINESS_LEAD, SIGNUP_BUSINESS_TITLE, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_MAIL_FAILED_COPY, SIGNUP_PHONE_NOTICE, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY, TERMS_COLLECTION_LINK, TERMS_LABEL, TERMS_REQUIRED, TERMS_SERVICE_LINK } from './constants'
 
 type Step = 'form' | 'mail' | 'business' | 'phone' | 'phoneCode'
@@ -54,7 +55,6 @@ const EmployerSignup = ({
     const found = readSignupKept()
     return found && (!initialEmail || found.email === initialEmail) ? found : null
   })
-  const [step, setStep] = useState<Step>(kept?.step ?? 'form')
   const [displayName, setDisplayName] = useState(kept?.displayName ?? '')
   const [email, setEmail] = useState(kept?.email ?? initialEmail)
   const [terms, setTerms] = useState(Boolean(kept))
@@ -64,6 +64,8 @@ const EmployerSignup = ({
   const [cooldown, setCooldown] = useState(() => Math.max(0, Math.ceil(((kept?.resendAt ?? 0) - Date.now()) / 1000)))
   const [token, setToken] = useState(kept?.token ?? '')
   const [phone, setPhone] = useState(kept?.phone ?? '')
+  const business = useRef<BusinessInput | undefined>(undefined)
+  const [step, goStep] = useStepHistory<Step>(kept?.step ?? 'form', (next) => (next === 'mail' || next === 'form' || token ? next : 'form'), 'form')
   const version = shownVersion(useLegalStatus().data)
   const emailTaken = error === EMAIL_TAKEN_PERSONAL_COPY || error === EMAIL_TAKEN_EMPLOYER_COPY
   const freeMail = error === FREE_MAIL_SIGNUP_COPY
@@ -81,14 +83,14 @@ const EmployerSignup = ({
     keepSignup(null)
     setToken('')
     setError(copy)
-    setStep('form')
+    goStep('form', true)
   }
 
   const showTaken = (accountType: unknown) => {
     keepSignup(null)
     setTaken(true)
     setError(emailTakenCopy(accountType))
-    setStep('form')
+    goStep('form', true)
   }
 
   const sendMail = async () => {
@@ -109,13 +111,13 @@ const EmployerSignup = ({
     await withCleanup(async () => {
       try {
         setCooldown(await sendMail())
-        setStep('mail')
+        goStep('mail')
       } catch (caught) {
         const wait = sendCooldown(caught)
         if (wait !== null) {
           keepMail(wait)
           setCooldown(wait)
-          setStep('mail')
+          goStep('mail')
           return
         }
         if (caught instanceof ApiError && caught.code === 'EMAIL_TAKEN') {
@@ -136,7 +138,7 @@ const EmployerSignup = ({
       const checked = await authEmailSignupCode(input?.email ?? email, code)
       keepStep('business', checked.token)
       setToken(checked.token)
-      setStep('business')
+      goStep('business', true)
     } catch (caught) {
       if (caught instanceof ApiError && caught.code === 'EMAIL_TAKEN') return showTaken(caught.details?.accountType)
       throw caught
@@ -147,7 +149,7 @@ const EmployerSignup = ({
     try {
       await authEmailSignupBusiness(token, business)
       keepStep('phone', token)
-      setStep('phone')
+      goStep('phone')
     } catch (caught) {
       if (signupRestart(caught)) return restart(SIGNUP_RESTART)
       throw caught
@@ -160,7 +162,7 @@ const EmployerSignup = ({
       keepSignup({ step: 'phoneCode', displayName, email, token, phone: typed, expiresAt: sent.expiresAt, resendAt: Date.now() + sent.cooldownSeconds * 1000 })
       setCooldown(sent.cooldownSeconds)
       setPhone(typed)
-      setStep('phoneCode')
+      goStep('phoneCode')
     } catch (caught) {
       if (signupRestart(caught)) return restart(SIGNUP_RESTART)
       throw caught
@@ -200,7 +202,7 @@ const EmployerSignup = ({
         onResend={sendMail}
         onChange={() => {
           keepSignup(null)
-          setStep('form')
+          goStep('form', true)
           setError(null)
           setTaken(false)
         }}
@@ -214,11 +216,11 @@ const EmployerSignup = ({
           <h1>{SIGNUP_BUSINESS_TITLE}</h1>
           <p>{SIGNUP_BUSINESS_LEAD}</p>
         </header>
-        <BusinessForm autoFocus onVerify={verifyBusiness} />
+        <BusinessForm autoFocus initial={business.current} onType={(typed) => (business.current = typed)} onVerify={verifyBusiness} />
       </main>
     )
   }
-  if (step === 'phone') return <RepresentativePhone initial={phone} onSend={sendPhone} />
+  if (step === 'phone') return <RepresentativePhone initial={phone} onType={setPhone} onSend={sendPhone} />
   if (step === 'phoneCode') {
     return (
       <CodeStep
@@ -230,7 +232,7 @@ const EmployerSignup = ({
         onResend={resendPhone}
         onChange={() => {
           keepStep('phone', token)
-          setStep('phone')
+          goStep('phone', true)
         }}
       />
     )

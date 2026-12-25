@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { sessionStore } from '../../shared/auth/session'
 import { click, data, fakeServer, mount, refusal, shown, unmount, until } from '../../shared/test/screen'
-import { INVITE_ACCEPT_FAILED, INVITE_ALREADY_MEMBER, INVITE_EMAIL_ACCEPT, INVITE_USED_WHY, INVITE_OTHER_TITLE, inviteWelcome } from './constants'
+import { INVITE_ACCEPT_FAILED, INVITE_ALREADY_MEMBER, INVITE_DELETING_WHY, INVITE_EMAIL_ACCEPT, INVITE_USED_WHY, INVITE_OTHER_TITLE, inviteWelcome } from './constants'
 import InvitePage from './invite-page'
 
 const user = { id: 'u-jiho', displayName: '한지호', locale: 'ko' as const, accountType: 'EMPLOYER' as const, companyId: null, companyRole: null }
@@ -67,6 +67,14 @@ describe('accepting a company invite', () => {
     await click(INVITE_EMAIL_ACCEPT)
 
     await until(() => expect(shown()).toContain(INVITE_USED_WHY))
+  })
+
+  it('says the company is being deleted', async () => {
+    await open(refusal(409, 'CONFLICT', { reason: 'COMPANY_DELETING' }))
+
+    await click(INVITE_EMAIL_ACCEPT)
+
+    await until(() => expect(shown()).toContain(INVITE_DELETING_WHY))
   })
 
   it('says it is another account when the invite went to a different email', async () => {

@@ -35,6 +35,18 @@ export const COMPOSER_ACTION = '글쓰기'
 
 export const COMPOSE_CANCEL = '취소'
 
+export const PICTURE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+
+export const PICTURE_COPY = {
+  wrongType: 'JPG, PNG, WebP 사진만 올릴 수 있어요.',
+  blank: '내용이 없는 파일이에요. 다른 사진을 골라 주세요.',
+  unreachable: '인터넷 연결을 확인하고 다시 눌러 주세요.',
+  failed: '글을 올리지 못했어요. 잠시 후 다시 시도해 주세요.',
+  remove: (name: string) => `${name} 빼기`,
+}
+
+export const DISCARD_COPY = { title: '쓰던 글을 버릴까요?', body: '닫으면 쓴 내용이 사라져요.', confirm: '버리기', cancel: '계속 쓰기' }
+
 export const COMPOSE_SUBMIT = '올리기'
 
 export const COMPOSE_CATEGORY_HINT = '카테고리를 선택해 주세요'

@@ -5,7 +5,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query'
-import { conversationsDelete, conversationsAll, conversationsMessages, conversationsTurns } from './fetchers'
+import { conversationsDelete, conversationsRename, conversationsAll, conversationsMessages, conversationsTurns } from './fetchers'
 import { ApiError, type AccessMode, type ConversationListItem, type ListEnvelope, type Settings } from '@push/api-client'
 import { useSettings } from '../../auth'
 import { meConsents, mePatchConsents, meUpdateSettings } from '../../../shared/api/operations'
@@ -40,6 +40,22 @@ export const useDeleteConversation = () => {
       )
       void queryClient.invalidateQueries({ queryKey: ['employer-conversations'] })
     },
+  })
+}
+
+export const useRenameConversation = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, revision, title }: { id: string; revision: number; title: string }) => {
+      try {
+        await conversationsRename(id, revision, title)
+      } catch (error) {
+        const list = await conversationsAll().catch(() => null)
+        if (list) queryClient.setQueryData(['employer-conversations'], list)
+        if (list?.data.find((item) => item.id === id)?.title !== title) throw error
+      }
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['employer-conversations'] }),
   })
 }
 

@@ -13,7 +13,7 @@ const BlockedRow = ({ row, onFailed }: { row: BlockedUser; onFailed: () => void 
     mutationFn: () => meUnblockUser(row.user.id),
     onSuccess: () => {
       queryClient.setQueryData<ListEnvelope<BlockedUser>>(['blocks'], (old) => withoutBlocked(old, row.user.id))
-      void queryClient.invalidateQueries({ queryKey: ['offers'] })
+      void queryClient.invalidateQueries()
     },
     onError: onFailed,
   })

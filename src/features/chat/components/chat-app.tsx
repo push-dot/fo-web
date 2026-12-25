@@ -8,6 +8,7 @@ import Icon from '../../../shared/ui/icon'
 import ConfirmDialog from '../../../shared/ui/confirm-dialog'
 import { CHAT_LIST_LABEL, usedText } from '../utils/chat-copy'
 import { conversationBusy } from '../utils/chat-list-mark'
+import ChatRename from './chat-rename'
 import ChatSide from './chat-side'
 import UsageMeter from './usage-meter'
 import { useChatUsage } from '../hooks'
@@ -29,6 +30,8 @@ const ChatApp = ({ screen, activeId, title, dock, announce, children }: ChatAppP
   const navigate = useNavigate()
   const remove = useDeleteConversation()
   const [pending, setPending] = useState<{ id: string; title: string } | null>(null)
+  const [renaming, setRenaming] = useState<ConversationListItem | null>(null)
+  const renamed = conversations.data?.data.find((conversation) => conversation.id === renaming?.id) ?? renaming
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const pendingConversation = pending
     ? conversations.data?.data.find((conversation) => conversation.id === pending.id)
@@ -70,6 +73,7 @@ const ChatApp = ({ screen, activeId, title, dock, announce, children }: ChatAppP
         usage={usage}
         admin={admin}
         onDelete={requestDelete}
+        onRename={setRenaming}
       />
       <section className="chat-thread">
         <div className="chat-top">
@@ -96,6 +100,7 @@ const ChatApp = ({ screen, activeId, title, dock, announce, children }: ChatAppP
         </p>
         {dock ? <div className="chat-dock">{dock}</div> : null}
       </section>
+      {renamed ? <ChatRename id={renamed.id} title={renamed.title} revision={renamed.revision} onClose={() => setRenaming(null)} /> : null}
       {pending ? (
         <ConfirmDialog
           title={CHAT_DELETE_TITLE}
