@@ -1,5 +1,6 @@
 import type { Offer } from '@push/api-client'
 import { Link, useNavigate } from 'react-router-dom'
+import { useSession } from '../../../shared/auth/use-session'
 import ErrorState from '../../../shared/ui/error-state'
 import Icon from '../../../shared/ui/icon'
 import Skeleton from '../../../shared/ui/skeleton'
@@ -28,6 +29,7 @@ const TABS: { key: 'received' | 'sent'; label: string }[] = [
 const OfferList = ({ view, items, ready, failed, onRetry, selectedId, counts }: OfferListProps) => {
   const navigate = useNavigate()
   const archived = view === 'archived'
+  const company = useSession()?.user.accountType === 'EMPLOYER'
   return (
     <section className="inbox-list">
       {archived ? (
@@ -67,7 +69,7 @@ const OfferList = ({ view, items, ready, failed, onRetry, selectedId, counts }: 
             icon="inbox"
             title={EMPTY_COPY[view]}
             action={
-              view === 'received' ? (
+              view === 'received' && !company ? (
                 <Link to={OFFER_EMPTY_ACTION_TO} className="btn pri sm">
                   {OFFER_EMPTY_ACTION}
                 </Link>
@@ -84,7 +86,7 @@ const OfferList = ({ view, items, ready, failed, onRetry, selectedId, counts }: 
           <Icon name="next" size={16} width={2.2} className="inbox-chev" />
         </Link>
       ) : null}
-      {archived ? null : <p className="c1 t3 inbox-note">{OFFER_PUBLIC_NOTE}</p>}
+      {archived || company ? null : <p className="c1 t3 inbox-note">{OFFER_PUBLIC_NOTE}</p>}
     </section>
   )
 }
