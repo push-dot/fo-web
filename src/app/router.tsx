@@ -10,6 +10,7 @@ import { APPLICATION_PAGE_OFFERED } from '../shared/config/application-page'
 import RouteError from './route-error'
 import WebViewNotFound from './web-view-not-found'
 import ScrollRoot from './scroll-root'
+import PostingsRedirect from './postings-redirect'
 import { OLDER_LEGAL_HANDLE, ROUTE_HANDLE } from './constants'
 
 type Loaded = Promise<{ default: ComponentType }>
@@ -51,6 +52,7 @@ export const appRoutes = (webView: boolean) =>
       </Route>
     ) : (
       <Route element={<ScrollRoot />} errorElement={<RouteError />}>
+        <Route path="/postings" element={<PostingsRedirect />} />
         <Route path="/invite" lazy={page(() => import('../pages/invite/invite-page'))} />
         <Route path="/invite/:code" lazy={page(() => import('../pages/invite/invite-page'))} />
         <Route lazy={page(() => import('./shell'))}>
@@ -114,9 +116,11 @@ export const appRoutes = (webView: boolean) =>
     ),
   )
 
-const AppRouter = () => {
-  const [router] = useState(() => createBrowserRouter(appRoutes(isWebView())))
-  return <RouterProvider router={router} />
+export const createAppRouter = () => createBrowserRouter(appRoutes(isWebView()))
+
+const AppRouter = ({ router }: { router?: ReturnType<typeof createAppRouter> }) => {
+  const [shown] = useState(() => router ?? createAppRouter())
+  return <RouterProvider router={shown} />
 }
 
 export default AppRouter

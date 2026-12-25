@@ -1,6 +1,7 @@
 {
   "name": "push-fo-web",
   "compatibility_date": "2026-10-17",
+  "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "main": "./worker/index.ts",
   "rules": [{ "type": "Text", "globs": ["**/_headers"], "fallthrough": true }],
@@ -11,6 +12,7 @@
     "not_found_handling": "none",
     "run_worker_first": [
       "/",
+      "/postings",
       "/postings/*",
       "/jobs",
       "/jobs/",

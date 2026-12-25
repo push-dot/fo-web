@@ -45,6 +45,11 @@ const headTags = (meta: PageMeta): HeadTag[] => {
   ]
 }
 
+export const splitAtRoot = (html: string) => {
+  const at = html.indexOf('<div id="root">')
+  return at < 0 ? null : ([html.slice(0, at), html.slice(at)] as const)
+}
+
 export const withContent = (html: string, { meta, body, head: extra, keepNoscript }: PageContent) => {
   const tags = headTags(meta)
   const head = tags

@@ -1974,3 +1974,4 @@ html:has(.browser .mtab){scroll-padding-bottom:calc(64px + env(safe-area-inset-b
 .posting-wv h1.h1{font-size:1.625rem;line-height:2.25rem;overflow-wrap:anywhere}
 .posting-wv .section>h2.h3{font-size:1.0625rem;line-height:1.5rem}
 .posting-wv :is(h1,.section li) .dot-word{display:inline-block;max-width:100%;white-space:normal}
+#first~#root>div:only-child{position:fixed;inset:0 0 auto;z-index:1000;background:var(--bg)}
