@@ -70,6 +70,16 @@ public/                정적 자산, sitemap, 보안 헤더
 
 CI는 PR과 `develop`·`main` push에서 typecheck, lint, test, build, e2e를 돌려요. `main`에 머지하면 Cloudflare Workers 정적 자산으로 배포해요.
 
+### 가짜 서버와 staging 비교하기
+
+`packages/testing/mock`의 가짜 서버가 staging 서버와 똑같이 답하는지 명령 하나로 확인해요. 읽기는 응답의 모양을, 거절해야 하는 쓰기는 상태 코드와 에러 코드를 비교해요. 30초쯤 걸려요.
+
+```sh
+PUSH_STAGING_ACCOUNTS=<계정 파일 경로> node scripts/compare-fake.mjs
+```
+
+계정 파일에는 staging 테스트 계정(`person`, `members[]`의 `email`·`password`·`role`)을 적어요. 저장소에는 넣지 마세요. 실제 계정으로는 실행하지 마세요. 거절 확인용 쓰기를 staging에 보내고, 일정 하나를 만들었다가 지워요.
+
 ## 관련 링크
 
 - [배포](https://push.devcyjoon.tech) — 프로덕션 웹

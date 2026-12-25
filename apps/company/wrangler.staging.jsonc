@@ -1,0 +1,27 @@
+{
+  "name": "push-web-company-staging",
+  "compatibility_date": "2026-10-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "main": "../../packages/worker/staging.ts",
+  "rules": [{ "type": "Text", "globs": ["**/_headers"], "fallthrough": true }],
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  "assets": {
+    "directory": "../../dist-company",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": [
+      "/",
+      "/postings",
+      "/postings/*",
+      "/jobs",
+      "/jobs/",
+      "/sitemap.xml",
+      "/robots.txt",
+      "/_report",
+      "/invite",
+      "/invite/*",
+      "/.well-known/apple-app-site-association"
+    ]
+  }
+}

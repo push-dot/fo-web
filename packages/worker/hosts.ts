@@ -6,7 +6,7 @@ import type { PageContent } from './html'
 import { jobsPage, routePage, withPostingUrls } from './pages'
 import { fetchPostings } from './postings'
 
-const EMPTY_SITEMAP = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n'
+export const EMPTY_SITEMAP = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n'
 
 export const sideStartPage = async (side: Side, crawler: boolean): Promise<PageContent> => {
   if (side === 'company') return routePage(ROUTE_HANDLE.login.meta, '/')
