@@ -34,4 +34,8 @@ describe('notificationPath', () => {
   it('does not open an AI conversation', () => {
     expect(notificationPath({ type: 'AI_DONE', target: { kind: 'conversation', id: 'c1' } })).toBeNull()
   })
+
+  it('opens the chat a company notice names', () => {
+    expect(notificationPath({ type: 'AI_DONE', target: { kind: 'conversation', id: 'c1' } }, true)).toBe('/employer/chat/c1')
+  })
 })

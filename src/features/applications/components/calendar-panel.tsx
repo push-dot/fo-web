@@ -1,3 +1,4 @@
+import type { CalendarEvent } from '@push/api-client'
 import { useState } from 'react'
 
 import { useCalendar, useGoogleIntegration } from '../api/hooks'
@@ -8,7 +9,10 @@ import Toast, { useToast } from '../../../shared/ui/toast'
 import CalendarAddDialog from './calendar-add-dialog'
 import CalendarDayCard from './calendar-day-card'
 import CalendarGrid from './calendar-grid'
+import CalendarRemoveDialog from './calendar-remove-dialog'
 import { CALENDAR_COPY, EVENT_KINDS } from '../constants'
+import { staleEntry } from '../utils/calendar-failure'
+import { focusHeading } from '../../../shared/ui/focus'
 
 const monthStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1)
 
@@ -16,6 +20,8 @@ const CalendarPanel = () => {
   const [month, setMonth] = useState(() => monthStart(new Date()))
   const [picked, setPicked] = useState<Date | null>(null)
   const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState<CalendarEvent | null>(null)
+  const [removing, setRemoving] = useState<CalendarEvent | null>(null)
   const toast = useToast()
   const from = month.toISOString()
   const to = new Date(month.getFullYear(), month.getMonth() + 1, 1).toISOString()
@@ -28,6 +34,10 @@ const CalendarPanel = () => {
   const move = (step: number) => {
     setPicked(null)
     setMonth(new Date(month.getFullYear(), month.getMonth() + step, 1))
+  }
+  const close = () => {
+    setAdding(false)
+    setEditing(null)
   }
   const linked = google.data?.calendarStatus === 'CONNECTED'
   return (
@@ -66,24 +76,46 @@ const CalendarPanel = () => {
       {events.data ? (
         <div className="cal-split">
           <CalendarGrid month={month} events={list} today={today} selected={selected} onPick={setPicked} />
-          <CalendarDayCard day={selected} events={list} loaded />
+          <CalendarDayCard day={selected} events={list} loaded onEdit={setEditing} onRemove={setRemoving} />
         </div>
       ) : events.isError ? (
         <ErrorState boxed title={CALENDAR_COPY.loadFailed} onRetry={() => void events.refetch()} />
       ) : (
         <Skeleton rows={6} />
       )}
-      {adding ? (
+      {adding || editing ? (
         <CalendarAddDialog
           day={selected}
-          onClose={() => setAdding(false)}
-          onAdded={(day) => {
-            setAdding(false)
+          entry={editing ?? undefined}
+          onClose={close}
+          onSaved={(day) => {
+            close()
             setMonth(monthStart(day))
             setPicked(day)
-            toast.show(CALENDAR_COPY.added)
+            toast.show(editing ? CALENDAR_COPY.saved : CALENDAR_COPY.added)
           }}
-          onFailed={() => toast.show(CALENDAR_COPY.failed, { tone: 'err' })}
+          onFailed={(error) => {
+            const stale = editing ? staleEntry(error) : null
+            if (!stale) return toast.show(editing ? CALENDAR_COPY.saveFailed : CALENDAR_COPY.failed, { tone: 'err' })
+            close()
+            toast.show(stale, { tone: 'err' })
+          }}
+        />
+      ) : null}
+      {removing ? (
+        <CalendarRemoveDialog
+          entry={removing}
+          onClose={() => setRemoving(null)}
+          onRemoved={() => {
+            setRemoving(null)
+            focusHeading()
+            toast.show(CALENDAR_COPY.removed)
+          }}
+          onStale={(message) => {
+            setRemoving(null)
+            focusHeading()
+            toast.show(message, { tone: 'err' })
+          }}
         />
       ) : null}
       <Toast message={toast.message} tone={toast.tone} action={toast.action} />

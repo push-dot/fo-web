@@ -132,6 +132,8 @@ export const HIDE_PASSWORD = '비밀번호 숨기기'
 
 export const LOGIN_FAILED_COPY = '로그인에 실패했어요'
 
+export const LOGIN_UNREACHABLE_COPY = '연결이 끊겨 로그인하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'
+
 export const TERMS_READ_FAILED =
   '번호는 확인했지만 로그인을 마치지 못했어요. 새 인증번호를 받아 다시 시도해 주세요.'
 

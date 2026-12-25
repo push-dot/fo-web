@@ -105,11 +105,13 @@ export const createUndoDelete = <T extends UndoItem>({
   }
 
   const flush = () => {
+    const waiting = timers.size
     for (const [id, pending] of timers) {
       clearTimeout(pending.timer)
       timers.delete(id)
       void remove(pending.item).catch(() => undefined)
     }
+    return waiting
   }
 
   return { start, undo, flush }
@@ -142,7 +144,16 @@ export const useUndoDelete = <T extends UndoItem>({ remove, onDone, onFail }: Un
     bound.update({ remove, onDone, onFail })
   })
 
-  useEffect(() => () => bound.machine.flush(), [bound])
+  useEffect(() => {
+    const leave = (event: BeforeUnloadEvent) => {
+      if (bound.machine.flush()) event.preventDefault()
+    }
+    window.addEventListener('beforeunload', leave)
+    return () => {
+      window.removeEventListener('beforeunload', leave)
+      bound.machine.flush()
+    }
+  }, [bound])
 
   return { hidden, start: bound.machine.start, undo: bound.machine.undo }
 }

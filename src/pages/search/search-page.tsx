@@ -10,14 +10,14 @@ import Skeleton from '../../shared/ui/skeleton'
 import StateBlock from '../../shared/ui/state-block'
 import ErrorState from '../../shared/ui/error-state'
 import { SEARCH_CLEAR, SEARCH_EMPTY_HINT, SEARCH_ERROR, SEARCH_FORM_LABEL, SEARCH_HEADING, SEARCH_HOW_TO, SEARCH_LOGIN_COPY, SEARCH_PEOPLE_TITLE, SEARCH_PREVIEW_PEOPLE, SEARCH_PREVIEW_POSTINGS, SEARCH_TABS, searchAllPostings, searchEmptyTitle, type SearchType } from './constants'
-import { PersonRow, PostRow, PostingRow, SearchSide, clearRecentSearches, readRecentSearches, removeRecentSearch, saveRecentSearch, useSearchPeople, useSearchPostings, useSearchPosts } from '../../features/search'
+import { PersonRow, PostRow, PostingRow, SearchSide, SEARCH_QUERY_MAX, clearRecentSearches, readRecentSearches, removeRecentSearch, saveRecentSearch, useSearchPeople, useSearchPostings, useSearchPosts } from '../../features/search'
 
 const isSearchType = (value: string | null): value is SearchType => SEARCH_TABS.some((tab) => tab.type === value)
 
 const SearchPage = () => {
   const session = useSession()
   const [params, setParams] = useSearchParams()
-  const q = params.get('q') ?? ''
+  const q = [...(params.get('q') ?? '')].slice(0, SEARCH_QUERY_MAX).join('')
   const typeParam = params.get('type')
   const overview = !isSearchType(typeParam)
   const type: SearchType = isSearchType(typeParam) ? typeParam : 'postings'
@@ -183,7 +183,7 @@ const SearchPage = () => {
           }}
         >
           <Icon name="search" size={20} width={2.2} />
-          <input ref={input} aria-label="검색" placeholder={SEARCH_PLACEHOLDER} value={draft} onChange={(event) => setDraft(event.target.value)} />
+          <input ref={input} maxLength={SEARCH_QUERY_MAX} aria-label="검색" placeholder={SEARCH_PLACEHOLDER} value={draft} onChange={(event) => setDraft(event.target.value)} />
           {draft ? (
             <button
               type="button"
