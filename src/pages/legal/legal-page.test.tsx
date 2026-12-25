@@ -199,6 +199,17 @@ describe('LegalPage once the server publishes 1.4', () => {
     expect(appliesFromNotice('2027-02-20')).toContain('2027년 2월 20일부터')
   })
 
+  it('holds the notice space only until the status arrives', async () => {
+    let answer: (value: LegalStatus) => void = () => {}
+    legal.status.mockReturnValue(new Promise<LegalStatus>((resolve) => (answer = resolve)))
+    const page = await mount('terms')
+    expect(page.querySelector('.legal-notice-hold')?.getAttribute('aria-hidden')).toBe('true')
+    await act(async () => answer(released(true)))
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
+    expect(page.querySelector('.legal-notice-hold')).toBeNull()
+    expect(page.textContent).toContain(appliesFromNotice('2027-02-20'))
+  })
+
   it('shows no older version notice without a previous version', async () => {
     legal.status.mockResolvedValue(released(false))
     const page = await mount('terms')
