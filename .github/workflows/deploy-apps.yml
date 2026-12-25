@@ -1,7 +1,10 @@
 name: deploy-apps
 
-# Started by hand only. Staging may run at any time; production only when the repository variable DEPLOY_APPS is true.
+# Production: every push to main, or by hand, only when the repository variable DEPLOY_APPS is true. Staging: by hand.
+# deploy.yml keeps releasing the combined Worker on its own.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       target:
@@ -24,14 +27,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-push-web-apps-${{ inputs.target }}
+  group: deploy-push-web-apps-${{ inputs.target || 'production' }}
   cancel-in-progress: false
 
 jobs:
   which:
+    if: github.event_name != 'push' || vars.DEPLOY_APPS == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
+      target: ${{ steps.apps.outputs.target }}
       apps: ${{ steps.apps.outputs.apps }}
       config: ${{ steps.apps.outputs.config }}
       push-fe: ${{ steps.fe.outputs.sha }}
@@ -66,6 +71,7 @@ jobs:
         id: apps
         env:
           PUSH_FE_SHA: ${{ steps.fe.outputs.sha }}
+          EVENT: ${{ github.event_name }}
           TARGET: ${{ inputs.target }}
           APP_CHOICE: ${{ inputs.app }}
           DEPLOY_APPS: ${{ vars.DEPLOY_APPS }}
@@ -77,7 +83,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
+      # company first; a failed company stops personal
       max-parallel: 1
+      fail-fast: true
       matrix:
         app: ${{ fromJSON(needs.which.outputs.apps) }}
     steps:
@@ -161,14 +169,14 @@ jobs:
       - name: Build
         env:
           APP: ${{ matrix.app }}
-          TARGET: ${{ inputs.target }}
+          TARGET: ${{ needs.which.outputs.target }}
           VITE_APP_VERSION: ${{ github.sha }}
           PUSH_FE_SHA: ${{ needs.which.outputs.push-fe }}
-          VITE_API_BASE_URL: ${{ inputs.target == 'production' && 'https://push-be.youngjoon568.workers.dev/api/v1' || inputs.target == 'staging' && 'https://push-be-staging.youngjoon568.workers.dev/api/v1' || '' }}
-          VITE_TOSS_CLIENT_KEY: ${{ inputs.target == 'production' && vars.VITE_TOSS_CLIENT_KEY || '' }}
-          VITE_APP_STORE_LIVE: ${{ inputs.target == 'production' && vars.VITE_APP_STORE_LIVE || '' }}
-          VITE_APPLE_SIGN_IN_LIVE: ${{ inputs.target == 'staging' && '1' || vars.VITE_APPLE_SIGN_IN_LIVE }}
-          VITE_BOT_AI_SWITCH_LIVE: ${{ inputs.target == 'production' && vars.VITE_BOT_AI_SWITCH_LIVE || '' }}
+          VITE_API_BASE_URL: ${{ needs.which.outputs.target == 'production' && 'https://push-be.youngjoon568.workers.dev/api/v1' || needs.which.outputs.target == 'staging' && 'https://push-be-staging.youngjoon568.workers.dev/api/v1' || '' }}
+          VITE_TOSS_CLIENT_KEY: ${{ needs.which.outputs.target == 'production' && vars.VITE_TOSS_CLIENT_KEY || '' }}
+          VITE_APP_STORE_LIVE: ${{ needs.which.outputs.target == 'production' && vars.VITE_APP_STORE_LIVE || '' }}
+          VITE_APPLE_SIGN_IN_LIVE: ${{ needs.which.outputs.target == 'staging' && '1' || vars.VITE_APPLE_SIGN_IN_LIVE }}
+          VITE_BOT_AI_SWITCH_LIVE: ${{ needs.which.outputs.target == 'production' && vars.VITE_BOT_AI_SWITCH_LIVE || '' }}
         run: |
           set -euo pipefail
           unset VITE_PUSH_MOCK || true
@@ -192,8 +200,8 @@ jobs:
         run: pnpm exec wrangler deploy -c "apps/$APP/$CONFIG"
 
   live-check:
-    needs: deploy
-    if: inputs.target == 'production'
+    needs: [which, deploy]
+    if: needs.which.outputs.target == 'production'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

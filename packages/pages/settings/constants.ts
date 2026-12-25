@@ -7,7 +7,7 @@ export const CONSENT_COPY =
 
 export const SETTINGS_CHANNEL_NOTE = '웹에서는 알림함에 쌓여요. 푸시 알림은 앱에서 받아요.'
 
-export const LOCALE_NOTE = '화면과 에이전트 답변 언어가 함께 바뀌어요'
+export const LOCALE_NOTE = '앱 화면과 에이전트 답변 언어가 함께 바뀌어요. 웹 화면은 한국어로만 보여요.'
 
 export const HIDE_COMPANY_LABEL = '현재 회사 사람에게 커리어 상태 숨기기'
 
