@@ -4,6 +4,7 @@ import { usePaymentsOpen } from '@web/features/billing'
 import { api } from '@web/core/api/client'
 import { loadMock } from '@web/core/api/mock-loader'
 import { isMock, isWebView, pushEnv, send, webViewFrom } from '@web/core/utils/bridge'
+import { postingsFit } from '../api/fetchers'
 import { MOCK_FIT_DELAY_MS } from '../constants'
 import {
   FIT_COMPARING,
@@ -54,7 +55,7 @@ const loadFit = (postingId: string, doc: FitDocument) =>
   isMock()
     ? loadMockFit()
     : runPostingFit(postingId, doc, {
-        startFit: (id, documentId) => api.postings.fit(id, documentId),
+        startFit: postingsFit,
         readJob: (id) => api.jobs.get<FitPayload>(id),
       })
 

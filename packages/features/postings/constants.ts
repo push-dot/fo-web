@@ -1,6 +1,6 @@
 import type { CareerYears, EmploymentType, JobCategory } from '@push/api-client'
 
-export const EDITOR_FAILED = '공고를 저장하지 못했어요'
+export const EDITOR_FAILED = '공고를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 export const LINK_COPIED_TOAST = '링크를 복사했어요'
 export const LINK_COPY_FAILED_TOAST = '링크를 복사하지 못했어요. 주소창에서 복사해 주세요.'
