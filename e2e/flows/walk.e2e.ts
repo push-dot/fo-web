@@ -309,7 +309,7 @@ test.describe('blocking a person', () => {
 
   test('says what a block does, sends once and stays on the profile', async ({ page, fake }) => {
     const { person, ask } = await open(page, fake)
-    await expect(ask).toContainText('팔로우가 서로 끊기고')
+    await expect(ask).toContainText('서로의 글, 댓글, 프로필, 제안이 보이지 않고 팔로우가 끊겨요')
     await ask.getByRole('button', { name: '차단하기' }).dblclick()
     await expect(ask).toBeHidden()
     await expect(page.getByText('차단했어요')).toBeVisible()

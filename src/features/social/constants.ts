@@ -88,7 +88,7 @@ export const DELETE_COPY = {
 
 export type DeleteKind = keyof typeof DELETE_COPY
 
-export const EDIT_OFFERED: boolean = false
+export const EDIT_OFFERED: boolean = true
 
 export const EDIT_COPY = {
   action: '수정하기',
