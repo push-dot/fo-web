@@ -7,7 +7,7 @@ import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 import Skeleton from '../../../shared/ui/skeleton'
 import ErrorState from '../../../shared/ui/error-state'
 import Toast, { useToast } from '../../../shared/ui/toast'
-import { EDIT_PARAM, PROFILE_LOAD_FAILED, PROFILE_PHOTO, PROFILE_SAVE_FAILED, PROFILE_SAVED, RETRY_LABEL } from '../constants'
+import { EDIT_PARAM, PROFILE_LOAD_FAILED, PROFILE_SAVE_FAILED, PROFILE_SAVED, RETRY_LABEL } from '../constants'
 import ProfileEditForm from './profile-edit-form'
 import type { ProfileDraft } from '../types'
 import ProfileView from './profile-view'
@@ -77,7 +77,7 @@ const ProfileForm = () => {
           busy={save.isPending}
           onSave={saveOnce}
           onCancel={() => setEditing(false)}
-          onPhotoFail={() => toast.show(PROFILE_PHOTO.failed, { tone: 'err' })}
+          onPhotoFail={(reason) => toast.show(reason, { tone: 'err' })}
         />
       ) : (
         <ProfileView profile={query.data} onEdit={edit} />

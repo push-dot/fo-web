@@ -230,3 +230,35 @@ test.describe('a double tap on a sheet button', () => {
     await expect(page).toHaveURL(/chip=calendar/)
   })
 })
+
+test.describe('my profile photo', () => {
+  test.use(NARROW)
+
+  test.beforeEach(async ({ page, fake }) => {
+    await fake.signIn('personal')
+    await page.goto('/me?edit=1')
+    await expect(page.getByRole('button', { name: '사진 바꾸기' })).toBeVisible()
+  })
+
+  const png = (size: number) => ({ name: '검사.png', mimeType: 'image/png', buffer: Buffer.alloc(size, 1) })
+  const uploads = (fake: FakeServer) => fake.sent.filter((item) => item.method === 'POST')
+
+  test('that cannot be sent says why before it is sent', async ({ page, fake }) => {
+    const input = page.locator('input[type=file]')
+    for (const [file, reason] of [
+      [{ name: '검사.txt', mimeType: 'text/plain', buffer: Buffer.from('검사') }, 'JPG나 PNG 사진만 올릴 수 있어요.'],
+      [png(0), '내용이 없는 파일이에요. 다른 파일을 골라 주세요.'],
+      [png((10 << 20) + 1), '사진은 10MB까지 올릴 수 있어요.'],
+    ] as const) {
+      await input.setInputFiles(file)
+      await expect(page.getByText(reason)).toBeVisible()
+    }
+    expect(uploads(fake)).toHaveLength(0)
+  })
+
+  test('that never arrives says the connection was lost', async ({ page, fake }) => {
+    fake.fail('POST /uploads/images', 'offline')
+    await page.locator('input[type=file]').setInputFiles(png(100))
+    await expect(page.getByText('연결이 끊겨 사진을 올리지 못했어요. 다시 골라 주세요.')).toBeVisible()
+  })
+})

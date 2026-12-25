@@ -193,7 +193,11 @@ export const PROFILE_PHOTO = {
   change: '사진 바꾸기',
   hint: 'JPG, PNG · 정사각형이 좋아요',
   failed: '사진을 올리지 못했어요',
+  wrongType: 'JPG나 PNG 사진만 올릴 수 있어요.',
+  unreachable: '연결이 끊겨 사진을 올리지 못했어요. 다시 골라 주세요.',
 } as const
+
+export const PHOTO_TYPES: readonly string[] = ['image/jpeg', 'image/png']
 
 export const PROFILE_FIELDS = {
   name: '이름',
