@@ -1,31 +1,15 @@
-import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { saveReturnTo } from '@web/core/session/return-path'
 import { useSession } from '@web/core/session/use-session'
 import { CompanyOnly, employerGate, needsLogin, gateAccount } from '@web/auth'
-import { REMOVED_BODY, REMOVED_TITLE, VERIFY_LINK, useMembership } from '@web/features/company'
-import StateBlock from '@web/ui/state-block'
+import { useRemoval } from './use-removal'
 
 const RequireAuth = () => {
   const location = useLocation()
   const session = useSession()
-  const { removed } = useMembership()
+  const RemovedNotice = useRemoval()
   const gate = employerGate(location.pathname, gateAccount(session))
-  if (removed)
-    return (
-      <main className="page biz-page">
-        <StateBlock
-          icon="people"
-          title={REMOVED_TITLE}
-          description={REMOVED_BODY}
-          action={
-            <Link className="btn pri sm" to="/employer/verify">
-              {VERIFY_LINK}
-            </Link>
-          }
-          boxed
-        />
-      </main>
-    )
+  if (RemovedNotice) return <RemovedNotice />
   if (gate === 'login' && session?.user.accountType === 'PERSONAL' && location.pathname.startsWith('/employer/')) return <CompanyOnly />
   if (needsLogin(location.pathname, session !== null) || gate === 'login') {
     saveReturnTo(`${location.pathname}${location.search}`)

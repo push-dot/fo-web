@@ -1,3 +1,3 @@
 export * from './invite-hint'
-export * from './use-membership'
+export * from './watch-membership'
 export * from './verify-input'
