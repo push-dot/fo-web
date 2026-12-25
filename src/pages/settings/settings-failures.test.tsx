@@ -6,8 +6,8 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import FollowRow from '../../features/profile/components/follow-row'
-import PostingCard from '../../features/postings/components/posting-card'
+import { FollowRow } from '../../features/profile'
+import { PostingCard } from '../../features/postings'
 import { sessionStore } from '../../shared/auth/session'
 import SettingsPage from './settings-page'
 
