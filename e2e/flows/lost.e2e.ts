@@ -155,3 +155,19 @@ test('a first offer whose answer was lost says so, and a second press makes one 
   expect(second!.key).toBe(first!.key)
   expect(await sent()).toHaveLength(before + 1)
 })
+
+test('a chat that could not be read is read again when another read works', async ({ page, fake }) => {
+  await fake.signIn('employer')
+  const [conversation] = await fake.read<{ id: string }[]>('/conversations')
+  const read = `GET /conversations/${conversation!.id}/messages`
+  for (let i = 0; i < 6; i++) fake.fail(read, 'offline')
+  await page.goto(`/employer/chat/${conversation!.id}`)
+  await page.getByRole('button', { name: '확인하고 시작하기' }).click()
+  const failed = page.getByText('대화를 불러오지 못했어요')
+  await expect(failed).toBeVisible({ timeout: 30_000 })
+  fake.restore(read)
+  await page.getByRole('button', { name: '대화 이름 바꾸기' }).first().click()
+  await page.getByRole('textbox', { name: '대화 이름' }).fill('검사 이름')
+  await page.getByRole('button', { name: '저장' }).click()
+  await expect(failed).toHaveCount(0)
+})

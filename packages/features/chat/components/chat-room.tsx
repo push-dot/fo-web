@@ -58,6 +58,11 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
   const storedMessages = messages.data?.pages.flatMap((page) => page.data) ?? []
   const storedTurns = turns.data?.pages.flatMap((page) => page.data) ?? []
   const running = storedTurns.find(turnRunning)
+  useEffect(() => {
+    const gone = messages.error instanceof ApiError && messages.error.status === 404
+    if (messages.isError && !gone && Math.max(conversations.dataUpdatedAt, turns.dataUpdatedAt) > messages.errorUpdatedAt) void messages.refetch()
+    if (conversations.isError && Math.max(messages.dataUpdatedAt, turns.dataUpdatedAt) > conversations.errorUpdatedAt) void conversations.refetch()
+  }, [conversations.dataUpdatedAt, messages.dataUpdatedAt, turns.dataUpdatedAt])
   const postings = useMyPostings()
   const peoplePostings = applicantPostings(postings.data?.data ?? [], routed.postingId)
   const applicants = useApplicantsByPosting(peoplePostings.map((item) => item.id))

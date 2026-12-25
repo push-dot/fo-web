@@ -83,6 +83,7 @@ const DocumentsPanel = () => {
     },
     onError: () => toast.show(DOCUMENT_RENAME.failed, { tone: 'err' }),
   })
+  const renameOnce = useSingleFlight<{ id: string; name: string }>(rename.mutate)
 
   useEffect(() => {
     if (!fresh) return
@@ -325,7 +326,7 @@ const DocumentsPanel = () => {
         <DocumentRenameDialog
           name={displayName(renaming.fileName)}
           busy={rename.isPending}
-          onSave={(name) => rename.mutate({ id: renaming.id, name: `${displayName(name)}${extensionOf(renaming.fileName)}` })}
+          onSave={(name) => renameOnce({ id: renaming.id, name: `${displayName(name)}${extensionOf(renaming.fileName)}` })}
           onClose={() => setRenaming(null)}
         />
       ) : null}
