@@ -161,3 +161,4 @@ export const POSTING_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9
 export const POSTING_MISSING_TITLE = '공고를 찾을 수 없어요'
 export const REMOTE_LOCATION = /원격|재택|remote/i
 export const KST_END_OF_DAY = 'T23:59:59+09:00'
+export const POSTING_GONE_BACK = '공고 목록으로 가기'

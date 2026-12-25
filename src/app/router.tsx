@@ -3,9 +3,6 @@ import { Route, RouterProvider, createBrowserRouter, createRoutesFromElements } 
 import { LEGAL_VERSION } from '@push/shared'
 import { LEGAL_VERSION_11, LEGAL_VERSION_14 } from '../shared/api/legal-versions'
 import { isWebView } from '../shared/utils/bridge'
-import PostingPage from '../pages/posting/posting-page'
-import ProfilePage from '../pages/profile/profile-page'
-import NotFoundPage from '../pages/not-found/not-found-page'
 import type { LegalKind } from '../pages/legal/constants'
 import RequireAuth from './require-auth'
 import RouteError from './route-error'
@@ -16,6 +13,21 @@ import { OLDER_LEGAL_HANDLE, ROUTE_HANDLE } from './constants'
 type Loaded = Promise<{ default: ComponentType }>
 
 const page = (load: () => Loaded) => async () => ({ Component: (await load()).default })
+
+const profile = page(() => import('../pages/profile/profile-page'))
+
+const posting = async () => {
+  const { default: PostingPage } = await import('../pages/posting/posting-page')
+  return { Component: PostingPage }
+}
+
+const browserPosting = async () => {
+  const [{ default: PostingPage }, { default: NotFoundPage }] = await Promise.all([
+    import('../pages/posting/posting-page'),
+    import('../pages/not-found/not-found-page'),
+  ])
+  return { Component: () => <PostingPage notFound={<NotFoundPage />} /> }
+}
 
 const legal = (kind: LegalKind, version?: string) => async () => {
   const { default: LegalPage } = await import('../pages/legal/legal-page')
@@ -31,8 +43,8 @@ export const appRoutes = (webView: boolean) =>
   createRoutesFromElements(
     webView ? (
       <Route element={<ScrollRoot />} errorElement={<RouteError />}>
-        <Route path="/postings/:id" element={<PostingPage />} />
-        <Route path="/profiles/:id" element={<ProfilePage />} />
+        <Route path="/postings/:id" lazy={posting} />
+        <Route path="/profiles/:id" lazy={profile} />
         <Route path="*" element={<WebViewNotFound />} />
       </Route>
     ) : (
@@ -49,7 +61,7 @@ export const appRoutes = (webView: boolean) =>
           <Route path="/auth/verify" handle={ROUTE_HANDLE.authVerify} lazy={page(() => import('../pages/login/verify-page'))} />
           <Route path="/auth/reset" handle={ROUTE_HANDLE.authReset} lazy={page(() => import('../pages/login/reset-page'))} />
           <Route path="/invites/:token" handle={ROUTE_HANDLE.invite} lazy={page(() => import('../pages/employer/invite-page'))} />
-          <Route path="/postings/:id" element={<PostingPage notFound={<NotFoundPage />} />} />
+          <Route path="/postings/:id" lazy={browserPosting} />
           <Route path="/terms" handle={ROUTE_HANDLE.terms} lazy={legal('terms')} />
           <Route path="/privacy" handle={ROUTE_HANDLE.privacy} lazy={legal('privacy')} />
           <Route path="/paid-terms" handle={ROUTE_HANDLE.paidTerms} lazy={legal('paidTerms')} />
@@ -68,7 +80,7 @@ export const appRoutes = (webView: boolean) =>
           <Route path={`/privacy-consent/${LEGAL_VERSION_14}`} handle={{}} lazy={releasedLegal('privacyConsent', LEGAL_VERSION_14)} />
           <Route path={`/marketing-consent/${LEGAL_VERSION_14}`} handle={{}} lazy={releasedLegal('marketingConsent', LEGAL_VERSION_14)} />
           <Route element={<RequireAuth />}>
-            <Route path="/profiles/:id" handle={ROUTE_HANDLE.profile} element={<ProfilePage />} />
+            <Route path="/profiles/:id" handle={ROUTE_HANDLE.profile} lazy={profile} />
             <Route path="/hub" handle={ROUTE_HANDLE.hub} lazy={page(() => import('../pages/hub/hub-page'))} />
             <Route path="/social" handle={ROUTE_HANDLE.social} lazy={page(() => import('../pages/social/social-page'))} />
             <Route path="/posts/:id" handle={ROUTE_HANDLE.post} lazy={page(() => import('../pages/social/post-page'))} />
