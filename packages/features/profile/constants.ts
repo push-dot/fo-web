@@ -143,7 +143,7 @@ export const DOCUMENT_RENAME = {
   field: '서류 이름',
   clear: '지우기',
   done: '서류 이름을 바꿨어요',
-  failed: '서류 이름을 바꾸지 못했어요',
+  failed: '서류 이름을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.',
   max: 40,
 } as const
 

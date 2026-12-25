@@ -9,6 +9,7 @@ import {
   postingsBookmark as postingsBookmarkOp,
   postingsUnbookmark as postingsUnbookmarkOp,
   postingsCreate as postingsCreateOp,
+  postingsFit as postingsFitOp,
   postingsUpdate as postingsUpdateOp,
   postingsClose as postingsCloseOp,
   uploadsImage as uploadsImageOp,
@@ -41,6 +42,8 @@ export const postingsUnbookmark = (...args: Parameters<typeof postingsUnbookmark
 
 export const postingsCreate = (...args: Parameters<typeof postingsCreateOp>) =>
   postingsCreateOp(...args)
+
+export const postingsFit = (...args: Parameters<typeof postingsFitOp>) => postingsFitOp(...args)
 
 export const postingsUpdate = (...args: Parameters<typeof postingsUpdateOp>) =>
   postingsUpdateOp(...args)

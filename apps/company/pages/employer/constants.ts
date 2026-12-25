@@ -134,7 +134,7 @@ export const POSTING_CLOSE_BODY = '마감하면 새 지원을 받을 수 없고,
 
 export const POSTING_CLOSED = '공고를 마감했어요'
 
-export const POSTING_CLOSE_FAILED = '공고를 마감하지 못했어요'
+export const POSTING_CLOSE_FAILED = '공고를 마감하지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 export const APPLICANTS_TITLE = '지원자'
 
@@ -239,7 +239,7 @@ export const DRAFT_CONFIRM_BODY = '저장하면 공고가 내려가고, 다시 �
 export const IMAGE_CHANGE = '이미지 바꾸기'
 
 export const DEADLINE_PAST = '마감일은 오늘부터 고를 수 있어요.'
-export const IMAGE_FAILED = '이미지를 올리지 못했어요'
+export const IMAGE_FAILED = '이미지를 올리지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 export const CLOSE_POSTING = '마감하기'
 
