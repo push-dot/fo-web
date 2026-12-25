@@ -362,8 +362,8 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .auth-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid #fff;border-right-color:rgba(255,255,255,.35);border-bottom-color:rgba(255,255,255,.35);animation:auth-spin .8s linear infinite}
 @keyframes auth-spin{to{transform:rotate(1turn)}}
 .browser .auth-btn:focus-visible,.browser .auth-logo:focus-visible,.browser .auth-eye:focus-visible,.browser .auth-text:focus-visible,.browser .auth-switch a:focus-visible,.browser .auth-foot a:focus-visible,.browser .auth-session button:focus-visible,.browser .auth-check input:focus-visible+.auth-tick{outline:2px solid var(--ac);outline-offset:2px}
-@media (max-height:500px){html .browser .editor-bar{position:static}}
-@media (max-height:320px){html .browser .hd,html .browser .mtab,html .browser .bottom-bar{position:static}}
+@media (max-height:500px){html .browser .editor-bar,html .browser .hd,html .browser .mtab,html .browser .job-aside{position:static}html .browser.has-tabs{padding-bottom:0}html:has(.browser .hd){scroll-padding-top:0}html .browser .hd *{scroll-margin-top:0}html:has(.browser .mtab){scroll-padding-bottom:0}}
+@media (max-height:320px){html .browser .bottom-bar{position:static}}
 @media print{html .browser .bottom-bar,html .browser .mtab{display:none}}
 @media (max-width:600px){
 .browser.auth-shell .shell-main{padding:16px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
@@ -783,6 +783,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .notice-list,.browser .notif-list{display:flex;flex-direction:column}
 .browser .notif-row{display:flex;gap:12px;width:100%;padding:12px;border-radius:14px;background:var(--acSoft);text-align:left}
 .browser .notif-row.read{background:none}
+.browser .notif-row.stays{cursor:default}
 .browser .notif-ic{display:flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:20px;color:#fff}
 .browser .notif-copy{display:flex;flex-direction:column;flex:1;min-width:0}
 .browser .notif-head button{color:var(--t1)}

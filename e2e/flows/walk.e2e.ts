@@ -308,12 +308,15 @@ test.describe('blocking a person', () => {
   const sent = (fake: FakeServer) => fake.sent.filter((item) => item.method === 'POST' && item.path.endsWith('/me/blocks'))
 
   test('says what a block does, sends once and stays on the profile', async ({ page, fake }) => {
+    const [first] = await fake.read<{ userId: string }[]>('/profiles')
+    fake.answer(`GET /profiles/${first!.userId}`, () => ({ ...first, blocked: sent(fake).length > 0 }))
     const { person, ask } = await open(page, fake)
-    await expect(ask).toContainText('팔로우가 서로 끊기고')
+    await expect(ask).toContainText('서로의 글, 댓글, 프로필, 제안이 보이지 않고 팔로우가 끊겨요')
     await ask.getByRole('button', { name: '차단하기' }).dblclick()
     await expect(ask).toBeHidden()
     await expect(page.getByText('차단했어요')).toBeVisible()
     await expect(page.getByRole('heading', { name: person.displayName })).toBeVisible()
+    await expect(page.getByText('차단한 사람이에요.')).toBeVisible()
     expect(sent(fake)).toHaveLength(1)
     expect(sent(fake)[0]!.body).toEqual({ userId: person.userId })
   })
@@ -368,9 +371,9 @@ test.describe('a block the server enforces', () => {
     await expect(page.getByRole('heading', { name: first!.displayName })).toBeVisible()
     await expect(page.getByRole('button', { name: '제안하기' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: /^팔로우/ })).toHaveCount(0)
-    await page.getByRole('button', { name: '더 보기' }).click()
+    await expect(page.getByRole('button', { name: '더 보기' })).toHaveCount(0)
     blocked = false
-    await page.getByRole('menuitem', { name: '차단 해제' }).click()
+    await page.getByRole('button', { name: '차단 해제' }).click()
     await expect(page.getByRole('button', { name: '제안하기' })).toBeVisible()
     await expect(page.getByText('차단을 풀었어요')).toBeVisible()
   })
@@ -756,15 +759,24 @@ test.describe('a posting past its deadline', () => {
     await fake.signIn('personal')
     await postingDue(fake, new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10))
     fake.answer(`POST /postings/${id}/apply`, () => null)
-    await page.route(`**/postings/${id}/apply`, (route) => route.fulfill({ status: 409, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: { code: 'POSTING_DEADLINE_PASSED', message: 'passed' } }) }))
+    const caught: string[] = []
+    await page.route(`**/postings/${id}/apply`, (route) => {
+      caught.push(`${route.request().method()} ${route.request().url()}`)
+      return route.fulfill({ status: 409, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: { code: 'POSTING_DEADLINE_PASSED', message: 'passed', userMessage: '지원 기간이 끝났어요.' } }) })
+    })
     await page.goto(`/postings/${id}`)
     await page.locator('main').getByRole('button', { name: '지원하기' }).filter({ visible: true }).first().click()
     const sheet = page.getByRole('dialog')
     const consent = sheet.getByRole('checkbox', { name: /필수/ })
     await sheet.getByText('지원 정보를 기업에 제공하는 데 동의해요').click()
+    const chosen = () => sheet.getByRole('checkbox').evaluateAll((boxes) => boxes.map((box) => (box as HTMLInputElement).checked))
+    for (const box of await sheet.getByRole('checkbox').all()) await box.check({ force: true })
+    const before = await chosen()
     await sheet.getByRole('button', { name: /지원하기$/ }).click()
     await expect(sheet.getByRole('alert')).toContainText('지원 기간이 끝났어요.')
     await expect(consent).toBeChecked()
+    expect(await chosen()).toEqual(before)
+    expect(caught).toEqual([`POST https://push-be.youngjoon568.workers.dev/api/v1/postings/${id}/apply`])
     await expect(sheet.getByRole('button', { name: /지원하기$/ })).toBeDisabled()
     await expect(sheet.getByRole('button', { name: /다시/ })).toHaveCount(0)
   })
@@ -813,4 +825,63 @@ test('a refused file is said where the person can see it', async ({ page, fake }
   await expect(page.getByRole('button', { name: '파일 올리기' })).toBeVisible()
   await page.locator('input[type=file]').first().setInputFiles({ name: '검사.hwp', mimeType: 'application/x-hwp', buffer: Buffer.from('x') })
   await expect(page.getByRole('alert').filter({ hasText: '검사' })).toBeInViewport()
+})
+
+for (const width of [390, 1280]) {
+  test(`a blocked profile shows the name, the picture and the way back, ${width}`, async ({ page, fake }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await fake.signIn('personal')
+    const profile = await fake.read<Record<string, unknown>>('/me/profile')
+    let blocked = true
+    fake.answer('GET /profiles/other-1', () => ({ ...profile, userId: 'other-1', displayName: '김다른', headline: '검사 한 줄', intro: '검사 소개', skills: ['검사기술'], blocked, following: false }))
+    fake.answer('DELETE /me/blocks/other-1', () => {
+      blocked = false
+      return null
+    })
+    await page.addInitScript((copy) => localStorage.setItem('push:detail:["profile","other-1"]', copy), JSON.stringify({ ...profile, userId: 'other-1', displayName: '김다른', intro: '검사 소개' }))
+    const release = fake.hold('GET /profiles/other-1')
+    await page.goto('/profiles/other-1')
+    await expect.poll(() => fake.of('GET /profiles/other-1').length).toBeGreaterThan(0)
+    await expect(page.getByText('검사 소개')).toHaveCount(0)
+    release()
+    await expect(page.getByRole('heading', { name: '김다른' })).toBeVisible()
+    await expect(page.getByText('차단한 사람이에요.')).toBeVisible()
+    for (const hidden of ['검사 한 줄', '검사 소개', '검사기술', '팔로워', '게시글 ']) await expect(page.locator('main').getByText(hidden)).toHaveCount(0)
+    for (const name of ['제안하기', '팔로우', '공유', '더 보기']) await expect(page.locator('main').getByRole('button', { name, exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: '차단 해제' }).click()
+    await expect(page.getByText('검사 소개')).toBeVisible()
+    await expect(page.getByText('차단한 사람이에요.')).toHaveCount(0)
+  })
+}
+
+test('a failed read-all says so and stays off when nothing is unread', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  const item = { id: 'n1', type: 'NOTICE', title: '검사 알림', body: '내용', createdAt: '2026-12-01T00:00:00.000Z', readAt: null as string | null }
+  fake.answer('GET /me/notifications/unread', () => ({ count: item.readAt ? 0 : 1 }))
+  fake.paged('GET /me/notifications', [[item]])
+  fake.fail('POST /me/notifications/read', 'offline')
+  await page.goto('/notifications')
+  const all = page.getByRole('button', { name: '모두 읽음' })
+  await all.click()
+  await expect(page.getByText('알림을 읽음으로 바꾸지 못했어요.')).toBeVisible()
+  item.readAt = '2026-12-02T00:00:00.000Z'
+  await page.reload()
+  await expect(page.getByText('검사 알림')).toBeVisible()
+  await expect(all).toBeDisabled()
+})
+
+test('account deletion cannot be left or sent twice while it runs', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  await page.goto('/settings')
+  await page.getByRole('button', { name: /탈퇴/ }).click()
+  const release = fake.hold('DELETE /me')
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: '탈퇴', exact: true }).dblclick()
+  const cancel = dialog.getByRole('button', { name: '취소' })
+  await expect(cancel).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(cancel).toBeDisabled()
+  expect(fake.of('DELETE /me')).toHaveLength(1)
+  release()
+  await expect(page).not.toHaveURL(/\/settings/)
 })

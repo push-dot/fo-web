@@ -2,7 +2,7 @@ import { ApiError } from '@push/api-client'
 import { onlineManager, QueryClient } from '@tanstack/react-query'
 import { describe, expect, it } from 'vitest'
 
-import { queryDefaults, shouldRetry } from './providers'
+import { queryDefaults, shouldRetry } from './query-client'
 
 describe('shouldRetry', () => {
   it('never retries a 4xx', () => {

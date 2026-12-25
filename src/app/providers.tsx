@@ -1,23 +1,18 @@
-import { ApiError } from '@push/api-client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
 import { sessionStore } from '../shared/auth/session'
 import AiConsentHost from './ai-consent-host'
 import OutsideBrowserHost from './outside-browser-host'
+import { queryClient } from './query-client'
 
-export const shouldRetry = (failureCount: number, error: unknown) =>
-  !(error instanceof ApiError && error.status < 500) && failureCount < 1
-
-export const queryDefaults = {
-  queries: { retry: shouldRetry, staleTime: 30_000, networkMode: 'always', refetchOnReconnect: true },
-  mutations: { networkMode: 'always' },
-} as const
-
-const queryClient = new QueryClient({ defaultOptions: queryDefaults })
+let owner = sessionStore.load()?.user?.id
 
 sessionStore.subscribe(() => {
-  if (!sessionStore.load()) queryClient.clear()
+  const next = sessionStore.load()?.user?.id
+  if (!next) queryClient.clear()
+  else if (owner && owner !== next) void queryClient.resetQueries()
+  owner = next
 })
 
 const Providers = ({ children }: { children: ReactNode }) => (

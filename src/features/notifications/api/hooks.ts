@@ -12,6 +12,11 @@ export const useNotifications = (enabled = true) =>
 export const useUnreadCount = (enabled = true) =>
   useQuery({ queryKey: ['notifications', 'unread'], queryFn: () => meUnreadNotifications(), enabled })
 
+export const useHasUnread = (items: WebNotification[]) => {
+  const counted = useUnreadCount().data ?? 0
+  return counted > 0 || items.some((notice) => !notice.readAt)
+}
+
 export const useCurrentNotice = (enabled = true) =>
   useQuery({ queryKey: ['notifications', 'notice'], queryFn: () => meNotice(), enabled })
 
@@ -25,11 +30,13 @@ export const useNoticeActions = (afterOpen?: () => void) => {
       await queryClient.invalidateQueries({ queryKey: ['notifications'] })
     },
   })
+  const stays = (notice: WebNotification) => notificationPath(notice, company) === null
   const open = async (notice: WebNotification) => {
-    await read.mutateAsync([notice.id])
-    afterOpen?.()
+    await read.mutateAsync([notice.id]).catch(() => undefined)
     const path = notificationPath(notice, company)
-    if (path) navigate(path)
+    if (!path) return
+    afterOpen?.()
+    navigate(path)
   }
-  return { read, open }
+  return { read, open, stays }
 }
