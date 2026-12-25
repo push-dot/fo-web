@@ -67,3 +67,12 @@ describe('SearchPage states', () => {
     expect(render('?q=kotlin&type=posts')).toContain('맞는 결과가 없어요')
   })
 })
+
+describe('a query longer than the server accepts', () => {
+  it('cannot be typed and is cut when it comes from the address', () => {
+    const html = render(`?q=${'a'.repeat(300)}`)
+    expect(html).toContain('maxLength="200"')
+    expect(html).toContain(`value="${'a'.repeat(200)}"`)
+    expect(html).not.toContain('a'.repeat(201))
+  })
+})
