@@ -18,3 +18,5 @@ export const TRENDING_TITLE = '지금 많이 찾는 검색어'
 export const SEARCH_RECENT_TITLE = '최근 검색어'
 
 export const SEARCH_RECENT_CLEAR = '모두 지우기'
+
+export const SEARCH_QUERY_MAX = 200

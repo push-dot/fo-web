@@ -8,15 +8,19 @@ import { serverReason } from '../../../shared/utils/server-reason'
 import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 import { inviteHint } from '../utils/invite-hint'
 import { isFreeMail } from '../../../shared/utils/free-mail'
-import { inviteLimitCopy, INVITE_CANCEL, INVITE_DIALOG_TITLE, INVITE_EMAIL, INVITE_FAILED_SEND, INVITE_FREE_MAIL, INVITE_SUBMIT, MEMBERS_CLOSE, inviteFullNote, inviteLead, seatPlan } from '../constants'
+import { inviteLimitCopy, INVITE_BAD_MAIL, INVITE_CANCEL, INVITE_DIALOG_TITLE, INVITE_EMAIL, INVITE_FAILED_SEND, INVITE_FREE_MAIL, INVITE_SUBMIT, MEMBERS_CLOSE, inviteFullNote, inviteLead, seatPlan } from '../constants'
 import { canInvite } from '../../billing'
 import Dialog from '../../../shared/ui/dialog'
 import Icon from '../../../shared/ui/icon'
+
+const COMPLETE_MAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/
 
 const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company; refresh: () => Promise<void>; onClose: () => void; onSent: () => void }) => {
   const [email, setEmail] = useState('')
   const [failed, setFailed] = useState<string | null>(null)
   const [freeMail, setFreeMail] = useState(false)
+  const [incomplete, setIncomplete] = useState(false)
+  const fieldError = incomplete ? INVITE_BAD_MAIL : freeMail ? INVITE_FREE_MAIL : null
   const open = canInvite(company.plan, company.seats.used)
   const plan = seatPlan(company.plan)
   const note = open ? null : plan ? inviteFullNote(plan) : inviteHint(company.plan, company.seats.used, true)
@@ -42,6 +46,10 @@ const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company;
     event.preventDefault()
     const next = email.trim()
     if (!next || !open || invite.isPending) return
+    if (!COMPLETE_MAIL.test(next)) {
+      setIncomplete(true)
+      return
+    }
     if (isFreeMail(next)) {
       setFreeMail(true)
       return
@@ -59,23 +67,24 @@ const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company;
           <Icon name="close" size={18} width={2.2} />
         </button>
       </div>
-      <form className="invite-form" onSubmit={submit}>
-        <label className={freeMail ? 'field err' : 'field'}>
+      <form className="invite-form" noValidate onSubmit={submit}>
+        <label className={fieldError ? 'field err' : 'field'}>
           <span>{INVITE_EMAIL}</span>
           <input
             type="email"
             autoComplete="email"
             value={email}
-            aria-invalid={freeMail ? true : undefined}
+            aria-invalid={fieldError ? true : undefined}
             onChange={(event) => {
               setEmail(event.target.value)
               setFreeMail(false)
+              setIncomplete(false)
               setFailed(null)
             }}
           />
-          {freeMail ? (
+          {fieldError ? (
             <span className="auth-error" role="alert">
-              {INVITE_FREE_MAIL}
+              {fieldError}
             </span>
           ) : null}
         </label>

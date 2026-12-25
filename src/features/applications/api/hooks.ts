@@ -89,3 +89,5 @@ export const useStageMove = (postingId: string | undefined) => {
     },
   })
 }
+
+export { calendarDelete, calendarUpdate } from '../../../shared/api/calendar'

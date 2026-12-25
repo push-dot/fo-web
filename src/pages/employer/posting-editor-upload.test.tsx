@@ -40,3 +40,28 @@ describe('saving while the image is still uploading', () => {
     act(() => root.unmount())
   })
 })
+
+describe('a picture over the server limit', () => {
+  it('names the limit and is not uploaded', async () => {
+    const container = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(container)
+    await act(async () =>
+      root.render(
+        <QueryClientProvider client={new QueryClient()}>
+          <RouterProvider router={createMemoryRouter([{ path: '/', element: <PostingEditorPage /> }])} />
+        </QueryClientProvider>,
+      ),
+    )
+    const inputs = [...container.querySelectorAll<HTMLInputElement>('input[type=file]')]
+    for (const input of inputs) {
+      const file = new File(['x'], 'a.png', { type: 'image/png' })
+      Object.defineProperty(file, 'size', { value: (10 << 20) + 1 })
+      Object.defineProperty(input, 'files', { value: [file], configurable: true })
+      await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })))
+      expect(container.textContent).toContain('사진은 10MB까지 올릴 수 있어요.')
+    }
+    expect(inputs).toHaveLength(2)
+    expect(container.querySelector<HTMLButtonElement>('button.editor-image')?.disabled).toBe(false)
+    act(() => root.unmount())
+  })
+})

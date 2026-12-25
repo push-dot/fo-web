@@ -2,45 +2,62 @@ import type { CalendarEvent } from '@push/api-client'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
+import { calendarUpdate } from '../api/hooks'
 import { calendarCreate } from '../api/fetchers'
 import Dialog from '../../../shared/ui/dialog'
 import Icon from '../../../shared/ui/icon'
 import { CALENDAR_COPY, EVENT_KINDS } from '../constants'
-import { dateInput, dayChip, localStart, timeChip } from '../utils/calendar'
+import { staleEntry } from '../utils/calendar-failure'
+import { dateInput, dayChip, localStart, timeChip, timeInput } from '../utils/calendar'
 import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 
 const HOUR_MS = 3_600_000
 
-type Props = { day: Date; onClose: () => void; onAdded: (day: Date) => void; onFailed: () => void }
+type Props = { day: Date; entry?: CalendarEvent; onClose: () => void; onSaved: (day: Date) => void; onFailed: (error: unknown) => void }
 
-const CalendarAddDialog = ({ day, onClose, onAdded, onFailed }: Props) => {
+const CalendarAddDialog = ({ day, entry, onClose, onSaved, onFailed }: Props) => {
   const queryClient = useQueryClient()
-  const [date, setDate] = useState(() => dateInput(day))
-  const [time, setTime] = useState<string>(CALENDAR_COPY.defaultTime)
-  const [title, setTitle] = useState('')
+  const [first] = useState(() => (entry ? { date: dateInput(new Date(entry.startsAt)), time: timeInput(new Date(entry.startsAt)), title: entry.title } : { date: dateInput(day), time: CALENDAR_COPY.defaultTime, title: '' }))
+  const [date, setDate] = useState(first.date)
+  const [time, setTime] = useState<string>(first.time)
+  const [title, setTitle] = useState<string>(first.title)
   const [type, setType] = useState<CalendarEvent['type']>('INTERVIEW')
   const start = localStart(date, time)
+  const create = () =>
+    calendarCreate({
+      type,
+      title: title.trim(),
+      startsAt: start.toISOString(),
+      endsAt: new Date(start.getTime() + HOUR_MS).toISOString(),
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+    })
+  const update = (current: CalendarEvent) => {
+    const moved = date !== first.date || time !== first.time
+    const length = Date.parse(current.endsAt) - Date.parse(current.startsAt)
+    return calendarUpdate(current.id, {
+      expectedRevision: current.revision,
+      title: title.trim(),
+      ...(moved ? { startsAt: start.toISOString(), endsAt: new Date(start.getTime() + length).toISOString() } : {}),
+    })
+  }
   const add = useMutation({
-    mutationFn: () =>
-      calendarCreate({
-        type,
-        title: title.trim(),
-        startsAt: start.toISOString(),
-        endsAt: new Date(start.getTime() + HOUR_MS).toISOString(),
-        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-      }),
+    mutationFn: () => (entry ? update(entry) : create()),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['calendar'] })
-      onAdded(start)
+      onSaved(start)
     },
-    onError: onFailed,
+    onError: async (error) => {
+      if (entry && staleEntry(error)) await queryClient.invalidateQueries({ queryKey: ['calendar'] })
+      onFailed(error)
+    },
   })
   const addOnce = useSingleFlight<void>(add.mutate)
   const ready = title.trim().length > 0 && date.length > 0 && time.length > 0 && !add.isPending
+  const heading = entry ? CALENDAR_COPY.editTitle : CALENDAR_COPY.dialogTitle
   return (
-    <Dialog label={CALENDAR_COPY.dialogTitle} onClose={onClose} className="cal-add">
+    <Dialog label={heading} onClose={onClose} className="cal-add">
       <div className="cal-add-head">
-        <h2 className="h2">{CALENDAR_COPY.dialogTitle}</h2>
+        <h2 className="h2">{heading}</h2>
         <button type="button" className="hbtn cal-close" aria-label={CALENDAR_COPY.close} onClick={onClose}>
           <Icon name="close" size={20} />
         </button>
@@ -71,16 +88,18 @@ const CalendarAddDialog = ({ day, onClose, onAdded, onFailed }: Props) => {
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
-        <div className="cal-kinds" role="group" aria-label={CALENDAR_COPY.kindLabel}>
-          {EVENT_KINDS.map((kind) => (
-            <button key={kind.key} type="button" className="chip" aria-pressed={type === kind.key} onClick={() => setType(kind.key)}>
-              <i className={`cal-dot ${kind.tone}`} />
-              {kind.label}
-            </button>
-          ))}
-        </div>
+        {entry ? null : (
+          <div className="cal-kinds" role="group" aria-label={CALENDAR_COPY.kindLabel}>
+            {EVENT_KINDS.map((kind) => (
+              <button key={kind.key} type="button" className="chip" aria-pressed={type === kind.key} onClick={() => setType(kind.key)}>
+                <i className={`cal-dot ${kind.tone}`} />
+                {kind.label}
+              </button>
+            ))}
+          </div>
+        )}
         <button type="submit" className="btn pri block" disabled={!ready}>
-          {CALENDAR_COPY.submit}
+          {entry ? CALENDAR_COPY.save : CALENDAR_COPY.submit}
         </button>
       </form>
     </Dialog>

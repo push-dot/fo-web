@@ -278,13 +278,37 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
       title: String(payload.title ?? ''),
       startsAt: String(payload.startsAt ?? now),
       endsAt: String(payload.endsAt ?? payload.startsAt ?? now),
-      source: 'PUSH' as (typeof calendarEvents)[number]['source'],
+      source: 'LOCAL',
+      revision: 1,
+      applicationId: null,
       notes: String(payload.notes ?? ''),
       createdAt: now,
       updatedAt: now,
     }
     calendarEvents.push(created)
     return json(201, { data: created })
+  }
+  const eventMatch = tail.match(/^\/calendar\/events\/([^/]+)$/)
+  if (eventMatch && (method === 'PATCH' || method === 'DELETE')) {
+    const at = calendarEvents.findIndex((event) => event.id === eventMatch[1])
+    const current = calendarEvents[at]
+    if (!current) return json(404, { error: { code: 'NOT_FOUND', message: 'resource not found' } })
+    const payload = await readJson(input, init)
+    if (payload.expectedRevision !== current.revision) return json(409, { error: { code: 'REVISION_CONFLICT', message: 'resource was modified' } })
+    if (method === 'DELETE') {
+      calendarEvents.splice(at, 1)
+      return new Response(null, { status: 204 })
+    }
+    const next = {
+      ...current,
+      revision: current.revision + 1,
+      title: typeof payload.title === 'string' ? payload.title : current.title,
+      startsAt: typeof payload.startsAt === 'string' ? payload.startsAt : current.startsAt,
+      endsAt: typeof payload.endsAt === 'string' ? payload.endsAt : current.endsAt,
+      updatedAt: new Date().toISOString(),
+    }
+    calendarEvents[at] = next
+    return json(200, { data: next })
   }
   if (method === 'GET' && tail === '/me/offers') {
     const box = url.searchParams.get('box')

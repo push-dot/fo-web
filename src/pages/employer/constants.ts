@@ -228,6 +228,7 @@ export const DRAFT_CONFIRM_BODY = '저장하면 공고가 내려가고, 다시 �
 
 export const IMAGE_CHANGE = '이미지 바꾸기'
 
+export const DEADLINE_PAST = '마감일은 오늘부터 고를 수 있어요.'
 export const IMAGE_FAILED = '이미지를 올리지 못했어요'
 
 export const CLOSE_POSTING = '마감하기'

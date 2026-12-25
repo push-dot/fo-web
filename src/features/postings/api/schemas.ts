@@ -1,3 +1,4 @@
+export { ApiError } from '@push/api-client'
 export {
   CAREER_YEARS,
   EMPLOYMENT_TYPES,

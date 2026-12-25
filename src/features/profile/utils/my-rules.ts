@@ -2,7 +2,7 @@ import { ApiError, type Career, type LinkKind, type SourceItem } from '@push/api
 import { fileSize, monthDay } from '@push/shared'
 import { isPushDocument } from './documents'
 import { RESUME_MAX_BYTES, resumeFileError } from './resume-file'
-import { CAREER_NOW, DOCUMENT_DELETE, DOCUMENT_TOO_BIG, DOCUMENT_UNREADABLE, DOCUMENT_UPLOADING } from '../constants'
+import { CAREER_NOW, DOCUMENT_DELETE, DOCUMENT_BLANK_FILE, DOCUMENT_TOO_BIG, DOCUMENT_UNREADABLE, DOCUMENT_UPLOADING } from '../constants'
 
 const MONTHS_PER_YEAR = 12
 
@@ -46,6 +46,7 @@ export const documentDeleteNotice = (error: unknown) =>
 export const uploadProblem = (file: { name: string; type: string; size: number }) => {
   const typeError = resumeFileError({ name: file.name, type: file.type, size: 0 })
   if (typeError) return typeError
+  if (file.size === 0) return DOCUMENT_BLANK_FILE
   return file.size > RESUME_MAX_BYTES ? DOCUMENT_TOO_BIG(fileSize(file.size)) : null
 }
 

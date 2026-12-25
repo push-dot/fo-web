@@ -1,5 +1,5 @@
 import type { AccountType, Session } from '@push/api-client'
-import { ApiError, AccountTypeControl, AuthAlert, AuthPasswordField, AuthProviderButton, authEmailLogin, LOGIN_FAILED_COPY, PROVIDER_NAME, VERIFY_MAIL_RESEND, useOAuthStart, useNextParam, PhoneConsent, PhoneFlow, termsOutcome, type LoginState, pathAfterAuth } from '../../features/auth'
+import { ApiError, AccountTypeControl, AuthAlert, AuthPasswordField, AuthProviderButton, authEmailLogin, LOGIN_FAILED_COPY, LOGIN_UNREACHABLE_COPY, PROVIDER_NAME, VERIFY_MAIL_RESEND, useOAuthStart, useNextParam, PhoneConsent, PhoneFlow, termsOutcome, type LoginState, pathAfterAuth } from '../../features/auth'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { withCleanup } from '../../shared/utils/with-cleanup'
@@ -72,7 +72,7 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
         leave(session)
       } catch (caught) {
         if (caught instanceof ApiError && caught.code === 'EMAIL_NOT_VERIFIED') setUnverified(email)
-        else setError(caught instanceof ApiError && caught.status === 401 ? BAD_CREDENTIALS_COPY : LOGIN_FAILED_COPY)
+        else setError(caught instanceof ApiError && caught.status === 401 ? BAD_CREDENTIALS_COPY : caught instanceof ApiError && caught.status === 0 ? LOGIN_UNREACHABLE_COPY : LOGIN_FAILED_COPY)
       }
     }, () => setPending(false))
   }

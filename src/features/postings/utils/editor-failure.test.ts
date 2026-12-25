@@ -11,3 +11,10 @@ describe('editorFailure', () => {
     expect(editorFailure(new Error('offline'))).toBe('공고를 저장하지 못했어요')
   })
 })
+
+describe('a save the server refuses for one field', () => {
+  it('names the field', () => {
+    expect(editorFailure(new ApiError('location', 'VALIDATION_ERROR', 400, { field: 'location' }))).toBe('‘근무지’ 칸을 확인해 주세요.')
+    expect(editorFailure(new ApiError('x', 'VALIDATION_ERROR', 400, { field: 'company' }))).toBe('공고를 저장하지 못했어요')
+  })
+})

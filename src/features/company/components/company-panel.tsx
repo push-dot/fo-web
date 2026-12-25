@@ -1,3 +1,4 @@
+import { IMAGE_MAX_BYTES, IMAGE_TOO_LARGE } from '../../../shared/utils/image-limit'
 import { brandColor } from '@push/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useId, useRef, type ReactNode } from 'react'
@@ -80,7 +81,8 @@ const CompanyPanel = () => {
               onChange={(event) => {
                 const picked = event.target.files?.[0]
                 event.target.value = ''
-                if (picked) logo.mutate(picked)
+                if (picked && picked.size > IMAGE_MAX_BYTES) toast.show(IMAGE_TOO_LARGE, { tone: 'err' })
+                else if (picked) logo.mutate(picked)
               }}
             />
           </>
