@@ -1,3 +1,4 @@
+import { hostHref } from '../../shared/config/hosts'
 import type { ConsentPatch, Settings } from '@push/api-client'
 import { brandColor } from '@push/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -282,7 +283,7 @@ const SettingsPage = () => {
                 <span className="set-copy b1">{SETTINGS_LABELS.support}</span>
                 <Icon name="next" size={18} className="t3" />
               </a>
-              <Link to="/terms" className="set-row">
+              <Link to={hostHref('/terms')} className="set-row">
                 <span className="set-copy b1">{SETTINGS_LABELS.terms}</span>
                 <Icon name="next" size={18} className="t3" />
               </Link>

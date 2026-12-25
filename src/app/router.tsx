@@ -8,6 +8,7 @@ import { askPostingEarly } from './early-posting'
 import RequireAuth from './require-auth'
 import { APPLICATION_PAGE_OFFERED } from '../shared/config/application-page'
 import RouteError from './route-error'
+import { currentSide } from '../shared/config/side'
 import WebViewNotFound from './web-view-not-found'
 import ScrollRoot from './scroll-root'
 import PostingsRedirect from './postings-redirect'
@@ -42,6 +43,22 @@ const releasedLegal = (kind: LegalKind, version: string) => async () => {
   return { Component: () => <ReleasedLegalPage kind={kind} version={version} /> }
 }
 
+const leaveForOtherHost = async ({ request }: { request: Request }) => {
+  const { hostMove } = await import('../shared/config/hosts')
+  const move = hostMove(new URL(request.url))
+  if (!move) return null
+  window.location.replace(move)
+  return new Promise<never>(() => {})
+}
+
+const hostGate = () => (currentSide() ? { loader: leaveForOtherHost, shouldRevalidate: () => true } : {})
+
+const START = {
+  personal: { handle: { meta: { ...ROUTE_HANDLE.jobs.meta, path: '/jobs' } }, lazy: page(() => import('../pages/jobs/jobs-page')) },
+  company: { handle: ROUTE_HANDLE.login, lazy: page(() => import('./company-start')) },
+  both: { handle: ROUTE_HANDLE.home, lazy: page(() => import('../pages/home/home-page')) },
+}
+
 export const appRoutes = (webView: boolean) =>
   createRoutesFromElements(
     webView ? (
@@ -51,12 +68,12 @@ export const appRoutes = (webView: boolean) =>
         <Route path="*" element={<WebViewNotFound />} />
       </Route>
     ) : (
-      <Route element={<ScrollRoot />} errorElement={<RouteError />}>
+      <Route element={<ScrollRoot />} errorElement={<RouteError />} {...hostGate()}>
         <Route path="/postings" element={<PostingsRedirect />} />
         <Route path="/invite" lazy={page(() => import('../pages/invite/invite-page'))} />
         <Route path="/invite/:code" lazy={page(() => import('../pages/invite/invite-page'))} />
         <Route lazy={page(() => import('./shell'))}>
-          <Route path="/" handle={ROUTE_HANDLE.home} lazy={page(() => import('../pages/home/home-page'))} />
+          <Route path="/" {...START[currentSide() ?? 'both']} />
           <Route path="/jobs" handle={ROUTE_HANDLE.jobs} lazy={page(() => import('../pages/jobs/jobs-page'))} />
           <Route path="/search" handle={ROUTE_HANDLE.search} lazy={page(() => import('../pages/search/search-page'))} />
           <Route path="/login" handle={ROUTE_HANDLE.login} lazy={page(() => import('../pages/login/login-page'))} />

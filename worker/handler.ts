@@ -5,11 +5,14 @@ import { htmlResponse, streamedHtmlResponse } from './compress'
 import { splitAtRoot, withContent, type PageContent } from './html'
 import { legalAddress, legalPage } from './legal'
 import { homePage, invitePage, isInvitePath, jobsPage, missingPostingPage, postingPage, routePage, withPostingUrls } from './pages'
-import { fetchPosting, fetchPostings, fetchShownPosting } from './postings'
+import { fetchPosting, fetchPostings, fetchShownList, fetchShownPosting } from './postings'
 import { logReport } from './report'
 import { matchRoute, NOT_FOUND_META } from './routes'
 import { headersFor } from './security-headers'
 import { jobsRedirect } from './jobs-redirect'
+import { hostMove } from '../src/shared/config/hosts'
+import { sideOf, type Side } from '../src/shared/config/side'
+import { sideFile, sideStartPage } from './hosts'
 
 export type Env = { ASSETS: { fetch: (input: Request | string) => Promise<Response> } }
 
@@ -17,7 +20,8 @@ const isCrawler = (request: Request) => CRAWLER_AGENT.test(request.headers.get('
 
 const canonicalPath = (pathname: string) => (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname)
 
-const pageContent = async (pathname: string, crawler: boolean): Promise<PageContent> => {
+const pageContent = async (pathname: string, crawler: boolean, side: Side | null): Promise<PageContent> => {
+  if (side && pathname === '/') return sideStartPage(side, crawler)
   if (isInvitePath(pathname)) return invitePage()
   const matched = matchRoute(pathname)
   if (!matched) return routePage(NOT_FOUND_META, canonicalPath(pathname), NOT_FOUND)
@@ -35,14 +39,19 @@ const pageContent = async (pathname: string, crawler: boolean): Promise<PageCont
   return route.meta ? routePage(route.meta, path) : { meta: { path }, body: '' }
 }
 
-export type RenderFirstView = (path: string, posting?: { id: string }) => string
+export type RenderFirstView = (path: string, posting?: { id: string }, list?: object) => string
 
 const APP_QUERIES = ['theme', 'mock']
 
 const firstViewOf = async (url: URL, render: RenderFirstView) => {
   if (APP_QUERIES.some((name) => url.searchParams.has(name))) return ''
   const matched = matchRoute(url.pathname)
-  if (matched?.path === '/' && url.pathname === '/') return render('/')
+  const side = sideOf(url.hostname)
+  if (side === 'personal' && !url.search && (url.pathname === '/' || url.pathname === '/jobs')) {
+    const list = await fetchShownList()
+    return list ? render(url.pathname, undefined, list) : ''
+  }
+  if (matched?.path === '/' && url.pathname === '/') return side ? '' : render('/')
   const id = matched?.route.kind === 'posting' ? (matched.params[0] ?? '') : ''
   if (!isPostingId(id)) return ''
   const { data } = await fetchShownPosting(id)
@@ -63,7 +72,7 @@ export const createHandler = (headersFile: string, render?: RenderFirstView) => 
   const pageHeaders = headersFor(headersFile, ALL_PAGES)
   const inviteHeaders = headersFor(headersFile, '/invite/*')
   let home: string | undefined
-  const renderOnce: RenderFirstView | undefined = render && ((path, posting) => (posting ? render(path, posting) : (home ??= render(path))))
+  const renderOnce: RenderFirstView | undefined = render && ((path, posting, list) => (posting || list ? render(path, posting, list) : (home ??= render(path))))
   return {
     fetch: async (request: Request, env: Env) => {
       if (request.method === 'POST' && new URL(request.url).pathname === REPORT_PATH) return logReport(request)
@@ -77,11 +86,15 @@ export const createHandler = (headersFile: string, render?: RenderFirstView) => 
       }
       const moved = jobsRedirect(url)
       if (moved) return moved
+      const across = hostMove(url)
+      if (across) return new Response(null, { status: 302, headers: { Location: across } })
+      const own = await sideFile(url, () => env.ASSETS.fetch(request))
+      if (own) return own
       if (url.pathname.startsWith(ASSETS_PREFIX)) return new Response(null, { status: NOT_FOUND, headers: { 'Cache-Control': 'no-store' } })
       if (url.pathname === SITEMAP_PATH) return request.method === 'GET' ? sitemap(request, env) : env.ASSETS.fetch(request)
       const crawler = request.method === 'GET' && isCrawler(request)
       const first = FIRST_VIEW_ON && renderOnce && request.method === 'GET' && !crawler ? firstViewOf(url, renderOnce).catch(() => '') : null
-      const [shell, content] = await Promise.all([env.ASSETS.fetch(new URL(SHELL_PATH, url).href), pageContent(url.pathname, crawler)])
+      const [shell, content] = await Promise.all([env.ASSETS.fetch(new URL(SHELL_PATH, url).href), pageContent(url.pathname, crawler, sideOf(url.hostname))])
       if (!shell.ok) return shell
       const headers = new Headers(shell.headers)
       for (const [name, value] of pageHeaders) headers.set(name, value)
@@ -94,7 +107,7 @@ export const createHandler = (headersFile: string, render?: RenderFirstView) => 
       headers.delete('Content-Length')
       headers.delete('ETag')
       if (content.retryAfter) headers.set('Retry-After', String(content.retryAfter))
-      const html = withContent(await shell.text(), content)
+      const html = withContent(await shell.text(), content, url)
       const init = { status: content.status ?? shell.status, headers }
       const parts = first && splitAtRoot(html)
       if (!parts) return htmlResponse(request, html, init)

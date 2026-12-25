@@ -117,10 +117,15 @@ export class FakeServer {
     return this.sent.filter((item) => `${item.method} ${item.path}` === key)
   }
 
+  private own(url: string) {
+    const at = new URL(url)
+    return at.origin.replace(/\/\/(personal|company)\./, '//') === this.origin
+  }
+
   private async handle(route: Route) {
     const request = route.request()
     const url = request.url()
-    if (url.startsWith(this.origin) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue()
+    if (this.own(url) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue()
     if (!url.startsWith(`${API}/`)) {
       this.leaks.push(url)
       return route.abort()
@@ -155,7 +160,7 @@ export class FakeServer {
         : await forward()
     await route.fulfill({
       status: response.status,
-      headers: { ...Object.fromEntries(response.headers), 'access-control-allow-origin': this.origin, 'access-control-allow-credentials': 'true' },
+      headers: { ...Object.fromEntries(response.headers), 'access-control-allow-origin': request.headers()['origin'] ?? this.origin, 'access-control-allow-credentials': 'true' },
       body: Buffer.from(await response.arrayBuffer()),
     })
   }

@@ -1,6 +1,7 @@
 import type { EmploymentType } from '@push/api-client'
 import { z } from 'zod/v4'
 import { EMPLOYMENT_SCHEMA_TYPE } from '../src/features/postings/constants'
+import { JOB_PAGE_SIZE } from '../src/pages/jobs/constants'
 import { SITE_ORIGIN } from '../src/shared/seo/constants'
 import { API_BASE_URL, API_TIMEOUT_MS, POSTINGS_CACHE_SECONDS, POSTINGS_MAX, REQUIREMENTS_MAX } from './constants'
 
@@ -29,7 +30,7 @@ export type PostingSummary = z.infer<typeof postingSummary>
 
 export type PostingDetail = z.infer<typeof postingDetail>
 
-export type ApiResult<T> = { status: number; data: T | null }
+export type ApiResult<T> = { status: number; data: T | null; page?: object }
 
 export const edgeCache = () => (globalThis as { caches?: { default?: Cache } }).caches?.default
 
@@ -46,16 +47,21 @@ export const getData = async <T>(path: string, schema: z.ZodType<T>, timeout = A
       }))
     if (!response.ok) return { status: response.status, data: null }
     const text = await response.text()
-    const body = z.object({ data: schema }).safeParse(JSON.parse(text))
+    const body = z.object({ data: schema, page: z.looseObject({}).optional() }).safeParse(JSON.parse(text))
     if (!body.success) return { status: response.status, data: null }
     if (cache && !kept) await cache.put(key, new Response(text, { headers: { 'Cache-Control': `max-age=${keptSeconds}` } })).catch(() => {})
-    return { status: response.status, data: body.data.data }
+    return { status: response.status, data: body.data.data, page: body.data.page }
   } catch {
     return { status: 0, data: null }
   }
 }
 
 const getPostings = <T>(path: string, schema: z.ZodType<T>) => getData(path, schema, API_TIMEOUT_MS, POSTINGS_CACHE_SECONDS)
+
+export const fetchShownList = async () => {
+  const { data, page } = await getPostings(`postings?sort=latest&limit=${JOB_PAGE_SIZE}`, capped(postingSummary.loose(), JOB_PAGE_SIZE))
+  return data?.length && page ? { data, page } : null
+}
 
 export const fetchPosting = (id: string) => getPostings(`postings/${encodeURIComponent(id)}`, postingDetail)
 
