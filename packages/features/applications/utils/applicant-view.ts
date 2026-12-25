@@ -12,7 +12,6 @@ export const DOC_BADGE: Record<ApplicantDocumentKind, { label: string; tone: Ton
   FILE: { label: DOC_FILE, tone: 'grey' },
 }
 
-export { applicationStageTone as stageTone } from './stage-label'
 
 export const applicantSub = (applicant: ApplicantSummary['applicant']) =>
   [
@@ -28,7 +27,7 @@ export const applicantProfileLine = (source: 'SUBMITTED' | 'CURRENT' | undefined
 
 const COUNT_KEY = { APPLIED: 'applied', SCREENING: 'screening', INTERVIEW: 'interview', OFFER: 'offer', REJECTED: 'rejected' } as const
 
-export type StageTab = { label: string; stage: ApplicationStage | null; count?: number }
+type StageTab = { label: string; stage: ApplicationStage | null; count?: number }
 
 export const stageTabs = (counts?: ApplicantCounts): StageTab[] => [
   { label: FILTER_ALL, stage: null, count: counts?.total },
@@ -45,7 +44,7 @@ const monthIndex = (iso: string) => {
 
 const dotted = (iso: string) => iso.slice(0, 7).replace('-', '.')
 
-export type CareerRow = { key: string; title: string; period: string; summary: string }
+type CareerRow = { key: string; title: string; period: string; summary: string }
 
 export const careerRows = (careers: NonNullable<ApplicantDetail['applicant']>['careers'], now: number): CareerRow[] =>
   careers.map((career, index) => {

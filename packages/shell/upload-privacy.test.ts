@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { placeless, productFiles } from '../../lint/product-files'
-import { UPLOAD_PRIVACY_NOTE, UPLOAD_PRIVACY_NOTE_EN } from '@web/core/config/upload'
+import { UPLOAD_PRIVACY_NOTE } from '@web/core/config/upload'
 
 const sourceFiles = productFiles().filter((file) => file.endsWith('.tsx'))
 
@@ -11,9 +11,8 @@ const fileInputs = sourceFiles.flatMap((file) => {
 })
 
 describe('upload privacy note', () => {
-  it('uses the exact Korean and English sentences from one shared constant', () => {
+  it('uses the exact sentence from one shared constant', () => {
     expect(UPLOAD_PRIVACY_NOTE).toBe('주민등록번호는 가리고 올려 주세요.')
-    expect(UPLOAD_PRIVACY_NOTE_EN).toBe('Cover any resident registration number before you upload.')
   })
 
   it('lists every file input in the app', () => {

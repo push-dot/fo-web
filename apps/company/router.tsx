@@ -4,7 +4,7 @@ import WebViewNotFound from '@web/pages/not-found/web-view-not-found'
 import { createRouter, type AppParts } from '@web/shell/app-routes'
 import { companyGuestRoutes, companySignedInRoutes, companyStart } from './routes'
 
-export const companyParts = (): AppParts => ({
+const companyParts = (): AppParts => ({
   inApp: { posting, profile, notFound: <WebViewNotFound /> },
   start: <Route path="/" {...companyStart} />,
   guest: (

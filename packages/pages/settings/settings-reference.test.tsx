@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { Consent, Settings } from '@push/api-client'
+import type { Settings } from '@push/api-client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'

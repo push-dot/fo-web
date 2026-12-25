@@ -1,4 +1,3 @@
-import type { Session } from '@push/api-client'
 import { browserLocalStorage, browserSessionStorage } from '../utils/storage'
 import { reportError } from '../monitoring'
 import { sanitizeReturnTo } from './return-to'

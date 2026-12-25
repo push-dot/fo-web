@@ -25,7 +25,7 @@ export type CompanyRecord = {
   invites: CompanyInvite[]
 }
 
-export const INVITE_MS = 7 * 86_400_000
+const INVITE_MS = 7 * 86_400_000
 
 export const pendingInvite = (email: string): CompanyInvite => ({ id: `inv-${++inviteSeq}`, email, ...inviteWindow() })
 
@@ -39,7 +39,7 @@ export const RESEND_COOLDOWN_SEC = 60
 
 export const inviteView = ({ sentAt: _sentAt, ...item }: CompanyInvite) => item
 
-export const MOAPAY_PROFILE: CompanyProfile = {
+const MOAPAY_PROFILE: CompanyProfile = {
   legalName: '모아페이 주식회사',
   representativeName: '박정우',
   industry: '핀테크',
@@ -49,9 +49,9 @@ export const MOAPAY_PROFILE: CompanyProfile = {
   logoUrl: null,
 }
 
-export const companyRecords = new Map<string, CompanyRecord>()
+const companyRecords = new Map<string, CompanyRecord>()
 
-export let inviteSeq = 0
+let inviteSeq = 0
 
 export const adminMember = (joinedAt: string): CompanyMember => ({
   userId: currentUserId(),
@@ -62,9 +62,9 @@ export const adminMember = (joinedAt: string): CompanyMember => ({
 })
 
 export const COMPANY_BRAND = '모아페이'
-export const COMPANY_BNO = '2148703921'
+const COMPANY_BNO = '2148703921'
 
-export const memberSeats = (plan: Company['plan'], verifiedAt: string): CompanyRecord => ({
+const memberSeats = (plan: Company['plan'], verifiedAt: string): CompanyRecord => ({
   company: { id: 'co-1', bNo: COMPANY_BNO, name: COMPANY_BRAND, ...MOAPAY_PROFILE, plan, verifiedAt, role: 'MEMBER', seats: { used: 2, limit: 2 } },
   members: [
     { userId: 'u-admin', email: MEMBER_EMAIL, displayName: '이민아', role: 'ADMIN', joinedAt: verifiedAt },
@@ -82,7 +82,7 @@ export const memberSeats = (plan: Company['plan'], verifiedAt: string): CompanyR
   ],
 })
 
-export const seedCompany = (): CompanyRecord | null => {
+const seedCompany = (): CompanyRecord | null => {
   const kind = mockPersona()
   const verifiedAt = '2026-09-01T00:00:00.000Z'
   if (memberView()) {

@@ -19,7 +19,7 @@ export const present = <T extends Posting>(item: T, signed: boolean): T => {
   return flag ? { ...item, bookmarked: flag.bookmarked, applied: flag.applied } : item
 }
 
-export const localDateIn = (days: number) => {
+const localDateIn = (days: number) => {
   const at = new Date(Date.now() + days * DAY_MS)
   return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`
 }
@@ -38,15 +38,15 @@ export const detailFor = (item: Posting, signed: boolean): PostingView => {
   }
 }
 
-export type CompanyPosting = PostingDetail &
+type CompanyPosting = PostingDetail &
   Required<Pick<PostingDetail, 'status' | 'applicantCount' | 'newApplicantCount' | 'createdBy' | 'draftSource'>> & {
     revision: number
     closedAt: string | null
   }
 
-export const JOB_CATEGORY_KEYS = ['dev', 'data', 'design', 'plan', 'marketing', 'sales', 'hr', 'ops'] as const
-export const EMPLOYMENT_TYPE_KEYS = ['full_time', 'contract', 'intern', 'freelance', 'dispatch'] as const
-export const APPLICATION_STAGES = [
+const JOB_CATEGORY_KEYS = ['dev', 'data', 'design', 'plan', 'marketing', 'sales', 'hr', 'ops'] as const
+const EMPLOYMENT_TYPE_KEYS = ['full_time', 'contract', 'intern', 'freelance', 'dispatch'] as const
+const APPLICATION_STAGES = [
   'DISCOVERED',
   'PREPARING',
   'READY',
@@ -108,7 +108,7 @@ export const companyPosting = (patch: Partial<CompanyPosting> & Pick<CompanyPost
   ...patch,
 })
 
-export const POSTING_DRAFT_BODY: Partial<CompanyPosting> = {
+const POSTING_DRAFT_BODY: Partial<CompanyPosting> = {
   description: [
     '하루 2,000만 건 결제 승인 API를 설계하고 성능을 개선해요',
     '거래액 증가에 맞춰 확장 가능한 구조로 바꿔요',
@@ -206,13 +206,13 @@ export const toCard = (item: CompanyPosting): Posting => ({
   applicationWithdrawn: item.applicationWithdrawn,
 })
 
-export type ApplicantRecord = {
+type ApplicantRecord = {
   application: Application
   seed: (typeof APPLICANT_SEEDS)[number]
   seen: boolean
 }
 
-export const applicantRecord = (seed: (typeof APPLICANT_SEEDS)[number]): ApplicantRecord => ({
+const applicantRecord = (seed: (typeof APPLICANT_SEEDS)[number]): ApplicantRecord => ({
   application: {
     id: seed.id,
     revision: 1,
@@ -227,9 +227,9 @@ export const applicantRecord = (seed: (typeof APPLICANT_SEEDS)[number]): Applica
   seen: seed.isNew !== true,
 })
 
-export const isPdf = (title: string) => title.endsWith('.pdf')
+const isPdf = (title: string) => title.endsWith('.pdf')
 
-export const documentKinds = (seed: ApplicantRecord['seed']) => [
+const documentKinds = (seed: ApplicantRecord['seed']) => [
   ...(seed.documents.some((item) => !isPdf(item.title)) ? (['PROFILE'] as const) : []),
   ...(seed.documents.some((item) => isPdf(item.title)) ? (['PDF'] as const) : []),
 ]
@@ -268,7 +268,7 @@ export const applicantDetail = ({ application, seed }: ApplicantRecord) => ({
   },
 })
 
-export const COUNT_KEY = {
+const COUNT_KEY = {
   APPLIED: 'applied',
   SCREENING: 'screening',
   INTERVIEW: 'interview',
@@ -278,7 +278,7 @@ export const COUNT_KEY = {
   WITHDRAWN: 'withdrawn',
 } as const
 
-export const BOARD_COUNTS = { total: 38, applied: 24, screening: 8, interview: 4, offer: 1, rejected: 1, withdrawn: 1 }
+const BOARD_COUNTS = { total: 38, applied: 24, screening: 8, interview: 4, offer: 1, rejected: 1, withdrawn: 1 }
 
 export const applicantCounts = (postingId: string) => {
   const records = applicantsByPosting.get(postingId) ?? []
@@ -342,7 +342,7 @@ export const splitParam = (url: URL, key: string) =>
     .map((part) => part.trim())
     .filter(Boolean)
 
-export const deadlineSoon = (deadline: string | null) => {
+const deadlineSoon = (deadline: string | null) => {
   if (!deadline) return false
   const when = Date.parse(`${deadline.slice(0, 10)}T00:00:00Z`)
   if (Number.isNaN(when)) return false
@@ -350,7 +350,7 @@ export const deadlineSoon = (deadline: string | null) => {
   return days >= 0 && days <= 7
 }
 
-export const CAREER_SPAN: Record<string, [number, number]> = {
+const CAREER_SPAN: Record<string, [number, number]> = {
   '0': [0, 0],
   '1-3': [1, 3],
   '4-6': [4, 6],
@@ -358,10 +358,10 @@ export const CAREER_SPAN: Record<string, [number, number]> = {
   '10+': [10, 100],
 }
 
-export const careerSpan = (item: Posting): [number, number] =>
+const careerSpan = (item: Posting): [number, number] =>
   item.careerMin === 0 && item.careerMax == null ? [0, 0] : [item.careerMin, item.careerMax ?? 100]
 
-export const careerOverlaps = (item: Posting, key: string) => {
+const careerOverlaps = (item: Posting, key: string) => {
   const span = CAREER_SPAN[key]
   if (!span) return false
   const [low, high] = careerSpan(item)
@@ -404,12 +404,12 @@ export const pageOf = (url: URL, items: Posting[], defaultLimit = items.length, 
   }
 }
 
-export const popularRank = (id: string) => {
+const popularRank = (id: string) => {
   const at = POPULAR_ORDER.indexOf(id)
   return at < 0 ? POPULAR_ORDER.length : at
 }
 
-export const NARROWING_FILTERS = ['skills', 'careerYears', 'location', 'employmentType']
+const NARROWING_FILTERS = ['skills', 'careerYears', 'location', 'employmentType']
 
 export const REPEAT_MARK = '~'
 

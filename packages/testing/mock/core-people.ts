@@ -40,8 +40,8 @@ export const offerThreads = new Map<string, OfferMessage[]>(OFFER_THREADS.map(([
 
 export const offerById = (id: string) => receivedOffers.find((item) => item.id === id) ?? sentOffers.find((item) => item.id === id)
 
-export let notices: WebNotification[] = SEED_NOTICES.map((item) => ({ ...item }))
-export let employerNotices: WebNotification[] = EMPLOYER_NOTICES.map((item) => ({ ...item }))
+let notices: WebNotification[] = SEED_NOTICES.map((item) => ({ ...item }))
+let employerNotices: WebNotification[] = EMPLOYER_NOTICES.map((item) => ({ ...item }))
 
 export const noticeBox = () => (employerPersona() ? employerNotices : notices)
 export const setNoticeBox = (next: WebNotification[]) => {
@@ -97,7 +97,7 @@ export const seedSources: SeedSource[] = SEED_SOURCES.map((item) => ({ ...item }
 
 export const uploadedSources: SeedSource[] = []
 
-export const DELETED_SOURCE_ID = 'src-ai-toss'
+const DELETED_SOURCE_ID = 'src-ai-toss'
 
 export const allSources = () =>
   [...uploadedSources, ...seedSources].filter(
@@ -171,13 +171,13 @@ export const googleIntegration = (connected: boolean): GoogleIntegration => ({
   lastSyncedAt: null,
 })
 
-export type Block = { user: Offer['sender']; createdAt: string }
+type Block = { user: Offer['sender']; createdAt: string }
 
 export let blocks: Block[] | null = null
 
 export const blockList = () => (blocks ??= mockSwitch('blocks-list') ? BLOCK_SEEDS.map((item) => ({ ...item, user: { ...item.user } })) : [])
 
-export const CANT_SEND_OFFER = 'offer-1'
+const CANT_SEND_OFFER = 'offer-1'
 
 export const cantSend = (offerId: string) => mockSwitch('inbox-cant-send') && offerId === CANT_SEND_OFFER
 

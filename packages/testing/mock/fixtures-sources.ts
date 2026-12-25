@@ -1,8 +1,6 @@
 import type { Source, UserLink } from '@push/api-client'
-import { application } from './fixtures-notices'
-import { career } from './fixtures-profiles'
 
-export const file = (id: string, fileName: string, mimeType: string, size: number, createdAt: string, extra: Partial<Source> = {}): Source => ({
+const file = (id: string, fileName: string, mimeType: string, size: number, createdAt: string, extra: Partial<Source> = {}): Source => ({
   id,
   fileName,
   mimeType,
@@ -13,11 +11,11 @@ export const file = (id: string, fileName: string, mimeType: string, size: numbe
   ...extra,
 })
 
-export const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 export type SeedSource = Source & { company?: string; postingTitle?: string }
 
-export const pushDoc = (id: string, title: string, size: number, company: string, postingTitle: string, createdAt: string): SeedSource => ({
+const pushDoc = (id: string, title: string, size: number, company: string, postingTitle: string, createdAt: string): SeedSource => ({
   ...file(id, title, 'application/pdf', size, createdAt, { kind: 'AI_MADE' }),
   company,
   postingTitle,
@@ -46,7 +44,7 @@ export const SEED_SOURCES: SeedSource[] = [
   }),
 ]
 
-export const link = (id: string, kind: UserLink['kind'], title: string, url: string): UserLink => ({
+const link = (id: string, kind: UserLink['kind'], title: string, url: string): UserLink => ({
   id,
   kind,
   url: `https://${url}`,

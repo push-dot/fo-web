@@ -94,6 +94,5 @@ export const guessLinkKind = (url: string): LinkKind => {
 
 export const linkCompany = (title: string) => title.split(' · ')[0] ?? title
 
-export { careerStatusTone as statusTone } from './career-status'
 
 export const countLabel = (value: string, max: number) => `${[...value].length} / ${max}`

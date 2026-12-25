@@ -51,7 +51,7 @@ type FitClient = {
   readJob: (id: string) => Promise<{ status: string; result: FitPayload | null }>
 }
 
-export const planOf = (plan: string | undefined): FitPlan => (plan === 'PRO' || plan === 'ULTRA' ? plan : 'FREE')
+const planOf = (plan: string | undefined): FitPlan => (plan === 'PRO' || plan === 'ULTRA' ? plan : 'FREE')
 
 export const fitCardModel = (payload: FitPayload): FitCardModel => {
   const plan = planOf(payload.plan)
@@ -119,7 +119,7 @@ export const runPostingFit = async (
   }
 }
 
-export type FitStatus = 'comparing' | 'soon' | 'locked' | 'ready'
+type FitStatus = 'comparing' | 'soon' | 'locked' | 'ready'
 
 export const fitStatus = (state: {
   documentPending: boolean

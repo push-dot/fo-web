@@ -5,7 +5,7 @@ import { linkedProvider } from './phone'
 
 const PENDING_LOGIN_KEY = 'push-oauth-pending'
 
-export type PendingLogin = { provider: OAuthProvider; accountType: AccountType }
+type PendingLogin = { provider: OAuthProvider; accountType: AccountType }
 
 export const savePendingLogin = (pending: PendingLogin) => {
   browserSessionStorage()?.setItem(PENDING_LOGIN_KEY, JSON.stringify(pending))

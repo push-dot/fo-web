@@ -2,13 +2,13 @@ type PushEnv = { token?: string | null; apiBaseUrl?: string; mock?: boolean; pla
 
 export const themeOf = (value: unknown): 'light' | 'dark' | undefined => (value === 'light' || value === 'dark' ? value : undefined)
 
-export const applyTheme = (value: unknown) => {
+const applyTheme = (value: unknown) => {
   const theme = themeOf(value)
   if (!theme || typeof document === 'undefined') return
   document.documentElement.dataset.theme = theme
 }
 
-export type BridgeMessage =
+type BridgeMessage =
   | { type: 'title'; title: string }
   | { type: 'open'; path: string }
   | { type: 'error'; status: number }
@@ -27,7 +27,7 @@ let nativeToken: string | null | undefined
 let resolveToken: ((token: string | null) => void) | undefined
 const tokenWait = new Promise<string | null>((resolve) => (resolveToken = resolve))
 
-export type NativeDetail = { path: string; data: object; updatedAt: number }
+type NativeDetail = { path: string; data: object; updatedAt: number }
 
 let nativeDetail: NativeDetail | undefined
 const detailListeners = new Set<(detail: NativeDetail) => void>()
@@ -46,7 +46,7 @@ export const setNativeDetail = (value: unknown) => {
   detailListeners.forEach((listener) => listener(nativeDetail!))
 }
 
-export const setNativeToken = (token: string | null | undefined) => {
+const setNativeToken = (token: string | null | undefined) => {
   nativeToken = token
   if (token !== undefined) resolveToken?.(token)
 }

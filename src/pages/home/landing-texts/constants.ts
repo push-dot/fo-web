@@ -3,12 +3,12 @@ export type LandingShot = {
   alt: string
 }
 
-export type LandingFeature = LandingShot & {
+type LandingFeature = LandingShot & {
   title: string
   body: string
 }
 
-export type LandingFaq = {
+type LandingFaq = {
   question: string
   answer: string
   link?: {

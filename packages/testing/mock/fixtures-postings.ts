@@ -1,10 +1,9 @@
 import type { Posting, PostingDetail } from '@push/api-client'
-import { career } from './fixtures-profiles'
 import { koreaDateIn } from './dates'
 
 export type PostingView = PostingDetail & { preferred?: string[] }
 
-export const listing = (item: Partial<Posting> & Pick<Posting, 'id' | 'company' | 'title' | 'location' | 'createdAt'>): Posting => ({
+const listing = (item: Partial<Posting> & Pick<Posting, 'id' | 'company' | 'title' | 'location' | 'createdAt'>): Posting => ({
   jobCategory: 'dev',
   imageUrl: null,
   skills: [],
@@ -190,7 +189,7 @@ export const SEARCH_BOARDS: Record<string, { postings: number; people: number; p
   백엔드: { postings: 48, people: 12, posts: 31, postingIds: ['p1', 'p9', 'p3', 'p12'], peopleIds: ['u-taeyoon', 'u-doyun'] },
 }
 
-export const JOB_BODY: Partial<PostingView> = {
+const JOB_BODY: Partial<PostingView> = {
   description: [
     '결제 승인·정산 API를 설계하고 운영해요',
     '하루 2,000만 건 거래를 안정적으로 처리하는 구조를 만들어요',

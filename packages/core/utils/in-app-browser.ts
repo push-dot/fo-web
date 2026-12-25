@@ -1,6 +1,6 @@
 import { isWebView } from './bridge'
 
-export type InAppBrowser = { app: 'kakaotalk' | 'naver' | 'instagram' | 'facebook' | 'line'; android: boolean }
+type InAppBrowser = { app: 'kakaotalk' | 'naver' | 'instagram' | 'facebook' | 'line'; android: boolean }
 
 const IN_APP_BROWSERS = [
   ['kakaotalk', /KAKAOTALK/i],

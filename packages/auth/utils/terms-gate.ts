@@ -8,7 +8,7 @@ export const termsPending = async (session: Session, read: typeof meConsents = m
   return typeof valid === 'boolean' ? !valid : needsTerms(consent)
 }
 
-export type TermsOutcome = 'ready' | 'pending' | 'blocked'
+type TermsOutcome = 'ready' | 'pending' | 'blocked'
 
 export const termsOutcome = async (
   session: Session,

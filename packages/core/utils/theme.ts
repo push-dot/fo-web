@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { browserLocalStorage } from './storage'
 
-export const THEME_KEY = 'push-theme'
+const THEME_KEY = 'push-theme'
 export const THEME_CHOICES = ['light', 'dark', 'system'] as const
 export type ThemeChoice = (typeof THEME_CHOICES)[number]
 

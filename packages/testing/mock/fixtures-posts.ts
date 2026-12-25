@@ -1,15 +1,14 @@
 import type { Comment, Post } from '@push/api-client'
-import { career } from './fixtures-profiles'
 
-export const placeholder = (hue: number) =>
+const placeholder = (hue: number) =>
   `data:image/svg+xml;utf8,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400"><rect width="640" height="400" fill="hsl(${hue} 60% 92%)"/></svg>`,
   )}`
 
-export const DESIGN_SYSTEM_BODY =
+const DESIGN_SYSTEM_BODY =
   '토큰부터 정하고 컴포넌트는 나중에. 처음 3주 동안 버튼부터 만들었다가 색이 세 번 바뀌면서 전부 다시 만들었어요. 그 뒤로는 색·글자·간격 토큰을 먼저 합의하고, 화면 세 개를 토큰만으로 그려 본 다음에 컴포넌트를 뽑았어요.'
 
-export const EMPLOYER_POST: Post = {
+const EMPLOYER_POST: Post = {
   id: 'post-emp',
   author: { id: 'u-emp', displayName: '모아페이', avatarUrl: null, employer: true, companyName: '모아페이' },
   category: 'career',
@@ -21,7 +20,7 @@ export const EMPLOYER_POST: Post = {
   createdAt: '2026-10-21T00:59:30.000Z',
 }
 
-export const DESIGN_SYSTEM_POST: Post = {
+const DESIGN_SYSTEM_POST: Post = {
   id: 'post-1',
   author: { id: 'u-haeun', displayName: '이하은', avatarUrl: null },
   category: 'dev',
@@ -60,9 +59,9 @@ export const FEED: Post[] = [
   },
 ]
 
-export const SEOJUN = { id: 'u1', displayName: '김서준', avatarUrl: null }
+const SEOJUN = { id: 'u1', displayName: '김서준', avatarUrl: null }
 
-export const myPost = (id: string, category: Post['category'], title: string, body: string, commentCount: number, viewCount: number, createdAt: string): Post => ({
+const myPost = (id: string, category: Post['category'], title: string, body: string, commentCount: number, viewCount: number, createdAt: string): Post => ({
   id,
   author: SEOJUN,
   category,

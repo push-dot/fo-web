@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useLocation, useMatches } from 'react-router-dom'
 import { applyPageMeta, type PageMeta } from './page-meta'
 
-export type RouteMeta = Pick<PageMeta, 'title' | 'absoluteTitle' | 'description' | 'image' | 'noindex' | 'path'>
+type RouteMeta = Pick<PageMeta, 'title' | 'absoluteTitle' | 'description' | 'image' | 'noindex' | 'path'>
 
 const routeMeta = (handle: unknown): RouteMeta =>
   handle && typeof handle === 'object' && 'meta' in handle ? ((handle as { meta: RouteMeta }).meta ?? {}) : {}

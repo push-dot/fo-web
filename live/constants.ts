@@ -15,6 +15,11 @@ export const RELEASE_URLS = SPLIT ? [sideUrl('personal'), sideUrl('company')] : 
 
 export const EXPECTED_ENTRY = process.env.LIVE_ENTRY || undefined
 
+// The apps this run released, and the commit their release.json must name. The other app keeps its older one.
+export const RELEASED = JSON.parse(process.env.LIVE_RELEASED || '[]') as ('personal' | 'company')[]
+
+export const EXPECTED_VERSION = process.env.LIVE_VERSION || undefined
+
 export const RELEASE_WAIT_MS = 90_000
 
 export const RELEASE_PAUSE_MS = 2_000
