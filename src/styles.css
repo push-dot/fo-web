@@ -459,7 +459,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .h-scroll,.browser .job-grid{display:grid;gap:28px 20px;overflow:visible;padding-bottom:0}
 .browser .h-scroll{grid-template-columns:repeat(5,minmax(0,1fr))}
 .browser .job-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px}
-.browser .job-list{padding:0}
+.browser .job-list{padding:0;margin:0}
 .browser .h-scroll .jc,.browser .job-grid .jc{width:auto}
 .browser .jc{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;color:inherit}
 .browser .jc .ph{position:relative;aspect-ratio:1.47;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;overflow:hidden;color:#fff}

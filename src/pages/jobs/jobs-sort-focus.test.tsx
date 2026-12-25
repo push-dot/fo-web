@@ -17,7 +17,7 @@ vi.mock('../../features/postings/api/hooks', () => ({
   usePostingLocations: () => ({}),
 }))
 
-vi.mock('@legendapp/list/react', () => ({ LegendList: () => null }))
+vi.mock('../../features/postings/components/posting-card', () => ({ default: () => null }))
 
 describe('sorting jobs', () => {
   it('keeps the focus on the sort button while the new order loads', async () => {
