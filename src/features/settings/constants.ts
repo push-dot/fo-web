@@ -64,5 +64,5 @@ export const BLOCK_COPY = {
   unblocked: '차단을 풀었어요',
   done: '차단했어요',
   failed: '차단하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.',
-  gone: '이미 탈퇴한 사람이에요.',
+  gone: '지금은 차단할 수 없는 사람이에요.',
 } as const

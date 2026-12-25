@@ -9,6 +9,8 @@ import {
   postsComment as postsCommentOp,
   uploadsImage as uploadsImageOp,
   postsCreate as postsCreateOp,
+  postsEdit as postsEditOp,
+  postsEditComment as postsEditCommentOp,
 } from '../../../shared/api/operations'
 
 export const postsGet = (...args: Parameters<typeof fetchPost>) => fetchPost(...args)
@@ -33,3 +35,7 @@ const goneIsDeleted = (error: unknown) => {
 export const postsDelete = (id: string) => postsDeleteOp(id).catch(goneIsDeleted)
 
 export const postsDeleteComment = (id: string, commentId: string) => postsDeleteCommentOp(id, commentId).catch(goneIsDeleted)
+
+export const postsEdit = (...args: Parameters<typeof postsEditOp>) => postsEditOp(...args)
+
+export const postsEditComment = (...args: Parameters<typeof postsEditCommentOp>) => postsEditCommentOp(...args)

@@ -6,7 +6,7 @@ import { NOTIFICATION_KIND } from '../constants'
 type NoticeRowProps = { notice: WebNotification; onOpen: (notice: WebNotification) => void }
 
 const NoticeRow = ({ notice, onOpen }: NoticeRowProps) => {
-  const kind = NOTIFICATION_KIND[notice.type]
+  const kind = NOTIFICATION_KIND[notice.type] ?? NOTIFICATION_KIND.NOTICE
   return (
     <button type="button" className={notice.readAt ? 'notif-row read' : 'notif-row'} onClick={() => onOpen(notice)}>
       <span className="notif-ic" style={{ background: kind.color }} aria-hidden="true">

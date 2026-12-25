@@ -63,7 +63,7 @@ const ProfileTools = ({ profile, onType }: { profile: Profile & { blocked?: bool
                 <Icon name="share" size={18} width={2.2} />
                 <span>공유</span>
               </button>
-              {self || !session ? null : <BlockMenu blocked={blocked} person={{ id: profile.userId, displayName: profile.displayName }} />}
+              {self || !session ? null : <BlockMenu blocked={blocked} report={{ targetType: 'user', targetId: profile.userId }} person={{ id: profile.userId, displayName: profile.displayName }} />}
             </div>
           </div>
           {self || blocked ? null : <p className="c1 t3">{OFFER_ONCE}</p>}
