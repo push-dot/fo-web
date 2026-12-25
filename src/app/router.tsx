@@ -5,6 +5,7 @@ import { LEGAL_VERSION_14 } from '../shared/api/legal-versions'
 import { isWebView } from '../shared/utils/bridge'
 import PostingPage from '../pages/posting/posting-page'
 import ProfilePage from '../pages/profile/profile-page'
+import NotFoundPage from '../pages/not-found/not-found-page'
 import type { LegalKind } from '../pages/legal/constants'
 import RequireAuth from './require-auth'
 import RouteError from './route-error'
@@ -48,7 +49,7 @@ export const appRoutes = (webView: boolean) =>
           <Route path="/auth/verify" handle={ROUTE_HANDLE.authVerify} lazy={page(() => import('../pages/login/verify-page'))} />
           <Route path="/auth/reset" handle={ROUTE_HANDLE.authReset} lazy={page(() => import('../pages/login/reset-page'))} />
           <Route path="/invites/:token" handle={ROUTE_HANDLE.invite} lazy={page(() => import('../pages/employer/invite-page'))} />
-          <Route path="/postings/:id" element={<PostingPage />} />
+          <Route path="/postings/:id" element={<PostingPage notFound={<NotFoundPage />} />} />
           <Route path="/terms" handle={ROUTE_HANDLE.terms} lazy={legal('terms')} />
           <Route path="/privacy" handle={ROUTE_HANDLE.privacy} lazy={legal('privacy')} />
           <Route path="/paid-terms" handle={ROUTE_HANDLE.paidTerms} lazy={legal('paidTerms')} />
