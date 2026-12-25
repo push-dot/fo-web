@@ -1,5 +1,6 @@
 import { atDocumentRevision, type Api } from '@push/api-client'
 import { api, http } from './client'
+import { sameKeyData, sameKeyPost } from './same-key'
 
 export const legalStatus = (...args: Parameters<Api['legal']>) => api.legal(...args)
 
@@ -7,15 +8,18 @@ export const searchCatalog = (...args: Parameters<Api['search']>) => api.search(
 
 export const applicationsList = (...args: Parameters<Api['applications']['list']>) => api.applications.list(...args)
 
-export const authConfirmPasswordReset = (...args: Parameters<Api['auth']['confirmPasswordReset']>) => api.auth.confirmPasswordReset(...args)
+export const authConfirmPasswordReset = (token: string, password: string) =>
+  sameKeyPost<void>('auth/email/password-reset/confirm', { token, password })
 
 export const authEmailLogin = (...args: Parameters<Api['auth']['emailLogin']>) => api.auth.emailLogin(...args)
 
 export const authEmailSignup = (...args: Parameters<Api['auth']['emailSignup']>) => api.auth.emailSignup(...args)
 
-export const authEmailVerify = (...args: Parameters<Api['auth']['emailVerify']>) => api.auth.emailVerify(...args)
+export const authEmailVerify = (token: string, password: string) =>
+  sameKeyData<Awaited<ReturnType<Api['auth']['emailVerify']>>>('auth/email/verify', { token, password })
 
-export const authEmailSignupCode = (...args: Parameters<Api['auth']['emailSignupCode']>) => api.auth.emailSignupCode(...args)
+export const authEmailSignupCode = (email: string, code: string) =>
+  sameKeyData<Awaited<ReturnType<Api['auth']['emailSignupCode']>>>('auth/email/signup/code', { email, code })
 
 export const authEmailSignupBusiness = (...args: Parameters<Api['auth']['emailSignupBusiness']>) =>
   api.auth.emailSignupBusiness(...args)
@@ -23,13 +27,15 @@ export const authEmailSignupBusiness = (...args: Parameters<Api['auth']['emailSi
 export const authEmailSignupPhoneSend = (...args: Parameters<Api['auth']['emailSignupPhoneSend']>) =>
   api.auth.emailSignupPhoneSend(...args)
 
-export const authEmailSignupPhone = (...args: Parameters<Api['auth']['emailSignupPhone']>) => api.auth.emailSignupPhone(...args)
+export const authEmailSignupPhone = (token: string, phone: string, code: string) =>
+  sameKeyData<Awaited<ReturnType<Api['auth']['emailSignupPhone']>>>('auth/email/signup/phone', { token, phone, code })
 
 export const authExchange = (...args: Parameters<Api['auth']['exchange']>) => api.auth.exchange(...args)
 
 export const authPhoneSend = (...args: Parameters<Api['auth']['phoneSend']>) => api.auth.phoneSend(...args)
 
-export const authPhoneVerify = (...args: Parameters<Api['auth']['phoneVerify']>) => api.auth.phoneVerify(...args)
+export const authPhoneVerify = (body: Parameters<Api['auth']['phoneVerify']>[0]) =>
+  sameKeyData<Awaited<ReturnType<Api['auth']['phoneVerify']>>>('auth/phone/verify', body)
 
 export const authLogout = (...args: Parameters<Api['auth']['logout']>) => api.auth.logout(...args)
 
