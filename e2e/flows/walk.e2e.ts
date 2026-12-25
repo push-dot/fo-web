@@ -206,3 +206,27 @@ test('a sign-in that never reaches the server does not blame the password', asyn
   await page.locator('main form button[type=submit]').click()
   await expect(page.getByText('연결이 끊겨 로그인하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.')).toBeVisible()
 })
+
+test.describe('a double tap on a sheet button', () => {
+  test.use(NARROW)
+
+  test('does not reach the tab bar under the closing sheet', async ({ page, fake }) => {
+    await fake.signIn('personal')
+    await page.goto('/me?tab=activity&chip=calendar')
+    await page.getByRole('button', { name: '일정 추가' }).click()
+    const sheet = page.getByRole('dialog')
+    await sheet.getByRole('textbox', { name: '일정 이름' }).fill('검사 일정')
+    await sheet.locator('button[type=submit]').click()
+    await expect(sheet).toBeHidden()
+    await page.getByRole('button', { name: '검사 일정 일정 메뉴' }).click()
+    await page.getByRole('menuitem', { name: '삭제하기' }).click()
+    const ask = page.getByRole('dialog', { name: '일정을 삭제할까요?' })
+    const box = (await ask.getByRole('button', { name: '삭제하기' }).boundingBox())!
+    const spot = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    await page.mouse.click(spot.x, spot.y)
+    await expect(ask).toBeHidden()
+    await page.mouse.click(spot.x, spot.y)
+    await page.waitForTimeout(500)
+    await expect(page).toHaveURL(/chip=calendar/)
+  })
+})

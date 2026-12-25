@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { openerOf, returnFocus, trapTab } from './focus'
+import { swallowSecondTap } from './second-tap'
 
 type DialogProps = {
   label: string
@@ -46,7 +47,10 @@ const Dialog = ({ label, onClose, wide = false, className, lockFocus = false, ch
   }, [lockFocus])
   useLayoutEffect(() => {
     const dialog = ref.current
-    return () => returnFocus(opener, dialog)
+    return () => {
+      swallowSecondTap()
+      returnFocus(opener, dialog)
+    }
   }, [opener])
   return (
     <div className="sheet-scrim" role="presentation" onClick={onClose}>
