@@ -81,7 +81,7 @@ public/                정적 자산, sitemap, 보안 헤더
 - `deploy` 워크플로는 합친 앱을 매번 배포해요.
 - `deploy-apps` 워크플로는 저장소 변수 `DEPLOY_APPS`가 `true`일 때, 마지막 배포 뒤에 바뀐 앱만 회사, 개인 순서로 배포해요. 배포한 커밋은 각 주소의 `/release.json`에 있어요.
 
-staging은 GitHub Actions에서 `deploy-apps`를 `target: staging`으로 직접 실행해요. 주소는 company.staging.push.devcyjoon.tech와 personal.staging.push.devcyjoon.tech이고, staging API를 써요.
+staging은 `develop`에 푸시할 때마다 두 앱을 모두 배포하고, GitHub Actions에서 `deploy-apps`를 `target: staging`으로 직접 실행할 수도 있어요. 주소는 company.staging.push.devcyjoon.tech와 personal.staging.push.devcyjoon.tech이고, staging API를 써요.
 
 ### 되돌리기
 
@@ -114,7 +114,7 @@ PUSH_STAGING_ACCOUNTS=<계정 파일 경로> node scripts/compare-fake.mjs
 
 ### staging에서 주 흐름 확인하기
 
-회사가 공고를 올리고, 개인이 지어낸 서류를 올려 지원하고, 회사가 답하고, 개인이 지원을 취소하고, 회사가 공고를 마감하는 흐름을 실제 staging 웹과 서버에서 확인해요. GitHub Actions의 `staging-main-paths`를 직접 실행할 수 있고, 하루에 한 번 저절로 실행돼요. PR에서는 실행하지 않아요.
+회사가 공고를 올리고, 개인이 지어낸 서류를 올려 지원하고, 회사가 답하고, 개인이 지원을 취소하고, 회사가 공고를 마감하는 흐름을 실제 staging 웹과 서버에서 확인해요. GitHub Actions의 `staging-main-paths`를 직접 실행할 수 있고, 하루에 한 번 저절로 실행돼요. PR에서는 실행하지 않아요. staging이 `develop`보다 오래됐으면 먼저 경고를 남겨요.
 
 ```sh
 sh scripts/staging-main-paths.sh

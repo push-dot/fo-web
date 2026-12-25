@@ -83,6 +83,18 @@ describe('the four ways a run starts', () => {
     expect(await plan({ ...run, released: changed })).toEqual(planned)
   })
 
+  it.each([true, false])('puts both apps on staging for a push to develop, production switch %s', async (enabled) => {
+    const released = async () => {
+      throw new Error('a staging run read the production release marks')
+    }
+    expect(await plan({ ...empty, ref: 'refs/heads/develop', enabled, released })).toEqual({ target: 'staging', apps: ['company', 'personal'], config: 'wrangler.staging.jsonc' })
+  })
+
+  it('releases a push to main to production and runs on both branches', async () => {
+    expect(await plan({ ...empty, ref: 'refs/heads/main', enabled: true, released: changed })).toMatchObject({ target: 'production' })
+    expect(file('deploy-apps')).toContain('branches: [main, develop]')
+  })
+
   it('releases on a push only the app that changed', async () => {
     expect(await plan({ ...empty, enabled: true, released: async () => ['personal'] })).toMatchObject({ apps: ['personal'] })
   })
@@ -91,9 +103,9 @@ describe('the four ways a run starts', () => {
   const group = (name: string) => /concurrency:\n {2}group: (.+)\n/.exec(file(name))?.[1]
 
   it('skips a push without the variable, goes company first, and never waits for the combined release', () => {
-    expect(file('deploy-apps')).toContain("if: github.event_name != 'push' || vars.DEPLOY_APPS == 'true'")
+    expect(file('deploy-apps')).toContain("if: github.event_name != 'push' || github.ref == 'refs/heads/develop' || vars.DEPLOY_APPS == 'true'")
     expect(file('deploy-apps')).toMatch(/max-parallel: 1\n {6}fail-fast: true/)
-    expect(group('deploy-apps')).toBe("deploy-push-web-apps-${{ inputs.target || 'production' }}")
+    expect(group('deploy-apps')).toBe("deploy-push-web-apps-${{ inputs.target || github.ref == 'refs/heads/develop' && 'staging' || 'production' }}")
     expect(group('deploy')).toBe('deploy-push-fo-web')
     expect(file('deploy-apps')).not.toContain('needs.which.outputs.target ||')
   })

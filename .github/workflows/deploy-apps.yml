@@ -1,10 +1,11 @@
 name: deploy-apps
 
-# Production: every push to main, or by hand, only when the repository variable DEPLOY_APPS is true. Staging: by hand.
+# Production: every push to main, or by hand, only when the repository variable DEPLOY_APPS is true.
+# Staging: every push to develop, which needs no variable, or by hand.
 # deploy.yml keeps releasing the combined Worker on its own.
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
     inputs:
       target:
@@ -27,12 +28,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-push-web-apps-${{ inputs.target || 'production' }}
+  group: deploy-push-web-apps-${{ inputs.target || github.ref == 'refs/heads/develop' && 'staging' || 'production' }}
   cancel-in-progress: false
 
 jobs:
   which:
-    if: github.event_name != 'push' || vars.DEPLOY_APPS == 'true'
+    if: github.event_name != 'push' || github.ref == 'refs/heads/develop' || vars.DEPLOY_APPS == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
