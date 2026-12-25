@@ -7,4 +7,6 @@ export const serverReason = (error: unknown) =>
     ? error.userMessage
     : undefined
 
+export const unanswered = (error: unknown) => error instanceof ApiError && error.status === 0
+
 export const unavailable = (error: unknown) => error instanceof ApiError && (error.status === 403 || error.status === 404)

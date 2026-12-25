@@ -3,6 +3,7 @@ import { CAREER_YEARS, chipLabel, EMPLOYMENT_TYPES, JOB_CATEGORIES, withDeadline
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
+import { useSession } from '../../shared/auth/use-session'
 import Icon from '../../shared/ui/icon'
 import Popover from '../../shared/ui/popover'
 import Skeleton from '../../shared/ui/skeleton'
@@ -17,6 +18,9 @@ const readList = (params: URLSearchParams, key: string) =>
     .map((item) => item.trim())
     .filter(Boolean)
 
+const readKnown = <K extends string>(params: URLSearchParams, key: string, known: readonly { key: K }[]) =>
+  readList(params, key).filter((item): item is K => known.some((entry) => entry.key === item))
+
 const labelsFor = (facet: FilterKey, filters: JobFilters) => {
   if (facet === 'category') return JOB_CATEGORIES.filter((item) => filters.category.includes(item.key)).map((item) => item.label)
   if (facet === 'skills') return filters.skills
@@ -26,14 +30,15 @@ const labelsFor = (facet: FilterKey, filters: JobFilters) => {
 }
 
 const JobsPage = () => {
+  useSession()
   const [params, setParams] = useSearchParams()
   const sort = sortFrom(params.get('sort'))
   const filters: JobFilters = {
-    category: readList(params, 'category') as JobCategory[],
+    category: readKnown<JobCategory>(params, 'category', JOB_CATEGORIES),
     skills: readList(params, 'skills'),
-    careerYears: readList(params, 'careerYears') as CareerYears[],
+    careerYears: readKnown<CareerYears>(params, 'careerYears', CAREER_YEARS),
     location: readList(params, 'location'),
-    employmentType: readList(params, 'employmentType') as EmploymentType[],
+    employmentType: readKnown<EmploymentType>(params, 'employmentType', EMPLOYMENT_TYPES),
   }
   const [facet, setFacet] = useState<FilterKey | null>(null)
   const [sortOpen, setSortOpen] = useState(false)
