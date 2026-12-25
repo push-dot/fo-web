@@ -10,6 +10,9 @@ SKIP = re.compile(r"(^|/)(node_modules|vendor|dist|build|generated|\.exact|targe
 TEST = re.compile(r"(^|/)(tests?|e2e|__tests__)/|[._](test|spec|tests)\.|_test\.|test_[^/]*\.py$|(^|/)tests?\.rs$|_tests\.rs$")
 RULES = ("files_over_500", "files_over_1000", "lines_over_500", "todo", "lint_off", "any", "test_skipped", "silent_catch")
 CONFIG, ASK = "health.json", "Only Push Manager allows an exception."
+LINT_OFF = r"eslint-disable|biome-ignore|oxlint-disable|@ts-ignore|@ts-expect-error|@ts-nocheck|# noqa|# type: ignore"
+REASONED = (r"((# (ruff: )?noqa(:\s*[A-Z]+\d+(,\s*[A-Z]+\d+)*)?|# type: ignore(\[[^\]\n]*\])?)[ \t]*[-#]|(eslint|oxlint)-disable[^\n]*[ \t]--"
+            r"|biome-ignore [^\n:]+:|@ts-(ignore|expect-error|nocheck)[ \t]*[:-]*)[ \t]*(?!noqa|type:)[^\W\d]{2,}")
 STRING = r'"(?:\\.|[^"\\\n])*"'
 QUOTED = STRING + r"|'(?:\\.|[^'\\\n])*'"
 SLASH = r"(?P<c>//[^\n]*|/\*.*?\*/)|(?P<s>"
@@ -35,15 +38,20 @@ def hits(name, text):
     test, kind, total = bool(TEST.search(name)), name.rsplit(".", 1)[-1], text.count("\n")
     def at(pattern, view):
         return [view.count("\n", 0, m.start()) + 1 for m in re.finditer(pattern, view)]
+    said = set(at(REASONED, comments) + (at(r"//[ \t]*[^\W\d]{2,}", comments) + at(r"\breason[ \t]*=", code) if kind == "rs" else []))
+    off = at(LINT_OFF, comments) + (at(r"#!?\[allow\(", code) if kind == "rs" else [])
     found = {
         "todo": at(r"\b(TODO|FIXME|HACK|XXX)\b", comments),
-        "lint_off": at(r"eslint-disable|biome-ignore|oxlint-disable|@ts-ignore|@ts-expect-error|@ts-nocheck|# noqa|# type: ignore", comments)
-        + (at(r"#!?\[allow\(", code) if kind == "rs" else []),
+        "lint_off": [line for line in off if line not in said],
         "test_skipped": at(r"\b(it|test|describe)\.(skip|todo|fixme)\b|@pytest\.mark\.skip\b|#\[ignore", code),
     }
     if test:
         return found
-    silent = at(r"\bcatch\s*(\([^)]*\))?\s*\{\s*\}", code) + (at(r"\bexcept\b[^:]*:\s*pass\b", code) if kind == "py" else [])
+    silent = at(r"\bcatch\s*(\([^)]*\))?\s*\{\s*\}", code)
+    if kind == "py":
+        # A suppress is silent unless its own line says why nothing is lost.
+        said = set(at(r"#\s*\w", comments))
+        silent += at(r"\bexcept\b[^:]*:\s*pass\b", code) + [line for line in at(r"\bsuppress\(", code) if line not in said]
     if kind in ("ts", "tsx", "js", "mjs"):
         silent += at(r"\.catch\(\s*(async\s+)?(\([^()]*\)|\w+)\s*=>\s*(\{\s*\}|undefined\b)\s*,?\s*\)", code)
     found.update(silent_catch=sorted(silent), files_over_500=[501] * (total > 500), files_over_1000=[1001] * (total > 1000),
@@ -147,6 +155,10 @@ def test():
     assert one("a.py", 'P = r"(TODO|FIXME)"\n"""TODO"""\n') == {} and one("a.ts", 'const p = /TODO|"/; const s = "TODO";\n') == {}
     assert one("a.ts", "// eslint-disable-next-line\n/* @ts-ignore */\n") == {"lint_off": 2} and one("a.rs", "#[allow(dead_code)]\n") == {"lint_off": 1}
     assert one("a.py", 'BAD = "x = 1  # noqa"\n') == {} and one("a.py", "import x  # noqa\n") == {"lint_off": 1}
+    said = "import x  # noqa: F401 - re-exported\ny = 1  # type: ignore[misc]  # _dump is untyped\nz = 1  # noqa: E501 # 주소가 길다\n"
+    assert one("a.py", said) == {} and one("a.py", "y = 1  # type: ignore[misc]  # noqa: F401\n# why\nimport x  # noqa: F401\n") == {"lint_off": 3}
+    assert one("a.ts", "// oxlint-disable-next-line a/b -- typed so\n// @ts-expect-error: bad on purpose\n") == {} and one("a.ts", "// why, above\n// eslint-disable-next-line a/b\n") == {"lint_off": 1}
+    assert one("a.rs", "#[allow(dead_code)] // read by the macro\n#[allow(unused, reason = \"ffi\")]\n") == {}
     assert one("a.ts", "let a: any; f<any>(a as any); const b: any[] = []; let c: Map<string, any>;\n") == {"any": 5}
     assert one("a.ts", '// x: any\nconst s = "as any";\n') == {} and one("a.py", "def f(x: int): return any(x)\n") == {}
     assert one("a.ts", 'import { any, obj } from "./z";\nsse({ event: any, b: 1 });\nfunction f(x: any) {}\n') == {"any": 1}
@@ -154,6 +166,8 @@ def test():
     assert one("a.py", "@pytest.mark.skipif(not x, reason='no x')\n") == {}
     silent = "try:\n    a()\nexcept A as e:\n    pass\ntry:\n    a()\nexcept (B,\n        C):  # why\n    pass\n"
     assert one("a.py", silent) == {"silent_catch": 2} and one("a.py", "try:\n    a()\nexcept A:\n    log()\n") == {}
+    assert one("a.py", "with suppress(A):\n    a()\nwith contextlib.suppress(B):  #\n    b()\n") == {"silent_catch": 2}
+    assert one("a.py", "with suppress(A):  # nothing is lost\n    a()\nfrom contextlib import suppress\n") == {}
     assert one("a.ts", "try { a() } catch {}\np.catch(() => {});\np.catch(() => undefined);\ntry {} catch (e) { /* no */ }\n") == {"silent_catch": 4}
     assert one("a.ts", "p.catch(() => null);\n") == {} and one("a.swift", "do { try a() } catch {}\n") == {"silent_catch": 1}
     with tempfile.TemporaryDirectory() as folder:

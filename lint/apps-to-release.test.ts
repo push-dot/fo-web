@@ -43,16 +43,16 @@ describe('what a run may touch', () => {
   it('gives a staging run only Workers named as staging, whatever the production switch says', async () => {
     for (const enabled of [true, false])
       for (const app of ['both', 'company', 'personal']) {
-        const { apps, config } = await plan({ target: 'staging', app, enabled, released })
+        const { apps, config } = await plan({ event: 'workflow_dispatch', target: 'staging', app, enabled, released })
         expect(apps.length).toBeGreaterThan(0)
         for (const one of apps) expect(name(one, config)).toBe(`push-web-${one}-staging`)
       }
   })
 
   it('releases to production only when switched on, and nothing for another target', async () => {
-    expect(await plan({ target: 'production', app: 'both', enabled: false, released })).toEqual({ apps: [], config: '' })
-    expect(await plan({ target: '', app: 'both', enabled: true, released })).toEqual({ apps: [], config: '' })
-    const { apps, config } = await plan({ target: 'production', app: 'company', enabled: true, released })
+    expect(await plan({ event: 'workflow_dispatch', target: 'production', app: 'both', enabled: false, released })).toMatchObject({ apps: [], config: '' })
+    expect(await plan({ event: 'workflow_dispatch', target: '', app: 'both', enabled: true, released })).toMatchObject({ apps: [], config: '' })
+    const { apps, config } = await plan({ event: 'workflow_dispatch', target: 'production', app: 'company', enabled: true, released })
     expect([apps, name('company', config)]).toEqual([['company'], 'push-web-company'])
   })
 })
@@ -61,11 +61,40 @@ describe('the build of a run', () => {
   const workflow = readFileSync('.github/workflows/deploy-apps.yml', 'utf8')
 
   it('switches Apple sign-in on by itself for staging alone', () => {
-    expect(workflow).toContain("VITE_APPLE_SIGN_IN_LIVE: ${{ inputs.target == 'staging' && '1' || vars.VITE_APPLE_SIGN_IN_LIVE }}")
+    expect(workflow).toContain("VITE_APPLE_SIGN_IN_LIVE: ${{ needs.which.outputs.target == 'staging' && '1' || vars.VITE_APPLE_SIGN_IN_LIVE }}")
   })
 
   it('has no API address and stops for a target it does not know', () => {
-    expect(workflow).toContain("|| inputs.target == 'staging' && 'https://push-be-staging.youngjoon568.workers.dev/api/v1' || '' }}")
+    expect(workflow).toContain("|| needs.which.outputs.target == 'staging' && 'https://push-be-staging.youngjoon568.workers.dev/api/v1' || '' }}")
     expect(workflow).toContain('*) echo "unknown target: $TARGET" >&2; exit 1 ;;')
+  })
+})
+
+describe('the four ways a run starts', () => {
+  const changed = async () => ['company', 'personal']
+  const empty = { event: 'push', target: '', app: '' }
+
+  it.each([
+    ['a push without the variable', { ...empty, enabled: false }, { target: '', apps: [], config: '' }],
+    ['a push with it', { ...empty, enabled: true }, { target: 'production', apps: ['company', 'personal'], config: 'wrangler.jsonc' }],
+    ['staging by hand', { event: 'workflow_dispatch', target: 'staging', app: 'both', enabled: false }, { target: 'staging', apps: ['company', 'personal'], config: 'wrangler.staging.jsonc' }],
+    ['one app to production by hand', { event: 'workflow_dispatch', target: 'production', app: 'personal', enabled: true }, { target: 'production', apps: ['personal'], config: 'wrangler.jsonc' }],
+  ])('%s', async (_, run, planned) => {
+    expect(await plan({ ...run, released: changed })).toEqual(planned)
+  })
+
+  it('releases on a push only the app that changed', async () => {
+    expect(await plan({ ...empty, enabled: true, released: async () => ['personal'] })).toMatchObject({ apps: ['personal'] })
+  })
+
+  const file = (name: string) => readFileSync(`.github/workflows/${name}.yml`, 'utf8')
+  const group = (name: string) => /concurrency:\n {2}group: (.+)\n/.exec(file(name))?.[1]
+
+  it('skips a push without the variable, goes company first, and never waits for the combined release', () => {
+    expect(file('deploy-apps')).toContain("if: github.event_name != 'push' || vars.DEPLOY_APPS == 'true'")
+    expect(file('deploy-apps')).toMatch(/max-parallel: 1\n {6}fail-fast: true/)
+    expect(group('deploy-apps')).toBe("deploy-push-web-apps-${{ inputs.target || 'production' }}")
+    expect(group('deploy')).toBe('deploy-push-fo-web')
+    expect(file('deploy-apps')).not.toContain('needs.which.outputs.target ||')
   })
 })

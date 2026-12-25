@@ -7,7 +7,7 @@ const need = (name: string) => {
   return value
 }
 
-const API = process.env.PUSH_STAGING_API ?? 'https://api-staging.push.devcyjoon.tech/api/v1'
+const API = process.env.PUSH_STAGING_API ?? 'https://push-be-staging.youngjoon568.workers.dev/api/v1'
 const PERSONAL = process.env.PUSH_WEB_PERSONAL ?? 'https://personal.staging.push.devcyjoon.tech'
 const COMPANY = process.env.PUSH_WEB_COMPANY ?? 'https://company.staging.push.devcyjoon.tech'
 const MARK = '[main-path]'
@@ -19,13 +19,19 @@ type Row = { id: string; title: string; fileName?: string; revision: number; sta
 const person = (): Account => ({ email: need('PUSH_STAGING_PERSON_EMAIL'), password: need('PUSH_STAGING_PERSON_PASSWORD') })
 const company = (): Account => ({ email: need('PUSH_STAGING_COMPANY_EMAIL'), password: need('PUSH_STAGING_COMPANY_PASSWORD') })
 
+const tokens = new Map<string, string>()
+
 const signedApi = async (account: Account) => {
-  const open = await request.newContext()
-  const answer = await open.post(`${API}/auth/email/login`, { data: account })
-  expect(answer.status(), 'api sign in').toBe(200)
-  const { data } = (await answer.json()) as { data: { accessToken: string } }
-  await open.dispose()
-  return request.newContext({ extraHTTPHeaders: { authorization: `Bearer ${data.accessToken}` } })
+  let token = tokens.get(account.email)
+  if (!token) {
+    const open = await request.newContext()
+    const answer = await open.post(`${API}/auth/email/login`, { data: account })
+    expect(answer.status(), 'api sign in').toBe(200)
+    token = ((await answer.json()) as { data: { accessToken: string } }).data.accessToken
+    tokens.set(account.email, token)
+    await open.dispose()
+  }
+  return request.newContext({ extraHTTPHeaders: { authorization: `Bearer ${token}` } })
 }
 
 const rows = async (api: APIRequestContext, path: string) => {
@@ -58,35 +64,39 @@ const cleanUp = async () => {
   return left
 }
 
+const answered = (page: Page, method: string, path: RegExp) =>
+  page.waitForResponse((response) => response.request().method() === method && path.test(new URL(response.url()).pathname), { timeout: 60_000 })
+
 const signInCompany = async (page: Page) => {
   const { email, password } = company()
   await page.goto(`${COMPANY}/login?accountType=EMPLOYER`)
   await page.locator('input[type=email]').fill(email)
   await page.locator('input[type=password]').fill(password)
+  const signedIn = answered(page, 'POST', /\/auth\/email\/login$/)
   await page.locator('form button[type=submit]').click()
+  const response = await signedIn
+  expect(response.status()).toBe(200)
+  tokens.set(email, ((await response.json()) as { data: { accessToken: string } }).data.accessToken)
   await page.waitForURL((url) => !url.pathname.startsWith('/login'))
 }
 
 const signInPerson = async (page: Page) => {
   await page.goto(`${PERSONAL}/jobs`)
-  const status = await page.evaluate(
+  const { status, token } = await page.evaluate(
     async ({ url, body }) => {
       const send = (headers: Record<string, string>) => fetch(url, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', ...headers }, body })
       const answer = await send({ 'x-csrf': '1' }).catch(() => send({}))
-      if (answer.ok) {
-        const session = JSON.stringify(((await answer.json()) as { data: unknown }).data)
-        localStorage.setItem('push-web-session', session)
-        sessionStorage.setItem('push-web-session', session)
-      }
-      return answer.status
+      if (!answer.ok) return { status: answer.status, token: '' }
+      const { data } = (await answer.json()) as { data: { accessToken: string } }
+      localStorage.setItem('push-web-session', JSON.stringify(data))
+      sessionStorage.setItem('push-web-session', JSON.stringify(data))
+      return { status: answer.status, token: data.accessToken }
     },
     { url: `${API}/auth/email/login`, body: JSON.stringify(person()) },
   )
   expect(status).toBe(200)
+  tokens.set(person().email, token)
 }
-
-const answered = (page: Page, method: string, path: RegExp) =>
-  page.waitForResponse((response) => response.request().method() === method && path.test(new URL(response.url()).pathname), { timeout: 60_000 })
 
 test('a company and a person go through posting, applying, answering and closing', async ({ browser }) => {
   const viewport = { width: 1280, height: 900 }

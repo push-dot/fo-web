@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { offerFailure } from './offer-error'
 
 describe('offerFailure', () => {
+  it('says why an account without a verified company cannot send, not to try again', () => {
+    expect(offerFailure(new ApiError('verify your company mail', 'COMPANY_NOT_VERIFIED', 403))).toEqual({ blocked: false, message: '회사 메일 인증을 마친 계정만 제안을 보낼 수 있어요.' })
+  })
+
   it('turns a 403 BLOCKED into the blocked state', () => {
     expect(offerFailure(new ApiError('blocked', 'BLOCKED', 403))).toEqual({ blocked: true })
   })
