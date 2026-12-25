@@ -127,6 +127,7 @@ jobs:
           VITE_API_BASE_URL: https://push-be.youngjoon568.workers.dev/api/v1
           VITE_TOSS_CLIENT_KEY: ${{ vars.VITE_TOSS_CLIENT_KEY }}
           VITE_APP_STORE_LIVE: ${{ vars.VITE_APP_STORE_LIVE }}
+          VITE_APPLE_SIGN_IN_LIVE: ${{ vars.VITE_APPLE_SIGN_IN_LIVE }}
           VITE_BOT_AI_SWITCH_LIVE: ${{ vars.VITE_BOT_AI_SWITCH_LIVE }}
         run: |
           set -euo pipefail
