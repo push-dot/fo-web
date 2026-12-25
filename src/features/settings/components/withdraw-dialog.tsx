@@ -7,6 +7,7 @@ import { useSignOut } from '../../auth'
 import { meDeleteAccount } from '../api/fetchers'
 import ConfirmDialog from '../../../shared/ui/confirm-dialog'
 import Icon from '../../../shared/ui/icon'
+import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 import { ADMIN_TRANSFER, DELETE_FAILED, DELETE_RETENTION, DELETE_SUBSCRIPTION, REAUTH, WITHDRAW_CONFIRM, WITHDRAW_TITLE } from '../constants'
 
 const WithdrawDialog = ({ subscriptionNote, onClose }: { subscriptionNote: boolean; onClose: () => void }) => {
@@ -24,6 +25,7 @@ const WithdrawDialog = ({ subscriptionNote, onClose }: { subscriptionNote: boole
       else setFailed(true)
     },
   })
+  const confirm = useSingleFlight<void>(withdraw.mutate)
   if (reauth) {
     return (
       <ConfirmDialog
@@ -53,8 +55,9 @@ const WithdrawDialog = ({ subscriptionNote, onClose }: { subscriptionNote: boole
       title={WITHDRAW_TITLE}
       danger
       busy={withdraw.isPending}
+      lockWhileBusy
       confirmLabel={WITHDRAW_CONFIRM}
-      onConfirm={() => withdraw.mutate()}
+      onConfirm={() => confirm()}
       onClose={onClose}
       body={
         <div className="withdraw-body">
