@@ -30,3 +30,16 @@ test('agreeing signs the old account out and the new one in', async ({ page, fak
   await expect.poll(() => fake.of('POST /auth/logout').length).toBe(1)
   await expect.poll(() => page.evaluate(() => localStorage.getItem('push-web-session'))).toContain('new-user')
 })
+
+for (const [name, fault] of [['a refused link', 422], ['a lost connection', 'offline']] as const) {
+  test(`${name} leaves the first account signed in`, async ({ page, fake }) => {
+    await fake.signIn('personal')
+    fake.fail('POST /auth/email/verify', fault)
+    await fill(page)
+    const before = await page.evaluate(() => localStorage.getItem('push-web-session'))
+    await page.getByRole('button', { name: '로그아웃하고 계속' }).click()
+    await expect(page.getByRole('alert')).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('push-web-session'))).toBe(before)
+    expect(fake.of('POST /auth/logout')).toHaveLength(0)
+  })
+}

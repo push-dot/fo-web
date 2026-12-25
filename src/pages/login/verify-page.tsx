@@ -1,12 +1,13 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { authMe, AuthPasswordField, authEmailVerify, verifyOutcome, VerifyExpired, VerifyInvalid, pathAfterAuth, signOut } from '../../features/auth'
+import { authMe, AuthPasswordField, authEmailVerify, verifyOutcome, VerifyExpired, VerifyInvalid, pathAfterAuth } from '../../features/auth'
 import { takeSignupReturnTo } from '../../shared/auth/return-path'
 import { sessionStore } from '../../shared/auth/session'
 import { PASSWORD_LENGTH_COPY } from '../../features/auth'
 import { passwordError } from '../../features/auth'
 import SwitchAccountDialog from './switch-account-dialog'
+import { replaceSession } from './replace-session'
 import { CONFIRM_PASSWORD_PLACEHOLDER, PASSWORD_HINT, PASSWORD_LABEL, PASSWORD_SAVE_FAILED, SET_PASSWORD_CONFIRM_LABEL, SET_PASSWORD_LEAD, SET_PASSWORD_MISMATCH, SET_PASSWORD_SUBMIT, SET_PASSWORD_SUBMITTING, SET_PASSWORD_TITLE } from './constants'
 
 type FormError = { field: 'password' | 'confirm' | 'form'; text: string }
@@ -39,8 +40,8 @@ const VerifyPage = () => {
     setPending(true)
     try {
       const session = await authEmailVerify(token, password)
-      if (queryClient) await signOut(queryClient)
-      sessionStore.save(session)
+      if (queryClient) await replaceSession(session, queryClient)
+      else sessionStore.save(session)
       const email = await authMe().then(
         (me) => me.email,
         () => '',
