@@ -805,3 +805,12 @@ test('the company email cannot change while its code is being sent', async ({ pa
   await expect(email).not.toBeEditable()
   release()
 })
+
+test('a refused file is said where the person can see it', async ({ page, fake }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await fake.signIn('personal')
+  await page.goto('/me?tab=documents')
+  await expect(page.getByRole('button', { name: '파일 올리기' })).toBeVisible()
+  await page.locator('input[type=file]').first().setInputFiles({ name: '검사.hwp', mimeType: 'application/x-hwp', buffer: Buffer.from('x') })
+  await expect(page.getByRole('alert').filter({ hasText: '검사' })).toBeInViewport()
+})
