@@ -171,7 +171,11 @@ jobs:
 
       - name: Each application holds only its own pages
         if: matrix.part == 'e2e-1'
-        run: pnpm --filter @push/fo-web check:apps
+        run: |
+          set -euo pipefail
+          pnpm --filter @push/fo-web check:apps
+          node apps/fo-web/scripts/check-entry-size.mjs apps/fo-web/dist-company
+          node apps/fo-web/scripts/check-entry-size.mjs apps/fo-web/dist-personal
 
       - name: Install e2e browser
         if: matrix.part != 'code'

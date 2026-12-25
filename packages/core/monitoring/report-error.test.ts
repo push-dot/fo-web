@@ -33,6 +33,7 @@ describe('reportError', () => {
     expect(body.stack).toHaveLength(STACK_MAX)
     expect(body.path).not.toContain('?')
     expect(body.build).toContain('report-error')
+    expect(body.app).toBe('push-fo-web')
   })
 
   it('replaces the invite code in the path, message and stack', async () => {
@@ -67,5 +68,22 @@ describe('reportError', () => {
     expect(() => reportError(new Error('no beacon'))).not.toThrow()
     Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true })
     expect(() => reportError(Object.create(null))).not.toThrow()
+  })
+})
+
+describe('reporting an outcome once', () => {
+  it('sends one report per outcome', async () => {
+    vi.resetModules()
+    vi.stubEnv('DEV', false)
+    const sendBeacon = vi.fn(() => true)
+    vi.stubGlobal('navigator', { sendBeacon })
+    vi.stubGlobal('window', { location: { pathname: '/' } })
+    const { reportOnce } = await import('./report-error')
+    reportOnce('fonts not loaded', new TypeError('x'))
+    reportOnce('fonts not loaded', new TypeError('x'))
+    reportOnce('notice not marked read', 'x')
+    expect(sendBeacon).toHaveBeenCalledTimes(2)
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
   })
 })

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
 const BASELINE_BYTES = 138484
@@ -11,7 +11,8 @@ const files = [...html.matchAll(/<(?:script[^>]+type="module"[^>]+src|link[^>]+r
 if (files.length === 0) throw new Error(`no entry script found in ${dist}/index.html`)
 
 const bytes = files.reduce((sum, file) => sum + gzipSync(readFileSync(join(dist, file))).length, 0)
-const limit = Math.floor(BASELINE_BYTES * ALLOWED_GROWTH)
+const APP_LIMITS = { 'dist-company': Math.round(140.6 * 1024), 'dist-personal': Math.round(139.4 * 1024) }
+const limit = APP_LIMITS[basename(resolve(dist))] ?? Math.floor(BASELINE_BYTES * ALLOWED_GROWTH)
 const kb = (value) => `${(value / 1024).toFixed(1)} KB`
 
 if (bytes > limit) {
