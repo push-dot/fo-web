@@ -11,7 +11,7 @@ import RequireAuth from './require-auth'
 import RouteError from './route-error'
 import WebViewNotFound from './web-view-not-found'
 import ScrollRoot from './scroll-root'
-import { ROUTE_HANDLE } from './constants'
+import { OLDER_LEGAL_HANDLE, ROUTE_HANDLE } from './constants'
 
 type Loaded = Promise<{ default: ComponentType }>
 
@@ -56,12 +56,12 @@ export const appRoutes = (webView: boolean) =>
           <Route path="/support" handle={ROUTE_HANDLE.support} lazy={page(() => import('../pages/support/support-page'))} />
           <Route path="/privacy-consent" handle={ROUTE_HANDLE.privacyConsent} lazy={legal('privacyConsent')} />
           <Route path="/marketing-consent" handle={ROUTE_HANDLE.marketingConsent} lazy={legal('marketingConsent')} />
-          <Route path={`/terms/${LEGAL_VERSION_11}`} handle={ROUTE_HANDLE.terms} lazy={legal('terms', LEGAL_VERSION_11)} />
-          <Route path={`/privacy/${LEGAL_VERSION_11}`} handle={ROUTE_HANDLE.privacy} lazy={legal('privacy', LEGAL_VERSION_11)} />
-          <Route path={`/terms/${LEGAL_VERSION}`} handle={ROUTE_HANDLE.terms} lazy={legal('terms', LEGAL_VERSION)} />
-          <Route path={`/privacy/${LEGAL_VERSION}`} handle={ROUTE_HANDLE.privacy} lazy={legal('privacy', LEGAL_VERSION)} />
-          <Route path={`/privacy-consent/${LEGAL_VERSION}`} handle={ROUTE_HANDLE.privacyConsent} lazy={legal('privacyConsent', LEGAL_VERSION)} />
-          <Route path={`/marketing-consent/${LEGAL_VERSION}`} handle={ROUTE_HANDLE.marketingConsent} lazy={legal('marketingConsent', LEGAL_VERSION)} />
+          <Route path={`/terms/${LEGAL_VERSION_11}`} handle={OLDER_LEGAL_HANDLE.terms11} lazy={legal('terms', LEGAL_VERSION_11)} />
+          <Route path={`/privacy/${LEGAL_VERSION_11}`} handle={OLDER_LEGAL_HANDLE.privacy11} lazy={legal('privacy', LEGAL_VERSION_11)} />
+          <Route path={`/terms/${LEGAL_VERSION}`} handle={OLDER_LEGAL_HANDLE.terms13} lazy={legal('terms', LEGAL_VERSION)} />
+          <Route path={`/privacy/${LEGAL_VERSION}`} handle={OLDER_LEGAL_HANDLE.privacy13} lazy={legal('privacy', LEGAL_VERSION)} />
+          <Route path={`/privacy-consent/${LEGAL_VERSION}`} handle={OLDER_LEGAL_HANDLE.privacyConsent13} lazy={legal('privacyConsent', LEGAL_VERSION)} />
+          <Route path={`/marketing-consent/${LEGAL_VERSION}`} handle={OLDER_LEGAL_HANDLE.marketingConsent13} lazy={legal('marketingConsent', LEGAL_VERSION)} />
           <Route path={`/paid-terms/${LEGAL_VERSION}`} handle={ROUTE_HANDLE.paidTerms} lazy={legal('paidTerms', LEGAL_VERSION)} />
           <Route path={`/terms/${LEGAL_VERSION_14}`} handle={{}} lazy={releasedLegal('terms', LEGAL_VERSION_14)} />
           <Route path={`/privacy/${LEGAL_VERSION_14}`} handle={{}} lazy={releasedLegal('privacy', LEGAL_VERSION_14)} />

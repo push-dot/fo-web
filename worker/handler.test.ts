@@ -1,5 +1,10 @@
 import { readFileSync } from 'node:fs'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { HERO_SHOT } from '../src/pages/home/constants'
+import PhoneShot from '../src/pages/home/phone-shot'
+import { HERO_SHOT_SIZES } from '../src/pages/home/shot-sources'
 import { REQUIREMENTS_MAX } from './constants'
 import { createHandler, type Env } from './handler'
 import { headersFor } from './security-headers'
@@ -80,7 +85,12 @@ describe('posting pages for crawlers and link previews', () => {
     expect(meta(html, 'og:description')).toBe(description)
     expect(meta(html, 'twitter:title')).toBe(title)
     expect(meta(html, 'og:url')).toBe(`${ORIGIN}/postings/${ID}`)
-    expect(meta(html, 'og:image')).toBe(`${ORIGIN}/icon-512.png`)
+    expect(meta(html, 'og:image')).toBe(`${ORIGIN}/share.png`)
+    expect(meta(html, 'og:image:width')).toBe('1200')
+    expect(meta(html, 'og:image:height')).toBe('630')
+    expect(meta(html, 'twitter:card')).toBe('summary_large_image')
+    expect(count(html, /property="og:image:width"/g)).toBe(1)
+    expect(count(html, /name="twitter:card"/g)).toBe(1)
     expect(meta(html, 'og:site_name')).toBe('Push')
     expect(meta(html, 'robots')).toBeUndefined()
     expect(count(html, /property="og:title"/g)).toBe(1)
@@ -205,8 +215,22 @@ describe('other pages', () => {
       '공고 분석부터 서류 수정, 지원 관리까지. 취업 준비를 맡기는 AI 비서 Push Bot을 iPhone에서 만나 보세요.',
     )
     expect(meta(html, 'og:title')).toBe('Push Bot — 취업 준비를 맡기는 AI 비서')
-    expect(meta(html, 'og:image')).toBe(`${ORIGIN}/images/push-bot/shot-home.png`)
+    expect(meta(html, 'og:image')).toBe(`${ORIGIN}/share.png`)
     expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/" />`)
+  })
+
+  it('preloads the hero screen on the home page only, with the same choice the page makes', async () => {
+    api({ postings: [] })
+    const home = await (await get('/', BROWSER)).text()
+    const jobs = await (await get('/jobs', BROWSER)).text()
+    const markup = renderToStaticMarkup(createElement(PhoneShot, { ...HERO_SHOT, sizes: HERO_SHOT_SIZES, eager: true }))
+    const attribute = (text: string, name: string) => text.match(new RegExp(` ${name}="([^"]*)"`, 'i'))?.[1]
+    const preload = home.match(/<link rel="preload"[^>]*>/)?.[0] ?? ''
+
+    expect(attribute(preload, 'imagesrcset')).toBe(attribute(markup, 'srcset'))
+    expect(attribute(preload, 'imagesizes')).toBe(attribute(markup, 'sizes'))
+    expect(attribute(preload, 'fetchpriority')).toBe('high')
+    expect(jobs).not.toContain('rel="preload"')
   })
 
   it('gives the jobs page its title, description, canonical and posting links', async () => {
@@ -219,12 +243,36 @@ describe('other pages', () => {
     expect(html).toContain('<a href="/postings/p2">백엔드 개발자</a> 푸시랩 · 서울')
   })
 
-  it('points a versioned legal page canonical at the unversioned address', async () => {
-    const response = await get('/terms/1.3', BROWSER)
-    const html = await response.text()
+  it.each(['/terms/1.1', '/privacy/1.1', '/terms/1.3', '/privacy/1.3', '/privacy-consent/1.3', '/marketing-consent/1.3'])(
+    'keeps the older %s out of search, canonical to its own address',
+    async (path) => {
+      const response = await get(path, BROWSER)
+      const html = await response.text()
 
-    expect(response.status).toBe(200)
-    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/terms" />`)
+      expect(response.status).toBe(200)
+      expect(meta(html, 'robots')).toBe('noindex')
+      expect(html).toContain(`<link rel="canonical" href="${ORIGIN}${path}" />`)
+    },
+  )
+
+  it.each([
+    ['/terms/1.4', '/terms', '이용약관 · Push'],
+    ['/privacy/1.4', '/privacy', '개인정보 처리방침 · Push'],
+    ['/privacy-consent/1.4', '/privacy-consent', '개인정보 수집·이용 동의 · Push'],
+    ['/marketing-consent/1.4', '/marketing-consent', '마케팅 정보 수신 동의 · Push'],
+  ])('gives %s the title and canonical of %s', async (path, canonical, title) => {
+    const html = await (await get(path, BROWSER)).text()
+
+    expect(html).toContain(`<title>${title}</title>`)
+    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}${canonical}" />`)
+    expect(meta(html, 'robots')).toBeUndefined()
+  })
+
+  it('keeps the current paid terms findable under the unversioned address', async () => {
+    const html = await (await get('/paid-terms/1.3', BROWSER)).text()
+
+    expect(meta(html, 'robots')).toBeUndefined()
+    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/paid-terms" />`)
   })
 
   it.each([
@@ -321,6 +369,40 @@ describe('sitemap', () => {
   })
 })
 
+describe('home page without scripts', () => {
+  const noscript = (html: string) => html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? ''
+
+  it('says what Push and Push Bot are, with a feature, the calendar answer and the legal links', async () => {
+    const html = await (await get('/', BROWSER)).text()
+    const body = noscript(html)
+
+    expect(count(html, /<noscript>/g)).toBe(1)
+    expect(body).toContain('<h1>Push Bot</h1><p>Push는 채용 공고와 이력서를 한곳에서 보는 서비스예요. Push Bot은 Push의 iPhone 앱이고,')
+    expect(body).toContain('<h2>채용 공고 분석</h2>')
+    expect(body).toContain('<h3>Google 캘린더와 Google Drive는 왜 연결하나요</h3><p>내가 동의하고 연결하면')
+    for (const path of ['/privacy', '/terms', '/support']) expect(body).toContain(`href="${path}"`)
+    expect(body).toContain('support@push.devcyjoon.tech')
+    expect(body).toContain('<p>Push는 JavaScript가 켜져 있어야 이용할 수 있어요.')
+  })
+
+  it.each(['/no-such-page', '/support', '/jobs', '/invite/abc'])('keeps that content off %s', async (path) => {
+    api({ postings: [] })
+    const html = await (await get(path, BROWSER)).text()
+
+    expect(html).not.toContain('Google 캘린더와 Google Drive')
+    expect(noscript(html)).toContain('JavaScript')
+  })
+})
+
+describe('Google site verification', () => {
+  it('keeps the ownership meta tag in the HTML of /', async () => {
+    const html = await (await get('/', BROWSER)).text()
+
+    expect(html).toContain('<meta name="google-site-verification" content="fNqfKFK6jl8O2VS2e_-_UDHnz_m5QNEdRmWlnVOJQNg" />')
+    expect(count(html, /name="google-site-verification"/g)).toBe(1)
+  })
+})
+
 describe('invite link page', () => {
   it('serves the same HTML for every code without a code in the URL tags and calls no API', async () => {
     const backend = api({})
@@ -336,6 +418,7 @@ describe('invite link page', () => {
     expect(meta(html, 'og:image')).toBe(`${ORIGIN}/icon-512.png`)
     expect(meta(html, 'og:image:width')).toBe('512')
     expect(meta(html, 'og:image:height')).toBe('512')
+    expect(meta(html, 'twitter:card')).toBe('summary')
     expect(meta(html, 'robots')).toBe('noindex')
     expect(html).not.toContain('ABCD1234')
     expect(html).not.toMatch(/rel="canonical"[^>]*invite/)
@@ -376,6 +459,7 @@ describe('HTML is not rewritten on the way', () => {
   const staticRules = (path: string) => headersFor(read('public/_headers'), path)
 
   it.each([
+    ['/', 200],
     ['/support', 200],
     ['/no-such-page', 404],
     ['/postings/nothing', 404],
@@ -393,8 +477,16 @@ describe('HTML is not rewritten on the way', () => {
     expect(response.headers.get('Cache-Control') ?? '').not.toContain('no-transform')
   })
 
-  it.each(['/', '/index.html'])('tells the static %s the same', (path) => {
-    expect(staticRules(path)).toEqual([['Cache-Control', PAGE_CACHE]])
+  it('tells the static /index.html the same', () => {
+    expect(staticRules('/index.html')).toEqual([['Cache-Control', PAGE_CACHE]])
+  })
+
+  it('lets pictures be reused for a day without pinning them', () => {
+    expect(staticRules('/images/*')).toEqual([['Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800']])
+  })
+
+  it('runs the worker for the home page so it gets its own meta', () => {
+    expect(read('wrangler.jsonc')).toMatch(/"run_worker_first": \[\s*"\/",/)
   })
 
   it('keeps build files cacheable and transformable', () => {

@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AI_NOTICE_CONFIRM, AI_NOTICE_ROWS, AI_NOTICE_TITLE } from '../constants'
 import { closeAiNotice, requestAiNotice } from '../../../shared/utils/ai-notice-store'
 import AiConsentHost from '../../../app/ai-consent-host'
+import '../index'
 
 const confirm = vi.hoisted(() => vi.fn())
 
@@ -67,7 +68,7 @@ describe('AiConsentHost', () => {
     })
     await flush()
 
-    await vi.waitFor(() => expect(container.textContent).toContain(AI_NOTICE_TITLE), { timeout: 10_000 })
+    await vi.waitFor(() => expect(container.textContent).toContain(AI_NOTICE_TITLE))
     for (const row of AI_NOTICE_ROWS) expect(container.textContent).toContain(row.text)
 
     const button = [...container.querySelectorAll('button')].find((item) => item.textContent === AI_NOTICE_CONFIRM)

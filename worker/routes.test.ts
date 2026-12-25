@@ -2,6 +2,7 @@
 import type { RouteObject } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { appRoutes } from '../src/app/router'
+import { LEGAL_VERSION_14 } from '../src/shared/api/legal-versions'
 import { APP_ROUTES, matchRoute } from './routes'
 
 const flatten = (routes: RouteObject[]): { path: string; meta: unknown }[] =>
@@ -11,9 +12,12 @@ const flatten = (routes: RouteObject[]): { path: string; meta: unknown }[] =>
   ])
 
 describe('worker routes', () => {
-  it('lists the same browser routes and page meta as the app router', () => {
-    const fromRouter = flatten(appRoutes(false)).sort((a, b) => a.path.localeCompare(b.path))
-    const fromWorker = APP_ROUTES.map(({ path, meta }) => ({ path, meta })).sort((a, b) => a.path.localeCompare(b.path))
+  it('lists the same browser routes and page meta as the app router, apart from the released legal pages', () => {
+    const released = (path: string) => path.endsWith(`/${LEGAL_VERSION_14}`)
+    const fromRouter = flatten(appRoutes(false))
+      .sort((a, b) => a.path.localeCompare(b.path))
+      .map(({ path, meta }) => ({ path, meta: released(path) ? 'own' : meta }))
+    const fromWorker = APP_ROUTES.map(({ path, meta }) => ({ path, meta: released(path) ? 'own' : meta })).sort((a, b) => a.path.localeCompare(b.path))
 
     expect(fromWorker).toEqual(fromRouter)
   })

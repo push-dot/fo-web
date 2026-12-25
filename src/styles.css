@@ -386,6 +386,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 
 .browser:not(.auth-shell){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .browser:not(.auth-shell) .shell-main{max-width:1200px;width:100%;margin:0 auto;padding:0 32px}
+.browser.tall>.shell-main{min-height:100vh;min-height:100dvh}
 .browser .hd{position:sticky;top:0;z-index:20;background:var(--headerGlass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--line)}
 .browser .hd .wrap,.browser .ft .wrap{display:flex;align-items:center;gap:28px;max-width:1200px;margin:0 auto;padding:0 32px}
 .browser .hd .wrap{height:68px}
@@ -1671,9 +1672,12 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .legal .tabs{margin-bottom:32px}
 @media (max-width:600px){.browser .legal .tabs{gap:14px}.browser .legal .tabs a{font-size:15px}}
 .browser .legal-date{margin-top:8px}
+.legal-notice-hold{visibility:hidden}
 .browser .legal-body{display:flex;flex-direction:column;gap:14px;margin-top:40px;min-width:0;overflow-wrap:anywhere}
 .browser .legal-section{display:flex;flex-direction:column;gap:14px;margin-top:22px;min-width:0}
 .browser .legal-list{margin:0;padding-left:1.6em;display:flex;flex-direction:column;gap:8px}
+.browser .legal-qa{display:flex;flex-direction:column;gap:8px;margin-top:10px;min-width:0}
+.browser .legal-qa h3{margin:0}
 .browser .biz-table-wrap{max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .browser .legal .biz-table-wrap{background:linear-gradient(to right,var(--bg) 40%,transparent) left/48px 100% no-repeat local,linear-gradient(to left,var(--bg) 40%,transparent) right/48px 100% no-repeat local,linear-gradient(to right,color-mix(in srgb,var(--t1) 22%,transparent),transparent) left/14px 100% no-repeat scroll,linear-gradient(to left,color-mix(in srgb,var(--t1) 22%,transparent),transparent) right/14px 100% no-repeat scroll}
 .browser .legal-table th,.browser .legal-table td{vertical-align:top;overflow-wrap:break-word}

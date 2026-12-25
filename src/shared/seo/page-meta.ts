@@ -1,7 +1,9 @@
 import {
   DEFAULT_DESCRIPTION,
   JSON_LD_ID,
+  SHARE_IMAGE_HEIGHT,
   SHARE_IMAGE_PATH,
+  SHARE_IMAGE_WIDTH,
   SITE_NAME,
   SITE_ORIGIN,
   TITLE_SEPARATOR,
@@ -49,6 +51,11 @@ const setLink = (doc: Document, rel: string, href: string) => {
 export const pageTitle = (title?: string, absolute = false) =>
   title && absolute ? title : title ? `${title}${TITLE_SEPARATOR}${SITE_NAME}` : SITE_NAME
 
+export const shareImage = ({ image, imageWidth, imageHeight }: PageMeta) =>
+  image
+    ? { path: image, width: imageWidth, height: imageHeight, card: 'summary' }
+    : { path: SHARE_IMAGE_PATH, width: SHARE_IMAGE_WIDTH, height: SHARE_IMAGE_HEIGHT, card: 'summary_large_image' }
+
 export const applyPageMeta = (doc: Document, meta: PageMeta) => {
   const title = pageTitle(meta.title, meta.absoluteTitle)
   const description = meta.description ?? DEFAULT_DESCRIPTION
@@ -58,10 +65,12 @@ export const applyPageMeta = (doc: Document, meta: PageMeta) => {
   setMeta(doc, 'property', 'og:title', title)
   setMeta(doc, 'property', 'og:description', description)
   setMeta(doc, 'property', 'og:url', url)
-  setMeta(doc, 'property', 'og:image', `${SITE_ORIGIN}${meta.image ?? SHARE_IMAGE_PATH}`)
-  if (meta.imageWidth && meta.imageHeight) {
-    setMeta(doc, 'property', 'og:image:width', String(meta.imageWidth))
-    setMeta(doc, 'property', 'og:image:height', String(meta.imageHeight))
+  const share = shareImage(meta)
+  setMeta(doc, 'property', 'og:image', `${SITE_ORIGIN}${share.path}`)
+  setMeta(doc, 'name', 'twitter:card', share.card)
+  if (share.width && share.height) {
+    setMeta(doc, 'property', 'og:image:width', String(share.width))
+    setMeta(doc, 'property', 'og:image:height', String(share.height))
   } else {
     doc.head.querySelector('meta[property="og:image:width"]')?.remove()
     doc.head.querySelector('meta[property="og:image:height"]')?.remove()

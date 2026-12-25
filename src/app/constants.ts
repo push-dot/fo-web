@@ -1,4 +1,5 @@
-import { LEGAL_OPERATOR, businessLines } from '@push/shared'
+import { LEGAL_OPERATOR, businessLines, LEGAL_VERSION } from '@push/shared'
+import { LEGAL_VERSION_11 } from '../shared/api/legal-versions'
 
 export const AUTH_BIZ = '기업'
 export const AUTH_LOGOUT = '로그아웃'
@@ -46,17 +47,16 @@ export const ROUTE_HANDLE = {
       title: 'Push Bot — 취업 준비를 맡기는 AI 비서',
       absoluteTitle: true,
       description: '공고 분석부터 서류 수정, 지원 관리까지. 취업 준비를 맡기는 AI 비서 Push Bot을 iPhone에서 만나 보세요.',
-      image: '/images/push-bot/shot-home.png',
     },
   },
   jobs: meta('채용 공고', '개발자·디자이너·기획자 채용 공고를 직무, 경력, 지역별로 모아 봐요.'),
   search: meta('공고 검색', '관심 있는 채용 공고를 키워드로 찾아요.', true),
-  terms: { meta: { title: '이용약관', path: '/terms' } },
-  paidTerms: { meta: { title: '유료 서비스 이용약관', path: '/paid-terms' } },
-  privacy: { meta: { title: '개인정보 처리방침', path: '/privacy' } },
+  terms: { meta: { title: '이용약관', path: '/terms', description: 'Push를 쓸 때 서로 지킬 약속을 확인해요.' } },
+  paidTerms: { meta: { title: '유료 서비스 이용약관', path: '/paid-terms', description: '유료 서비스의 결제, 해지, 환불 기준을 확인해요.' } },
+  privacy: { meta: { title: '개인정보 처리방침', path: '/privacy', description: 'Push가 어떤 정보를 어떻게 다루는지 확인해요.' } },
   support: meta('고객 지원', 'Push와 Push Bot 문의 방법과 자주 묻는 질문이에요.'),
-  privacyConsent: { meta: { title: '개인정보 수집·이용 동의', path: '/privacy-consent' } },
-  marketingConsent: { meta: { title: '마케팅 정보 수신 동의', path: '/marketing-consent' } },
+  privacyConsent: { meta: { title: '개인정보 수집·이용 동의', path: '/privacy-consent', description: '가입할 때 모으는 개인정보와 쓰는 목적을 확인해요.' } },
+  marketingConsent: { meta: { title: '마케팅 정보 수신 동의', path: '/marketing-consent', description: '혜택과 소식을 받을 때 동의하는 내용을 확인해요.' } },
   login: meta('로그인', undefined, true),
   signup: meta('회원가입', undefined, true),
   authCallback: meta('로그인 확인 중', undefined, true),
@@ -86,5 +86,18 @@ export const ROUTE_HANDLE = {
   employerPlans: meta('요금제', undefined, true),
   notFound: meta('페이지를 찾을 수 없어요', undefined, true),
 } as const
+
+const olderVersion = (handle: { meta: { title: string; path: string; description: string } }, version: string) => ({
+  meta: { ...handle.meta, path: `${handle.meta.path}/${version}`, noindex: true },
+})
+
+export const OLDER_LEGAL_HANDLE = {
+  terms11: olderVersion(ROUTE_HANDLE.terms, LEGAL_VERSION_11),
+  privacy11: olderVersion(ROUTE_HANDLE.privacy, LEGAL_VERSION_11),
+  terms13: olderVersion(ROUTE_HANDLE.terms, LEGAL_VERSION),
+  privacy13: olderVersion(ROUTE_HANDLE.privacy, LEGAL_VERSION),
+  privacyConsent13: olderVersion(ROUTE_HANDLE.privacyConsent, LEGAL_VERSION),
+  marketingConsent13: olderVersion(ROUTE_HANDLE.marketingConsent, LEGAL_VERSION),
+}
 
 export const ROUTE_ERROR_META = { title: '문제가 생겼어요', noindex: true } as const

@@ -20,7 +20,8 @@ describe('index.html head', () => {
   })
 
   it('serves the share image from the site origin', () => {
-    expect(html).toContain(`content="${SITE_ORIGIN}/icon-512.png"`)
+    expect(html).toContain(`content="${SITE_ORIGIN}/share.png"`)
+    expect(exists('public/share.png')).toBe(true)
   })
 
   it('tells people without JavaScript why the page is empty', () => {

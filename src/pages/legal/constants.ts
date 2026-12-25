@@ -35,6 +35,8 @@ export const LEGAL_DOC_BY_VERSION: Record<string, (effectiveOn: string | null) =
 
 const LONG_DATE = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'long', timeZone: 'UTC' })
 
+export const NOTICE_HOLD_DATE = '2027-12-28'
+
 export const appliesFromNotice = (effectiveOn: string) =>
   `이 문서는 ${LONG_DATE.format(new Date(effectiveOn))}부터 적용돼요. 새로 가입했거나 이 버전에 동의했다면 그때부터 적용돼요.`
 

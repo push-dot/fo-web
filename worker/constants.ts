@@ -49,3 +49,11 @@ export const ASSOCIATION_BODY =
   '{"applinks":{"details":[{"appIDs":["ZM52Z63VNJ.app.push.bot"],"components":[{"\/":"/invite/*"}]}]}}'
 
 export const JSON_TYPE = 'application/json'
+
+export const HOME_INTRO = 'Push는 채용 공고와 이력서를 한곳에서 보는 서비스예요. Push Bot은 Push의 iPhone 앱이고, 취업 준비를 맡기는 AI 비서예요.'
+
+export const HOME_LINKS = [
+  { to: '/privacy', label: '개인정보 처리방침' },
+  { to: '/terms', label: '이용약관' },
+  { to: '/support', label: '고객 지원' },
+] as const

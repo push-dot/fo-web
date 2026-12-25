@@ -4,7 +4,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { appRoutes } from './router'
-import { ROUTE_HANDLE } from './constants'
+import { OLDER_LEGAL_HANDLE, ROUTE_HANDLE } from './constants'
 import { SITE_ORIGIN } from '../shared/seo'
 import ScrollRoot from './scroll-root'
 
@@ -37,14 +37,22 @@ describe('route meta', () => {
     await visit('/', ROUTE_HANDLE.home)
     expect(document.title).toBe('Push Bot — 취업 준비를 맡기는 AI 비서')
     expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(
-      `${SITE_ORIGIN}/images/push-bot/shot-home.png`,
+      `${SITE_ORIGIN}/share.png`,
     )
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/`)
   })
 
-  it('points a versioned legal page canonical at the unversioned address', async () => {
-    await visit('/terms/1.3', ROUTE_HANDLE.terms)
-    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/terms`)
+  it('keeps an older legal version out of search under its own address', async () => {
+    await visit('/terms/1.3', OLDER_LEGAL_HANDLE.terms13)
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/terms/1.3`)
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex')
+  })
+
+  it('gives each legal document its own description', () => {
+    const { terms, paidTerms, privacy, privacyConsent, marketingConsent } = ROUTE_HANDLE
+    const lines = [terms, paidTerms, privacy, privacyConsent, marketingConsent].map((handle) => handle.meta.description)
+    expect(new Set(lines).size).toBe(5)
+    expect(lines.every(Boolean)).toBe(true)
   })
 
   it('marks the 404 page noindex', async () => {
