@@ -1,9 +1,9 @@
 import { defineConfig } from '@playwright/test'
-import { BASE_URL, BROWSER_AGENT } from './constants'
+import { BASE_URL, BROWSER_AGENT, SPLIT } from './constants'
 
 export default defineConfig({
   testDir: '.',
-  testMatch: '*.live.ts',
+  testMatch: SPLIT ? 'split.live.ts' : 'site.live.ts',
   outputDir: '../test-results/live',
   fullyParallel: true,
   workers: 4,

@@ -44,6 +44,7 @@ const PostingCard = ({ posting }: { posting: Posting }) => {
           type="button"
           className={posting.bookmarked ? 'bm on' : 'bm'}
           aria-pressed={posting.bookmarked}
+          data-press={`bookmark-${posting.id}`}
           aria-label={`${posting.title} 북마크`}
           disabled={bookmark.isPending}
           onClick={onBookmark}
