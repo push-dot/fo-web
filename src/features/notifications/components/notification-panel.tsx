@@ -16,7 +16,8 @@ const NotificationPanel = ({ onClose }: { onClose: () => void }) => {
   const query = useNotifications()
   const { read, open } = useNoticeActions(onClose)
   const items = query.data?.data ?? []
-  const unread = items.some((notice) => !notice.readAt) || Boolean(useUnreadCount().data)
+  const counted = useUnreadCount().data ?? 0
+  const unread = counted > 0 || items.some((notice) => !notice.readAt)
   return (
     <>
       <div className="notif-head">
