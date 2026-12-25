@@ -27,7 +27,7 @@ import AiNotice from './ai-notice'
 import ChatSay from './chat-say'
 import ChatApp from './chat-app'
 import ChatComposer from './chat-composer'
-import { APPROVAL_NEEDED, COPIED, DRAFT_REDO_ASK, PDF_NOTE, RETRY_SAVE_ASK } from '../utils/chat-copy'
+import { APPROVAL_NEEDED, CHOICE_NEEDED, COPIED, DRAFT_REDO_ASK, PDF_NOTE, RETRY_SAVE_ASK } from '../utils/chat-copy'
 import ChatLimitCard from './chat-limit-card'
 import ChatLock from './chat-lock'
 import ChatStarter from './chat-starter'
@@ -74,6 +74,7 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
     copy: {
       busy: CHAT_BUSY,
       approvalNeeded: APPROVAL_NEEDED,
+      choiceNeeded: CHOICE_NEEDED,
       pollNotice: streamErrorText(new ApiError('internal error', 'INTERNAL', 0), payable),
       streamError: (error) => {
         if (!isConsentRequired(error)) return streamErrorText(error, payable)
@@ -124,7 +125,10 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
     route.current = (action) =>
       routeSurfaceAction(action, {
         waiting,
-        answer,
+        answer: (surfaceId, body) => {
+          document.getElementById('chat-input')?.focus()
+          answer(surfaceId, body)
+        },
         openPosting: (postingId) => navigate(`/postings/${postingId}`),
         openPlan: () => navigate('/employer/plans'),
         change: () => document.getElementById('chat-input')?.focus(),
