@@ -10,7 +10,8 @@ import Icon from '../shared/ui/icon'
 import Menu from '../shared/ui/menu'
 import Popover from '../shared/ui/popover'
 import type { MenuItem } from '../shared/ui/types'
-import { ACCOUNT_MENU, NAV } from './constants'
+import { NAV } from './constants'
+import { ACCOUNT_MENU } from './shell-texts'
 
 const AccountMenu = () => {
   const session = useSession()

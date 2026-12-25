@@ -2,7 +2,7 @@ import type { EmailSignupInput } from '@push/api-client'
 
 import type { AccountType } from './access'
 import { appleSignInLive } from '../../../shared/config/apple-sign-in'
-import { EMAIL_TAKEN_EMPLOYER_COPY, EMAIL_TAKEN_PERSONAL_COPY, PASSWORD_LENGTH_COPY, PASSWORD_MAX, PASSWORD_MIN } from '../constants'
+import { PASSWORD_MAX, PASSWORD_MIN, EMAIL_TAKEN_EMPLOYER_COPY, EMAIL_TAKEN_PERSONAL_COPY, PASSWORD_LENGTH_COPY } from '../constants'
 
 export type OAuthProvider = 'google' | 'apple' | 'github'
 export type LoginProvider = OAuthProvider | 'phone' | 'email'

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { PROVIDER_START_LABEL } from '../constants'
+import { PROVIDER_START_LABEL } from './copy'
 import ProviderMark from './provider-mark'
 import type { ButtonProvider } from '../types'
 

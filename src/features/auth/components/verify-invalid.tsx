@@ -6,7 +6,7 @@ import {
   VERIFY_INVALID_RESTART,
   VERIFY_INVALID_TITLE,
   VERIFY_INVALID_WHY,
-} from '../constants'
+} from './copy'
 import { SIGNUP } from './verify-expired'
 
 const LOGIN = '/login?accountType=EMPLOYER'

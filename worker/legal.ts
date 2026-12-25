@@ -6,7 +6,7 @@ import { LEGAL_STATUS_ID, LEGAL_VERSION_14, type ReleaseStatus } from '../src/sh
 import { jsonLdText } from '../src/shared/seo/json-ld'
 import { LEGAL_STATUS_CACHE_KEY, LEGAL_STATUS_CACHE_SECONDS, LEGAL_STATUS_TIMEOUT_MS, NOT_FOUND, RETRY_AFTER_SECONDS, UNAVAILABLE } from './constants'
 import { escapeHtml, type PageContent } from './html'
-import { getData } from './postings'
+import { edgeCache, getData } from './postings'
 import { NOT_FOUND_META } from './routes'
 
 export type LegalAddress = { kind: LegalKind; version: string | undefined }
@@ -24,8 +24,6 @@ export const legalAddress = (path: string): LegalAddress | null => {
   }
   return null
 }
-
-const edgeCache = () => (globalThis as { caches?: { default?: Cache } }).caches?.default
 
 const fetchStatus = async (): Promise<ReleaseStatus | undefined> => {
   const cache = edgeCache()
