@@ -13,3 +13,5 @@ export const NEAR_END_MARGIN = '0px 0px 150% 0px'
 
 export const SECOND_TAP_MS = 500
 export const SECOND_TAP_SLOP = 24
+
+export const KEPT_COPY = { label: '쓰던 글', copy: '복사하기', copied: '복사했어요' }

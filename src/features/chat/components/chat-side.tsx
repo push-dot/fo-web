@@ -18,6 +18,7 @@ const ChatSide = ({
   usage,
   admin,
   onDelete,
+  onRename,
 }: {
   conversations: ConversationListItem[]
   activeId?: string
@@ -26,6 +27,7 @@ const ChatSide = ({
   usage: ChatUsage | null
   admin: boolean
   onDelete: (conversation: ConversationListItem) => void
+  onRename?: (conversation: ConversationListItem) => void
 }) => (
   <aside className="chat-side">
     <Link className="btn pri chat-new" to="/employer/chat/new">
@@ -52,7 +54,7 @@ const ChatSide = ({
         recycleItems
         ItemSeparatorComponent={RoomGap}
         renderItem={({ item }) => (
-          <ChatRoomRow conversation={item} active={item.id === activeId} admin={admin} onDelete={onDelete} />
+          <ChatRoomRow conversation={item} active={item.id === activeId} admin={admin} onDelete={onDelete} onRename={onRename} />
         )}
       />
     </nav>

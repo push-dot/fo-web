@@ -9,6 +9,7 @@ const VerifyField = ({
   autoComplete,
   invalid,
   autoFocus,
+  error,
 }: {
   label: string
   hint?: string
@@ -18,6 +19,7 @@ const VerifyField = ({
   autoComplete?: string
   invalid?: boolean
   autoFocus?: boolean
+  error?: string
 }) => (
   <label className="auth-block">
     <span className="auth-label">{label}</span>
@@ -25,6 +27,7 @@ const VerifyField = ({
       <input
         autoFocus={autoFocus}
         value={value}
+        aria-invalid={error ? true : undefined}
         inputMode={inputMode}
         autoComplete={autoComplete}
         onChange={(event) => onChange(event.target.value)}
@@ -34,6 +37,11 @@ const VerifyField = ({
       ) : null}
     </span>
     {hint ? <span className="auth-hint">{hint}</span> : null}
+    {error ? (
+      <span className="auth-error" role="alert">
+        {error}
+      </span>
+    ) : null}
   </label>
 )
 

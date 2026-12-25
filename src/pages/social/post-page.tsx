@@ -1,4 +1,6 @@
 import type { Comment } from '@push/api-client'
+import { copyText } from '../../shared/utils/copy-text'
+import { BLOCK_COPY, BLOCK_OFFERED, BlockDialog } from '../../features/settings'
 import { ApiError, authorLabel, postCategoryLabel, postImageAlt, usePost, usePostComments, postsComment, AuthorAvatar, CommentItem, COMMENT_MAX, EmployerBadge, ReplyRow, threadComments, useViewerAuthor, DeleteDialog, DELETE_ACTION, purgePost, postsDelete, postsDeleteComment, useOwns } from '../../features/social'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -8,17 +10,16 @@ import { assetUrl } from '../../shared/api/client'
 import { compactCount, relativeTime } from '../../shared/utils/format'
 import Icon from '../../shared/ui/icon'
 import LoadFail from '../../shared/ui/load-fail'
-import PageState from '../../shared/ui/page-state'
 import Menu from '../../shared/ui/menu'
 import Popover from '../../shared/ui/popover'
 import type { MenuItem } from '../../shared/ui/types'
 import Skeleton from '../../shared/ui/skeleton'
 import ErrorState from '../../shared/ui/error-state'
 import Toast, { useToast } from '../../shared/ui/toast'
-import { NOT_FOUND } from '../not-found/constants'
-import { COMMENT_EMPTY, COMMENT_ERROR, COMMENT_PLACEHOLDER, LINK_COPIED, SOCIAL_TITLE } from './constants'
+import NotFoundPage from '../not-found/not-found-page'
+import { COMMENT_EMPTY, COMMENT_ERROR, COMMENT_UNAVAILABLE, REPLY_UNAVAILABLE, COMMENT_PLACEHOLDER, LINK_COPIED, LINK_FAILED, SOCIAL_TITLE } from './constants'
 import { useSingleFlight } from '../../shared/utils/use-single-flight'
-import { serverReason } from '../../shared/utils/server-reason'
+import { serverReason, unavailable } from '../../shared/utils/server-reason'
 import { focusHeading } from '../../shared/ui/focus'
 
 type ReplyTarget = { rootId: string; parentId: string; name: string }
@@ -39,6 +40,7 @@ const PostPage = () => {
   const [error, setError] = useState<string | null>(null)
   const post = postQuery.data
   const [deleting, setDeleting] = useState(false)
+  const [blocking, setBlocking] = useState(false)
   const owns = useOwns(post?.author.id ?? '')
   const [gone] = useState(() => new Set<string>())
   useEffect(
@@ -64,7 +66,16 @@ const PostPage = () => {
       await queryClient.invalidateQueries({ queryKey: ['post', id] })
       await queryClient.invalidateQueries({ queryKey: ['posts'] })
     },
-    onError: (failure) => setError(serverReason(failure) ?? '댓글을 올리지 못했어요. 잠시 후 다시 시도해 주세요.'),
+    onError: (failure, input) => {
+      if (!unavailable(failure)) {
+        setError(serverReason(failure) ?? '댓글을 올리지 못했어요. 잠시 후 다시 시도해 주세요.')
+        return
+      }
+      setError(input.parentId ? REPLY_UNAVAILABLE : COMMENT_UNAVAILABLE)
+      if (input.parentId) setReply(null)
+      void queryClient.invalidateQueries({ queryKey: ['comments', id] })
+      void queryClient.invalidateQueries({ queryKey: ['post', id] })
+    },
   })
   const sendOnce = useSingleFlight(send.mutate)
   const startReply = (root: Comment, target: Comment) => {
@@ -83,8 +94,7 @@ const PostPage = () => {
     for (const queryKey of [['comments', id], ['post', id], ['posts'], ['my-posts'], ['my-commented-posts'], ['notifications']]) void queryClient.invalidateQueries({ queryKey })
   }
   const copyLink = async () => {
-    await navigator.clipboard.writeText(window.location.href)
-    show(LINK_COPIED)
+    show((await copyText(window.location.href)) ? LINK_COPIED : LINK_FAILED)
   }
   const share = async () => {
     if (typeof navigator.share !== 'function') return copyLink()
@@ -95,17 +105,7 @@ const PostPage = () => {
       return
     }
   }
-  if (postQuery.error instanceof ApiError && postQuery.error.status === 404 && !post)
-    return (
-      <PageState top={<span className="nf-code num">404</span>} title={NOT_FOUND.title} body={NOT_FOUND.body}>
-        <button type="button" className="btn sec" onClick={() => navigate(-1)}>
-          {NOT_FOUND.back}
-        </button>
-        <button type="button" className="btn pri" onClick={() => navigate('/')}>
-          {NOT_FOUND.home}
-        </button>
-      </PageState>
-    )
+  if (postQuery.error instanceof ApiError && postQuery.error.status === 404) return <NotFoundPage kept={[body, replyText].filter((text) => text.trim()).join('\n\n')} />
   if (postQuery.isError && !post) return <LoadFail onRetry={() => void postQuery.refetch()} />
   if (!post)
     return (
@@ -118,6 +118,7 @@ const PostPage = () => {
     { label: '공유하기', icon: 'share', onSelect: () => void share() },
     { label: '링크 복사', icon: 'link', onSelect: () => void copyLink() },
   ]
+  if (BLOCK_OFFERED && !owns && !post.author.employer) items.push({ label: BLOCK_COPY.action, danger: true, onSelect: () => setBlocking(true) })
   if (owns) items.push({ label: DELETE_ACTION, icon: 'trash', danger: true, onSelect: () => setDeleting(true) })
   return (
     <main className="page post-page">
@@ -196,6 +197,17 @@ const PostPage = () => {
         </form>
         {error ? <p className="auth-error">{error}</p> : null}
       </section>
+      {blocking ? (
+        <BlockDialog
+          person={post.author}
+          onClose={() => setBlocking(false)}
+          onDone={(text) => {
+            setBlocking(false)
+            show(text)
+            void postQuery.refetch().then((result) => result.error instanceof ApiError && result.error.status === 404 && leaveDeleted())
+          }}
+        />
+      ) : null}
       {deleting ? <DeleteDialog kind="post" onDelete={() => postsDelete(id)} onDeleted={leaveDeleted} onClose={() => setDeleting(false)} /> : null}
       <Toast message={message} />
     </main>

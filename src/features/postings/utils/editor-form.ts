@@ -17,3 +17,13 @@ export const nextBullet = (value: string, at: number) => ({
 
 export const careerRangeOf = (careerMin: number) =>
   [...CAREER_RANGES].reverse().find((range) => careerMin >= range.min) ?? CAREER_RANGES[0]
+
+export const BULLET_LINES_MAX = 50
+export const BULLET_LINE_MAX = 500
+
+export const bulletProblem = (text: string): string | null => {
+  const lines = stripBullets(text)
+  if (lines.length > BULLET_LINES_MAX) return `${BULLET_LINES_MAX}줄까지 적을 수 있어요.`
+  const long = lines.findIndex((line) => [...line].length > BULLET_LINE_MAX)
+  return long < 0 ? null : `${long + 1}번째 줄이 ${BULLET_LINE_MAX}자를 넘어요.`
+}

@@ -67,6 +67,22 @@ export const CHAT_SHARED = '회사 대화 · 담당자 모두 볼 수 있어요'
 
 export const CHAT_DELETE_LABEL = '대화 지우기'
 
+export const CHAT_RENAME_LABEL = '대화 이름 바꾸기'
+
+export const CHAT_RENAME_FIELD = '대화 이름'
+
+export const CHAT_RENAME_SAVE = '저장'
+
+export const CHAT_RENAME_CANCEL = '취소'
+
+export const CHAT_TITLE_MAX = 300
+
+export const chatRenameError = (error: unknown) => {
+  if (error instanceof ApiError && error.status === 404) return CHAT_GONE
+  if (error instanceof ApiError && error.code === 'REVISION_CONFLICT') return '다른 곳에서 먼저 바뀌었어요. 한 번 더 저장해 주세요.'
+  return '이름을 바꾸지 못했어요. 다시 시도해 주세요.'
+}
+
 export const CHAT_DELETE_TITLE = '대화를 지울까요?'
 
 export const CHAT_DELETE_BODY = '이 대화와 올린 PDF가 모두 지워지고 되돌릴 수 없어요. 회사 동료도 더는 볼 수 없어요.'

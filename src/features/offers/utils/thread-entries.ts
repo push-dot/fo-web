@@ -10,6 +10,6 @@ export const threadEntries = (offer: Offer, messages: OfferMessage[], viewerId: 
 ]
 
 export const blockedSend = (error: unknown, body: string, now = new Date()): ThreadEntry | null =>
-  error instanceof ApiError && error.code === 'BLOCKED'
+  error instanceof ApiError && (error.code === 'BLOCKED' || error.code === 'FORBIDDEN')
     ? { id: `blocked-${now.getTime()}`, mine: true, body, createdAt: now.toISOString(), failed: true }
     : null

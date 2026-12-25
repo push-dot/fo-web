@@ -15,3 +15,11 @@ describe('offerFailure', () => {
     expect(offerFailure(new Error('network'))).toEqual({ blocked: false, message: '제안을 보내지 못했어요. 잠시 후 다시 시도해 주세요.' })
   })
 })
+
+it('reads a 403 FORBIDDEN as closed, whether the profile takes no offers or not', () => {
+  expect(offerFailure(new ApiError('forbidden', 'FORBIDDEN', 403))).toEqual({ blocked: true })
+})
+
+it('reads a profile that is gone while the sheet is open as closed', () => {
+  expect(offerFailure(new ApiError('not found', 'NOT_FOUND', 404))).toEqual({ blocked: true })
+})

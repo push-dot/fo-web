@@ -6,3 +6,5 @@ export const serverReason = (error: unknown) =>
   error instanceof ApiError && error.status >= 400 && error.status < 500 && !UNFIT_CODES.has(error.code) && /[가-힣]/.test(error.userMessage ?? '')
     ? error.userMessage
     : undefined
+
+export const unavailable = (error: unknown) => error instanceof ApiError && (error.status === 403 || error.status === 404)

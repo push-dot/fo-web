@@ -1,8 +1,9 @@
-import type { KeyboardEvent } from 'react'
+import { useId, type KeyboardEvent } from 'react'
 
 import { nextBullet, withBullets } from '../utils/editor-form'
 
-const BulletField = ({ label, value, onChange }: { label: string; value: string; onChange: (next: string) => void }) => {
+const BulletField = ({ label, value, problem, onChange }: { label: string; value: string; problem?: string | null; onChange: (next: string) => void }) => {
+  const problemId = useId()
   const enter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
     event.preventDefault()
@@ -12,8 +13,11 @@ const BulletField = ({ label, value, onChange }: { label: string; value: string;
     requestAnimationFrame(() => area.setSelectionRange(next.caret, next.caret))
   }
   return (
+    <>
     <textarea
       aria-label={label}
+      aria-invalid={problem ? true : undefined}
+      aria-describedby={problem ? problemId : undefined}
       rows={Math.max(2, value.split('\n').length)}
       value={value}
       onFocus={() => value || onChange('· ')}
@@ -21,6 +25,12 @@ const BulletField = ({ label, value, onChange }: { label: string; value: string;
       onBlur={() => onChange(withBullets(value))}
       onKeyDown={enter}
     />
+    {problem ? (
+      <span id={problemId} className="auth-error" role="alert">
+        {problem}
+      </span>
+    ) : null}
+    </>
   )
 }
 

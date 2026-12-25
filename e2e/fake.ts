@@ -10,7 +10,7 @@ const SESSION_KEY = 'push-web-session'
 
 export type Persona = Parameters<Mock['mockSession']>[0]
 export type Fault = 500 | 422 | 404 | 403 | 401 | 'offline'
-export type Sent = { method: string; path: string; body: unknown; text: string }
+export type Sent = { method: string; path: string; body: unknown; text: string; key?: string }
 
 export const SENTENCE = '지금은 저장할 수 없어요'
 
@@ -98,7 +98,7 @@ export class FakeServer {
     const key = `${method} ${path}`
     const bytes = request.postDataBuffer()
     const text = bytes?.toString('utf8') ?? ''
-    this.sent.push({ method, path, body: parsed(text), text })
+    this.sent.push({ method, path, body: parsed(text), text, key: request.headers()['idempotency-key'] })
     await this.gates.get(key)
     const fault = this.faults.get(key)?.shift()
     if (fault === 'offline') return route.abort('internetdisconnected')

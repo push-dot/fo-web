@@ -42,7 +42,7 @@ const VerifyPage = () => {
         <h1>{VERIFY_TITLE}</h1>
         <p>{VERIFY_LEAD}</p>
       </header>
-      <BusinessForm onVerify={verify} />
+      <BusinessForm autoFocus onVerify={verify} />
     </main>
   )
 }
