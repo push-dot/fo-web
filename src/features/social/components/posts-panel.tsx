@@ -12,6 +12,7 @@ import { COMMENTED_EMPTY, POST_EMPTY, POST_EMPTY_ACTION, POST_EMPTY_SUB, POSTS_V
 import { ACTIVITY_LOAD_ERROR } from '../../../shared/ui/constants'
 import { listTotal } from '../../../shared/utils/format'
 import MyPostRow from './my-post-row'
+import NearEnd from '../../../shared/ui/near-end'
 
 type PostsView = (typeof POSTS_VIEWS)[number]['key']
 
@@ -57,7 +58,7 @@ const PostsPanel = () => {
         ) : null}
       </div>
       {query.isLoading ? <Skeleton rows={3} /> : null}
-      {query.isError ? <ErrorState boxed title={ACTIVITY_LOAD_ERROR} description={LOAD_FAIL.body} onRetry={() => void query.refetch()} /> : null}
+      {query.isError && posts.length === 0 ? <ErrorState boxed title={ACTIVITY_LOAD_ERROR} description={LOAD_FAIL.body} onRetry={() => void query.refetch()} /> : null}
       {query.data && posts.length === 0 && view === 'mine' ? (
         <StateBlock
           boxed
@@ -80,6 +81,7 @@ const PostsPanel = () => {
           ))}
         </ul>
       ) : null}
+      <NearEnd key={view} hasMore={query.hasNextPage} loaded={posts.length} failed={query.isFetchNextPageError} errorTitle={ACTIVITY_LOAD_ERROR} onMore={() => void query.fetchNextPage({ cancelRefetch: false })} />
     </>
   )
 }

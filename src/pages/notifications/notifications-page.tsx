@@ -2,6 +2,7 @@ import { useNotifications, NOTIFICATION_EMPTY, NOTIFICATION_ERROR, NOTIFICATION_
 import StateBlock from '../../shared/ui/state-block'
 import ErrorState from '../../shared/ui/error-state'
 import Skeleton from '../../shared/ui/skeleton'
+import NearEnd from '../../shared/ui/near-end'
 
 const NotificationsPage = () => {
   const query = useNotifications()
@@ -16,8 +17,8 @@ const NotificationsPage = () => {
         </button>
       </header>
       {query.isLoading ? <Skeleton rows={5} /> : null}
-      {query.isError ? <ErrorState title={NOTIFICATION_ERROR} onRetry={() => void query.refetch()} /> : null}
-      {!query.isLoading && !query.isError && items.length === 0 ? <StateBlock icon="bell" title={NOTIFICATION_EMPTY} /> : null}
+      {query.isError && items.length === 0 ? <ErrorState title={NOTIFICATION_ERROR} onRetry={() => void query.refetch()} /> : null}
+      {!query.isLoading && items.length === 0 && !query.isError ? <StateBlock icon="bell" title={NOTIFICATION_EMPTY} /> : null}
       {items.length > 0 ? (
         <div className="notice-list">
           {items.map((notice) => (
@@ -25,6 +26,7 @@ const NotificationsPage = () => {
           ))}
         </div>
       ) : null}
+      <NearEnd hasMore={query.hasNextPage} loaded={items.length} failed={query.isFetchNextPageError} errorTitle={NOTIFICATION_ERROR} onMore={() => void query.fetchNextPage({ cancelRefetch: false })} />
       <p className="c1 t3">{NOTIFICATION_NOTE}</p>
     </main>
   )

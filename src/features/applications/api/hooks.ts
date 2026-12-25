@@ -9,9 +9,10 @@ import {
   postingsApplicants,
   postingsSetApplicantStage,
 } from './fetchers'
+import { everyPage } from '../../../shared/utils/every-page'
 
 export const useApplications = (enabled = true) =>
-  useQuery({ queryKey: ['applications'], queryFn: () => applicationsList(), enabled })
+  useQuery({ queryKey: ['applications'], queryFn: () => everyPage(applicationsList), enabled })
 
 export const useCalendar = (from: string, to: string, enabled: boolean) =>
   useQuery({

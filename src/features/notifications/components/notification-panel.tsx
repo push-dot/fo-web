@@ -10,6 +10,7 @@ import {
   NOTIFICATION_TITLE,
 } from '../constants'
 import NoticeRow from './notice-row'
+import NearEnd from '../../../shared/ui/near-end'
 
 const NotificationPanel = ({ onClose }: { onClose: () => void }) => {
   const query = useNotifications()
@@ -45,6 +46,7 @@ const NotificationPanel = ({ onClose }: { onClose: () => void }) => {
           ))}
         </div>
       ) : null}
+      <NearEnd hasMore={query.hasNextPage} loaded={items.length} failed={query.isFetchNextPageError} errorTitle={NOTIFICATION_ERROR} onMore={() => void query.fetchNextPage({ cancelRefetch: false })} />
       <p className="c1 t3 notif-foot">{NOTIFICATION_NOTE}</p>
     </>
   )

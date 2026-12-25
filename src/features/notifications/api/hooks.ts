@@ -3,9 +3,10 @@ import { meNotice, meWebNotifications, meReadNotifications } from './fetchers'
 import type { WebNotification } from '@push/api-client'
 import { useNavigate } from 'react-router-dom'
 import { notificationPath } from '../utils/notification-path'
+import { usePagedList } from '../../../shared/utils/use-paged-list'
 
 export const useNotifications = (enabled = true) =>
-  useQuery({ queryKey: ['notifications'], queryFn: () => meWebNotifications(), enabled })
+  usePagedList(['notifications'], meWebNotifications, enabled)
 
 export const useCurrentNotice = (enabled = true) =>
   useQuery({ queryKey: ['notifications', 'notice'], queryFn: () => meNotice(), enabled })

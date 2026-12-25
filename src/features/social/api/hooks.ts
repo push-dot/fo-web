@@ -4,12 +4,13 @@ import { meCommentedPosts as fetchCommentedPosts } from '../../../shared/api/ope
 import { postsGet, postsList, postsComments, mePosts } from './fetchers'
 import { POPULAR_PARAMS } from '../constants'
 import { topByViews } from '../utils/popular-posts'
+import { usePagedList } from '../../../shared/utils/use-paged-list'
 
 export const useMyPosts = (enabled = true) =>
-  useQuery({ queryKey: ['my-posts'], queryFn: () => mePosts(), enabled })
+  usePagedList(['my-posts'], mePosts, enabled)
 
 export const useMyCommentedPosts = (enabled = true) =>
-  useQuery({ queryKey: ['my-commented-posts'], queryFn: () => fetchCommentedPosts(), enabled })
+  usePagedList(['my-commented-posts'], fetchCommentedPosts, enabled)
 
 export const usePost = (id: string) =>
   useQuery({ queryKey: ['post', id], queryFn: () => postsGet(id) })
