@@ -70,6 +70,6 @@ describe('route meta', () => {
     const walk = (list: typeof routes): typeof routes => list.flatMap((r) => [r, ...walk(r.children ?? [])])
     const leaves = walk(routes).filter((r) => r.path)
     const unlabeled = leaves.filter((r) => !r.handle).map((r) => r.path)
-    expect(unlabeled.sort()).toEqual(['/postings/:id', '/invite', '/invite/:code'].sort())
+    expect(unlabeled.sort()).toEqual(['/postings', '/postings/:id', '/invite', '/invite/:code'].sort())
   })
 })

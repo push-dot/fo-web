@@ -5,7 +5,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { applyMockSearch } from './app/mock-bootstrap'
 import Providers from './app/providers'
-import AppRouter from './app/router'
+import AppRouter, { createAppRouter } from './app/router'
+import DropFirstView, { firstView, routerReady, seedFirstData } from './app/take-over'
 import { restoreSession } from './shared/api/client'
 import { watchErrors } from './shared/monitoring'
 import { sessionStore } from './shared/auth/session'
@@ -19,16 +20,25 @@ if (isWebView()) holdForFonts()
 const faces = import('@fontsource-variable/noto-sans-kr').catch(() => undefined)
 const soon = isWebView() ? faces : Promise.race([faces, new Promise((resolve) => setTimeout(resolve, 50))])
 
-const Main = () => (
+const Main = ({ router }: { router?: ReturnType<typeof createAppRouter> }) => (
   <StrictMode>
     <Providers>
-      <AppRouter />
+      <AppRouter router={router} />
+      <DropFirstView />
     </Providers>
   </StrictMode>
 )
 
-void applyMockSearch(window.location.search, sessionStore).then(restoreSession).then(() => soon).then(() => {
-  createRoot(document.getElementById('root')!).render(<Main />)
+const takeOver = async () => {
+  if (!firstView()) return undefined
+  seedFirstData()
+  const router = createAppRouter()
+  await routerReady(router)
+  return router
+}
+
+void applyMockSearch(window.location.search, sessionStore).then(restoreSession).then(() => soon).then(takeOver).then((router) => {
+  createRoot(document.getElementById('root')!).render(<Main router={router} />)
 })
 
 export default Main

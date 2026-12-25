@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { request as httpRequest, type IncomingHttpHeaders } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -52,6 +53,7 @@ let origin: URL
 let assets: string
 
 beforeAll(async () => {
+  execFileSync('npx', ['vite', 'build', '--ssr', 'src/app/render-first-view.tsx', '--outDir', 'dist-ssr', '--minify'], { cwd: root, env: { ...process.env, NODE_ENV: 'production' }, stdio: 'ignore' })
   assets = mkdtempSync(join(tmpdir(), 'fo-web-assets-'))
   cpSync(join(root, 'public'), assets, { recursive: true })
   cpSync(join(root, 'index.html'), join(assets, 'index.html'))
@@ -61,7 +63,7 @@ beforeAll(async () => {
   const { rawConfig } = experimental_readRawConfig({ config: join(root, 'wrangler.jsonc') })
   server = createTestHarness({ root, workers: [{ config: { ...rawConfig, assets: { ...rawConfig.assets, directory: assets } } }] })
   origin = (await server.listen()).url
-}, 30_000)
+}, 60_000)
 
 afterAll(async () => {
   await server?.close()
@@ -164,6 +166,14 @@ describe('the worker in the Workers runtime', () => {
     expect(missing.status).toBe(404)
     expect(missing.headers['cache-control']).toBe('no-store')
     expect(missing.bytes.length).toBe(0)
+  })
+
+  it('streams the first view of a posting to a browser', async () => {
+    const page = await ask(`/postings/${ID}`, { headers: { 'Accept-Encoding': 'gzip' } })
+
+    expect(page.headers['content-encoding']).toBe('gzip')
+    expect(page.text).toContain('<template id="first-view">')
+    expect(page.text).toContain(posting.title)
   })
 
   it('keeps serving pages when the API is stopped', async () => {

@@ -1,0 +1,115 @@
+import { readFileSync } from 'node:fs'
+import type { Page } from '@playwright/test'
+import renderFirstView from '../../dist-ssr/render-first-view.js'
+import { expect, test, type FakeServer } from '../fake'
+
+const POSTING = '11111111-2222-4333-8444-555555555555'
+
+const serve = async (page: Page, { path = '/', posting, entry = 'held' }: { path?: string; posting?: { id: string }; entry?: 'held' | 'lost' } = {}) => {
+  const shell = readFileSync('dist/index.html', 'utf8')
+  const html = shell.replace('<div id="root">', (root) => `${renderFirstView(path, posting)}${root}`)
+  await page.route('**/*.woff2', (route) => route.abort())
+  await page.route((url) => url.pathname === path, (route) => (route.request().resourceType() === 'document' ? route.fulfill({ contentType: 'text/html', body: html }) : route.fallback()))
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/assets/index-*.js', async (route) => {
+    if (entry === 'lost') return route.abort()
+    await held
+    await route.fallback()
+  })
+  await page.goto(path, { waitUntil: 'commit' })
+  return release
+}
+
+const shownPosting = async (fake: FakeServer) => {
+  const [first] = await fake.read<{ id: string }[]>('/postings')
+  const full = await fake.read<Record<string, unknown>>(`/postings/${first!.id}`)
+  const posting = { ...full, id: POSTING }
+  fake.answer(`GET /postings/${POSTING}`, () => posting)
+  return posting
+}
+
+test('the app takes over the first view without moving what is read', async ({ page }) => {
+  const release = await serve(page)
+  const heading = page.getByRole('heading', { level: 1 })
+  await expect(heading).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, 700))
+  const before = await heading.boundingBox()
+  release()
+  await expect(page.locator('#first')).toHaveCount(0)
+  await expect(page.locator('#root h1')).toBeVisible()
+  expect(await heading.boundingBox()).toEqual(before)
+  expect(await page.evaluate(() => window.scrollY)).toBe(700)
+})
+
+test('the first view has the chosen theme', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('push-theme', 'dark'))
+  await serve(page)
+  await expect(page.locator('#first h1')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.locator('body')).not.toHaveCSS('background-color', 'rgb(255, 255, 255)')
+})
+
+test('a signed-in person never sees the signed-out first view', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  await serve(page)
+  await expect(page.locator('#first-view')).toBeAttached()
+  await expect(page.locator('#first')).toHaveCount(0)
+})
+
+test('the app does not show the first view inside itself', async ({ page }) => {
+  await page.addInitScript(() => Object.assign(window, { ReactNativeWebView: { postMessage: () => undefined } }))
+  await serve(page)
+  await expect(page.locator('#first-view')).toBeAttached()
+  await expect(page.locator('#first')).toHaveCount(0)
+})
+
+test('what was typed in the search field and the focus stay', async ({ page }) => {
+  const release = await serve(page)
+  const field = page.locator('#first [role=search] input')
+  await field.pressSequentially('백엔드')
+  release()
+  await expect(page.locator('#first')).toHaveCount(0)
+  const kept = page.locator('#root [role=search] input')
+  await expect(kept).toHaveValue('백엔드')
+  await expect(kept).toBeFocused()
+  await page.keyboard.type(' 개발')
+  await expect(kept).toHaveValue('백엔드 개발')
+})
+
+test('the search form leads to the result before the app is there', async ({ page }) => {
+  await serve(page)
+  await page.locator('#first [role=search] input').fill('백엔드')
+  await page.locator('#first [role=search] input').press('Enter')
+  await page.waitForURL(/\/search\?q=/, { waitUntil: 'commit' })
+  expect(new URL(page.url()).searchParams.get('q')).toBe('백엔드')
+})
+
+test('the retry box is in sight when the entry script is lost', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('push-reload', JSON.stringify({ since: Date.now(), count: 3 })))
+  await serve(page, { entry: 'lost' })
+  await expect(page.locator('#first h1')).toBeVisible()
+  await expect(page.getByText('페이지를 불러오지 못했어요')).toBeInViewport()
+  await expect(page.getByRole('button', { name: '다시 시도' })).toBeInViewport()
+})
+
+test('a signed-out reader does not ask for the posting again, which the server never counts', async ({ page, fake }) => {
+  const posting = await shownPosting(fake)
+  const asked: string[] = []
+  page.on('request', (request) => request.method() === 'GET' && request.url().endsWith(`/postings/${POSTING}`) && asked.push(request.url()))
+  const release = await serve(page, { path: `/postings/${POSTING}`, posting })
+  asked.length = 0
+  release()
+  await expect(page.locator('#first')).toHaveCount(0)
+  await expect(page.locator('#root h1')).toBeVisible()
+  expect(asked).toEqual([])
+})
+
+test('a signed-in reader asks for the posting with a token, so the view counts', async ({ page, fake }) => {
+  const posting = await shownPosting(fake)
+  await fake.signIn('personal')
+  const asked = page.waitForRequest((request) => request.method() === 'GET' && request.url().includes(`/api/v1/postings/${POSTING}`))
+  const release = await serve(page, { path: `/postings/${POSTING}`, posting })
+  release()
+  expect((await asked).headers()['authorization']).toMatch(/^Bearer /)
+})

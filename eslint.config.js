@@ -6,7 +6,7 @@ const WORKER = 'worker/**/*.ts'
 const withWorker = (config) => (config.files?.includes(SOURCE) ? { ...config, files: [...config.files, WORKER] } : config)
 
 export default [
-  { ignores: ['dist/**'] },
+  { ignores: ['dist/**', 'dist-ssr/**', 'public/first-view.js'] },
   ...web({
     uiFiles: ['src/pages/**', 'src/features/*/components/**', 'src/shared/ui/**'],
     infraModules: ['@push/api-client'],

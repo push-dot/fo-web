@@ -117,6 +117,7 @@ const Shell = () => {
               <form
                 className="sbox"
                 role="search"
+                action="/search"
                 aria-label={HEADER_SEARCH_LABEL}
                 onSubmit={(event: FormEvent) => {
                   event.preventDefault()
@@ -132,7 +133,7 @@ const Shell = () => {
                 <button type="submit" className="sbox-go" aria-label={NAV.search}>
                   <Icon name="search" size={20} width={2.2} />
                 </button>
-                <input maxLength={SEARCH_QUERY_MAX} aria-label={NAV.search} placeholder={SEARCH_PLACEHOLDER} value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} />
+                <input name="q" maxLength={SEARCH_QUERY_MAX} aria-label={NAV.search} placeholder={SEARCH_PLACEHOLDER} value={searchDraft} onChange={(event) => setSearchDraft(event.target.value)} />
               </form>
             ) : null}
             <div className="hd-end">
