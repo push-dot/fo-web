@@ -41,7 +41,6 @@ const PostingPage = ({ notFound }: { notFound?: ReactNode }) => {
             </div>
           )}
           <span className="b2 w7">{p.company}</span>
-          {p.industry ? <span className="c1 t3">{p.industry}</span> : null}
         </div>
         <h1 className="h1">
           {postingTitleLines(p.title).map((line, i) => (
