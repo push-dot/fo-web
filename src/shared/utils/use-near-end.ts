@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-import { NEAR_END_MARGIN } from './constants'
+import { NEAR_END_MARGIN } from '../ui/constants'
 
 export const useNearEnd = (load: () => void, hasMore: boolean, loaded: number) => {
   const ref = useRef<HTMLDivElement>(null)

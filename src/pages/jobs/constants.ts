@@ -14,7 +14,6 @@ export const SORT_LABEL: Record<JobSort, string> = {
 }
 
 export const JOB_PAGE_SIZE = 12
-export const NEAR_END_MARGIN = '0px 0px 150% 0px'
 
 export const FILTERED_EMPTY = '조건에 맞는 공고가 없어요.'
 

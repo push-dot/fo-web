@@ -27,6 +27,7 @@ export class FakeServer {
   readonly leaks: string[] = []
   private faults = new Map<string, Fault[]>()
   private answers = new Map<string, () => unknown>()
+  private lists = new Map<string, unknown[][]>()
   private gates = new Map<string, Promise<void>>()
 
   constructor(
@@ -67,6 +68,10 @@ export class FakeServer {
     this.answers.set(key, data)
   }
 
+  paged(key: string, pages: unknown[][]) {
+    this.lists.set(key, pages)
+  }
+
   hold(key: string) {
     let release = () => {}
     this.gates.set(key, new Promise<void>((resolve) => (release = resolve)))
@@ -99,7 +104,9 @@ export class FakeServer {
     if (fault === 'offline') return route.abort('internetdisconnected')
     const response = fault
       ? this.failure(fault)
-      : this.answers.has(key)
+      : this.lists.has(key)
+        ? Response.json(pageOf(this.lists.get(key)!, new URL(url).searchParams.get('cursor')))
+        : this.answers.has(key)
         ? Response.json({ data: this.answers.get(key)!() })
         : await this.mock.mockFetch(new Request(url, { method, headers: await request.allHeaders().then(clean), body: bytes ? new Uint8Array(bytes) : null }))
     await route.fulfill({
@@ -122,6 +129,12 @@ export class FakeServer {
           : { code: 'INTERNAL', message: 'internal error' }
     return Response.json({ error }, { status })
   }
+}
+
+const pageOf = (pages: unknown[][], cursor: string | null) => {
+  const at = Number(cursor ?? 0)
+  const hasMore = at + 1 < pages.length
+  return { data: pages[at] ?? [], page: { nextCursor: hasMore ? String(at + 1) : null, hasMore, total: pages.flat().length } }
 }
 
 const clean = (headers: Record<string, string>) => Object.fromEntries(Object.entries(headers).filter(([name]) => !name.startsWith(':')))
