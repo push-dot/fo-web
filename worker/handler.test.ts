@@ -377,9 +377,9 @@ describe('home page without scripts', () => {
     const body = noscript(html)
 
     expect(count(html, /<noscript>/g)).toBe(1)
-    expect(body).toContain('<h1>Push Bot</h1><p>Push는 채용 공고와 이력서를 한곳에서 보는 서비스이고, Push Bot은')
+    expect(body).toContain('<h1>Push Bot</h1><p>Push는 채용 공고와 이력서를 한곳에서 보는 서비스예요. Push Bot은 Push의 iPhone 앱이고,')
     expect(body).toContain('<h2>채용 공고 분석</h2>')
-    expect(body).toContain('<h3>Google 캘린더를 연결하면 무엇을 하나요</h3><p>일정의 제목과 시간을 읽어')
+    expect(body).toContain('<h3>Google 캘린더와 Google Drive는 왜 연결하나요</h3><p>내가 동의하고 연결하면')
     for (const path of ['/privacy', '/terms', '/support']) expect(body).toContain(`href="${path}"`)
     expect(body).toContain('support@push.devcyjoon.tech')
     expect(body).toContain('<p>Push는 JavaScript가 켜져 있어야 이용할 수 있어요.')
@@ -389,43 +389,17 @@ describe('home page without scripts', () => {
     api({ postings: [] })
     const html = await (await get(path, BROWSER)).text()
 
-    expect(html).not.toContain('Google 캘린더를 연결하면')
+    expect(html).not.toContain('Google 캘린더와 Google Drive')
     expect(noscript(html)).toContain('JavaScript')
   })
 })
 
-describe('Google site ownership file', () => {
-  const PATH = '/google2385b40e2e4b70b1.html'
-
-  it('answers GET and HEAD with 200 and no redirect', async () => {
-    const response = await get(PATH)
-    const head = await handler.fetch(new Request(`https://preview.push.example${PATH}`, { method: 'HEAD' }), assets())
-
-    expect(response.status).toBe(200)
-    expect(response.headers.get('Location')).toBeNull()
-    expect(response.headers.get('Content-Type')).toBe('text/html; charset=utf-8')
-    expect(await response.text()).toBe('google-site-verification: google2385b40e2e4b70b1.html')
-    expect(head.status).toBe(200)
-  })
-
-  it('is run by the worker and is not in the sitemap', () => {
-    expect(read('wrangler.jsonc')).toContain(`"${PATH}"`)
-    expect(sitemapXml).not.toContain('google')
-  })
-
+describe('Google site verification', () => {
   it('keeps the ownership meta tag in the HTML of /', async () => {
     const html = await (await get('/', BROWSER)).text()
 
     expect(html).toContain('<meta name="google-site-verification" content="fNqfKFK6jl8O2VS2e_-_UDHnz_m5QNEdRmWlnVOJQNg" />')
     expect(count(html, /name="google-site-verification"/g)).toBe(1)
-  })
-
-  it('leaves any other google file as the 404 page', async () => {
-    api({})
-    const response = await get('/google0000000000000000.html', BROWSER)
-
-    expect(response.status).toBe(404)
-    expect(await response.text()).toContain('<div id="root"></div>')
   })
 })
 

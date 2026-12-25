@@ -19,7 +19,7 @@ export type LandingFaq = {
 
 export const LANDING_HERO = {
   title: 'Push Bot',
-  tagline: '취업 준비를 맡기는 AI 비서',
+  tagline: 'Push의 iPhone 앱, 취업 준비를 맡기는 AI 비서',
   body: '공고 분석부터 서류 수정, 지원 알림까지 맡길 수 있어요.',
 } as const
 
@@ -71,8 +71,8 @@ export const LANDING_FAQS: readonly LandingFaq[] = [
     },
   },
   {
-    question: 'Google 캘린더를 연결하면 무엇을 하나요',
-    answer: '일정의 제목과 시간을 읽어 앱에서 보여 주고, Bot이 답할 때 참고해요. 캘린더에는 내가 추가하거나 승인한 일정만 넣어요. 원래 있던 일정은 고치거나 지우지 않아요. 연결은 언제든 끊을 수 있어요.',
+    question: 'Google 캘린더와 Google Drive는 왜 연결하나요',
+    answer: '내가 동의하고 연결하면 Bot이 기본 캘린더의 일정을 읽어 질문에 답하고 빈 시간을 찾아요. 새 일정은 내가 확인한 뒤에만 넣어요. Google Drive에서는 내가 고른 파일만 읽어요. 둘 다 앱에서 언제든 연결을 끊을 수 있어요.',
     link: {
       to: '/privacy',
       label: '개인정보 처리방침에서 자세히 보기',

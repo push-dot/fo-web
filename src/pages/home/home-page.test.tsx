@@ -23,7 +23,7 @@ describe('HomePage landing', () => {
     const markup = render()
 
     expect(markup).toContain('<h1 id="pb-hero-title" class="pb-hero-title">Push Bot</h1>')
-    expect(markup).toContain('취업 준비를 맡기는 AI 비서')
+    expect(markup).toContain('Push의 iPhone 앱, 취업 준비를 맡기는 AI 비서')
     expect(markup).not.toContain('apps.apple.com')
     expect(markup).not.toContain('App Store에서 받기')
     expect(markup).not.toContain('App Store에서 Push Bot을 내려받으면 바로 시작할 수 있어요.')

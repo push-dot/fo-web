@@ -50,16 +50,10 @@ export const ASSOCIATION_BODY =
 
 export const JSON_TYPE = 'application/json'
 
-export const HOME_INTRO = 'Push는 채용 공고와 이력서를 한곳에서 보는 서비스이고, Push Bot은 Push에서 취업 준비를 맡기는 AI 비서 앱이에요.'
+export const HOME_INTRO = 'Push는 채용 공고와 이력서를 한곳에서 보는 서비스예요. Push Bot은 Push의 iPhone 앱이고, 취업 준비를 맡기는 AI 비서예요.'
 
 export const HOME_LINKS = [
   { to: '/privacy', label: '개인정보 처리방침' },
   { to: '/terms', label: '이용약관' },
   { to: '/support', label: '고객 지원' },
 ] as const
-
-// eslint-disable-next-line coding-hooks/no-comments
-// Proves to Google Search Console that we own the site; it must stay for good.
-export const GOOGLE_VERIFICATION_PATH = '/google2385b40e2e4b70b1.html'
-
-export const GOOGLE_VERIFICATION_BODY = 'google-site-verification: google2385b40e2e4b70b1.html'

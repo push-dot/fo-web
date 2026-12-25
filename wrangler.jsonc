@@ -18,8 +18,7 @@
       "/_report",
       "/invite",
       "/invite/*",
-      "/.well-known/apple-app-site-association",
-      "/google2385b40e2e4b70b1.html"
+      "/.well-known/apple-app-site-association"
     ]
   }
 }
