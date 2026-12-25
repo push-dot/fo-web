@@ -66,3 +66,41 @@ describe('applicant menu', () => {
     expect(menu).not.toContain('공고 p1')
   })
 })
+
+describe('Enter without requestSubmit (iOS 15)', () => {
+  it('still sends once', async () => {
+    const original = HTMLFormElement.prototype.requestSubmit
+    Object.assign(HTMLFormElement.prototype, { requestSubmit: undefined })
+    let sent = 0
+    host = document.body.appendChild(document.createElement('div'))
+    root = createRoot(host)
+    await act(async () =>
+      root?.render(
+        <ChatComposer
+          text="검사"
+          sending={false}
+          awaiting={false}
+          applicationId=""
+          people={[]}
+          file={null}
+          pdfLocked={false}
+          accessMode="AUTO"
+          onAccessMode={() => undefined}
+          onText={() => undefined}
+          onApplication={() => undefined}
+          onFile={() => undefined}
+          onStop={() => undefined}
+          onSubmit={(event) => {
+            event.preventDefault()
+            sent += 1
+          }}
+        />,
+      ),
+    )
+    await act(async () => {
+      host?.querySelector('textarea')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+    })
+    Object.assign(HTMLFormElement.prototype, { requestSubmit: original })
+    expect(sent).toBe(1)
+  })
+})
