@@ -3,6 +3,11 @@ import type { SocialAuthor } from '@push/api-client'
 import { useMyCompany } from '../company'
 import { useSession } from '../../shared/auth/use-session'
 
+export const useOwns = (authorId: string) => {
+  const session = useSession()
+  return Boolean(authorId && session?.user.id === authorId)
+}
+
 export const useViewerAuthor = (): SocialAuthor => {
   const session = useSession()
   const employer = session?.user.accountType === 'EMPLOYER'

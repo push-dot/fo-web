@@ -1,8 +1,8 @@
 import type { Comment } from '@push/api-client'
-import { ApiError, authorLabel, postCategoryLabel, postImageAlt, usePost, usePostComments, postsComment, AuthorAvatar, CommentItem, COMMENT_MAX, EmployerBadge, ReplyRow, threadComments, useViewerAuthor } from '../../features/social'
+import { ApiError, authorLabel, postCategoryLabel, postImageAlt, usePost, usePostComments, postsComment, AuthorAvatar, CommentItem, COMMENT_MAX, EmployerBadge, ReplyRow, threadComments, useViewerAuthor, DeleteDialog, DELETE_ACTION, purgePost, postsDelete, postsDeleteComment, useOwns } from '../../features/social'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 
 import { assetUrl } from '../../shared/api/client'
 import { compactCount, relativeTime } from '../../shared/utils/format'
@@ -19,13 +19,15 @@ import { NOT_FOUND } from '../not-found/constants'
 import { COMMENT_EMPTY, COMMENT_ERROR, COMMENT_PLACEHOLDER, LINK_COPIED, SOCIAL_TITLE } from './constants'
 import { useSingleFlight } from '../../shared/utils/use-single-flight'
 import { serverReason } from '../../shared/utils/server-reason'
+import { focusHeading } from '../../shared/ui/focus'
 
-type ReplyTarget = { rootId: string; name: string }
+type ReplyTarget = { rootId: string; parentId: string; name: string }
 
 const PostPage = () => {
   const { id = '' } = useParams()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const location = useLocation()
   const postQuery = usePost(id)
   const commentsQuery = usePostComments(id)
   const viewer = useViewerAuthor()
@@ -36,6 +38,18 @@ const PostPage = () => {
   const [menuOpen, setMenuOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const post = postQuery.data
+  const [deleting, setDeleting] = useState(false)
+  const owns = useOwns(post?.author.id ?? '')
+  const [gone] = useState(() => new Set<string>())
+  useEffect(
+    () => () => {
+      for (const postId of gone) {
+        queryClient.removeQueries({ queryKey: ['post', postId] })
+        queryClient.removeQueries({ queryKey: ['comments', postId] })
+      }
+    },
+    [gone, queryClient],
+  )
   const comments = commentsQuery.data?.data ?? []
   const ready = body.trim().length >= 1 && body.trim().length <= COMMENT_MAX
   const send = useMutation({
@@ -54,8 +68,19 @@ const PostPage = () => {
   })
   const sendOnce = useSingleFlight(send.mutate)
   const startReply = (root: Comment, target: Comment) => {
-    setReply({ rootId: root.id, name: authorLabel(target.author) })
+    setReply({ rootId: root.id, parentId: root.deleted ? target.id : root.id, name: authorLabel(target.author) })
     setReplyText('')
+  }
+  const leaveDeleted = () => {
+    gone.add(id)
+    purgePost(queryClient, id)
+    if (location.key === 'default') navigate('/social', { replace: true })
+    else navigate(-1)
+  }
+  const afterCommentDeleted = () => {
+    setReply(null)
+    focusHeading('.post-comments h2')
+    for (const queryKey of [['comments', id], ['post', id], ['posts'], ['my-posts'], ['my-commented-posts'], ['notifications']]) void queryClient.invalidateQueries({ queryKey })
   }
   const copyLink = async () => {
     await navigator.clipboard.writeText(window.location.href)
@@ -93,6 +118,7 @@ const PostPage = () => {
     { label: '공유하기', icon: 'share', onSelect: () => void share() },
     { label: '링크 복사', icon: 'link', onSelect: () => void copyLink() },
   ]
+  if (owns) items.push({ label: DELETE_ACTION, icon: 'trash', danger: true, onSelect: () => setDeleting(true) })
   return (
     <main className="page post-page">
       <Link to="/social" className="back b2">
@@ -131,16 +157,16 @@ const PostPage = () => {
         ) : null}
       </article>
       <section className="post-comments">
-        <h2 className="h3">{`댓글 ${commentsQuery.data ? comments.length : post.commentCount}`}</h2>
+        <h2 className="h3">{`댓글 ${commentsQuery.data ? comments.filter((comment) => !comment.deleted).length : post.commentCount}`}</h2>
         {commentsQuery.isLoading ? <Skeleton rows={2} /> : null}
         {commentsQuery.isError && comments.length === 0 ? <ErrorState title={COMMENT_ERROR} onRetry={() => void commentsQuery.refetch()} /> : null}
         {commentsQuery.isSuccess && comments.length === 0 ? <p className="b2 t3">{COMMENT_EMPTY}</p> : null}
         <div className="comment-list">
           {threadComments(comments).map(({ root, replies }) => (
             <div key={root.id}>
-              <CommentItem comment={root} active={reply?.rootId === root.id} onReply={() => startReply(root, root)} />
+              <CommentItem comment={root} active={reply?.rootId === root.id} onReply={() => startReply(root, root)} onDelete={() => postsDeleteComment(id, root.id)} onDeleted={afterCommentDeleted} />
               {replies.map((item) => (
-                <CommentItem key={item.id} comment={item} reply onReply={() => startReply(root, item)} />
+                <CommentItem key={item.id} comment={item} reply onReply={() => startReply(root, item)} onDelete={() => postsDeleteComment(id, item.id)} onDeleted={afterCommentDeleted} />
               ))}
               {reply?.rootId === root.id ? (
                 <ReplyRow
@@ -150,7 +176,7 @@ const PostPage = () => {
                   pending={send.isPending}
                   onChange={setReplyText}
                   onCancel={() => setReply(null)}
-                  onSubmit={() => sendOnce({ text: `@${reply.name} ${replyText.trim()}`, parentId: root.id })}
+                  onSubmit={() => sendOnce({ text: `@${reply.name} ${replyText.trim()}`, parentId: reply.parentId })}
                 />
               ) : null}
             </div>
@@ -170,6 +196,7 @@ const PostPage = () => {
         </form>
         {error ? <p className="auth-error">{error}</p> : null}
       </section>
+      {deleting ? <DeleteDialog kind="post" onDelete={() => postsDelete(id)} onDeleted={leaveDeleted} onClose={() => setDeleting(false)} /> : null}
       <Toast message={message} />
     </main>
   )

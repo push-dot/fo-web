@@ -51,10 +51,14 @@ export const authPhoneSend = (...args: Parameters<typeof authPhoneSendOp>) =>
 export const authPhoneVerify = (...args: Parameters<typeof authPhoneVerifyOp>) =>
   authPhoneVerifyOp(...args)
 
+let revoking: Promise<unknown> | null = null
+
 export const signOut = async (queryClient: Pick<QueryClient, 'clear'>, { revoke = true } = {}) => {
   const refreshToken = sessionStore.load()?.refreshToken
   if (revoke && (cookieSession || refreshToken))
-    await authLogout(cookieSession ? undefined : refreshToken).catch(() => undefined)
+    await (revoking ??= authLogout(cookieSession ? undefined : refreshToken)
+      .catch(() => undefined)
+      .finally(() => (revoking = null)))
   sessionStore.clear()
   queryClient.clear()
 }

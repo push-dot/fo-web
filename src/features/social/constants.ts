@@ -54,3 +54,24 @@ export const POPULAR_PARAMS: PostsListParams = {
   sort: 'popular',
   period: 'week',
 }
+
+export const DELETE_ACTION = '삭제하기'
+
+export const DELETE_COPY = {
+  post: {
+    menu: '글 메뉴',
+    title: '글을 삭제할까요?',
+    body: '댓글과 사진도 함께 삭제되고, 되돌릴 수 없어요.',
+    forbidden: '글을 삭제하지 못했어요. 내가 쓴 글만 삭제할 수 있어요.',
+    failed: '글을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.',
+  },
+  comment: {
+    menu: '댓글 메뉴',
+    title: '댓글을 삭제할까요?',
+    body: '삭제하면 되돌릴 수 없어요.',
+    forbidden: '댓글을 삭제하지 못했어요. 내가 쓴 댓글만 삭제할 수 있어요.',
+    failed: '댓글을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.',
+  },
+}
+
+export type DeleteKind = keyof typeof DELETE_COPY

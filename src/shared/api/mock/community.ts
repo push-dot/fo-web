@@ -211,6 +211,11 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
     setLinks([created, ...links])
     return json(200, { data: created })
   }
+  const linkMatch = tail.match(/^\/me\/links\/([^/]+)$/)
+  if (linkMatch && method === 'DELETE') {
+    setLinks(links.filter((item) => item.id !== linkMatch[1]))
+    return new Response(null, { status: 204 })
+  }
   if (method === 'GET' && tail === '/me/bookmarks') {
     const signed = signedOf(input, init)
     return json(200, slicePage(url, listings.filter((item) => present(item, signed).bookmarked), (item) => item.id))

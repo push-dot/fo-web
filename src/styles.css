@@ -127,7 +127,6 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 
 .home{gap:28px}
 .shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px 20px 0}
-.shortcut{display:flex;align-items:center;justify-content:center;min-height:88px;padding:12px;border-radius:18px;background:var(--fill);color:var(--t1);font-weight:700;text-align:center;text-decoration:none}
 .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 20px}
 .section-head a{color:var(--acText);font-weight:700;text-decoration:none;white-space:nowrap}
 .posting-card{position:relative;display:flex;flex-direction:column;border-radius:18px;background:var(--fill);overflow:hidden}
@@ -161,7 +160,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .search-row{display:flex;flex-direction:column;gap:4px;padding:14px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
 .search-row p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .search-layout mark{background:none;color:var(--acText);font-weight:bolder}
-.shortcut:focus-visible,.chip:focus-visible,.bookmark:focus-visible,.more:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.chip:focus-visible,.bookmark:focus-visible,.more:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 
 .hub-head,.social-head{gap:14px}
 .browser .hub-head{gap:24px}
@@ -195,7 +194,6 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .switch-row input{width:44px;height:26px;accent-color:var(--ac)}
 .settings-row.danger,.text-link.danger{color:var(--red)}
 .hub-card:focus-visible,.post-card:focus-visible,.offer-row:focus-visible,.notif-row:focus-visible,.tabs button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-button.shortcut{border:0;cursor:pointer;font:inherit}
 .field input[type="file"]{height:auto;padding:8px 0;border:0;background:transparent}
 .field input[type="file"]:disabled{opacity:.55}
 
@@ -432,8 +430,6 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .box{border-radius:20px;box-shadow:inset 0 0 0 1px var(--line);background:var(--bg)}
 .browser .home{gap:56px}
 .browser .shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%;max-width:960px;margin:0 auto;padding:0}
-.browser .shortcut{position:relative;height:128px;padding:22px 24px;border-radius:24px;align-items:flex-start;justify-content:flex-start;flex-direction:column;gap:4px;overflow:hidden;background:var(--bg2)}
-.browser .shortcut .c1{font-weight:400}
 .browser .section-head a{color:var(--t1);font-size:15px;line-height:21px;font-weight:600;display:inline-flex;align-items:center;gap:2px}
 .browser .section-head a .ic{width:16px;height:16px}
 .browser .job-grid{display:grid;gap:28px 20px;overflow:visible;padding-bottom:0}
@@ -1556,8 +1552,6 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .job-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 /* Home at 390 (board WebHome): shortcuts and card sections wrap into two columns, no side scroll. */
 .browser .shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
-.browser .shortcut{padding:18px}
-.browser .shortcut .c1{position:relative;z-index:1;white-space:nowrap}
 .browser .plan-grid{grid-template-columns:minmax(0,1fr)}
 .browser .chat-top{padding:0 12px 0 8px}
 .browser .chat-start-grid{grid-template-columns:minmax(0,1fr)}
@@ -1883,3 +1877,8 @@ html:has(.browser .mtab){scroll-padding-bottom:calc(64px + env(safe-area-inset-b
 .callback-wait{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;margin:0;padding:12px 18px;border-radius:14px;background:var(--t1);color:var(--bg);white-space:nowrap}
 .browser .auth-btn[aria-busy="true"]::after{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;opacity:0;animation:auth-spin .8s linear infinite,auth-wait 0s 1s forwards}
 @keyframes auth-wait{to{opacity:.7}}
+.post-item{position:relative}
+.post-item>.post-more{position:absolute;top:14px;right:0;margin:0}
+.post-item .post-head,.post-item .my-post>.c1:first-child{padding-right:44px}
+.browser .post-list [style*="contain"]{contain:layout style!important}
+.browser .post-list [style*="contain"]:has(.pop){z-index:1}

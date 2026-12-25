@@ -9,11 +9,14 @@ import { relativeTime } from '../../../shared/utils/format'
 import Icon from '../../../shared/ui/icon'
 import AuthorAvatar from './author-avatar'
 import EmployerBadge from './employer-badge'
+import OwnPostMenu from './own-post-menu'
+import { useOwns } from '../hooks'
 import { POST_THUMBS } from '../constants'
 
 const PostCard = ({ post }: { post: Post }) => {
   const category = postCategoryLabel(post.category)
-  return (
+  const owns = useOwns(post.author.id)
+  const card = (
     <Link to={`/posts/${post.id}`} className="post-card">
       <span className="post-head">
         <AuthorAvatar author={post.author} size={40} />
@@ -40,6 +43,13 @@ const PostCard = ({ post }: { post: Post }) => {
         {post.commentCount}
       </span>
     </Link>
+  )
+  if (!owns) return card
+  return (
+    <div className="post-item">
+      {card}
+      <OwnPostMenu key={post.id} post={post} />
+    </div>
   )
 }
 
