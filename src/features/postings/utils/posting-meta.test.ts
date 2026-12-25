@@ -46,6 +46,18 @@ describe('postingMeta', () => {
     expect(meta.jsonLd).toBeUndefined()
   })
 
+  it('hides a sample posting from search and drops its JSON-LD', () => {
+    const meta = postingMeta({ ...posting, isSample: true }, NOW)
+    expect(meta.noindex).toBe(true)
+    expect(meta.jsonLd).toBeUndefined()
+  })
+
+  it('treats a posting marked as not a sample as real', () => {
+    const meta = postingMeta({ ...posting, isSample: false }, NOW)
+    expect(meta.noindex).toBe(false)
+    expect(meta.jsonLd).toMatchObject({ '@type': 'JobPosting' })
+  })
+
   it('still counts the deadline day itself as open', () => {
     expect(isPostingClosed({ ...posting, deadline: '2026-12-10' }, NOW)).toBe(false)
   })

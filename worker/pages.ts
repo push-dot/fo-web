@@ -65,7 +65,7 @@ export const jobsPage = (postings: PostingSummary[], path: string): PageContent 
 
 export const withPostingUrls = (sitemap: string, postings: PostingSummary[], now = Date.now()) => {
   const urls = postings
-    .filter((posting) => !isPostingClosed(posting, now))
+    .filter((posting) => posting.isSample !== true && !isPostingClosed(posting, now))
     .map((posting) => `  <url><loc>${escapeHtml(`${SITE_ORIGIN}/postings/${encodeURIComponent(posting.id)}`)}</loc></url>`)
   return urls.length ? sitemap.replace('</urlset>', () => `${urls.join('\n')}\n</urlset>`) : sitemap
 }

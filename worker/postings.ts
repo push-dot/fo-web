@@ -13,6 +13,7 @@ const postingSummary = z.object({
   deadline: z.string().nullable().catch(null),
   status: z.enum(['DRAFT', 'OPEN', 'CLOSED']).optional().catch(undefined),
   closedAt: z.string().nullable().optional().catch(null),
+  isSample: z.boolean().optional().catch(undefined),
 })
 
 const postingDetail = postingSummary.extend({

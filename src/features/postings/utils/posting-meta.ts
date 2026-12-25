@@ -6,7 +6,7 @@ import { statusOf } from './posting-view'
 
 type PostingMetaSource = Pick<
   PostingDetail,
-  'id' | 'title' | 'company' | 'location' | 'description' | 'employmentType' | 'deadline' | 'createdAt' | 'status' | 'closedAt'
+  'id' | 'title' | 'company' | 'location' | 'description' | 'employmentType' | 'deadline' | 'createdAt' | 'status' | 'closedAt' | 'isSample'
 >
 
 const summarize = (text: string) => {
@@ -32,13 +32,13 @@ const locationFields = (location: string) => {
 }
 
 export const postingMeta = (posting: PostingMetaSource, now = Date.now()): PageMeta => {
-  const closed = isPostingClosed(posting, now)
+  const unlisted = posting.isSample === true || isPostingClosed(posting, now)
   return {
     title: `${posting.company} ${posting.title}`,
     description: summarize(`${posting.company} · ${posting.location}. ${posting.description}`),
     path: `/postings/${posting.id}`,
-    noindex: closed,
-    ...(closed
+    noindex: unlisted,
+    ...(unlisted
       ? {}
       : {
           jsonLd: {
