@@ -12,6 +12,7 @@ import ErrorState from '../../shared/ui/error-state'
 import Toast, { useToast } from '../../shared/ui/toast'
 import { MySide } from '../../features/profile'
 import { COMPANY_MISSING, INVITE_RESENT, INVITE_REVOKE_BODY, INVITE_REVOKED, INVITE_SENT, INVITES_FAILED, MEMBERS_ADMIN_CAN, MEMBERS_FAILED, MEMBERS_LOADING, MEMBERS_MEMBER_CAN, MEMBERS_PERM_TITLE, MEMBERS_TITLE, SEAT_FULL_PLANS, TRANSFER_CONFIRM, adminOnlyNote, inviteExpiry, removeBody, removeTitle, revokeTitle, seatCount, seatFullBody, transferBody, transferTitle } from './constants'
+import { useSingleFlight } from '../../shared/utils/use-single-flight'
 
 type Pending = { kind: 'remove' | 'transfer'; member: CompanyMember } | { kind: 'revoke'; invite: CompanyInvite }
 
@@ -58,6 +59,8 @@ const MembersPage = () => {
     },
     onError: (error) => fail(error),
   })
+  const changeOnce = useSingleFlight<Pending>(change.mutate)
+  const resendOnce = useSingleFlight<CompanyInvite>(resend.mutate)
   const frame = (body: ReactNode) => (
     <main className="page my-layout">
       <MySide />
@@ -150,7 +153,7 @@ const MembersPage = () => {
             key={invite.id}
             expiry={inviteExpiry(invite.email, invite.expiresAt)}
             busy={busy}
-            onResend={isAdmin ? () => resend.mutate(invite) : undefined}
+            onResend={isAdmin ? () => resendOnce(invite) : undefined}
             onRevoke={isAdmin ? () => setPending({ kind: 'revoke', invite }) : undefined}
           />
         ))}
@@ -182,7 +185,7 @@ const MembersPage = () => {
           confirmLabel={REMOVE_MEMBER}
           danger
           busy={change.isPending}
-          onConfirm={() => change.mutate(pending)}
+          onConfirm={() => changeOnce(pending)}
           onClose={() => setPending(null)}
         />
       ) : null}
@@ -192,7 +195,7 @@ const MembersPage = () => {
           body={transferBody(target, session?.user.displayName ?? '')}
           confirmLabel={TRANSFER_CONFIRM}
           busy={change.isPending}
-          onConfirm={() => change.mutate(pending)}
+          onConfirm={() => changeOnce(pending)}
           onClose={() => setPending(null)}
         />
       ) : null}
@@ -203,7 +206,7 @@ const MembersPage = () => {
           confirmLabel={INVITE_REVOKE}
           danger
           busy={change.isPending}
-          onConfirm={() => change.mutate(pending)}
+          onConfirm={() => changeOnce(pending)}
           onClose={() => setPending(null)}
         />
       ) : null}

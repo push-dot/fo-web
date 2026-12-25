@@ -9,6 +9,28 @@ import {
 
 const SECRET_PAIR = /\b(token|id_token|access_token|refresh_token|code|paymentKey|authKey|customerKey|secret)(["']?\s*[:=]\s*["']?)[^\s"'&,}]+/gi
 
+const PERSONAL_ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi
+
+const PHONE = /\b01[016789][-. ]?\d{3,4}[-. ]?\d{4}\b/g
+
+const BROWSERS: [string, RegExp][] = [
+  ['KakaoTalk', /KAKAOTALK (\d+)/],
+  ['Samsung', /SamsungBrowser\/(\d+)/],
+  ['Edge', /Edg\w*\/(\d+)/],
+  ['Chrome', /(?:Chrome|CriOS)\/(\d+)/],
+  ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/],
+  ['Safari', /Version\/(\d+)[\d.]* .*Safari/],
+  ['WebView', /AppleWebKit\/(\d+)/],
+]
+
+const SYSTEMS: [string, RegExp][] = [['iOS', /iPhone|iPad/], ['Android', /Android/], ['Windows', /Windows/], ['Mac', /Macintosh/], ['Linux', /Linux/]]
+
+const browserOf = (agent: string) => {
+  const found = BROWSERS.find(([, pattern]) => pattern.test(agent))
+  const system = SYSTEMS.find(([, pattern]) => pattern.test(agent))?.[0]
+  return [found ? `${found[0]} ${found[1].exec(agent)?.[1]}` : 'other', system].filter(Boolean).join(' ')
+}
+
 const hits = new Map<string, { count: number; resetAt: number }>()
 
 const limited = (key: string, now: number) => {
@@ -58,6 +80,8 @@ const scrub = (value: unknown) =>
     .replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g, '[jwt]')
     .replace(/\bBearer\s+\S+/gi, 'Bearer [redacted]')
     .replace(/[^\s@/]+@[^\s@/]+\.[^\s@/]+/g, '[email]')
+    .replace(PERSONAL_ID, '[id]')
+    .replace(PHONE, '[phone]')
     .slice(0, REPORT_FIELD_MAX)
 
 export const logReport = async (request: Request, now = Date.now()) => {
@@ -78,6 +102,8 @@ export const logReport = async (request: Request, now = Date.now()) => {
       message: redactInviteCode(scrub(body.message)),
       stack: redactInviteCode(scrub(body.stack)),
       path: redactInviteCode(scrub(body.path)),
+      build: scrub(body.build),
+      browser: browserOf(request.headers.get('User-Agent') ?? ''),
     }),
   )
   return new Response(null, { status: 204 })

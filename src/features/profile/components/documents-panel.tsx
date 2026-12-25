@@ -27,6 +27,7 @@ import { isRepeatRemoved, rememberRemovedOriginals } from '../utils/removed-orig
 import { sourcePollActive } from '../utils/source-polling'
 import { useUndoDelete } from '../hooks'
 import { serverReason } from '../../../shared/utils/server-reason'
+import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 
 const ACCEPT =
   '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -62,6 +63,7 @@ const DocumentsPanel = () => {
       }),
   })
   const upload = useMutation({ mutationFn: (file: File) => uploadResume(file) })
+  const uploadOnce = useSingleFlight<File, Parameters<typeof upload.mutate>[1] & object>(upload.mutate)
   const rename = useMutation({
     mutationFn: ({ id, name }: { id: string; name: string }) => renameDocument(id, name),
     onSuccess: async () => {
@@ -127,7 +129,7 @@ const DocumentsPanel = () => {
     setProblem(text ? { name: file.name, text } : null)
     if (text) return
     setCancelled(null)
-    upload.mutate(file, {
+    uploadOnce(file, {
       onSuccess: async (source) => {
         if (cancelledRef.current.delete(file)) {
           await removeDocument({ id: source.id, origin: 'UPLOAD' }).catch(() => undefined)

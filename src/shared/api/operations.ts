@@ -1,10 +1,22 @@
-import { atDocumentRevision, type Api } from '@push/api-client'
+import { atDocumentRevision, type Api, type Application, type DataEnvelope } from '@push/api-client'
 import { api, http } from './client'
 import { sameKeyData, sameKeyPost } from './same-key'
 
 export const legalStatus = (...args: Parameters<Api['legal']>) => api.legal(...args)
 
 export const searchCatalog = (...args: Parameters<Api['search']>) => api.search(...args)
+
+export const applicationsGet = (id: string) =>
+  http.get<DataEnvelope<Application>>(`applications/${encodeURIComponent(id)}`).then((response) => response.data)
+
+export const applicationsWithdraw = (id: string, expectedRevision: number) =>
+  http.patch<DataEnvelope<Application>>(`applications/${encodeURIComponent(id)}`, { body: { expectedRevision, stage: 'WITHDRAWN' } }).then((response) => response.data)
+
+export const applicationsSent = <T>(id: string) =>
+  http.get<DataEnvelope<T>>(`applications/${encodeURIComponent(id)}/sent`).then((response) => response.data)
+
+export const applicationsSentFile = (id: string, fileId: string) =>
+  http.raw('GET', `applications/${encodeURIComponent(id)}/sent/files/${encodeURIComponent(fileId)}`)
 
 export const applicationsList = (...args: Parameters<Api['applications']['list']>) => api.applications.list(...args)
 

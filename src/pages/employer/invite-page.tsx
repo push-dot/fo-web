@@ -2,7 +2,7 @@ import type { InvitePreview } from '@push/api-client'
 import { ApiError, companiesAcceptInvite, companiesInvitePreview } from '../../features/company'
 import { brandColor } from '@push/shared'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { authMe, useAuthMe, signOut, AuthAlert, AuthResult, useOAuthStart } from '../../features/auth'
@@ -62,6 +62,7 @@ const InvitePage = () => {
   const preview = useQuery({ queryKey: ['invite', token], queryFn: () => companiesInvitePreview(token), retry: false })
   const [accepting, setAccepting] = useState(false)
   const [joined, setJoined] = useState(false)
+  const accepted = useRef(false)
   const [acceptError, setAcceptError] = useState<unknown>(null)
   const oauth = useOAuthStart()
   const mismatch = personal || detailOf(acceptError, 'reason') === 'EMAIL_MISMATCH'
@@ -211,7 +212,8 @@ const InvitePage = () => {
     setAccepting(true)
     await withCleanup(async () => {
       try {
-        await companiesAcceptInvite(token)
+        if (!accepted.current) await companiesAcceptInvite(token)
+        accepted.current = true
         const account = await authMe()
         const current = sessionStore.load()
         if (current) sessionStore.save({ ...current, user: { ...current.user, companyId: account.companyId, companyRole: account.companyRole } })

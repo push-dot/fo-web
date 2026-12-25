@@ -1,6 +1,6 @@
 import type { BusinessInput, Company } from '@push/api-client'
 import { BusinessForm, VerifyDone, VerifySteps, companiesVerify } from '../../features/company'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 
 import { sessionStore } from '../../shared/auth/session'
@@ -11,8 +11,10 @@ const VerifyPage = () => {
   const [done, setDone] = useState<Company | null>(null)
   const [verified] = useState(() => Boolean(sessionStore.load()?.user.companyId))
 
+  const registered = useRef<Company | null>(null)
+
   const verify = async (input: BusinessInput) => {
-    const company = await companiesVerify(input)
+    const company = (registered.current ??= await companiesVerify(input))
     const me = await authMe()
     const current = sessionStore.load()
     if (current) {

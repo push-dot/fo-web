@@ -76,3 +76,5 @@ export const defaultPicked = (sources: Pick<ListedSource, 'id' | 'origin' | 'ori
 }
 
 export const togglePick = (picked: string[], id: string) => (picked.includes(id) ? picked.filter((item) => item !== id) : [...picked, id])
+
+export const APPLY_CONSENT_NEEDED = '필수 동의를 체크하면 지원할 수 있어요.'

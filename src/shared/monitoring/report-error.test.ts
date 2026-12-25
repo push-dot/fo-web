@@ -32,6 +32,7 @@ describe('reportError', () => {
     expect(body.message).toBe('boom')
     expect(body.stack).toHaveLength(STACK_MAX)
     expect(body.path).not.toContain('?')
+    expect(body.build).toContain('report-error')
   })
 
   it('replaces the invite code in the path, message and stack', async () => {
