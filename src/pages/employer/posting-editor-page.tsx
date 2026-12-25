@@ -249,6 +249,10 @@ const PostingEditorPage = () => {
         <form
           id="posting-form"
           className="editor-form"
+          noValidate
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault()
+          }}
           onSubmit={(event: FormEvent<HTMLFormElement>) => {
             event.preventDefault()
             submit('OPEN')
