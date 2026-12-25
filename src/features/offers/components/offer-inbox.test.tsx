@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import OfferInbox from './offer-inbox'
@@ -17,16 +17,21 @@ vi.mock('../api/hooks', () => ({
   useOfferMessages: () => ({}),
 }))
 
+const roots: Root[] = []
+
 const open = async (query: Record<string, unknown>) => {
   list.current = query
   const container = document.body.appendChild(document.createElement('div'))
-  await act(async () => createRoot(container).render(<MemoryRouter><OfferInbox /></MemoryRouter>))
+  const root = createRoot(container)
+  roots.push(root)
+  await act(async () => root.render(<MemoryRouter><OfferInbox /></MemoryRouter>))
   return container
 }
 
 const tabs = (page: HTMLElement) => [...page.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent)
 
 afterEach(() => {
+  act(() => roots.splice(0).forEach((root) => root.unmount()))
   document.body.innerHTML = ''
 })
 
