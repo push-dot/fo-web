@@ -3,6 +3,7 @@ import { LEGAL_VERSION } from '@push/shared'
 import { sessionStore } from '../../auth/session'
 import { isWebView } from '../../utils/bridge'
 import { APP_DEADLINE_DAYS, APP_POSTING_BODY, APPLICANT_SEEDS, APPLICATIONS, BLOCK_SEEDS, CALENDAR_EVENTS, CANT_SEND_REPLY, CATALOG_TOTALS, COMMENT_THREADS, EMPLOYER_NOTICES, FEED, HUB_PROFILES, LISTINGS, ME_PROFILE, MY_FOLLOWS, MY_POSTS, OFFER_THREADS, POPULAR_ORDER, POSTING_DETAILS, RECEIVED_OFFERS, SEED_LINKS, SEED_NOTICES, SEED_SOURCES, SENT_OFFERS, type PostingView, type SeedSource } from './fixtures'
+import { koreaDateIn } from './dates'
 
 export type { PostingView }
 
@@ -223,7 +224,6 @@ export const readForm = async (input: RequestInfo | URL, init?: RequestInit) => 
 export const matches = (pathname: string, suffix: string) => pathname === suffix || pathname.endsWith(suffix)
 
 export const DAY_MS = 86_400_000
-export const DEADLINE_ORIGIN = Date.parse('2026-10-21T00:00:00Z')
 export const HOME_RAIL_SIZE = 5
 
 export const listings: Posting[] = LISTINGS.map((item) => ({ ...item }))
@@ -307,7 +307,7 @@ export const companyPosting = (patch: Partial<CompanyPosting> & Pick<CompanyPost
   careerMax: null,
   location: '서울 강남구',
   employmentType: 'full_time',
-  deadline: '2026-11-30',
+  deadline: koreaDateIn(40),
   bookmarked: false,
   applied: false,
   sourceUrl: null,
@@ -344,7 +344,7 @@ export const companyPostings: CompanyPosting[] = [
     careerMin: 4,
     careerMax: 6,
     location: '서울 강남구 테헤란로 152',
-    deadline: '2026-11-03',
+    deadline: koreaDateIn(13),
     skills: ['Kotlin', 'Spring Boot', 'MySQL', 'Kafka'],
     createdAt: '2026-10-20T01:00:00.000Z',
     applicantCount: 38,
@@ -357,7 +357,7 @@ export const companyPostings: CompanyPosting[] = [
     title: '결제 플랫폼 시니어 엔지니어',
     careerMin: 7,
     careerMax: 9,
-    deadline: '2026-11-20',
+    deadline: koreaDateIn(30),
     createdAt: '2026-10-19T01:00:00.000Z',
     applicantCount: 14,
     newApplicantCount: 2,
@@ -556,7 +556,7 @@ export const deadlineSoon = (deadline: string | null) => {
   if (!deadline) return false
   const when = Date.parse(`${deadline.slice(0, 10)}T00:00:00Z`)
   if (Number.isNaN(when)) return false
-  const days = Math.round((when - DEADLINE_ORIGIN) / DAY_MS)
+  const days = Math.round((when - Date.parse(koreaDateIn(0))) / DAY_MS)
   return days >= 0 && days <= 7
 }
 

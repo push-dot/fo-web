@@ -1,3 +1,4 @@
+import { LOGIN_FAILED_COPY, LOGIN_UNREACHABLE_COPY } from '../constants'
 import type { OAuthProvider } from './login-providers'
 
 export const phoneDigits = (value: string) => value.replace(/\D/g, '').slice(0, 11)
@@ -45,6 +46,9 @@ export const phoneFailure = (caught: unknown): PhoneFailure => {
   if (code === 'PHONE_TAKEN') return { kind: 'taken', provider: linkedProvider(details?.provider) }
   return { kind: 'failed' }
 }
+
+export const verifyFailedCopy = (caught: unknown) =>
+  (caught as { status?: number } | null)?.status === 0 ? LOGIN_UNREACHABLE_COPY : LOGIN_FAILED_COPY
 
 export const sendCooldown = (caught: unknown) => {
   const { code, details } = (caught ?? {}) as ErrorLike

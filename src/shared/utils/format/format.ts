@@ -1,12 +1,21 @@
 import { JOB_CATEGORIES, type Career, type JobCategory } from '@push/api-client'
 
 const DAY = 86_400_000
-const localDay = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())
+const koreaDay = (at: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(at)
+const dayNumber = (day: string) => {
+  const [y, m, d] = day.slice(0, 10).split('-').map(Number)
+  return Date.UTC(y!, m! - 1, d!)
+}
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/
+
+export const isDeadlinePassed = (deadline: string | null | undefined, now = new Date()) => {
+  if (!deadline) return false
+  return DATE_ONLY.test(deadline) ? deadline < koreaDay(now) : Date.parse(deadline) < now.getTime()
+}
 
 export const dDay = (deadline: string | null, today = new Date()): string | null => {
   if (!deadline) return null
-  const [y, m, d] = deadline.slice(0, 10).split('-').map(Number)
-  const diff = Math.round((Date.UTC(y!, m! - 1, d!) - localDay(today)) / DAY)
+  const diff = Math.round((dayNumber(deadline) - dayNumber(koreaDay(today))) / DAY)
   return diff < 0 ? '마감' : diff === 0 ? 'D-day' : `D-${diff}`
 }
 

@@ -15,6 +15,9 @@ export const isSamplePostingError = (error: unknown) =>
 export const isApplicationWithdrawnError = (error: unknown) =>
   error instanceof ApiError && error.status === 409 && error.code === 'APPLICATION_WITHDRAWN'
 
+export const isDeadlinePassedError = (error: unknown) =>
+  error instanceof ApiError && error.status === 409 && error.code === 'POSTING_DEADLINE_PASSED'
+
 export const isOriginalRemovedError = (error: unknown) =>
   error instanceof ApiError && error.status === 409 && error.code === 'FILE_ORIGINAL_REMOVED'
 

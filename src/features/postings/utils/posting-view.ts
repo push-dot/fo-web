@@ -2,7 +2,7 @@ import { EMPLOYMENT_TYPES, type CompanyPosting, type PostingStatus } from '@push
 import { careerLabel } from '@push/shared'
 
 import { AGENT_DRAFT, DEADLINE_NONE, DEADLINE_OPEN, STATUS_CLOSED, STATUS_DRAFT, STATUS_OPEN, draftBy, postedBy } from '../constants'
-import { dateLabel } from '../../../shared/utils/format'
+import { dateLabel, isDeadlinePassed } from '../../../shared/utils/format'
 
 export const STATUS_BADGE: Record<PostingStatus, { label: string; tone: 'green' | 'orange' | 'grey' }> = {
   OPEN: { label: STATUS_OPEN, tone: 'green' },
@@ -12,6 +12,11 @@ export const STATUS_BADGE: Record<PostingStatus, { label: string; tone: 'green' 
 
 export const statusOf = (posting: Pick<CompanyPosting, 'status' | 'closedAt'>): PostingStatus =>
   posting.status ?? (posting.closedAt ? 'CLOSED' : 'OPEN')
+
+export const badgeOf = (posting: Pick<CompanyPosting, 'status' | 'closedAt' | 'deadline'>, now = Date.now()) => {
+  const status = statusOf(posting)
+  return STATUS_BADGE[status === 'OPEN' && isDeadlinePassed(posting.deadline, new Date(now)) ? 'CLOSED' : status]
+}
 
 const dayStart = (at: Date) => new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime()
 
