@@ -20,6 +20,7 @@ import type { ChatIntent } from '../utils/employer-chat'
 import { pdfLocked } from '../utils/plan-lock'
 import { PLAN_NAME } from '../../billing'
 import { useToast } from '../../../shared/ui/toast'
+import { pdfProblem } from '../utils/pdf-problem'
 import LoadFail from '../../../shared/ui/load-fail'
 import type { ChatActions, ChatPerson } from '../types'
 import AiNotice from './ai-notice'
@@ -31,7 +32,7 @@ import ChatLimitCard from './chat-limit-card'
 import ChatLock from './chat-lock'
 import ChatStarter from './chat-starter'
 import ChatThreadList from './chat-thread-list'
-import { CHAT_PEOPLE_FAILED, CHAT_PEOPLE_RETRY, AI_NOTICE_TITLE, APPROVAL_FAILURE, CHAT_BUSY, CHAT_FAILED, CHAT_LOADING, PDF_LOCK, stopFailedText, streamErrorText } from '../constants'
+import { CHAT_PEOPLE_FAILED, CHAT_PEOPLE_RETRY, AI_NOTICE_TITLE, APPROVAL_FAILURE, CHAT_BUSY, CHAT_FAILED, CHAT_GONE, CHAT_LOADING, PDF_LOCK, stopFailedText, streamErrorText } from '../constants'
 
 const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 'thread' }) => {
   const location = useLocation()
@@ -176,7 +177,11 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
       onAccessMode={mode.pick}
       onText={setText}
       onApplication={setApplicationId}
-      onFile={setFile}
+      onFile={(next) => {
+        const problem = next && pdfProblem(next)
+        if (problem) toast.show(problem)
+        else setFile(next)
+      }}
       onStop={stop}
       onSubmit={submit}
     />
@@ -260,7 +265,7 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
             header={
               id && messages.isError ? (
                 <p className="b1" role="alert">
-                  {CHAT_FAILED}
+                  {messages.error instanceof ApiError && messages.error.status === 404 ? CHAT_GONE : CHAT_FAILED}
                 </p>
               ) : loadingThread ? (
                 <p className="b2 t3">{CHAT_LOADING}</p>
