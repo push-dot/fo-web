@@ -182,4 +182,5 @@ jobs:
       - name: Check the live site
         env:
           LIVE_ENTRY: ${{ needs.deploy.outputs.entry }}
+          LIVE_HOSTS: ${{ vars.LIVE_HOSTS }}
         run: npx playwright test -c site/live/playwright.config.ts

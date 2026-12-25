@@ -95,7 +95,7 @@ const JobsPage = () => {
         <h1 className="h1">채용공고</h1>
       </header>
       <div className="chips jobs-chips">
-        <button type="button" className="chip" aria-pressed={!filtered} onClick={() => write(EMPTY_FILTERS)}>
+        <button type="button" className="chip" data-press="filter-all" aria-pressed={!filtered} onClick={() => write(EMPTY_FILTERS)}>
           전체
         </button>
         {FILTER_CHIPS.map((chip) => (
@@ -103,6 +103,7 @@ const JobsPage = () => {
             <button
               type="button"
               className={facet === chip.key ? 'chip open' : 'chip'}
+              data-press={`filter-${chip.key}`}
               aria-pressed={labelsFor(chip.key, filters).length > 0}
               aria-haspopup="dialog"
               aria-expanded={facet === chip.key}
@@ -136,7 +137,7 @@ const JobsPage = () => {
           {listQuery.isLoading ? <span /> : <b className="num">{`공고 ${total}개`}</b>}
           {items.length > 0 || listQuery.isLoading ? (
             <span className="jobs-sort">
-              <button type="button" className="t2 w6 jobs-sort-btn" aria-haspopup="menu" aria-expanded={sortOpen} onClick={() => setSortOpen((value) => !value)}>
+              <button type="button" className="t2 w6 jobs-sort-btn" data-press="sort" aria-haspopup="menu" aria-expanded={sortOpen} onClick={() => setSortOpen((value) => !value)}>
                 {SORT_LABEL[sort]}
                 <Icon name="down" size={14} width={2.4} />
               </button>
