@@ -11,7 +11,28 @@ const boot = ({ stored = new Map<string, string>(), online = true, storage = tru
   const listeners = new Map<string, (event: unknown) => void>()
   const reload = vi.fn()
   const made: { textContent: string }[] = []
-  const root = { firstChild: null as unknown, append: (child: unknown) => (root.firstChild = child) }
+  const children: unknown[] = []
+  let changed = () => {}
+  const root = {
+    get firstChild() {
+      return children[0] ?? null
+    },
+    get lastChild() {
+      return children.at(-1) ?? null
+    },
+    append: (child: unknown) => {
+      children.push(child)
+      changed()
+    },
+  }
+  class MutationObserver {
+    constructor(callback: () => void) {
+      this.callback = callback
+    }
+    private callback: () => void
+    observe = () => (changed = this.callback)
+    disconnect = () => (changed = () => {})
+  }
   const sessionStorage = {
     getItem: (key: string) => {
       if (!storage) throw new Error('blocked')
@@ -22,7 +43,7 @@ const boot = ({ stored = new Map<string, string>(), online = true, storage = tru
   const document = {
     getElementById: () => root,
     createElement: () => {
-      const node = { textContent: '', style: {}, addEventListener: () => {}, append: () => {} }
+      const node = { textContent: '', style: {}, addEventListener: () => {}, append: () => {}, remove: () => void children.splice(children.indexOf(node), 1) }
       made.push(node)
       return node
     },
@@ -36,10 +57,12 @@ const boot = ({ stored = new Map<string, string>(), online = true, storage = tru
     setTimeout,
     Date,
     JSON,
+    MutationObserver,
   })
   return {
     reload,
     root,
+    shown: () => children,
     words: () => made.map((node) => node.textContent).join(' '),
     preload: () => listeners.get('vite:preloadError')!({}),
     missing: (tagName: 'SCRIPT' | 'LINK', url: string) => listeners.get('error')!({ target: { tagName, src: url, href: url } }),
@@ -68,6 +91,17 @@ describe('recovering when a release removed a file', () => {
 
     expect(page.reload).toHaveBeenCalledTimes(1)
     expect(page.words()).toContain('다시 시도')
+  })
+
+  it('keeps its own retry only until the app puts something on the page', () => {
+    const page = boot()
+    page.missing('LINK', `${ORIGIN}/assets/legal-page-old.js`)
+    expect(page.shown()).toHaveLength(1)
+
+    const appScreen = { textContent: 'app' }
+    page.root.append(appScreen)
+
+    expect(page.shown()).toEqual([appScreen])
   })
 
   it('reloads for a page chunk that cannot be loaded', () => {
