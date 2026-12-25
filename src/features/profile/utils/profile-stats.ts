@@ -1,5 +1,5 @@
 import type { Profile } from '@push/api-client'
-import type { WebViewFrom } from '../../../shared/utils/bridge'
+import type { WebViewFrom } from '@web/core/utils/bridge'
 
 type Counts = Partial<Pick<Profile, 'followingCount' | 'followerCount' | 'postCount'>>
 

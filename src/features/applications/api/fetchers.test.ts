@@ -5,7 +5,7 @@ import { postingsApplicants } from './fetchers'
 
 const calls = vi.hoisted(() => ({ applicants: vi.fn(), mine: vi.fn() }))
 
-vi.mock('../../../shared/api/operations', async (original) => ({ ...(await original<object>()), postingsApplicants: calls.applicants, postingsMine: calls.mine }))
+vi.mock('../../../../packages/core/api/operations', async (original) => ({ ...(await original<object>()), postingsApplicants: calls.applicants, postingsMine: calls.mine }))
 
 const page = (ids: number[], nextCursor: string | null) => ({ data: ids, page: { hasMore: nextCursor !== null, nextCursor } })
 

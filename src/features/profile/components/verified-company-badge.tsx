@@ -1,5 +1,5 @@
 import type { Profile } from '@push/api-client'
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import { VERIFIED_COMPANY } from '../constants'
 
 const VerifiedCompanyBadge = ({ profile }: { profile: Pick<Profile, 'verifiedCompany'> }) => {

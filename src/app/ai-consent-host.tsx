@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
-import { useAiNoticeOpen } from '../shared/utils/ai-notice-store'
+import { useAiNoticeOpen } from '@web/core/utils/ai-notice-store'
 import AiConsentFailed from './ai-consent/failed'
 
 const AiConsentHost = () => {

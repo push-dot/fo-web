@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NAV } from './constants'
+import { NAV } from '@web/core/routes/constants'
 import { topEndLinks } from './shell-links'
 
 describe('topEndLinks', () => {

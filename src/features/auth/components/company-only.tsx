@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import Icon from '../../../shared/ui/icon'
-import PageState from '../../../shared/ui/page-state'
+import Icon from '@web/ui/icon'
+import PageState from '@web/ui/page-state'
 import { COMPANY_ONLY } from '../constants'
 
 const CompanyOnly = () => (

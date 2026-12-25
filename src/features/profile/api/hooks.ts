@@ -1,8 +1,8 @@
 import type { LinkKind } from '@push/api-client'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { listSources } from '../../../shared/api/sources'
+import { listSources } from '@web/core/api/sources'
 import { profilesList, meProfile, meLinks, meFollows } from './fetchers'
-import { everyPage } from '../../../shared/utils/every-page'
+import { everyPage } from '@web/core/utils/every-page'
 
 export const useMyProfile = (enabled = true) =>
   useQuery({ queryKey: ['me', 'profile'], queryFn: () => meProfile(), enabled })

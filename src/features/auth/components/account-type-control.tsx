@@ -1,4 +1,4 @@
-import { currentSide, sideOrigin } from '../../../shared/config/side'
+import { currentSide, sideOrigin } from '@web/core/config/side'
 import type { AccountType } from '../utils/access'
 
 const OPTIONS = [

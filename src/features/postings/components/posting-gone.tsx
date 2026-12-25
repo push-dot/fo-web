@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import StateBlock from '../../../shared/ui/state-block'
+import StateBlock from '@web/ui/state-block'
 import { POSTING_GONE_BACK, POSTING_MISSING_TITLE } from '../constants'
 
 const PostingGone = () => (

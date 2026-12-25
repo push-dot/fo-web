@@ -1,6 +1,6 @@
 import { brandColor } from '@push/shared'
 
-import { initials } from '../../../shared/utils/format'
+import { initials } from '@web/core/utils/format'
 
 const OfferAvatar = ({ name }: { name: string }) => (
   <span className="av" style={{ background: brandColor(name) }}>

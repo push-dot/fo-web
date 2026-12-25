@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import css from '../styles.css?raw'
+import css from '../../packages/ui/styles.css?raw'
 
 describe('keyboard focus is always visible', () => {
   const rules = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector!.trim(), body: body! }))

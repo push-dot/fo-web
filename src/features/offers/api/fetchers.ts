@@ -10,7 +10,7 @@ import {
   meSendOfferMessage as meSendOfferMessageOp,
   meUnarchiveOffer as meUnarchiveOfferOp,
   profilesOffer as profilesOfferOp,
-} from '../../../shared/api/operations'
+} from '@web/core/api/operations'
 
 export const meOffers = (...args: Parameters<typeof fetchOffers>) => fetchOffers(...args)
 

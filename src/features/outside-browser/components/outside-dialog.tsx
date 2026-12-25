@@ -1,9 +1,9 @@
 import type { AccountType } from '@push/api-client'
 import { useState } from 'react'
-import { peekReturnTo } from '../../../shared/auth/return-path'
-import { copyText } from '../../../shared/utils/copy-text'
-import { inAppBrowser, openOutsideUrl } from '../../../shared/utils/in-app-browser'
-import Dialog from '../../../shared/ui/dialog'
+import { peekReturnTo } from '@web/core/session/return-path'
+import { copyText } from '@web/core/utils/copy-text'
+import { inAppBrowser, openOutsideUrl } from '@web/core/utils/in-app-browser'
+import Dialog from '@web/ui/dialog'
 import { OUTSIDE_CLOSE, OUTSIDE_COPIED, OUTSIDE_COPY, OUTSIDE_COPY_FAILED, OUTSIDE_OPEN, OUTSIDE_STEPS, OUTSIDE_TITLE } from '../constants'
 import { outsideAddress } from '../utils/outside-address'
 

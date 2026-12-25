@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AI_NOTICE_CONFIRM, AI_NOTICE_ROWS, AI_NOTICE_TITLE } from '../constants'
-import { closeAiNotice, requestAiNotice } from '../../../shared/utils/ai-notice-store'
+import { closeAiNotice, requestAiNotice } from '@web/core/utils/ai-notice-store'
 import AiConsentHost from '../../../app/ai-consent-host'
 import '../index'
 
@@ -24,7 +24,7 @@ vi.mock('../api/hooks', () => ({
   }),
 }))
 
-vi.mock('../../../shared/ui/dialog', () => ({
+vi.mock('../../../../packages/ui/dialog', () => ({
   default: ({ children, label }: { children: ReactNode; label: string }) => (
     <div role="dialog" aria-label={label}>
       {children}

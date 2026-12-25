@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
-import { useRouteMeta } from '../shared/seo/use-page-meta'
-import { isWebView } from '../shared/utils/bridge'
-import { CONTENT_ID } from './constants'
+import { useRouteMeta } from '@web/core/seo/use-page-meta'
+import { isWebView } from '@web/core/utils/bridge'
+import { CONTENT_ID } from '@web/core/routes/constants'
 
 const useRouteFocus = (owned: boolean) => {
   const { pathname } = useLocation()

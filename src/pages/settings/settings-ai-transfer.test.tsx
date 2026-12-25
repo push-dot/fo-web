@@ -32,19 +32,19 @@ const api = vi.hoisted(() => ({
 
 const session = vi.hoisted(() => ({ accountType: 'PERSONAL' as 'PERSONAL' | 'EMPLOYER' }))
 
-vi.mock('../../shared/api/operations', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../shared/api/operations')>()),
+vi.mock('../../../packages/core/api/operations', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@web/core/api/operations')>()),
   meConsents: api.meConsents,
   mePatchConsents: api.mePatchConsents,
 }))
 
-vi.mock('../../shared/auth/use-session', () => ({
+vi.mock('../../../packages/core/session/use-session', () => ({
   useSession: () => ({ user: { accountType: session.accountType, displayName: '김서준' } }),
 }))
 
 vi.mock('../../features/profile', () => ({ MySide: () => <aside /> }))
 
-vi.mock('../../shared/utils/theme', () => ({
+vi.mock('../../../packages/core/utils/theme', () => ({
   THEME_CHOICES: ['light', 'dark', 'system'],
   setTheme: vi.fn(),
   useTheme: () => 'light',

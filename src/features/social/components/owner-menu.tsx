@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
 import { DELETE_ACTION, type DeleteKind, DELETE_COPY, EDIT_COPY, EDIT_OFFERED } from '../constants'
-import Icon from '../../../shared/ui/icon'
-import Menu from '../../../shared/ui/menu'
-import Popover from '../../../shared/ui/popover'
+import Icon from '@web/ui/icon'
+import Menu from '@web/ui/menu'
+import Popover from '@web/ui/popover'
 import DeleteDialog from './delete-dialog'
 
 type OwnerMenuProps = { kind: DeleteKind; label?: string; onDelete: () => Promise<unknown>; onDeleted: () => void; onEdit?: () => void }

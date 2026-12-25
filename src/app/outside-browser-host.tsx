@@ -1,5 +1,5 @@
 import { OutsideDialog } from '../features/outside-browser'
-import { closeOutsideNotice, useOutsideNotice } from '../shared/utils/outside-store'
+import { closeOutsideNotice, useOutsideNotice } from '@web/core/utils/outside-store'
 
 const OutsideBrowserHost = () => {
   const accountType = useOutsideNotice()

@@ -1,4 +1,4 @@
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import { QUEUE_BODY, QUEUE_TITLE, queueAhead } from '../utils/chat-copy'
 
 const ChatQueueCard = ({ ahead }: { ahead: number }) => (

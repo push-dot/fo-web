@@ -12,7 +12,7 @@ import {
   companiesResendInvite as resendInvite,
   companiesTransferAdmin as companiesTransferAdminOp,
   companiesVerify as companiesVerifyOp,
-} from '../../../shared/api/operations'
+} from '@web/core/api/operations'
 
 export const companiesMe = (...args: Parameters<typeof fetchMyCompany>) => fetchMyCompany(...args)
 

@@ -12,8 +12,8 @@ import ReleasedLegalPage from './released-legal-page'
 
 const legal = vi.hoisted(() => ({ status: vi.fn() }))
 
-vi.mock('../shared/api/operations', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../shared/api/operations')>()),
+vi.mock('../../packages/core/api/operations', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@web/core/api/operations')>()),
   legalStatus: legal.status,
 }))
 

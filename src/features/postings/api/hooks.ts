@@ -1,7 +1,7 @@
 import { withDeadlineWindow } from '@push/api-client'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { postingsGet, postingsList, postingsLocations, postingsMine, meBookmarks, meContact } from './fetchers'
-import { everyPage } from '../../../shared/utils/every-page'
+import { everyPage } from '@web/core/utils/every-page'
 
 export const CONTACT_KEY = ['me', 'contact'] as const
 

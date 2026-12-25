@@ -1,4 +1,4 @@
-import ConfirmDialog from '../../../shared/ui/confirm-dialog'
+import ConfirmDialog from '@web/ui/confirm-dialog'
 
 type ReferenceRow = { label: string; text: string }
 

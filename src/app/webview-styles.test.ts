@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import styles from '../styles.css?raw'
+import styles from '../../packages/ui/styles.css?raw'
 
 const rule = (selector: string) =>
   styles.match(

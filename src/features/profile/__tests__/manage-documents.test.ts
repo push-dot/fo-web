@@ -10,7 +10,7 @@ const ops = vi.hoisted(() => ({
   sourcesContent: vi.fn(),
   sourcesRemove: vi.fn(async () => undefined),
 }))
-vi.mock('../../../shared/api/operations', () => ops)
+vi.mock('../../../../packages/core/api/operations', () => ops)
 
 const { removeDocument, restoreDocument } = await import('../api/fetchers')
 const { blobTypeFor } = await import('../utils/documents')

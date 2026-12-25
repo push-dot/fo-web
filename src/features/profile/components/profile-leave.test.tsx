@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sessionStore } from '../../../shared/auth/session'
+import { sessionStore } from '@web/core/session/session'
 import ProfileForm from './profile-form'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })

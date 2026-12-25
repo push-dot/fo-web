@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom'
 
 import { useFollows } from '../api/hooks'
-import { LOAD_FAIL } from '../../../shared/ui/page-state'
-import Skeleton from '../../../shared/ui/skeleton'
-import StateBlock from '../../../shared/ui/state-block'
-import ErrorState from '../../../shared/ui/error-state'
+import { LOAD_FAIL } from '@web/ui/page-state'
+import Skeleton from '@web/ui/skeleton'
+import StateBlock from '@web/ui/state-block'
+import ErrorState from '@web/ui/error-state'
 import { FOLLOW_EMPTY, FOLLOW_EMPTY_ACTION, FOLLOW_EMPTY_SUB, followCount } from '../constants'
 import FollowRow from './follow-row'
-import { ACTIVITY_LOAD_ERROR } from '../../../shared/ui/constants'
-import { listTotal } from '../../../shared/utils/format'
+import { ACTIVITY_LOAD_ERROR } from '@web/ui/constants'
+import { listTotal } from '@web/core/utils/format'
 
 const FollowPanel = () => {
   const query = useFollows()

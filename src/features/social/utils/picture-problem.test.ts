@@ -1,7 +1,7 @@
 import { ApiError } from '@push/api-client'
 import { describe, expect, it } from 'vitest'
 
-import { IMAGE_MAX_BYTES, IMAGE_TOO_LARGE } from '../../../shared/utils/image-limit'
+import { IMAGE_MAX_BYTES, IMAGE_TOO_LARGE } from '@web/core/utils/image-limit'
 import { PICTURE_COPY } from '../constants'
 import { pictureProblem, postFailure } from './picture-problem'
 

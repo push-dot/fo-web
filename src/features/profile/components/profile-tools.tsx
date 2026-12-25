@@ -1,16 +1,16 @@
 import type { Profile } from '@push/api-client'
-import { copyText } from '../../../shared/utils/copy-text'
+import { copyText } from '@web/core/utils/copy-text'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { useSession } from '../../../shared/auth/use-session'
-import Icon from '../../../shared/ui/icon'
-import Toast, { useToast } from '../../../shared/ui/toast'
+import { useSession } from '@web/core/session/use-session'
+import Icon from '@web/ui/icon'
+import Toast, { useToast } from '@web/ui/toast'
 import { FOLLOW_FAILED, FOLLOW_UNAVAILABLE, LINK_COPIED, LINK_COPY_FAILED, OFFER_ONCE } from '../constants'
 import { OfferSheet } from '../../offers'
 import { BlockMenu } from '../../settings'
 import { profilesFollow, profilesUnfollow } from '../api/fetchers'
-import { serverReason, unavailable } from '../../../shared/utils/server-reason'
+import { serverReason, unavailable } from '@web/core/utils/server-reason'
 
 const ProfileTools = ({ profile, onType }: { profile: Profile & { blocked?: boolean }; onType?: (text: string) => void }) => {
   const session = useSession()

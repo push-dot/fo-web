@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sanitizeReturnTo } from '../../../shared/auth/return-to'
+import { sanitizeReturnTo } from '@web/core/session/return-to'
 import { outsideAddress } from '../utils/outside-address'
 
 const ORIGIN = 'https://push.devcyjoon.tech'

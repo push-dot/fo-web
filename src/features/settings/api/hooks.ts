@@ -1,7 +1,7 @@
 import { ApiError } from '@push/api-client'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import { useSingleFlight } from '../../../shared/utils/use-single-flight'
+import { useSingleFlight } from '@web/core/utils/use-single-flight'
 import { meBlockUser, meUnblockUser } from './fetchers'
 
 export const useBlockPerson = (userId: string, onDone: (gone: boolean) => void) => {

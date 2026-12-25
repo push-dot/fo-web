@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { peekReturnTo, takeReturnTo } from '../../../shared/auth/return-path'
+import { peekReturnTo, takeReturnTo } from '@web/core/session/return-path'
 import { useNextParam, useOAuthStart } from '../hooks'
 
 const api = vi.hoisted(() => ({ start: vi.fn(), ask: vi.fn() }))
@@ -14,7 +14,7 @@ vi.mock('../api/fetchers', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api/fetchers')>()),
   authStart: api.start,
 }))
-vi.mock('../../../shared/utils/outside-store', () => ({ askToOpenOutside: api.ask }))
+vi.mock('../../../../packages/core/utils/outside-store', () => ({ askToOpenOutside: api.ask }))
 
 const run = async (path: string) => {
   let start: ReturnType<typeof useOAuthStart>['start'] | undefined

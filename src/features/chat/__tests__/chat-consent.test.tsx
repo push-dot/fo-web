@@ -2,9 +2,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import AiConsentHost from '../../../app/ai-consent-host'
-import { sessionStore } from '../../../shared/auth/session'
+import { sessionStore } from '@web/core/session/session'
 import { click, data, fakeServer, fill, mount, refusal, shown, submit, unmount, until } from '../../../shared/test/screen'
-import { closeAiNotice } from '../../../shared/utils/ai-notice-store'
+import { closeAiNotice } from '@web/core/utils/ai-notice-store'
 import ChatRoom from '../components/chat-room'
 import { AI_NOTICE_CONFIRM, AI_NOTICE_TITLE, AI_NOTICE_VERSION } from '../constants'
 import '../index'

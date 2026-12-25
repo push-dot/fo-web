@@ -1,5 +1,5 @@
-import AgentMark from '../../../shared/ui/agent-mark'
-import Icon from '../../../shared/ui/icon'
+import AgentMark from '@web/ui/agent-mark'
+import Icon from '@web/ui/icon'
 import { quoted, reviewExample, STARTER_BODY, STARTER_CARDS, STARTER_TITLE, type StarterCard } from '../utils/chat-copy'
 
 const ChatStarter = ({

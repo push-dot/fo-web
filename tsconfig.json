@@ -11,7 +11,12 @@
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
     "noUncheckedIndexedAccess": true,
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "paths": {
+      "@web/app-company/*": ["./apps/company/*"],
+      "@web/app-personal/*": ["./apps/personal/*"],
+      "@web/*": ["./packages/*"]
+    }
   },
-  "include": ["src", "worker", "live"]
+  "include": ["src", "worker", "live", "apps", "packages", "lint"]
 }

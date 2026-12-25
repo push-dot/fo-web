@@ -1,8 +1,8 @@
 import type { Offer, OfferMessage } from '@push/api-client'
 import { Link } from 'react-router-dom'
 
-import type { useToast } from '../../../shared/ui/toast'
-import Icon from '../../../shared/ui/icon'
+import type { useToast } from '@web/ui/toast'
+import Icon from '@web/ui/icon'
 import { OFFER_ACCEPT, OFFER_ACCEPT_HINT, OFFER_CLOSED_FOOT, OFFER_DECLINE, OFFER_DECLINED_FOOT, OFFER_LIST_BACK, OFFER_PROFILE } from '../constants'
 import { declineMarked, threadFoot } from '../utils/thread-foot'
 import { offerMenuKeys, otherParty, type OfferBox } from '@push/shared'

@@ -1,6 +1,6 @@
-import { sessionStore } from '../../../shared/auth/session'
-import { RECENT_SEARCH_OWNER_KEY } from '../../../shared/auth/constants'
-import { browserLocalStorage, type KeyValueStore } from '../../../shared/utils/storage'
+import { sessionStore } from '@web/core/session/session'
+import { RECENT_SEARCH_OWNER_KEY } from '@web/core/session/constants'
+import { browserLocalStorage, type KeyValueStore } from '@web/core/utils/storage'
 import { RECENT_SEARCH_KEY, RECENT_SEARCH_LIMIT } from '../constants'
 
 const readStored = (storage: KeyValueStore | null): string[] => {

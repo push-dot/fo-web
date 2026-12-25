@@ -1,7 +1,7 @@
 import type { LoaderFunctionArgs } from 'react-router-dom'
 import { isPostingId } from '../features/postings'
-import { api } from '../shared/api/client'
-import { storedLoad } from '../shared/utils/stored-detail'
+import { api } from '@web/core/api/client'
+import { storedLoad } from '@web/core/utils/stored-detail'
 import { queryClient } from './query-client'
 
 export const askPostingEarly = ({ params }: LoaderFunctionArgs) => {

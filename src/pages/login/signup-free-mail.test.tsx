@@ -20,8 +20,8 @@ vi.mock('../../features/auth', async (importOriginal) => ({
   authEmailSignup: signup,
 }))
 
-vi.mock('../../shared/api/operations', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../shared/api/operations')>()),
+vi.mock('../../../packages/core/api/operations', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@web/core/api/operations')>()),
   legalStatus: legal.status,
 }))
 

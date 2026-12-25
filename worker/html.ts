@@ -1,7 +1,7 @@
-import { DEFAULT_DESCRIPTION, JSON_LD_ID, SITE_ORIGIN } from '../src/shared/seo/constants'
-import { jsonLdText } from '../src/shared/seo/json-ld'
-import { addressed, pageTitle, shareImage, type PageMeta } from '../src/shared/seo/page-meta'
-import { pageOrigin } from '../src/shared/config/side'
+import { DEFAULT_DESCRIPTION, JSON_LD_ID, SITE_ORIGIN } from '@web/core/seo/constants'
+import { jsonLdText } from '@web/core/seo/json-ld'
+import { addressed, pageTitle, shareImage, type PageMeta } from '@web/core/seo/page-meta'
+import { pageOrigin } from '@web/core/config/side'
 
 export type PageContent = { status?: number; meta: PageMeta; body: string; head?: string; keepNoscript?: boolean; retryAfter?: number }
 

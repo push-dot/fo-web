@@ -1,6 +1,6 @@
-import { PLAN_NAME, seatLimit, type EmployerPlanId } from '../billing'
+import { PLAN_NAME, seatLimit, type EmployerPlanId } from '@web/features/billing'
 import { ApiError } from '@push/api-client'
-import { retryAfterSec } from '../../shared/api/retry-after'
+import { retryAfterSec } from '@web/core/api/retry-after'
 
 export const VERIFY_LINK = '사업자 인증'
 

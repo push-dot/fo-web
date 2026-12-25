@@ -1,8 +1,8 @@
 import type { MockPersona } from '../shared/api/mock'
-import { loadMock } from '../shared/api/mock-loader'
-import { savePkceVerifier } from '../shared/auth/pkce'
-import { mockBuild } from '../shared/utils/bridge'
-import type { createSessionStore } from '../shared/auth/session'
+import { loadMock } from '@web/core/api/mock-loader'
+import { savePkceVerifier } from '@web/core/session/pkce'
+import { mockBuild } from '@web/core/utils/bridge'
+import type { createSessionStore } from '@web/core/session/session'
 
 type SessionStore = ReturnType<typeof createSessionStore>
 

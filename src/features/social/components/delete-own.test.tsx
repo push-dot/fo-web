@@ -7,7 +7,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sessionStore } from '../../../shared/auth/session'
+import { sessionStore } from '@web/core/session/session'
 import { postsDelete, postsDeleteComment } from '../api/fetchers'
 import { purgePost } from '../utils/purge-post'
 import CommentItem from './comment-item'
@@ -17,7 +17,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const calls = vi.hoisted(() => ({ post: vi.fn(), comment: vi.fn() }))
 
-vi.mock('../../../shared/api/operations', () => ({ postsDelete: calls.post, postsDeleteComment: calls.comment }))
+vi.mock('../../../../packages/core/api/operations', () => ({ postsDelete: calls.post, postsDeleteComment: calls.comment }))
 
 const session = { accessToken: 'a', refreshToken: 'r', expiresIn: 900, user: { id: 'u1', displayName: '다솜', locale: 'ko', accountType: 'PERSONAL', companyId: null, companyRole: null } } as const
 const post = (authorId: string): Post => ({ id: 'p1', category: 'DAILY', title: '첫 글', body: '본문', imageUrls: [], author: { id: authorId, displayName: '다솜' }, commentCount: 0, viewCount: 0, createdAt: '2026-12-25T00:00:00.000Z' }) as unknown as Post

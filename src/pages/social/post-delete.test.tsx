@@ -5,14 +5,14 @@ import { createRoot, type Root } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { sessionStore } from '../../shared/auth/session'
+import { sessionStore } from '@web/core/session/session'
 import PostPage from './post-page'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const api = vi.hoisted(() => ({ postsGet: vi.fn(), postsComments: vi.fn(), postsComment: vi.fn(), postsDelete: vi.fn(), postsDeleteComment: vi.fn() }))
 
-vi.mock('../../shared/api/operations', async (original) => ({ ...(await original<object>()), ...api }))
+vi.mock('../../../packages/core/api/operations', async (original) => ({ ...(await original<object>()), ...api }))
 
 const me = { id: 'u1', displayName: '다솜' }
 const other = { id: 'u2', displayName: '하늘' }

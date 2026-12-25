@@ -1,6 +1,6 @@
 import tokens from '@push/design-system/tokens.css?raw'
 import { describe, expect, it } from 'vitest'
-import styles from '../styles.css?raw'
+import styles from '../../packages/ui/styles.css?raw'
 
 const declared = (css: string) => new Set([...css.matchAll(/(--[\w-]+):/g)].map((m) => m[1]))
 const used = (css: string) => new Set([...css.matchAll(/var\((--[\w-]+)\)/g)].map((m) => m[1]))

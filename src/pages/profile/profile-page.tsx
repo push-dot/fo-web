@@ -2,12 +2,12 @@ import { CAREER_STATUSES, BlockChangeToast, BlockedProfile, BrowserProfile, isPr
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useAuthMe } from '../../features/auth'
-import { useSession } from '../../shared/auth/use-session'
-import { assetUrl } from '../../shared/api/client'
-import { isWebView, send, webViewFrom } from '../../shared/utils/bridge'
-import { initials, periodLabel, roleLabel } from '../../shared/utils/format'
-import { useDetail } from '../../shared/utils/use-detail'
-import Status from '../../shared/ui/status'
+import { useSession } from '@web/core/session/use-session'
+import { assetUrl } from '@web/core/api/client'
+import { isWebView, send, webViewFrom } from '@web/core/utils/bridge'
+import { initials, periodLabel, roleLabel } from '@web/core/utils/format'
+import { useDetail } from '@web/core/utils/use-detail'
+import Status from '@web/ui/status'
 import NotFoundPage from '../not-found/not-found-page'
 
 const ProfilePage = () => {

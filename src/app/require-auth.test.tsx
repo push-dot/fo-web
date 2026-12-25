@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
-import { sessionStore } from '../shared/auth/session'
+import { sessionStore } from '@web/core/session/session'
 import RequireAuth from './require-auth'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })

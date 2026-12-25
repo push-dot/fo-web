@@ -1,6 +1,6 @@
 import { ApiError, type Career, type LinkKind, type SourceItem } from '@push/api-client'
 import { fileSize } from '@push/shared'
-import { dateLabel } from '../../../shared/utils/format'
+import { dateLabel } from '@web/core/utils/format'
 import { isPushDocument } from './documents'
 import { RESUME_MAX_BYTES, resumeFileError } from './resume-file'
 import { CAREER_NOW, DOCUMENT_DELETE, DOCUMENT_BLANK_FILE, DOCUMENT_TOO_BIG, DOCUMENT_UNREADABLE, DOCUMENT_UPLOADING } from '../constants'

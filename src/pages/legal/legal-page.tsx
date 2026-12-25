@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { LEGAL_VERSION, legalEffectiveLabel, type LegalBlock } from '@push/shared'
-import { LEGAL_VERSION_11, useLegalStatus } from '../../shared/api/legal'
+import { LEGAL_VERSION_11, useLegalStatus } from '@web/core/api/legal'
 import { LEGAL_TABS, appliesFromNotice, previousVersionLink, type LegalKind, NOTICE_HOLD_DATE } from './constants'
 import { asksLegalStatus, hasEarliestVersion, legalView } from './legal-view'
 

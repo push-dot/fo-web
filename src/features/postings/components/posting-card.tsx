@@ -1,15 +1,15 @@
 import type { Posting } from '@push/api-client'
 import { brandColor, cardCareerLabel } from '@push/shared'
-import { brandGradient } from '../../../shared/utils/brand/brand'
+import { brandGradient } from '@web/core/utils/brand/brand'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
-import { assetUrl } from '../../../shared/api/client'
-import { saveReturnTo } from '../../../shared/auth/return-path'
-import { useSession } from '../../../shared/auth/use-session'
+import { assetUrl } from '@web/core/api/client'
+import { saveReturnTo } from '@web/core/session/return-path'
+import { useSession } from '@web/core/session/use-session'
 import { postingsBookmark, postingsUnbookmark } from '../api/fetchers'
-import Toast, { useToast } from '../../../shared/ui/toast'
+import Toast, { useToast } from '@web/ui/toast'
 import { BOOKMARK_FAILED } from '../constants'
-import { serverReason } from '../../../shared/utils/server-reason'
+import { serverReason } from '@web/core/utils/server-reason'
 
 const PostingCard = ({ posting }: { posting: Posting }) => {
   const session = useSession()

@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const authLogout = vi.hoisted(() => vi.fn(async () => undefined))
 const store = vi.hoisted(() => ({ session: null as { refreshToken: string } | null }))
-vi.mock('../../../shared/api/operations', () => ({ authLogout }))
-vi.mock('../../../shared/auth/session', () => ({
+vi.mock('../../../../packages/core/api/operations', () => ({ authLogout }))
+vi.mock('../../../../packages/core/session/session', () => ({
   sessionStore: {
     load: () => store.session,
     clear: vi.fn(() => {

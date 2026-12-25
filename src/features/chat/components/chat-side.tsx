@@ -1,7 +1,7 @@
 import type { ConversationListItem } from '@push/api-client'
 import { LegendList } from '@legendapp/list/react'
 import { Link } from 'react-router-dom'
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import { CHAT_BUY, usedText } from '../utils/chat-copy'
 import type { ChatUsage } from '../types'
 import { CHAT_EMPTY, CHAT_FAILED, CHAT_LOADING, CHAT_NEW, CHAT_SHARED } from '../constants'

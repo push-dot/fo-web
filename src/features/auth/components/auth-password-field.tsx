@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import { HIDE_PASSWORD, SHOW_PASSWORD } from './copy'
 
 const AuthPasswordField = ({

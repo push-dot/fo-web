@@ -1,6 +1,6 @@
 import type { PostingView } from '../../../shared/api/mock'
 import { workConditionLines } from '../api'
-import { koreaDay } from '../../../shared/utils/format'
+import { koreaDay } from '@web/core/utils/format'
 
 const longDate = (iso: string | null) => {
   if (!iso) return null

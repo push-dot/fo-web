@@ -1,4 +1,4 @@
-import { APP_STORE_LABEL, APP_STORE_PENDING, APP_STORE_URL, appStoreLive } from '../../shared/config/app-store'
+import { APP_STORE_LABEL, APP_STORE_PENDING, APP_STORE_URL, appStoreLive } from '@web/core/config/app-store'
 
 const AppStoreButton = () => {
   if (!appStoreLive()) return <span className="pb-store-note">{APP_STORE_PENDING}</span>

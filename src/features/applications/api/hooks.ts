@@ -1,6 +1,6 @@
 import { ApiError, type ApplicationStage, type EmployerStage } from '@push/api-client'
 import { useQueries, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { integrationsGoogle as fetchGoogle } from '../../../shared/api/operations'
+import { integrationsGoogle as fetchGoogle } from '@web/core/api/operations'
 import {
   applicationsGet,
   applicationsSent,
@@ -12,7 +12,7 @@ import {
   postingsApplicants,
   postingsSetApplicantStage,
 } from './fetchers'
-import { everyPage } from '../../../shared/utils/every-page'
+import { everyPage } from '@web/core/utils/every-page'
 
 export const useApplications = (enabled = true) =>
   useQuery({ queryKey: ['applications'], queryFn: () => everyPage(applicationsList), enabled })
@@ -144,4 +144,4 @@ export const useStageMove = (postingId: string | undefined) => {
   })
 }
 
-export { calendarDelete, calendarUpdate } from '../../../shared/api/calendar'
+export { calendarDelete, calendarUpdate } from '@web/core/api/calendar'

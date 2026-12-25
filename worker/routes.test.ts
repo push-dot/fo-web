@@ -2,7 +2,7 @@
 import type { RouteObject } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { appRoutes } from '../src/app/router'
-import { LEGAL_VERSION_14 } from '../src/shared/api/legal-versions'
+import { LEGAL_VERSION_14 } from '@web/core/api/legal-versions'
 import { APP_ROUTES, matchRoute } from './routes'
 
 const flatten = (routes: RouteObject[]): { path: string; meta: unknown }[] =>

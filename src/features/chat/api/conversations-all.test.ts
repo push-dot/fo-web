@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { conversationsAll } from './fetchers'
 
 const list = vi.hoisted(() => vi.fn())
-vi.mock('../../../shared/api/operations', async (importOriginal) => ({ ...(await importOriginal<object>()), conversationsList: list }))
+vi.mock('../../../../packages/core/api/operations', async (importOriginal) => ({ ...(await importOriginal<object>()), conversationsList: list }))
 
 it('loads every page of conversations', async () => {
   list

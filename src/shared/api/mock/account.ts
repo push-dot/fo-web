@@ -1,7 +1,7 @@
 import type { CompanyBillingStatus } from '@push/api-client'
-import { isWebView } from '../../utils/bridge'
-import { DEFAULT_PLAN_PRICES } from '../../../features/billing/utils/employer-plans'
-import { SEAT_LIMIT_NONE, SEAT_LIMIT_PRO, SEAT_LIMIT_ULTRA } from '../../../features/billing/constants'
+import { isWebView } from '@web/core/utils/bridge'
+import { DEFAULT_PLAN_PRICES } from '@web/features/billing/utils/employer-plans'
+import { SEAT_LIMIT_NONE, SEAT_LIMIT_PRO, SEAT_LIMIT_ULTRA } from '@web/features/billing/constants'
 import { COMPANY_BRAND, MEMBER_EMAIL, type MockSwitch, applications, blocks, companyMe, companyRecord, consent, employerPersona, failure, flags, googleIntegration, hold, internalError, json, links, mockPersona, mockSession, mockSwitch, persona, personaKey, readJson, routeTail, switches } from './core'
 import { koreaDateIn } from './dates'
 

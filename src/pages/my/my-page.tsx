@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
-import { useSession } from '../../shared/auth/use-session'
+import { useSession } from '@web/core/session/use-session'
 import ActivityPanel from './activity-panel'
 import { CompanyPanel } from '../../features/company'
 import { ACTIVITY_CHIP_KEY, EMPLOYER_ACTIVITY_CHIPS, EMPLOYER_MY_TABS, MY_TAB_KEY, PERSONAL_ACTIVITY_CHIPS, PERSONAL_MY_TABS, PROFILE_EDIT_TITLE } from './constants'

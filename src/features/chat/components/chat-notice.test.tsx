@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@push/api-client'
 
 import { AI_NOTICE_CONFIRM, AI_NOTICE_FAILED, AI_NOTICE_ROWS, AI_NOTICE_TITLE, AI_NOTICE_VERSION } from '../constants'
-import { closeAiNotice, useAiNoticeOpen } from '../../../shared/utils/ai-notice-store'
+import { closeAiNotice, useAiNoticeOpen } from '@web/core/utils/ai-notice-store'
 import ChatRoom from './chat-room'
 
 const operations = vi.hoisted(() => ({
@@ -16,8 +16,8 @@ const operations = vi.hoisted(() => ({
   mePatchConsents: vi.fn(),
 }))
 
-vi.mock('../../../shared/api/operations', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../../shared/api/operations')>()),
+vi.mock('../../../../packages/core/api/operations', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@web/core/api/operations')>()),
   meConsents: operations.meConsents,
   mePatchConsents: operations.mePatchConsents,
 }))
@@ -35,8 +35,8 @@ const applicants = vi.hoisted(() => ({ lists: [], failed: false, retry: vi.fn() 
 
 vi.mock('../../applications', () => ({ useApplicantsByPosting: () => applicants }))
 
-vi.mock('../../billing', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../billing')>()),
+vi.mock('../../../../packages/features/billing', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@web/features/billing')>()),
   usePaymentsOpen: () => true,
 }))
 

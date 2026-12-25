@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { postsDelete } from '../api/fetchers'
 import { DELETE_COPY } from '../constants'
 import { purgePost } from '../utils/purge-post'
-import { focusHeading } from '../../../shared/ui/focus'
+import { focusHeading } from '@web/ui/focus'
 import OwnerMenu from './owner-menu'
 
 const OwnPostMenu = ({ post }: { post: Post }) => {

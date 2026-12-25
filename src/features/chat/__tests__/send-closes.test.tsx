@@ -5,7 +5,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SurfaceHost } from '../../../shared/a2ui'
+import type { SurfaceHost } from '@web/ui/a2ui'
 import { runTurn } from '../utils/chat-turn'
 import { useChatSession, type Outgoing } from '../hooks'
 

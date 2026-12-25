@@ -2,9 +2,9 @@ import type { Profile } from '@push/api-client'
 import { CAREER_STATUSES, JOB_CATEGORIES } from '../api'
 import { brandColor } from '@push/shared'
 import { Link } from 'react-router-dom'
-import { assetUrl } from '../../../shared/api/client'
+import { assetUrl } from '@web/core/api/client'
 import { careerStatusTone } from '../utils/career-status'
-import { initials } from '../../../shared/utils/format'
+import { initials } from '@web/core/utils/format'
 
 const ProfileCard = ({ profile }: { profile: Profile }) => {
   const status = CAREER_STATUSES.find((item) => item.key === profile.careerStatus)?.label

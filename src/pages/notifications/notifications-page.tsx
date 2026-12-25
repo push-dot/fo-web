@@ -1,9 +1,9 @@
 import { useHasUnread, NOTIFICATION_READ_FAILED, useNotifications, NOTIFICATION_EMPTY, NOTIFICATION_ERROR, NOTIFICATION_NOTE, NOTIFICATION_READ_ALL, NOTIFICATION_TITLE, NoticeRow, useNoticeActions } from '../../features/notifications'
-import StateBlock from '../../shared/ui/state-block'
-import ErrorState from '../../shared/ui/error-state'
-import Skeleton from '../../shared/ui/skeleton'
-import NearEnd from '../../shared/ui/near-end'
-import Toast, { useToast } from '../../shared/ui/toast'
+import StateBlock from '@web/ui/state-block'
+import ErrorState from '@web/ui/error-state'
+import Skeleton from '@web/ui/skeleton'
+import NearEnd from '@web/ui/near-end'
+import Toast, { useToast } from '@web/ui/toast'
 
 const NotificationsPage = () => {
   const query = useNotifications()

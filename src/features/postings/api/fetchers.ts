@@ -1,4 +1,4 @@
-import { everyPage } from '../../../shared/utils/every-page'
+import { everyPage } from '@web/core/utils/every-page'
 import {
   meBookmarks as fetchBookmarks,
   postingsGet as fetchPosting,
@@ -17,7 +17,7 @@ import {
   meVerifyContactPhone as meVerifyContactPhoneOp,
   meSendContactEmail as meSendContactEmailOp,
   meVerifyContactEmail as meVerifyContactEmailOp,
-} from '../../../shared/api/operations'
+} from '@web/core/api/operations'
 
 export const postingsGet = (...args: Parameters<typeof fetchPosting>) => fetchPosting(...args)
 

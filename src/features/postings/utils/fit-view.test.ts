@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import styles from '../../../styles.css?raw'
+import styles from '../../../../packages/ui/styles.css?raw'
 import { bookmarkFitParts, FIT_LOCK, FIT_MORE, fitDetail, FIT_TITLE, FIT_LOCK_CLOSED, FIT_PART_LABELS, firstDocument, fitCardModel, fitLockText, fitMoreText, fitStatus, isLowFit, FIT_LOCK_EXAMPLE, mockFitModel, runPostingFit, WAITING_FIT_PARTS, type FitPayload } from './fit-view'
 
 const payload = (plan: string): FitPayload => ({

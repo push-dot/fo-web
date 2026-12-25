@@ -1,18 +1,18 @@
 import { useState, type ComponentType } from 'react'
 import { Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router-dom'
 import { LEGAL_VERSION } from '@push/shared'
-import { LEGAL_VERSION_11, LEGAL_VERSION_14 } from '../shared/api/legal-versions'
-import { isWebView } from '../shared/utils/bridge'
+import { LEGAL_VERSION_11, LEGAL_VERSION_14 } from '@web/core/api/legal-versions'
+import { isWebView } from '@web/core/utils/bridge'
 import type { LegalKind } from '../pages/legal/constants'
 import { askPostingEarly } from './early-posting'
 import RequireAuth from './require-auth'
-import { APPLICATION_PAGE_OFFERED } from '../shared/config/application-page'
+import { APPLICATION_PAGE_OFFERED } from '@web/core/config/application-page'
 import RouteError from './route-error'
-import { currentSide } from '../shared/config/side'
+import { currentSide } from '@web/core/config/side'
 import WebViewNotFound from './web-view-not-found'
 import ScrollRoot from './scroll-root'
 import PostingsRedirect from './postings-redirect'
-import { OLDER_LEGAL_HANDLE, ROUTE_HANDLE } from './constants'
+import { OLDER_LEGAL_HANDLE, ROUTE_HANDLE } from '@web/core/routes/constants'
 
 type Loaded = Promise<{ default: ComponentType }>
 
@@ -44,7 +44,7 @@ const releasedLegal = (kind: LegalKind, version: string) => async () => {
 }
 
 const leaveForOtherHost = async ({ request }: { request: Request }) => {
-  const { hostMove } = await import('../shared/config/hosts')
+  const { hostMove } = await import('@web/core/config/hosts')
   const move = hostMove(new URL(request.url))
   if (!move) return null
   window.location.replace(move)
@@ -55,7 +55,7 @@ const hostGate = () => (currentSide() ? { loader: leaveForOtherHost, shouldReval
 
 const START = {
   personal: { handle: { meta: { ...ROUTE_HANDLE.jobs.meta, path: '/jobs' } }, lazy: page(() => import('../pages/jobs/jobs-page')) },
-  company: { handle: ROUTE_HANDLE.login, lazy: page(() => import('./company-start')) },
+  company: { handle: ROUTE_HANDLE.login, lazy: page(() => import('@web/app-company/company-start')) },
   both: { handle: ROUTE_HANDLE.home, lazy: page(() => import('../pages/home/home-page')) },
 }
 
@@ -81,7 +81,7 @@ export const appRoutes = (webView: boolean) =>
           <Route path="/auth/callback" handle={ROUTE_HANDLE.authCallback} lazy={page(() => import('../pages/login/callback-page'))} />
           <Route path="/auth/verify" handle={ROUTE_HANDLE.authVerify} lazy={page(() => import('../pages/login/verify-page'))} />
           <Route path="/auth/reset" handle={ROUTE_HANDLE.authReset} lazy={page(() => import('../pages/login/reset-page'))} />
-          <Route path="/invites/:token" handle={ROUTE_HANDLE.invite} lazy={page(() => import('../pages/employer/invite-page'))} />
+          <Route path="/invites/:token" handle={ROUTE_HANDLE.invite} lazy={page(() => import('@web/app-company/pages/employer/invite-page'))} />
           <Route path="/postings/:id" loader={askPostingEarly} lazy={browserPosting} />
           <Route path="/terms" handle={ROUTE_HANDLE.terms} lazy={legal('terms')} />
           <Route path="/privacy" handle={ROUTE_HANDLE.privacy} lazy={legal('privacy')} />
@@ -112,20 +112,20 @@ export const appRoutes = (webView: boolean) =>
             <Route path="/notifications" handle={ROUTE_HANDLE.notifications} lazy={page(() => import('../pages/notifications/notifications-page'))} />
             <Route path="/settings" handle={ROUTE_HANDLE.settings} lazy={page(() => import('../pages/settings/settings-page'))} />
             <Route path="/settings/blocked" handle={ROUTE_HANDLE.blocked} lazy={page(() => import('../pages/settings/blocked-page'))} />
-            <Route path="/employer/verify" handle={ROUTE_HANDLE.employerVerify} lazy={page(() => import('../pages/employer/verify-page'))} />
-            <Route path="/employer/postings" handle={ROUTE_HANDLE.employerPostings} lazy={page(() => import('../pages/employer/postings-page'))} />
-            <Route path="/employer/postings/new" handle={ROUTE_HANDLE.employerPostingNew} lazy={page(() => import('../pages/employer/posting-editor-page'))} />
-            <Route path="/employer/postings/:id/edit" handle={ROUTE_HANDLE.employerPostingEdit} lazy={page(() => import('../pages/employer/posting-editor-page'))} />
-            <Route path="/employer/postings/:id/applicants" handle={ROUTE_HANDLE.employerApplicants} lazy={page(() => import('../pages/employer/applicants-page'))} />
+            <Route path="/employer/verify" handle={ROUTE_HANDLE.employerVerify} lazy={page(() => import('@web/app-company/pages/employer/verify-page'))} />
+            <Route path="/employer/postings" handle={ROUTE_HANDLE.employerPostings} lazy={page(() => import('@web/app-company/pages/employer/postings-page'))} />
+            <Route path="/employer/postings/new" handle={ROUTE_HANDLE.employerPostingNew} lazy={page(() => import('@web/app-company/pages/employer/posting-editor-page'))} />
+            <Route path="/employer/postings/:id/edit" handle={ROUTE_HANDLE.employerPostingEdit} lazy={page(() => import('@web/app-company/pages/employer/posting-editor-page'))} />
+            <Route path="/employer/postings/:id/applicants" handle={ROUTE_HANDLE.employerApplicants} lazy={page(() => import('@web/app-company/pages/employer/applicants-page'))} />
             <Route
               path="/employer/postings/:id/applicants/:applicationId" handle={ROUTE_HANDLE.employerApplicant}
-              lazy={page(() => import('../pages/employer/applicant-page'))}
+              lazy={page(() => import('@web/app-company/pages/employer/applicant-page'))}
             />
-            <Route path="/employer/chat" handle={ROUTE_HANDLE.employerChat} lazy={page(() => import('../pages/employer/chat-page'))} />
-            <Route path="/employer/chat/new" handle={ROUTE_HANDLE.employerChatNew} lazy={page(() => import('../pages/employer/chat-new-page'))} />
-            <Route path="/employer/chat/:id" handle={ROUTE_HANDLE.employerChatThread} lazy={page(() => import('../pages/employer/chat-thread-page'))} />
-            <Route path="/employer/members" handle={ROUTE_HANDLE.employerMembers} lazy={page(() => import('../pages/employer/members-page'))} />
-            <Route path="/employer/plans" handle={ROUTE_HANDLE.employerPlans} lazy={page(() => import('../pages/employer/plans-page'))} />
+            <Route path="/employer/chat" handle={ROUTE_HANDLE.employerChat} lazy={page(() => import('@web/app-company/pages/employer/chat-page'))} />
+            <Route path="/employer/chat/new" handle={ROUTE_HANDLE.employerChatNew} lazy={page(() => import('@web/app-company/pages/employer/chat-new-page'))} />
+            <Route path="/employer/chat/:id" handle={ROUTE_HANDLE.employerChatThread} lazy={page(() => import('@web/app-company/pages/employer/chat-thread-page'))} />
+            <Route path="/employer/members" handle={ROUTE_HANDLE.employerMembers} lazy={page(() => import('@web/app-company/pages/employer/members-page'))} />
+            <Route path="/employer/plans" handle={ROUTE_HANDLE.employerPlans} lazy={page(() => import('@web/app-company/pages/employer/plans-page'))} />
           </Route>
           <Route path="*" handle={ROUTE_HANDLE.notFound} lazy={page(() => import('../pages/not-found/not-found-page'))} />
         </Route>

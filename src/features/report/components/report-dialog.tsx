@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import Dialog from '../../../shared/ui/dialog'
+import Dialog from '@web/ui/dialog'
 import { useSendReport } from '../api/hooks'
 import { REPORT_COPY, REPORT_KEPT, REPORT_NOTE_MAX, REPORT_REASONS } from '../constants'
 import type { ReportBody, ReportTarget } from '../types'

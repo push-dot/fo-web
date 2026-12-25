@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
 import { useWithdrawApplication } from '../api/hooks'
-import ConfirmDialog from '../../../shared/ui/confirm-dialog'
-import { focusHeading } from '../../../shared/ui/focus'
-import { useSingleFlight } from '../../../shared/utils/use-single-flight'
+import ConfirmDialog from '@web/ui/confirm-dialog'
+import { focusHeading } from '@web/ui/focus'
+import { useSingleFlight } from '@web/core/utils/use-single-flight'
 import { BLOCKED_APPLICATION_STAGES, WITHDRAW_COPY } from '../constants'
 import type { OwnApplication } from '../types'
 

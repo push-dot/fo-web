@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { notificationPath } from './notification-path'
-import { APPLICATION_PAGE_OFFERED } from '../../../shared/config/application-page'
+import { APPLICATION_PAGE_OFFERED } from '@web/core/config/application-page'
 
 describe('notificationPath', () => {
   it('opens the terms for an operator notice', () => {

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { NOT_FOUND } from '../pages/not-found/constants'
-import PageState from '../shared/ui/page-state'
+import PageState from '@web/ui/page-state'
 
 const WebViewNotFound = () => {
   const navigate = useNavigate()

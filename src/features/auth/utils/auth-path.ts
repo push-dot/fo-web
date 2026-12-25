@@ -1,6 +1,6 @@
 import type { Session } from '@push/api-client'
-import { AUTH_ENTRY_PATHS } from '../../../shared/auth/constants'
-import { sanitizeReturnTo } from '../../../shared/auth/return-to'
+import { AUTH_ENTRY_PATHS } from '@web/core/session/constants'
+import { sanitizeReturnTo } from '@web/core/session/return-to'
 import { employerGate } from './access'
 
 const authEntries = new Set<string>(AUTH_ENTRY_PATHS)

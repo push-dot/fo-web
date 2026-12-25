@@ -1,5 +1,5 @@
-import { isMock } from '../../../shared/utils/bridge'
-import Icon from '../../../shared/ui/icon'
+import { isMock } from '@web/core/utils/bridge'
+import Icon from '@web/ui/icon'
 import { SEARCH_RECENT_CLEAR, SEARCH_RECENT_TITLE, TRENDING_SEARCHES, TRENDING_TITLE } from '../constants'
 
 type SearchSideProps = { recent: string[]; onPick: (term: string) => void; onRemove: (term: string) => void; onClear: () => void }

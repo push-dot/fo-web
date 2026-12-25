@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import tokens from '@push/design-system/tokens.css?raw'
-import print from '../print.css?raw'
-import css from '../styles.css?raw'
+import print from '../../packages/ui/print.css?raw'
+import css from '../../packages/ui/styles.css?raw'
 
 describe('print and viewport units', () => {
   it('prints the page without the header, footer, tab bar and skip link', () => {

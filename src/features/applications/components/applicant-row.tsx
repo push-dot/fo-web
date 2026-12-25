@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { APPLICANTS_HEAD, APPLICANT_NEW } from '../constants'
 import { DOC_BADGE, applicantSub } from '../utils/applicant-view'
 import StagePick from './stage-pick'
-import { memberInitials, dateLabel } from '../../../shared/utils/format'
+import { memberInitials, dateLabel } from '@web/core/utils/format'
 
 const ApplicantRow = ({
   postingId,
