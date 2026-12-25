@@ -4,6 +4,10 @@ import { retryAfterSec } from '@web/core/api/retry-after'
 
 export const VERIFY_LINK = '사업자 인증'
 
+export const REMOVED_TITLE = '회사 담당자에서 빠졌어요'
+
+export const REMOVED_BODY = '이제 이 회사의 공고와 지원자를 볼 수 없어요. 다시 함께하려면 관리자에게 초대를 요청해 주세요.'
+
 export const PLANS_LINK = '플랜 보기'
 
 export const INVITE_ADMIN_ONLY = '담당자 초대는 관리자만 할 수 있어요'
@@ -100,12 +104,16 @@ export const COMPANY_INTRO = '소개'
 
 export const COMPANY_LOGO = '로고 바꾸기'
 
+export const COMPANY_LOGO_ADMIN_ONLY = '로고는 관리자만 바꿀 수 있어요.'
+
 const COMPANY_LOGO_FAILED = '로고를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 const COMPANY_LOGO_WRONG_TYPE = 'JPG, PNG, WebP 사진만 올릴 수 있어요.'
 
-export const companyLogoError = (error: unknown) =>
-  error instanceof ApiError && error.status === 400 ? COMPANY_LOGO_WRONG_TYPE : COMPANY_LOGO_FAILED
+export const companyLogoError = (error: unknown) => {
+  if (error instanceof ApiError && error.status === 403) return MEMBERS_ADMIN_ONLY
+  return error instanceof ApiError && error.status === 400 ? COMPANY_LOGO_WRONG_TYPE : COMPANY_LOGO_FAILED
+}
 
 export const MEMBERS_ACTION_FAILED = '처리하지 못했어요. 잠시 후 다시 시도해 주세요.'
 
