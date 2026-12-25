@@ -48,6 +48,7 @@
   "packages/core/utils/redact-invite",
   "packages/core/utils/save-file",
   "packages/core/utils/server-reason",
+  "packages/core/utils/share-page",
   "packages/core/utils/storage",
   "packages/core/utils/storage/browser-storage",
   "packages/core/utils/stored-detail",

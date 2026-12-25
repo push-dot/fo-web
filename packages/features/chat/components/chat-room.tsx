@@ -27,7 +27,7 @@ import AiNotice from './ai-notice'
 import ChatSay from './chat-say'
 import ChatApp from './chat-app'
 import ChatComposer from './chat-composer'
-import { APPROVAL_NEEDED, CHOICE_NEEDED, COPIED, DRAFT_REDO_ASK, PDF_NOTE, RETRY_SAVE_ASK } from '../utils/chat-copy'
+import { APPROVAL_NEEDED, CHOICE_NEEDED, COPIED, QUESTIONS_COPY_FAILED, DRAFT_REDO_ASK, PDF_NOTE, RETRY_SAVE_ASK } from '../utils/chat-copy'
 import ChatLimitCard from './chat-limit-card'
 import ChatLock from './chat-lock'
 import ChatStarter from './chat-starter'
@@ -160,7 +160,7 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
     },
     focus: () => document.getElementById('chat-input')?.focus(),
     redraft: () => send({ text: DRAFT_REDO_ASK, intent: 'posting', applicationId: '', file: null }),
-    copied: () => current.current.toast.show(COPIED),
+    copied: (done) => current.current.toast.show(done ? COPIED : QUESTIONS_COPY_FAILED, done ? undefined : { tone: 'err' }),
   }
 
   const submit = (event: FormEvent<HTMLFormElement>) => {

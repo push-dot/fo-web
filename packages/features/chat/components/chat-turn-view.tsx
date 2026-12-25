@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { answerParts, questionsText } from '../utils/answer-text'
 import type { ThreadItem } from '../utils/chat-thread'
 import type { TurnBlock } from '../utils/chat-turn'
+import { copyText } from '@web/core/utils/copy-text'
 import { SurfaceView } from '@web/ui/a2ui'
 import Icon from '@web/ui/icon'
 import { useChatActions } from '../hooks'
@@ -74,9 +75,7 @@ const ChatTurnView = ({ item, applicationId }: { item: TurnItem; applicationId?:
     .flatMap((part) => (part.kind === 'questions' ? part.items : []))
   const person = actions.people.find((entry) => entry.applicationId === applicationId)
   const copy = () => {
-    void navigator.clipboard
-      ?.writeText(questionsText(questions))
-      .then(actions.copied, () => undefined)
+    void copyText(questionsText(questions)).then(actions.copied)
   }
   return (
     <>
