@@ -1,6 +1,9 @@
 // Reads every GET the web uses from staging and from the fake server and compares the shapes, never the values.
+// Then sends writes that must be refused and compares status and error code. Phone codes, payments and account
+// deletion are never called, and applying is only tried with a body the server cannot accept.
 // PUSH_STAGING_ACCOUNTS=<json with person and members[] {email,password,role}> node scripts/compare-fake.mjs [--all]
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
@@ -115,10 +118,10 @@ const fakeServer = async (persona) => {
   vite.moduleGraph.invalidateAll()
   const mock = await vite.ssrLoadModule('/packages/testing/mock/index.ts')
   const { sessionStore } = await vite.ssrLoadModule('/packages/core/session/session.ts')
-  return async (path, signed = true) => {
+  return async (path, init) => {
     mock.setMockPersona(persona)
     sessionStore.save(mock.mockSession(persona))
-    return mock.mockFetch(`${FAKE}/${path}`, { headers: signed ? { Authorization: 'Bearer fake' } : {} })
+    return mock.mockFetch(`${FAKE}/${path}`, init)
   }
 }
 const fakes = { person: await fakeServer('personal'), company: await fakeServer('employer-pro') }
@@ -153,7 +156,7 @@ const read = (side, who, path) => {
   if (!cache.has(key)) {
     cache.set(key, limited(async () => answerOf(side === 'real'
       ? await fetch(`${REAL}/${path}`, { headers: real[who] ? { authorization: `Bearer ${real[who].accessToken}` } : {}, signal: AbortSignal.timeout(20_000) })
-      : await fakes[who](path, who !== 'guest'))))
+      : await fakes[who](path, { headers: who !== 'guest' ? { authorization: 'Bearer fake' } : {} }))))
   }
   return cache.get(key)
 }
@@ -234,12 +237,184 @@ const COMPANY = [
   withId('conversations?audience=EMPLOYER', (id) => `conversations/${id}/turns`),
   `calendar/events?${range}&limit=100`,
 ]
+// Well-formed uuid that nobody has.
+const NOBODY = '00000000-0000-4000-8000-000000000000'
+const JUNK = { zz: 1 }
+const own = {
+  document: withId('documents', (id) => id),
+  conversation: withId('conversations?audience=PERSONAL', (id) => id),
+  employerConversation: withId('conversations?audience=EMPLOYER', (id) => id),
+  application: withId('applications', (id) => id),
+  posting: withId(mine, (id) => id),
+}
+
+// [who, method, path, body]. `:id` becomes an unknown id. A path without `:id` needs a body the server must refuse.
+const PUBLIC_WRITES = [
+  ['POST', 'auth/email/login', { email: 'nobody@example.invalid', password: 'wrong-password-1' }],
+  ['POST', 'auth/email/signup', { email: 'not-an-email' }],
+  ['POST', 'auth/email/signup/code', { email: 'not-an-email', code: '000000' }],
+  ['POST', 'auth/email/signup/business', { token: 'bad', bNo: '0000000000', startDt: '20200101', pNm: 'x', bNm: 'x' }],
+  ['POST', 'auth/email/verify', { token: 'bad', password: 'wrong-password-1' }],
+  ['POST', 'auth/email/password-reset', { email: 'not-an-email' }],
+  ['POST', 'auth/email/password-reset/confirm', { token: 'bad', password: 'wrong-password-1' }],
+  ['POST', 'auth/exchange', { code: 'bad', codeVerifier: 'x' }],
+  ['POST', 'auth/refresh', { refreshToken: 'bad' }],
+]
+// push-be ignores unknown fields on these and stores the row again.
+const IGNORES_UNKNOWN = new Set(['me/settings', 'me/profile'])
+const WRITES = [
+  ['person', 'PATCH', 'me/settings', { locale: 'zz' }],
+  ['person', 'PATCH', 'me/profile', { jobCategory: 'zz' }],
+  ['person', 'PUT', 'me/consents', { referenceData: 'zz' }],
+  ['person', 'PUT', 'me/consents/terms', { marketing: 'zz' }],
+  ['person', 'POST', 'me/links', { url: '' }],
+  ['person', 'DELETE', 'me/links/:id'],
+  ['person', 'POST', 'me/links/:id/restore'],
+  ['person', 'POST', 'me/blocks', { userId: NOBODY }],
+  ['person', 'DELETE', 'me/blocks/:id'],
+  ['person', 'POST', 'me/notifications/read', { ids: 'zz' }],
+  ['person', 'POST', 'me/content-reports', { targetType: 'zz', targetId: NOBODY }],
+  ['person', 'POST', 'me/contact/email/send', { email: 'not-an-email' }],
+  ['person', 'POST', 'me/contact/email', { email: 'not-an-email', code: '000000' }],
+  ['person', 'POST', 'users/:id/follow'],
+  ['person', 'DELETE', 'users/:id/follow'],
+  ['person', 'POST', 'posts', { category: 'zz', title: '', body: '', imageKeys: [] }],
+  ['person', 'PATCH', 'posts/:id', { title: 'x', body: 'x' }],
+  ['person', 'DELETE', 'posts/:id'],
+  ['person', 'POST', 'posts/:id/comments', { body: 'x' }],
+  ['person', 'PATCH', 'posts/:id/comments/:id', { body: 'x' }],
+  ['person', 'DELETE', 'posts/:id/comments/:id'],
+  ['person', 'POST', 'postings/:id/bookmark'],
+  ['person', 'DELETE', 'postings/:id/bookmark'],
+  ['person', 'POST', 'me/offers/:id/accept', {}],
+  ['person', 'POST', 'me/offers/:id/decline'],
+  ['person', 'POST', 'me/offers/:id/archive'],
+  ['person', 'POST', 'me/offers/:id/unarchive'],
+  ['person', 'POST', 'me/offers/:id/report', {}],
+  ['person', 'POST', 'me/offers/:id/messages', { body: 'x' }],
+  ['person', 'PATCH', 'applications/:id', { expectedRevision: 1, stage: 'WITHDRAWN' }],
+  ['person', 'PATCH', 'documents/:id', { expectedRevision: 1, title: 'x' }],
+  ['person', 'POST', 'documents/:id/archive', { expectedRevision: 1 }],
+  ['person', 'POST', 'documents/:id/restore', { expectedRevision: 1 }],
+  ['person', 'POST', 'sources', new FormData()],
+  ['person', 'DELETE', 'sources/:id'],
+  ['person', 'POST', 'uploads/images', new FormData()],
+  ['person', 'POST', 'calendar/events', { type: 'CUSTOM', title: '', startsAt: 'x' }],
+  ['person', 'PATCH', 'calendar/events/:id', { expectedRevision: 1, title: 'x' }],
+  ['person', 'DELETE', 'calendar/events/:id', { expectedRevision: 1 }],
+  ['company', 'POST', 'conversations', { title: 1, audience: 'EMPLOYER' }],
+  ['person', 'PATCH', 'conversations/:id', { expectedRevision: 1, title: 'x' }],
+  ['person', 'DELETE', 'conversations/:id'],
+  ['person', 'POST', 'conversations/:id/attachments', {}],
+  ['person', 'POST', 'conversations/:id/messages/stream', { text: '', accessMode: 'zz' }],
+  ['person', 'POST', 'conversations/:id/stream/cancel'],
+  ['person', 'POST', 'conversations/:id/approvals/:id', { optionId: 'x' }],
+  ['company', 'PATCH', 'companies/me', { name: 1 }],
+  ['company', 'POST', 'companies/verify', { bNo: 1 }],
+  ['company', 'POST', 'companies/me/invites', { email: 'not-an-email' }],
+  ['company', 'POST', 'companies/me/invites/:id/resend'],
+  ['company', 'DELETE', 'companies/me/invites/:id'],
+  ['company', 'POST', 'companies/invites/bad-token/accept'],
+  ['company', 'DELETE', 'companies/me/members/:id'],
+  ['company', 'PATCH', 'companies/me/members/:id', { role: 'ADMIN' }],
+  ['company', 'POST', 'postings', { title: 1 }],
+  ['company', 'PATCH', 'postings/:id', { expectedRevision: 1, title: 'x' }],
+  ['company', 'POST', 'postings/:id/close', { expectedRevision: 1 }],
+  ['company', 'PATCH', 'postings/:id/applicants/:id', { stage: 'REJECTED', expectedRevision: 1 }],
+  ['company', 'POST', 'profiles/:id/offer', { message: 'x' }],
+]
+
+/** A write on each side: what it answered. A 2xx on staging means the table is wrong. */
+const send = async (side, who, method, path, body, key = randomUUID()) => {
+  const form = body instanceof FormData
+  const headers = { ...(body === undefined || form ? {} : { 'content-type': 'application/json' }), ...(method === 'POST' ? { 'idempotency-key': key } : {}) }
+  if (who !== 'guest') headers.authorization = side === 'real' ? `Bearer ${real[who].accessToken}` : 'Bearer fake'
+  const init = { method, headers, ...(body === undefined ? {} : { body: form ? body : JSON.stringify(body) }) }
+  return limited(async () => answerOf(side === 'real' ? await fetch(`${REAL}/${path}`, { ...init, signal: AbortSignal.timeout(20_000) }) : await fakes[who](path, init)))
+}
+const verdict = ({ status, body }) => `${status}${body?.error?.code ? ` ${body.error.code}` : ''}`
+
+const refusals = []
+const ANSWERS_204 = new Set(['DELETE me/blocks/:id'])
+const refuse = async (kind, who, method, path, body) => {
+  const paths = await Promise.all(['real', 'fake'].map((side) => (typeof path === 'string' ? path : path(side, who))))
+  const name = `${method} ${label(paths[0] || paths[1] || 'unknown')}`
+  if (!paths[0] || !paths[1]) return skipped.push(`${who} ${name} ${kind}: nothing to open`)
+  const [a, b] = await Promise.all(['real', 'fake'].map((side, i) => send(side, who, method, paths[i], body)))
+  refusals.push({ kind, who, name, real: verdict(a), fake: verdict(b), written: a.status < 300 && !ANSWERS_204.has(name) })
+}
+
+const refused = () => {
+  const cases = []
+  for (const [method, path, body] of PUBLIC_WRITES) {
+    cases.push(refuse('wrong value', 'guest', method, path, body), refuse('wrong field', 'guest', method, path, JUNK))
+  }
+  for (const [who, method, path, body] of WRITES) {
+    const unknown = path.replaceAll(':id', NOBODY)
+    const other = who === 'person' ? 'company' : 'person'
+    cases.push(refuse('signed out', 'guest', method, unknown, body))
+    cases.push(refuse(path.includes(':id') || path.includes('bad-token') ? 'unknown id' : 'wrong value', who, method, unknown, body))
+    if (body !== undefined && !(body instanceof FormData) && !IGNORES_UNKNOWN.has(path)) cases.push(refuse('wrong field', who, method, unknown, JUNK))
+    if (who === 'company' ? path !== 'conversations' : /^(applications|documents|sources|me\/offers|me\/content)/.test(path)) cases.push(refuse('other account type', other, method, unknown, body))
+  }
+  // Applying: only to a posting that does not exist.
+  const apply = `postings/${NOBODY}/apply`
+  cases.push(refuse('signed out', 'guest', 'POST', apply, JUNK), refuse('wrong field', 'person', 'POST', apply, JUNK), refuse('other account type', 'company', 'POST', apply, JUNK))
+  // Old version of an object the account owns: 409, so nothing changes.
+  const mineOf = (find, who, then) => async (side) => {
+    const id = await find(side, who)
+    return id && then(id)
+  }
+  const old = 999999
+  cases.push(
+    refuse('old version', 'person', 'PATCH', mineOf(own.document, 'person', (id) => `documents/${id}`), { expectedRevision: old, title: 'x' }),
+    refuse('old version', 'person', 'POST', mineOf(own.document, 'person', (id) => `documents/${id}/archive`), { expectedRevision: old }),
+    refuse('old version', 'person', 'PATCH', mineOf(own.conversation, 'person', (id) => `conversations/${id}`), { expectedRevision: old, title: 'x' }),
+    refuse('old version', 'person', 'PATCH', mineOf(own.application, 'person', (id) => `applications/${id}`), { expectedRevision: old, stage: 'WITHDRAWN' }),
+    refuse('old version', 'person', 'PATCH', 'me/profile', { expectedUpdatedAt: '2000-01-01T00:00:00Z', headline: 'x' }),
+    refuse('old version', 'company', 'PATCH', mineOf(own.posting, 'company', (id) => `postings/${id}`), { expectedRevision: old, title: 'x' }),
+    refuse('old version', 'company', 'POST', mineOf(own.posting, 'company', (id) => `postings/${id}/close`), { expectedRevision: old }),
+    refuse('old version', 'company', 'PATCH', applicant((path) => path), { stage: 'REJECTED', expectedRevision: old }),
+    // The other account's own object.
+    refuse('foreign id', 'company', 'PATCH', mineOf(own.document, 'person', (id) => `documents/${id}`), { expectedRevision: 1, title: 'x' }),
+    refuse('foreign id', 'company', 'DELETE', mineOf(own.conversation, 'person', (id) => `conversations/${id}`)),
+    refuse('foreign id', 'person', 'PATCH', mineOf(own.posting, 'company', (id) => `postings/${id}`), { expectedRevision: 1, title: 'x' }),
+  )
+  return Promise.all(cases)
+}
+
+/** The same key twice on a write that works, made with a calendar event that is removed again. */
+const secondPress = async () => {
+  const walk = async (side) => {
+    const key = randomUUID()
+    const event = { type: 'CUSTOM', title: 'compare-fake', startsAt: `${month}-15T03:00:00.000Z`, endsAt: `${month}-15T04:00:00.000Z` }
+    const first = await send(side, 'person', 'POST', 'calendar/events', event, key)
+    const again = await send(side, 'person', 'POST', 'calendar/events', event, key)
+    const changed = await send(side, 'person', 'POST', 'calendar/events', { ...event, title: 'compare-fake 2' }, key)
+    const made = first.body?.data
+    if (made) {
+      const removed = await send(side, 'person', 'DELETE', `calendar/events/${made.id}`, { expectedRevision: made.revision })
+      if (removed.status >= 300) throw new Error(`${side}: the calendar event of the second press check was not removed (${verdict(removed)})`)
+    }
+    return [verdict(first), `${verdict(again)} ${again.body?.data?.id === made?.id ? 'same object' : 'another object'}`, verdict(changed)]
+  }
+  const [a, b] = await Promise.all([walk('real'), walk('fake')])
+  ;['first press', 'same key, same body', 'same key, another body'].forEach((kind, i) => refusals.push({ kind, who: 'person', name: 'POST calendar/events', real: a[i], fake: b[i] }))
+}
+
+/** What the two staging accounts hold, to prove that no refused write changed it. */
+const holdings = async () => {
+  const paths = { person: ['me/profile', 'me/settings', 'me/consents', 'me/links', 'me/blocks', 'me/bookmarks', 'me/follows', 'me/posts', 'documents', 'applications', 'conversations?audience=PERSONAL', `calendar/events?${range}&limit=100`], company: ['companies/me', 'companies/me/members', 'companies/me/invites', mine, 'conversations?audience=EMPLOYER'] }
+  const rows = Object.entries(paths).flatMap(([who, list]) => list.map((path) => [who, path]))
+  return Promise.all(rows.map(async ([who, path]) => [`${who} ${path}`, JSON.stringify((await (await fetch(`${REAL}/${path}`, { headers: { authorization: `Bearer ${real[who].accessToken}` } })).json()).data)]))
+}
+
 const PAGED = {
   person: ['postings', 'posts', 'me/bookmarks', 'me/posts', 'me/notifications', OFFERS, 'applications', 'documents', 'me/links', 'me/follows'],
   company: [mine, 'billing/ledger', 'me/notifications'],
 }
 
-const label = (path) => path.replace(/(?<=\/)(?!applicant-counts|commented-posts)[\w~%]*[\d-][\w~%-]*(?=\/|\?|$)/g, ':id').replace(range, 'from&to')
+const label = (path) => path.replace(/(?<=\/)(?!applicant-counts|commented-posts|content-reports|password-reset)[\w~%]*[\d-][\w~%-]*(?=\/|\?|$)/g, ':id').replace(range, 'from&to')
 const results = []
 const skipped = []
 
@@ -274,6 +449,11 @@ try {
     ...PUBLIC.map((entry) => check('guest', entry)),
     ...Object.entries(PAGED).flatMap(([who, paths]) => paths.map((path) => paging(who, path))),
   ])
+  const before = await holdings()
+  await refused()
+  await secondPress()
+  const after = new Map(await holdings())
+  for (const [name, value] of before) if (after.get(name) !== value) results.push([name, '', 'DIFF', '', 'staging holds something else than before the writes'])
 } finally {
   await Promise.all([person, company].map((session) => fetch(`${REAL}/auth/logout`, { method: 'POST', headers: { authorization: `Bearer ${session.accessToken}`, 'content-type': 'application/json' }, body: JSON.stringify({ refreshToken: session.refreshToken }) })))
   await vite.close()
@@ -285,6 +465,9 @@ const lines = results
   .sort()
 console.log([...new Set(lines)].join('\n'))
 if (process.argv.includes('--all')) console.log(skipped.sort().map((line) => `skip ${line}`).join('\n'))
-const differences = results.filter(([, , level]) => level === 'DIFF').length
-console.log(`${cache.size} reads, ${differences} differences, ${skipped.length} not compared, ${Math.round((Date.now() - started) / 1000)} s`)
+const wrong = refusals.filter((item) => item.real !== item.fake || item.written)
+const rows = (process.argv.includes('--all') ? refusals : wrong).map((item) => `${item.real !== item.fake ? 'DIFF' : item.written ? 'WRITTEN' : 'same'} ${item.who} ${item.name} [${item.kind}] — staging ${item.real}, fake ${item.fake}`)
+console.log(rows.sort().join('\n'))
+const differences = results.filter(([, , level]) => level === 'DIFF').length + wrong.length
+console.log(`${cache.size} reads, ${refusals.length} writes, ${differences} differences, ${skipped.length} not compared, ${Math.round((Date.now() - started) / 1000)} s`)
 process.exitCode = differences ? 1 : 0

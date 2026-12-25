@@ -1,7 +1,7 @@
 import type { OfferMessage, Settings } from '@push/api-client'
 import { LEGAL_VERSION } from '@push/shared'
 import { CALENDAR_EVENTS } from './fixtures'
-import { applications, blockList, blocks, calendarEvents, cantSend, consent, consentNow, employerPersona, failedReply, failure, googleIntegration, hubProfiles, json, meProfile, noticeBox, offerById, offerThreads, offerView, readJson, receivedOffers, respondedAt, routeTail, sentOffers, setNoticeBox, settings, slicePage, setSettings, setConsent, setBlocks } from './core'
+import { applications, blockList, blocks, calendarEvents, cantSend, consent, consentNow, employerPersona, failedReply, failure, googleIntegration, hubProfiles, json, meProfile, noticeBox, offerById, offerThreads, offerView, readJson, receivedOffers, respondedAt, revisionConflict, routeTail, sentOffers, setNoticeBox, settings, slicePage, setSettings, setConsent, setBlocks } from './core'
 
 export const handleInbox = async (method: string, url: URL, pathname: string, input: RequestInfo | URL, init?: RequestInit) => {
   const tail = routeTail(pathname)
@@ -12,6 +12,8 @@ export const handleInbox = async (method: string, url: URL, pathname: string, in
   if (withdrawn) {
     const found = applications.find((item) => item.id === withdrawn)
     if (!found) return failure(404, 'NOT_FOUND', '찾는 내용이 없어요')
+    const { expectedRevision } = await readJson(input, init)
+    if (expectedRevision !== found.revision) return revisionConflict(found.revision)
     found.stage = 'WITHDRAWN'
     found.revision += 1
     return json(200, { data: found })

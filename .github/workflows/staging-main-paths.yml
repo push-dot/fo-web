@@ -1,0 +1,63 @@
+name: staging-main-paths
+
+# Never on pull requests: the run signs in with secrets and writes to staging.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 21 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-main-paths
+
+jobs:
+  run:
+    if: github.repository == 'push-dot/fo-web'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout push-fe
+        uses: actions/checkout@v4
+        with:
+          repository: push-dot/push-fe
+          ref: develop
+          submodules: false
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Initialize fo-mobile and clear fo-web
+        env:
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          set -euo pipefail
+          git submodule update --init --depth 1 apps/fo-mobile
+          rm -rf apps/fo-web
+
+      - name: Checkout the commit under test
+        uses: actions/checkout@v4
+        with:
+          path: apps/fo-web
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm --filter @push/fo-web exec playwright install --with-deps chromium
+
+      - name: Main paths
+        working-directory: apps/fo-web
+        env:
+          PUSH_STAGING_PERSON_EMAIL: ${{ secrets.STAGING_PERSON_EMAIL }}
+          PUSH_STAGING_PERSON_PASSWORD: ${{ secrets.STAGING_PERSON_PASSWORD }}
+          PUSH_STAGING_COMPANY_EMAIL: ${{ secrets.STAGING_COMPANY_EMAIL }}
+          PUSH_STAGING_COMPANY_PASSWORD: ${{ secrets.STAGING_COMPANY_PASSWORD }}
+        run: sh scripts/staging-main-paths.sh

@@ -7,6 +7,7 @@ const SIGN_IN_PATH = /^\/(login|signup)\/*$/i
 const MY_PATH = /^\/me\/*$/i
 const PERSONAL_TABS = ['profile', 'documents', 'links']
 const PERSONAL_CHIPS = ['applications', 'calendar']
+const STAGING_LABEL = /^staging\./
 
 const sideFor = ({ pathname, searchParams }: URL): Side | null => {
   if (COMPANY_PATH.test(pathname)) return 'company'
@@ -24,7 +25,7 @@ export const hostMove = (url: URL) => {
   const side = sideOf(url.hostname)
   if (!side) return null
   const rest = `${url.pathname}${url.search}`
-  if (MAIN_SITE_PATH.test(url.pathname)) return `${url.protocol}//${baseHost(url)}${rest}`
+  if (MAIN_SITE_PATH.test(url.pathname)) return `${url.protocol}//${baseHost(url).replace(STAGING_LABEL, '')}${rest}`
   const to = sideFor(url)
   return to && to !== side ? `${sideOrigin(url, to)}${rest}` : null
 }

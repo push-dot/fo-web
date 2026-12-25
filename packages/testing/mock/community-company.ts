@@ -40,17 +40,17 @@ export const handleCompany = async (method: string, _url: URL, pathname: string,
   }
   if (method === 'GET' && tail === '/companies/me/members') {
     const record = companyRecord()
-    if (!record) return json(404, { error: { code: 'COMPANY_NOT_FOUND', message: '회사를 찾지 못했어요' } })
+    if (!record) return json(404, { error: { code: 'NOT_FOUND', message: '회사를 찾지 못했어요' } })
     return json(200, { data: record.members })
   }
   if (method === 'GET' && tail === '/companies/me/invites') {
     const record = companyRecord()
-    if (!record) return json(404, { error: { code: 'COMPANY_NOT_FOUND', message: '회사를 찾지 못했어요' } })
+    if (!record) return json(404, { error: { code: 'NOT_FOUND', message: '회사를 찾지 못했어요' } })
     return json(200, { data: record.invites.map(inviteView) })
   }
   if (method === 'POST' && tail === '/companies/me/invites') {
     const record = companyRecord()
-    if (!record) return json(404, { error: { code: 'COMPANY_NOT_FOUND', message: '회사를 찾지 못했어요' } })
+    if (!record) return json(404, { error: { code: 'NOT_FOUND', message: '회사를 찾지 못했어요' } })
     if (record.company.role !== 'ADMIN') return adminOnly()
     const payload = await readJson(input, init)
     const email = String(payload.email ?? '')
@@ -73,7 +73,7 @@ export const handleCompany = async (method: string, _url: URL, pathname: string,
   const invitePath = tail.match(/^\/companies\/me\/invites\/([^/]+)(\/resend)?$/)
   if (invitePath && ((method === 'POST' && invitePath[2]) || (method === 'DELETE' && !invitePath[2]))) {
     const record = companyRecord()
-    if (!record) return json(404, { error: { code: 'COMPANY_NOT_FOUND', message: '회사를 찾지 못했어요' } })
+    if (!record) return json(404, { error: { code: 'NOT_FOUND', message: '회사를 찾지 못했어요' } })
     if (record.company.role !== 'ADMIN') return adminOnly()
     const invite = record.invites.find((item) => item.id === decodeURIComponent(invitePath[1] ?? ''))
     if (!invite) return failure(404, 'NOT_FOUND', '초대를 찾지 못했어요')
@@ -90,7 +90,7 @@ export const handleCompany = async (method: string, _url: URL, pathname: string,
   const memberPath = tail.match(/^\/companies\/me\/members\/([^/]+)$/)
   if (memberPath && (method === 'DELETE' || method === 'PATCH')) {
     const record = companyRecord()
-    if (!record) return json(404, { error: { code: 'COMPANY_NOT_FOUND', message: '회사를 찾지 못했어요' } })
+    if (!record) return json(404, { error: { code: 'NOT_FOUND', message: '회사를 찾지 못했어요' } })
     if (record.company.role !== 'ADMIN') return adminOnly()
     const userId = decodeURIComponent(memberPath[1] ?? '')
     if (method === 'DELETE') {
@@ -114,11 +114,11 @@ export const handleCompany = async (method: string, _url: URL, pathname: string,
   }
   if (method === 'GET' && tail === '/companies/me') {
     const company = companyMe()
-    return company ? json(200, { data: company }) : json(404, { error: { code: 'COMPANY_NOT_FOUND', message: '회사를 찾지 못했어요' } })
+    return company ? json(200, { data: company }) : json(404, { error: { code: 'NOT_FOUND', message: '회사를 찾지 못했어요' } })
   }
   if (method === 'PATCH' && tail === '/companies/me') {
     const record = companyRecord()
-    if (!record) return json(404, { error: { code: 'COMPANY_NOT_FOUND', message: '회사를 찾지 못했어요' } })
+    if (!record) return json(404, { error: { code: 'NOT_FOUND', message: '회사를 찾지 못했어요' } })
     if (record.company.role !== 'ADMIN') return adminOnly()
     const payload = await readJson(input, init)
     const keys = ['legalName', 'representativeName', 'industry', 'website', 'intro', 'logoKey'] as const

@@ -1,7 +1,7 @@
 import { applicantsByPosting, companyPostings } from '@web/testing/mock/core'
 import { describe, expect, it, vi } from 'vitest'
 import { GENERAL_REPLY, REVIEW_REPLY, parsePostingDraft } from '@web/features/chat/utils/employer-chat'
-import { mockFetch, setMockPersona } from '@web/testing/mock'
+import { signedFetch as mockFetch, setMockPersona } from '@web/testing/mock'
 
 vi.hoisted(() => void vi.setSystemTime(new Date('2026-10-21T10:00:00+09:00')))
 
@@ -662,7 +662,7 @@ describe('mock route coverage', () => {
     },
     {
       name: 'sends a profile offer',
-      persona: 'personal',
+      persona: 'employer-pro',
       act: async () => {
         const response = await postJson(api('/profiles/u2/offer'), { message: '안녕하세요' })
         expect(response.status).toBe(200)

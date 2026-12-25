@@ -70,6 +70,32 @@ public/                정적 자산, sitemap, 보안 헤더
 
 CI는 PR과 `develop`·`main` push에서 typecheck, lint, test, build, e2e를 돌려요. `main`에 머지하면 Cloudflare Workers 정적 자산으로 배포해요.
 
+### 가짜 서버와 staging 비교하기
+
+`packages/testing/mock`의 가짜 서버가 staging 서버와 똑같이 답하는지 명령 하나로 확인해요. 읽기는 응답의 모양을, 거절해야 하는 쓰기는 상태 코드와 에러 코드를 비교해요. 30초쯤 걸려요.
+
+```sh
+PUSH_STAGING_ACCOUNTS=<계정 파일 경로> node scripts/compare-fake.mjs
+```
+
+계정 파일에는 staging 테스트 계정(`person`, `members[]`의 `email`·`password`·`role`)을 적어요. 저장소에는 넣지 마세요. 실제 계정으로는 실행하지 마세요. 거절 확인용 쓰기를 staging에 보내고, 일정 하나를 만들었다가 지워요.
+
+### staging에서 주 흐름 확인하기
+
+회사가 공고를 올리고, 개인이 지어낸 서류를 올려 지원하고, 회사가 답하고, 개인이 지원을 취소하고, 회사가 공고를 마감하는 흐름을 실제 staging 웹과 서버에서 확인해요. GitHub Actions의 `staging-main-paths`를 직접 실행할 수 있고, 하루에 한 번 저절로 실행돼요. PR에서는 실행하지 않아요.
+
+```sh
+sh scripts/staging-main-paths.sh
+```
+
+- 환경변수 `PUSH_STAGING_PERSON_EMAIL`, `PUSH_STAGING_PERSON_PASSWORD`, `PUSH_STAGING_COMPANY_EMAIL`, `PUSH_STAGING_COMPANY_PASSWORD`에 테스트 계정을 넣으세요. Actions에서는 `PUSH_`를 뺀 이름의 저장소 secret을 써요.
+- 로컬 빌드를 확인하려면 `PUSH_WEB_PERSONAL`, `PUSH_WEB_COMPANY`, `PUSH_STAGING_API`로 주소를 바꾸세요.
+- 저장소가 공개라서 기록에는 단계 이름만 남겨요. 로컬에서 원인을 보려면 `PUSH_STAGING_DEBUG=1`을 붙이세요.
+- staging이 응답하지 않으면 `staging down`을 남기고 끝나요.
+- 서버에 삭제 기능이 없어서 실행할 때마다 마감한 공고와 취소한 지원이 하나씩 남아요. 열려 있는 것을 끝내지 못하면 `clean up` 단계가 실패해요.
+- 개인 웹에는 이메일 로그인이 없어서 개인은 API로 로그인해요. 소셜·전화 로그인 화면은 확인하지 않아요.
+- AI 답변은 요청하지 않아요. 서버가 새 공고와 지원서를 검색용으로 색인하는 작업은 실행돼요.
+
 ## 관련 링크
 
 - [배포](https://push.devcyjoon.tech) — 프로덕션 웹

@@ -9,3 +9,10 @@ it.each(['company', 'personal'])('the Worker of %s is set up as the combined one
   expect(shared(own)).toEqual(shared(config('wrangler.jsonc')))
   expect([own.name, own.main, own.assets.directory]).toEqual([`push-web-${app}`, '../../packages/worker/index.ts', `../../dist-${app}`])
 })
+
+it.each(['company', 'personal'])('the staging Worker of %s differs only in name and entry', (app) => {
+  const [own, staging] = [config(`apps/${app}/wrangler.jsonc`), config(`apps/${app}/wrangler.staging.jsonc`)]
+  expect(shared(staging)).toEqual(shared(own))
+  expect(staging.assets).toEqual(own.assets)
+  expect([staging.name, staging.main]).toEqual([`${String(own.name)}-staging`, '../../packages/worker/staging.ts'])
+})

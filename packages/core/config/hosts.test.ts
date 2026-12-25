@@ -40,6 +40,13 @@ describe('which host a path belongs to', () => {
     expect(move('http://personal.localhost:4174/terms')).toBe('http://localhost:4174/terms')
   })
 
+  it('keeps staging on staging between the sides, and takes its legal links to the main site', () => {
+    const staging = (side: string) => `https://${side}.staging.push.devcyjoon.tech`
+    expect(move(`${staging('personal')}/employer/postings`)).toBe(`${staging('company')}/employer/postings`)
+    expect(move(`${staging('company')}/applications/1`)).toBe(`${staging('personal')}/applications/1`)
+    for (const path of ['/terms', '/privacy', '/support', '/invite/abc']) expect(move(`${staging('company')}${path}`)).toBe(`${MAIN}${path}`)
+  })
+
   it('never moves a moved address again', () => {
     const paths = ['/', '/jobs', '/search', '/login', '/signup', '/me', '/terms', '/privacy', '/support', '/invite', '/invites/t', '/applications/1', '/offers/1', '/employer', '/employer/chat/new', '/postings/1']
     const queries = ['', '?accountType=PERSONAL', '?accountType=EMPLOYER', '?tab=company', '?tab=documents', '?tab=activity&chip=applications']
