@@ -17,7 +17,9 @@ watchErrors()
 
 if (isWebView()) holdForFonts()
 
-const faces = import('@fontsource-variable/noto-sans-kr').catch(() => undefined)
+const loadFaces = () => import('@fontsource-variable/noto-sans-kr').catch(() => undefined)
+const listShown = document.querySelector('#first .jc') !== null
+const faces = listShown ? Promise.resolve(undefined) : loadFaces()
 const soon = isWebView() ? faces : Promise.race([faces, new Promise((resolve) => setTimeout(resolve, 50))])
 
 const Main = ({ router }: { router?: ReturnType<typeof createAppRouter> }) => (
@@ -39,6 +41,7 @@ const takeOver = async () => {
 
 void applyMockSearch(window.location.search, sessionStore).then(restoreSession).then(() => soon).then(takeOver).then((router) => {
   createRoot(document.getElementById('root')!).render(<Main router={router} />)
+  if (listShown) setTimeout(loadFaces)
 })
 
 export default Main

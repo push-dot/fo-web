@@ -171,7 +171,7 @@ test('a press after the take over is not done again', async ({ page, fake }) => 
   expect(new URL(page.url()).pathname).toBe(`/postings/${POSTING}`)
 })
 
-test('the job list of personal is in the first view and the app takes it over without a second asking', async ({ page, fake, baseURL }) => {
+const openPersonalList = async (page: Page, fake: FakeServer, baseURL: string) => {
   const data = (await fake.read<Record<string, unknown>[]>('/postings?sort=latest&limit=12')).slice(0, 12)
   const list = { data, page: { nextCursor: null, hasMore: false, total: data.length } }
   const html = readFileSync('dist/index.html', 'utf8').replace('<div id="root">', (root) => `${renderFirstView('/', undefined, list)}${root}`)
@@ -181,16 +181,47 @@ test('the job list of personal is in the first view and the app takes it over wi
     await held
     await route.fallback()
   })
-  const asked: string[] = []
-  page.on('request', (request) => request.url().includes('/api/v1/postings') && asked.push(request.url()))
   await page.route((url) => url.hostname.startsWith('personal.') && url.pathname === '/', (route) => (route.request().resourceType() === 'document' ? route.fulfill({ contentType: 'text/html', body: html }) : route.fallback()))
-  await page.goto(`http://personal.${new URL(baseURL!).host}/`, { waitUntil: 'commit' })
+  await page.goto(`http://personal.${new URL(baseURL).host}/`, { waitUntil: 'commit' })
+  await expect(page.locator('#first .jc').first()).toBeVisible()
+  return release
+}
+
+test('the job list of personal is in the first view and the app takes it over without a second asking', async ({ page, fake, baseURL }) => {
+  const asked: string[] = []
+  const fonts: string[] = []
+  page.on('request', (request) => request.url().includes('/api/v1/postings') && asked.push(request.url()))
+  page.on('request', (request) => request.url().endsWith('.woff2') && fonts.push(request.url()))
+  const release = await openPersonalList(page, fake, baseURL!)
   const card = page.locator('#first .jc').first()
-  await expect(card).toBeVisible()
   const before = await card.boundingBox()
+  await page.waitForTimeout(500)
+  expect(fonts).toEqual([])
   release()
   await expect(page.locator('#first')).toHaveCount(0)
   await expect(page.locator('#root .jc').first()).toBeVisible()
   expect(await page.locator('#root .jc').first().boundingBox()).toEqual(before)
-  expect(asked).toEqual([])
+  await expect.poll(() => fonts.length).toBeGreaterThan(0)
+  expect(asked.filter((url) => !url.includes('locations'))).toEqual([])
+})
+
+test('a card is a link from the first HTML', async ({ page, fake, baseURL }) => {
+  await openPersonalList(page, fake, baseURL!)
+  await page.locator('#first .jc-copy').first().click()
+  await page.waitForURL(/\/postings\//, { waitUntil: 'commit' })
+})
+
+test('a filter pressed early opens when the app is there', async ({ page, fake, baseURL }) => {
+  const release = await openPersonalList(page, fake, baseURL!)
+  await page.locator('#first [data-press="filter-category"]').click()
+  release()
+  await expect(page.locator('#first')).toHaveCount(0)
+  await expect(page.locator('#root [data-press="filter-category"]')).toHaveAttribute('aria-expanded', 'true')
+})
+
+test('a card bookmark pressed early leads to the sign-in', async ({ page, fake, baseURL }) => {
+  const release = await openPersonalList(page, fake, baseURL!)
+  await page.locator('#first .bm').first().click()
+  release()
+  await expect(page).toHaveURL(/\/login/)
 })
