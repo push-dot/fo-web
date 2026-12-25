@@ -64,6 +64,11 @@ export const careerRows = (careers: NonNullable<ApplicantDetail['applicant']>['c
 
 export type DocChip = { key: string; label: string; badge: { label: string; tone: Tone }; content: string; file: { id: string; name: string } | null }
 
+export const profileSheet = (profile: ApplicantDetail['applicant']): DocChip | undefined =>
+  profile && (profile.headline || profile.careers.length || profile.skills.length)
+    ? { key: 'profile', label: DOC_PROFILE, badge: DOC_BADGE.PROFILE, content: '', file: null }
+    : undefined
+
 export const docChips = (detail: Pick<ApplicantDetail, 'documents' | 'files'>): DocChip[] => [
   ...detail.documents.map((doc) => ({ key: doc.id, label: doc.title, badge: DOC_BADGE.PROFILE, content: doc.content, file: null })),
   ...(detail.files ?? []).map((file) => ({

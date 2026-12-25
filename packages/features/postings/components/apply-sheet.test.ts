@@ -5,12 +5,13 @@ import { APPLY_CONSENT } from '@push/shared'
 import { act, createElement } from 'react'
 import type { ListedSource } from '@web/core/api/sources'
 import { createRoot, type Root } from 'react-dom/client'
+import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ApplySheet from './apply-sheet'
 import { SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED } from '../constants'
 import { FILE_NOT_CHECKED_NOTICE, ORIGINAL_REMOVED_NOTICE } from '@web/core/config/documents'
-import { APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_CONSENT_REQUIRED_ERROR, APPLY_LOCK, APPLY_RETRY, ORIGINAL_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, seoulWhen, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
+import { APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_CONSENT_REQUIRED_ERROR, APPLY_LOCK, APPLY_RETRY, NO_DOCS_CTA, NO_DOCS_TITLE, ORIGINAL_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, seoulWhen, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -94,15 +95,19 @@ describe('apply sheet', () => {
     await act(async () => {
       root?.render(
         createElement(
-          QueryClientProvider,
-          { client },
-          createElement(ApplySheet, {
-            postingId: 'p1',
-            company,
-            title: '백엔드',
-            onClose: () => undefined,
-            onApplied: () => undefined,
-          }),
+          MemoryRouter,
+          null,
+          createElement(
+            QueryClientProvider,
+            { client },
+            createElement(ApplySheet, {
+              postingId: 'p1',
+              company,
+              title: '백엔드',
+              onClose: () => undefined,
+              onApplied: () => undefined,
+            }),
+          ),
         ),
       )
     })
@@ -115,6 +120,45 @@ describe('apply sheet', () => {
 
   afterEach(() => {
     unmountSheet()
+  })
+
+  const withoutFiles = async (profile: Partial<typeof mocks.profile.data>, check: () => Promise<void>) => {
+    const held = { sources: mocks.sources.data, profile: mocks.profile.data }
+    mocks.sources.data = []
+    mocks.profile.data = { ...held.profile, ...profile }
+    try {
+      await renderSheet()
+      await check()
+    } finally {
+      mocks.sources.data = held.sources
+      mocks.profile.data = held.profile
+    }
+  }
+
+  it('applies with the profile alone when there is no file, once for a double press', async () => {
+    await withoutFiles({}, async () => {
+      expect(document.querySelector('.apply-profile')?.classList.contains('on')).toBe(true)
+      expect(document.querySelector('.apply-actions a.btn.sec')?.textContent).toBe(NO_DOCS_CTA)
+      expect(confirmButton()?.textContent).toBe('프로필로 지원하기')
+      await click(consentBox())
+      await act(async () => {
+        confirmButton()?.click()
+        confirmButton()?.click()
+        await new Promise((resolve) => setTimeout(resolve, 0))
+      })
+      expect(mocks.apply.mock.calls).toEqual([['p1', [], [], { agreed: true, version: APPLY_CONSENT.version }]])
+    })
+  })
+
+  it.each([
+    ['a role only', { careers: [], skills: [] }],
+    ['a career and no role', { jobCategory: '' }],
+    ['an empty profile', { jobCategory: '', careers: [], skills: [] }],
+  ])('keeps the no-documents sheet for %s', async (_, profile) => {
+    await withoutFiles(profile, async () => {
+      expect(document.body.textContent).toContain(NO_DOCS_TITLE)
+      expect(document.querySelector('.apply-actions button.btn.pri')).toBeNull()
+    })
   })
 
   it('says the documents did not load and does not send without them', async () => {

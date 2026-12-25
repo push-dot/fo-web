@@ -27,7 +27,7 @@ import ErrorState from '@web/ui/error-state'
 import Icon from '@web/ui/icon'
 import OriginalRemovedNotice from '@web/ui/original-removed-notice'
 import type { ListedSource } from '@web/core/api/sources'
-import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_CONSENT_NEEDED, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
+import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_CONSENT_NEEDED, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, canApplyWithProfile, defaultPicked, fileBadge, profileSub, pushDocSub, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
 import { APPLY_SOURCES_FAILED, APPLY_TITLE, FILE_NOT_CHECKED_MAX_RETRIES, FILE_NOT_CHECKED_RETRY_MS, SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED, DEADLINE_PASSED_NOTE } from '../constants'
 import { isOriginalRemoved, isRepeatRemoved } from '../../profile'
 import { serverReason } from '@web/core/utils/server-reason'
@@ -226,7 +226,9 @@ const ApplySheet = ({
       />
     )
   }
-  if (sources.isSuccess && list.length === 0) {
+  const noFiles = sources.isSuccess && list.length === 0
+  const profileOnly = noFiles && canApplyWithProfile(profile.data)
+  if (noFiles && !profile.isLoading && !profileOnly) {
     return (
       <Dialog label={NO_DOCS_TITLE} onClose={onClose} className="apply-empty">
         <span className="apply-empty-tile">
@@ -266,7 +268,7 @@ const ApplySheet = ({
       <div className={apply.isPending ? 'apply-groups busy' : 'apply-groups'} aria-busy={apply.isPending}>
         <div className="c1 w7 t3">{GROUP_PROFILE}</div>
         {me && !loading ? (
-          <div className="apply-item apply-profile">
+          <div className={profileOnly ? 'apply-item apply-profile on' : 'apply-item apply-profile'}>
             <span className="av apply-av" style={{ background: brandColor(name || 'Push') }}>
               {initials(name)}
             </span>
@@ -390,9 +392,15 @@ const ApplySheet = ({
         </p>
       ) : null}
       <div className="sheet-actions apply-actions">
-        <button type="button" className="btn sec" disabled={apply.isPending} onClick={onClose}>
-          {APPLY_CANCEL}
-        </button>
+        {profileOnly ? (
+          <Link to={DOCS_PATH} className="btn sec" aria-disabled={apply.isPending || undefined} onClick={(event) => apply.isPending && event.preventDefault()}>
+            {NO_DOCS_CTA}
+          </Link>
+        ) : (
+          <button type="button" className="btn sec" disabled={apply.isPending} onClick={onClose}>
+            {APPLY_CANCEL}
+          </button>
+        )}
         <button
           type="button"
           className="btn pri"

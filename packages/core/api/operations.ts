@@ -75,7 +75,8 @@ export const billingLedger = (...args: Parameters<Api['billing']['ledger']>) => 
 
 export const calendarEvents = (...args: Parameters<Api['calendar']['events']>) => api.calendar.events(...args)
 
-export const calendarCreate = (...args: Parameters<Api['calendar']['create']>) => api.calendar.create(...args)
+export const calendarCreate = (body: Parameters<Api['calendar']['create']>[0]) =>
+  sameKeyData<Awaited<ReturnType<Api['calendar']['create']>>>('calendar/events', body)
 
 export const integrationsGoogle = (...args: Parameters<Api['integrations']['google']>) => api.integrations.google(...args)
 
@@ -128,7 +129,8 @@ export const conversationsResolveApproval = (...args: Parameters<Api['conversati
 
 export const meAcceptOffer = (...args: Parameters<Api['me']['acceptOffer']>) => api.me.acceptOffer(...args)
 
-export const meAddLink = (...args: Parameters<Api['me']['addLink']>) => api.me.addLink(...args)
+export const meAddLink = (body: Parameters<Api['me']['addLink']>[0]) =>
+  sameKeyData<Awaited<ReturnType<Api['me']['addLink']>>>('me/links', body)
 
 export const meArchiveOffer = (...args: Parameters<Api['me']['archiveOffer']>) => api.me.archiveOffer(...args)
 
@@ -206,7 +208,8 @@ export const postingsBookmark = (...args: Parameters<Api['postings']['bookmark']
 
 export const postingsClose = (...args: Parameters<Api['postings']['close']>) => api.postings.close(...args)
 
-export const postingsCreate = (...args: Parameters<Api['postings']['create']>) => api.postings.create(...args)
+export const postingsCreate = (body: Parameters<Api['postings']['create']>[0]) =>
+  sameKeyData<Awaited<ReturnType<Api['postings']['create']>>>('postings', body)
 
 export const postingsGet = (...args: Parameters<Api['postings']['get']>) => api.postings.get(...args)
 
