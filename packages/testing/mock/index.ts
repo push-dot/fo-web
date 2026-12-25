@@ -10,7 +10,7 @@ import { APP_VIEWER_ID, MEMBER_EMAIL, MEMBER_USER, REPEAT_MARK, TAKEN_EMAILS, al
 import { refusal } from './refusals'
 import { handleEmployerPostings } from './postings'
 
-export { MOCK_SWITCHES, mockFit, mockPersona, mockSession, mockSwitch, setMockPersona, setMockSwitches } from './core'
+export { MOCK_SWITCHES, loginPersona, mockFit, mockPersona, mockSession, mockSwitch, setMockPersona, setMockSwitches } from './core'
 export type { MockPersona, PostingView } from './core'
 export { queueBusyBody } from './chat'
 
