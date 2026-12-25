@@ -189,6 +189,8 @@ export const EDIT_PARAM = 'edit'
 
 export const PROFILE_EDIT_SUB = '허브에 이렇게 보여요 · 저장하면 바로 바뀌어요'
 
+export const PROFILE_CHANGED_ELSEWHERE = '다른 곳에서 먼저 바뀌었어요. 한 번 더 저장해 주세요.'
+
 export const PROFILE_PHOTO = {
   change: '사진 바꾸기',
   hint: 'JPG, PNG · 정사각형이 좋아요',

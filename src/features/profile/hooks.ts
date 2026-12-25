@@ -63,6 +63,7 @@ export const createUndoDelete = <T extends UndoItem>({
       resolveRemoved = resolve
       rejectRemoved = reject
     })
+    void removed.catch(() => undefined)
     const entry: Commit<T> = { item, removed, undoing: false }
     commits.set(item.id, entry)
     onHide(item.id)
