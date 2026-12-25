@@ -95,6 +95,7 @@ test.describe('a calendar entry of mine', () => {
   test.beforeEach(async ({ page, fake }) => {
     await fake.signIn('personal')
     await page.goto('/me?tab=activity&chip=calendar')
+    await expect(page.getByRole('button', { name: '일정 추가' })).toBeVisible()
   })
 
   const add = async (page: Page, title: string) => {
@@ -884,4 +885,108 @@ test('account deletion cannot be left or sent twice while it runs', async ({ pag
   expect(fake.of('DELETE /me')).toHaveLength(1)
   release()
   await expect(page).not.toHaveURL(/\/settings/)
+})
+
+test.describe('unblocking a profile the server had emptied', () => {
+  const emptied = { userId: 'other-1', displayName: '김다른', avatarUrl: null, headline: '', jobCategory: null, tenureYears: null, careerStatus: null, openToOffers: false, intro: '', careers: [], skills: [], followerCount: 0, followingCount: 0, postCount: 0, resumeSourceId: null, contact: '', verifiedCompany: null, updatedAt: '1970-01-01T00:00:00Z', following: false, offered: false, blocked: true }
+  const full = { ...emptied, headline: '검사 한 줄', intro: '검사 소개', followerCount: 3, updatedAt: '2026-12-01T00:00:00Z', blocked: false }
+
+  const open = async (page: Page, fake: FakeServer) => {
+    await fake.signIn('personal')
+    let blocked = true
+    fake.answer('GET /profiles/other-1', () => (blocked ? emptied : full))
+    fake.answer('DELETE /me/blocks/other-1', () => {
+      blocked = false
+      return null
+    })
+    await page.goto('/profiles/other-1')
+    await expect(page.getByText('차단한 사람이에요.')).toBeVisible()
+  }
+  const hasNoEmptyProfile = async (page: Page) => {
+    for (const text of ['팔로워', '제안하기', '1970']) await expect(page.locator('main').getByText(text)).toHaveCount(0)
+  }
+
+  test('waits for the full profile on a slow line', async ({ page, fake }) => {
+    await open(page, fake)
+    const release = fake.hold('GET /profiles/other-1')
+    await page.getByRole('button', { name: '차단 해제' }).click()
+    await expect(page.locator('main[aria-busy="true"]')).toBeVisible()
+    await hasNoEmptyProfile(page)
+    release()
+    await expect(page.getByText('검사 소개')).toBeVisible()
+    await expect(page.getByText('차단을 풀었어요')).toBeVisible()
+  })
+
+  test('says it could not load on a lost connection, also on the next visit', async ({ page, fake }) => {
+    await open(page, fake)
+    for (let request = 0; request < 6; request += 1) fake.fail('GET /profiles/other-1', 'offline')
+    await page.getByRole('button', { name: '차단 해제' }).click()
+    const again = page.getByRole('button', { name: '다시 시도' })
+    await expect(again).toBeVisible()
+    await hasNoEmptyProfile(page)
+    await page.reload()
+    await expect(again).toBeVisible()
+    await hasNoEmptyProfile(page)
+    await expect(page.getByText('차단한 사람이에요.')).toHaveCount(0)
+  })
+})
+
+test('a company address that the server would refuse is named at the field', async ({ page, fake }) => {
+  await page.goto('/signup?accountType=EMPLOYER')
+  await page.locator('main form input[autocomplete=name]').fill('검사')
+  await page.getByText('만 14세', { exact: false }).first().click()
+  const email = page.getByRole('textbox', { name: '이메일' })
+  const send = page.locator('main form button[type=submit]')
+  await email.fill('geomsa@company')
+  await send.click()
+  await expect(email).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByRole('alert')).toContainText('이메일 주소를 끝까지 확인해 주세요.')
+  expect(fake.of('POST /auth/email/signup')).toHaveLength(0)
+  await page.route('**/auth/email/signup', (route) => route.fulfill({ status: 400, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: { code: 'VALIDATION_ERROR', message: 'must be an email', details: { field: 'email' } } }) }))
+  await email.fill('geomsa@company.invalid')
+  await send.click()
+  await expect(email).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByRole('alert')).toContainText('이메일 주소를 끝까지 확인해 주세요.')
+})
+
+test('a late posting says when the offers cannot be read and opens applying after a retry', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  const id = '33333333-2222-4333-8444-555555555555'
+  const listed = await fake.read<Record<string, unknown>>('/postings/p2')
+  fake.answer(`GET /postings/${id}`, () => ({ ...listed, id, applied: false, deadline: '2026-01-01' }))
+  fake.paged('GET /me/offers', [[{ id: 'o1', status: 'ACCEPTED', posting: { id }, createdAt: '2026-01-01T00:00:00.000Z' }]])
+  for (let request = 0; request < 8; request += 1) fake.fail('GET /me/offers', 500)
+  await page.goto(`/postings/${id}`)
+  const again = page.getByRole('button', { name: '다시 시도' }).filter({ visible: true })
+  const apply = page.locator('main').getByRole('button', { name: '지원하기' }).filter({ visible: true }).first()
+  await expect(page.getByText('받은 제안을 불러오지 못했어요.').filter({ visible: true })).toBeVisible()
+  await expect(apply).toBeDisabled()
+  await expect.poll(async () => {
+    await again.click({ timeout: 500 }).catch(() => undefined)
+    return apply.isEnabled()
+  }).toBe(true)
+  await expect(again).toHaveCount(0)
+})
+
+test('an offer is answered once, and one that disappears keeps the typed reply', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  const [first] = await fake.read<Record<string, unknown>[]>('/me/offers')
+  const id = String(first!.id)
+  const offer = { ...first, status: 'PENDING', canMessage: false }
+  fake.answer(`GET /me/offers/${id}`, () => offer)
+  fake.answer(`POST /me/offers/${id}/accept`, () => offer)
+  const release = fake.hold(`POST /me/offers/${id}/accept`)
+  await page.goto(`/offers/${id}`)
+  await page.getByRole('button', { name: /수락/ }).dblclick()
+  offer.status = 'ACCEPTED'
+  offer.canMessage = true
+  release()
+  const reply = page.getByRole('textbox', { name: /메시지/ })
+  await reply.fill('검사 쓰던 답장')
+  expect(fake.of(`POST /me/offers/${id}/accept`)).toHaveLength(1)
+  for (let request = 0; request < 4; request += 1) fake.fail(`GET /me/offers/${id}`, 404)
+  fake.fail(`POST /me/offers/${id}/messages`, 404)
+  await reply.press('Enter')
+  await expect(page.getByRole('heading', { name: '페이지를 찾을 수 없어요' })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: '쓰던 글' })).toHaveValue('검사 쓰던 답장')
 })

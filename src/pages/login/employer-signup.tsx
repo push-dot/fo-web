@@ -12,7 +12,7 @@ import { isFreeMail } from '../../shared/utils/free-mail'
 import { withCleanup } from '../../shared/utils/with-cleanup'
 import Icon from '../../shared/ui/icon'
 import { useStepHistory } from './use-step-history'
-import { EMAIL_LABEL, FREE_MAIL_SIGNUP_COPY, LOGIN_SUBMIT_COPY, NAME_LABEL, SIGNUP_BUSINESS_LEAD, SIGNUP_BUSINESS_TITLE, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_MAIL_FAILED_COPY, SIGNUP_PHONE_NOTICE, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY, TERMS_COLLECTION_LINK, TERMS_LABEL, TERMS_REQUIRED, TERMS_SERVICE_LINK } from './constants'
+import { EMAIL_LABEL, FREE_MAIL_SIGNUP_COPY, MAIL_WITH_DOMAIN, SIGNUP_BAD_MAIL_COPY, LOGIN_SUBMIT_COPY, NAME_LABEL, SIGNUP_BUSINESS_LEAD, SIGNUP_BUSINESS_TITLE, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_MAIL_FAILED_COPY, SIGNUP_PHONE_NOTICE, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY, TERMS_COLLECTION_LINK, TERMS_LABEL, TERMS_REQUIRED, TERMS_SERVICE_LINK } from './constants'
 
 type Step = 'form' | 'mail' | 'business' | 'phone' | 'phoneCode'
 
@@ -69,7 +69,7 @@ const EmployerSignup = ({
   const version = shownVersion(useLegalStatus().data)
   const emailTaken = error === EMAIL_TAKEN_PERSONAL_COPY || error === EMAIL_TAKEN_EMPLOYER_COPY
   const freeMail = error === FREE_MAIL_SIGNUP_COPY
-  const emailError = emailTaken || freeMail
+  const emailError = emailTaken || freeMail || error === SIGNUP_BAD_MAIL_COPY
   const blocked = !terms || taken
   const input = emailSignupInput({ email, accountType: 'EMPLOYER', displayName, terms, termsVersion: version })
 
@@ -102,6 +102,10 @@ const EmployerSignup = ({
 
   const send = async () => {
     if (!input) return
+    if (!MAIL_WITH_DOMAIN.test(input.email.trim())) {
+      setError(SIGNUP_BAD_MAIL_COPY)
+      return
+    }
     if (isFreeMail(input.email)) {
       setError(FREE_MAIL_SIGNUP_COPY)
       return
@@ -128,7 +132,8 @@ const EmployerSignup = ({
           setError(FREE_MAIL_SIGNUP_COPY)
           return
         }
-        setError(SIGNUP_MAIL_FAILED_COPY)
+        const badMail = caught instanceof ApiError && caught.details?.field === 'email'
+        setError(badMail ? SIGNUP_BAD_MAIL_COPY : SIGNUP_MAIL_FAILED_COPY)
       }
     }, () => setPending(false))
   }

@@ -4,6 +4,17 @@ import { failsOnceThenSends, NARROW, WIDE } from './steps'
 
 const CLOSE_FAILED = '공고를 마감하지 못했어요'
 
+test('the header search box never lies over the company links', async ({ page, fake }) => {
+  await fake.signIn('employer')
+  for (const width of [1025, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/employer/postings')
+    const links = await page.locator('header nav a').last().boundingBox()
+    const search = await page.locator('header [role=search]').boundingBox()
+    expect(search!.x).toBeGreaterThanOrEqual(links!.x + links!.width)
+  }
+})
+
 test.describe('posting', () => {
   test.use(WIDE)
   test('is saved as a draft, published, edited and closed', async ({ page, fake }) => {
@@ -23,6 +34,21 @@ test.describe('posting', () => {
     expect(fake.of('POST /postings')[1]!.body).toMatchObject({ title: '자동 실행 공고', status: 'DRAFT' })
   })
 
+  test('two presses in one moment publish once', async ({ page, fake }) => {
+    await fake.signIn('employer')
+    await page.goto('/employer/postings/job-4/edit')
+    await expect(page.getByRole('textbox', { name: '공고 제목' })).toHaveValue('데이터 엔지니어')
+    const release = fake.hold('PATCH /postings/job-4')
+    await page.getByRole('button', { name: '공고 올리기' }).evaluate((button: HTMLElement) => {
+      button.click()
+      button.click()
+    })
+    await expect.poll(() => fake.of('PATCH /postings/job-4').length).toBe(1)
+    await page.waitForTimeout(300)
+    expect(fake.of('PATCH /postings/job-4')).toHaveLength(1)
+    release()
+  })
+
   test('an open posting is edited and then closed', async ({ page, fake }) => {
     await fake.signIn('employer')
     await page.goto('/employer/postings/job-4/edit')
@@ -31,6 +57,7 @@ test.describe('posting', () => {
     await page.getByRole('button', { name: '공고 올리기' }).dblclick()
     await expect.poll(() => fake.of('PATCH /postings/job-4').length).toBe(1)
     expect(fake.of('PATCH /postings/job-4')[0]!.body).toMatchObject({ status: 'OPEN' })
+    await expect(page).toHaveURL('/employer/postings')
     await page.goto('/employer/postings/job-1/edit')
     await expect(title).toHaveValue(/결제 승인/)
     await title.fill('결제 승인 엔지니어')

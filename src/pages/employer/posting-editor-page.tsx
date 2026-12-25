@@ -197,6 +197,7 @@ const PostingEditorPage = () => {
     onSettled: () => setConfirm(null),
   })
   const closeOnce = useSingleFlight<void>(close.mutate)
+  const saveOnce = useSingleFlight<'OPEN' | 'DRAFT'>(save.mutate)
   const upload = useMutation({
     mutationFn: (file: File) => {
       const body = new FormData()
@@ -224,7 +225,7 @@ const PostingEditorPage = () => {
     const past = deadline !== '' && deadline < koreaToday() && (!id || deadline !== baseline.deadline || publishesDraft)
     setDeadlineRefused(past)
     if (past) return
-    save.mutate(status)
+    saveOnce(status)
   }
   useEffect(() => {
     if (deadlineRefused) deadlineRef.current?.focus()

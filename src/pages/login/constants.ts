@@ -55,6 +55,8 @@ export const SIGNUP_SENDING_COPY = '인증 코드 보내는 중…'
 
 export const SIGNUP_HAS_ACCOUNT = '이미 계정이 있나요?'
 
+export const SIGNUP_BAD_MAIL_COPY = '이메일 주소를 끝까지 확인해 주세요. 예: name@company.co.kr'
+export const MAIL_WITH_DOMAIN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const FREE_MAIL_SIGNUP_COPY = '회사 메일로만 가입할 수 있어요.'
 export const SIGNUP_MAIL_FAILED_COPY = '인증 코드를 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.'
 

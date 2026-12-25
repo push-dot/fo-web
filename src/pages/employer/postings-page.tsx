@@ -48,8 +48,8 @@ const PostingsPage = () => {
   }
   const rows = postings.data.data
   const complete = !postings.data.page.hasMore
-  const visible = filterRows(rows, filter)
   const now = Date.now()
+  const visible = filterRows(rows, filter, now)
   return (
     <main className="page biz-page">
       <header className="head biz-bar">
@@ -68,7 +68,7 @@ const PostingsPage = () => {
       <div className="chips">
         {FILTERS.map((item) => (
           <button key={item.key} type="button" className="chip" aria-pressed={filter === item.key} onClick={() => setFilter(item.key)}>
-            {complete ? `${FILTER_LABEL[item.key]} ${filterRows(rows, item.key).length}` : FILTER_LABEL[item.key]}
+            {complete ? `${FILTER_LABEL[item.key]} ${filterRows(rows, item.key, now).length}` : FILTER_LABEL[item.key]}
           </button>
         ))}
       </div>

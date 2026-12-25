@@ -246,6 +246,7 @@ const ApplySheet = ({
   }
   const pushDocs = effective.filter((source) => source.origin === 'AI')
   const uploads = effective.filter((source) => source.origin !== 'AI')
+  const loading = sources.isPending || profile.isLoading
   const me = profile.data
   const name = me?.displayName ?? ''
   const companyName = company?.trim() ?? ''
@@ -263,7 +264,7 @@ const ApplySheet = ({
       </div>
       <div className={apply.isPending ? 'apply-groups busy' : 'apply-groups'} aria-busy={apply.isPending}>
         <div className="c1 w7 t3">{GROUP_PROFILE}</div>
-        {me ? (
+        {me && !loading ? (
           <div className="apply-item apply-profile">
             <span className="av apply-av" style={{ background: brandColor(name || 'Push') }}>
               {initials(name)}
@@ -275,10 +276,10 @@ const ApplySheet = ({
             <span className="badge ac">{GROUP_PROFILE}</span>
           </div>
         ) : null}
-        {sources.isPending ? <span className="skeleton-block" /> : null}
+        {loading ? <span className="skeleton-block" /> : null}
         {sources.isError ? <ErrorState title={APPLY_SOURCES_FAILED} onRetry={() => void sources.refetch()} /> : null}
-        {pushDocs.length ? <div className="c1 w7 t3 apply-label">{GROUP_PUSH}</div> : null}
-        {pushDocs.map((source) => {
+        {!loading && pushDocs.length ? <div className="c1 w7 t3 apply-label">{GROUP_PUSH}</div> : null}
+        {(loading ? [] : pushDocs).map((source) => {
           const removed = isOriginalRemoved(source)
           return (
             <Item
@@ -295,8 +296,8 @@ const ApplySheet = ({
             />
           )
         })}
-        {uploads.length ? <div className="c1 w7 t3 apply-label">{GROUP_UPLOAD}</div> : null}
-        {uploads.map((source) => {
+        {!loading && uploads.length ? <div className="c1 w7 t3 apply-label">{GROUP_UPLOAD}</div> : null}
+        {(loading ? [] : uploads).map((source) => {
           const removed = isOriginalRemoved(source)
           return (
             <Item

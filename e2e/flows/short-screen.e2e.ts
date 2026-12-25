@@ -73,6 +73,7 @@ test.describe('the room left above an open keyboard', () => {
     for (const field of await fields.all()) {
       if (!(await field.isVisible())) continue
       await field.focus()
+      await field.evaluate((element) => element.scrollIntoView({ block: 'nearest' }))
       expect(
         await field.evaluate((element) => {
           const box = element.getBoundingClientRect()

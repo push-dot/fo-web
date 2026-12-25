@@ -21,11 +21,12 @@ type OfferThreadProps = {
   box: OfferBox
   listPath: string
   show: ReturnType<typeof useToast>['show']
+  onType: (text: string) => void
 }
 
 const CLOSED_COPY = { declined: OFFER_DECLINED_FOOT, closed: OFFER_CLOSED_FOOT }
 
-const OfferThread = ({ offer, messages, viewerId, box, listPath, show }: OfferThreadProps) => {
+const OfferThread = ({ offer, messages, viewerId, box, listPath, show, onType }: OfferThreadProps) => {
   const actions = useOfferActions(offer, box, listPath, show)
   const person = otherParty(offer, box)
   const line = partyLine(person)
@@ -49,17 +50,17 @@ const OfferThread = ({ offer, messages, viewerId, box, listPath, show }: OfferTh
       <OfferBubbles offer={offer} entries={[...threadEntries(offer, messages, viewerId), ...actions.blocked]} declined={declineMarked(offer, box)} />
       {foot === 'composer' ? (
         <div className="thread-foot">
-          <OfferComposer sending={actions.send.isPending} onSend={actions.send.mutateAsync} />
+          <OfferComposer sending={actions.send.isPending} onSend={actions.send.mutateAsync} onType={onType} />
         </div>
       ) : null}
       {foot === 'respond' ? (
         <div className="thread-foot thread-respond">
           <span className="c1 t3">{OFFER_ACCEPT_HINT}</span>
           <span className="thread-buttons">
-            <button type="button" className="btn sec" disabled={actions.decline.isPending || actions.accept.isPending} onClick={() => actions.decline.mutate()}>
+            <button type="button" className="btn sec" disabled={actions.decline.isPending || actions.accept.isPending} onClick={() => actions.respond('decline')}>
               {OFFER_DECLINE}
             </button>
-            <button type="button" className="btn pri" disabled={actions.accept.isPending || actions.decline.isPending} onClick={() => actions.accept.mutate()}>
+            <button type="button" className="btn pri" disabled={actions.accept.isPending || actions.decline.isPending} onClick={() => actions.respond('accept')}>
               {OFFER_ACCEPT}
             </button>
           </span>

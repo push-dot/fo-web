@@ -9,7 +9,7 @@ const rulesIn = (css: string, offset: number): Rule[] =>
     return m[1]!.split(',').map((selector) => ({ at: offset + m.index!, selector: selector.trim(), props }))
   })
 
-const blocks = [...styles.matchAll(/@media \(max-width:(?:1024|600)px\)\{([^@]*?)\n\}/g)]
+const blocks = [...styles.matchAll(/@media \(max-width:\d+px\)\{([^@]*?)\n\}/g)]
 const responsive = blocks.flatMap((m) => rulesIn(m[1]!, m.index!))
 const base = rulesIn(blocks.reduce((css, m) => css.replace(m[0], ' '.repeat(m[0].length)), styles), 0)
 

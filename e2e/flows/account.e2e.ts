@@ -28,6 +28,27 @@ test.describe('applying', () => {
   })
 })
 
+test.describe('a late profile', () => {
+  test.use(NARROW)
+  test('moves no document under the finger', async ({ page, fake }) => {
+    await fake.signIn('personal')
+    const id = '7b1c0e4a-5d2f-4a8b-9c3e-1f2a3b4c5d6e'
+    const listed = await fake.read<PostingDetail>('/postings/p2')
+    fake.answer<PostingDetail>(`GET /postings/${id}`, () => ({ ...listed, id }))
+    fake.answer<Contact>('GET /me/contact', () => ({ phone: '010-0000-0000', email: 'me@push.app', loginEmail: 'me@push.app' }))
+    const release = fake.hold('GET /me/profile')
+    await page.goto(`/postings/${id}`)
+    const listedSources = page.waitForResponse((response) => response.url().includes('/sources') && response.request().method() === 'GET')
+    await page.getByRole('button', { name: '지원하기' }).click()
+    const row = page.getByRole('dialog').getByRole('checkbox', { name: /서버 개발자 이력서/ })
+    await listedSources
+    await expect(page.getByRole('dialog').locator('.skeleton-block')).toBeVisible()
+    await expect(row).toHaveCount(0)
+    release()
+    await expect(row).toBeVisible()
+  })
+})
+
 test.describe('profile', () => {
   test.use(WIDE)
   test('saves the text and the new photo, keeping both through a failure', async ({ page, fake }) => {
@@ -109,4 +130,22 @@ test.describe('settings switch', () => {
     const body = fake.of('PATCH /me/settings')[1]!.body as Parameters<Api['me']['updateSettings']>[0]
     expect(JSON.stringify(body)).toContain('false')
   })
+})
+
+test('every button of the profile bar lies inside a phone screen', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  const profile = await fake.read<Record<string, unknown>>('/profiles/dev')
+  fake.answer('GET /profiles/dev', () => ({ ...profile, following: true, offered: false }))
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 700 })
+    await page.goto('/profiles/dev')
+    const buttons = page.locator('.profile-cta button')
+    await expect(buttons).toHaveCount(4)
+    for (const button of await buttons.all()) {
+      const box = (await button.boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
+      expect(Math.round(Math.min(box.width, box.height))).toBeGreaterThanOrEqual(44)
+    }
+  }
 })
