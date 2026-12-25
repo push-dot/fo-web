@@ -150,4 +150,10 @@ export const VERIFY_MISMATCH_DETAIL = '대표자명과 개업일자를 사업자
 
 export const VERIFY_RETRY = '개업 직후라면 1–2일 뒤 다시 시도해 주세요.'
 
+export const VERIFY_SUSPENDED_COPY = '휴업 중인 사업자예요. 계속사업자만 확인돼요.'
+
+export const VERIFY_CLOSED_COPY = '폐업한 사업자예요. 계속사업자만 확인돼요.'
+
+export const VERIFY_FAILED_COPY = '지금은 확인하지 못했어요. 잠시 뒤에 다시 해 주세요.'
+
 export const COMPANY_EXISTS_COPY = '이미 등록된 사업자번호예요. 초대 링크로 들어와 주세요.'

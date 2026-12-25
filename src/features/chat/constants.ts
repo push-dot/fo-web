@@ -34,6 +34,8 @@ export const AI_NOTICE_FAILED = '확인한 기록을 저장하지 못했어요. 
 
 export const CHAT_FAILED = '대화를 불러오지 못했어요'
 
+export const CHAT_GONE = '지워졌거나 없는 대화예요. 새 대화를 시작해 주세요.'
+
 export const CHAT_STOP_FAILED = '멈추지 못했어요. 한 번 더 눌러 주세요'
 
 export const CHAT_STOP_FORBIDDEN = '다른 담당자가 시작한 작업이라 멈출 수 없어요'
@@ -116,6 +118,7 @@ export const CHAT_BUSY = '지금 요청이 많아요. 잠시 후 다시 보내 �
 export const STREAM_ERROR_TEXT: Record<string, string> = {
   NOT_CONFIGURED: '지금은 에이전트를 쓸 수 없어요. 잠시 뒤에 다시 해 주세요.',
   QUEUE_BUSY: '지금 요청이 많아요. 잠시 뒤에 다시 보내 주세요.',
+  NOT_FOUND: CHAT_GONE,
   PLAN_REQUIRED: '플랜을 올리면 쓸 수 있어요.',
   FEATURE_DISABLED: CHAT_CREDITS,
   INSUFFICIENT_CREDITS: CHAT_CREDITS,

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { NARROW, useMedia } from '../utils/use-media'
 import { useEscape } from './dialog'
 import { FOCUSABLE, menuStep, rememberOpener, returnFocus, trapTab } from './focus'
+import { swallowSecondTap } from './second-tap'
 
 let pressed: HTMLElement | null = null
 
@@ -47,6 +48,7 @@ const Popover = ({ label, onClose, className, style, children }: PopoverProps) =
     if (pop && opener) rememberOpener(pop, opener)
     return () => returnFocus(opener, pop)
   }, [narrow, opener])
+  useLayoutEffect(() => () => swallowSecondTap(), [])
   useEffect(() => {
     const pop = ref.current
     if (!pop || pop.contains(document.activeElement)) return

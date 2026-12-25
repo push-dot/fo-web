@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { meNotice, meWebNotifications, meReadNotifications } from './fetchers'
+import { meNotice, meWebNotifications, meReadNotifications, meUnreadNotifications } from './fetchers'
 import type { WebNotification } from '@push/api-client'
 import { useNavigate } from 'react-router-dom'
 import { useSession } from '../../../shared/auth/use-session'
@@ -8,6 +8,9 @@ import { usePagedList } from '../../../shared/utils/use-paged-list'
 
 export const useNotifications = (enabled = true) =>
   usePagedList(['notifications'], meWebNotifications, enabled)
+
+export const useUnreadCount = (enabled = true) =>
+  useQuery({ queryKey: ['notifications', 'unread'], queryFn: () => meUnreadNotifications(), enabled })
 
 export const useCurrentNotice = (enabled = true) =>
   useQuery({ queryKey: ['notifications', 'notice'], queryFn: () => meNotice(), enabled })

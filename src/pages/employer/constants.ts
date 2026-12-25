@@ -21,6 +21,12 @@ export const INVITE_SENT = '초대 메일을 보냈어요'
 
 export const INVITE_ACCEPT_FAILED = '초대를 받지 못했어요. 링크를 다시 확인해 주세요.'
 
+export const INVITE_ALREADY_MEMBER = '이미 회사에 속한 계정이에요. 한 계정은 한 회사에만 들어갈 수 있어요.'
+
+export const INVITE_USED_WHY = '이미 받은 초대예요.'
+
+export const INVITE_USED_NEXT = '초대받은 계정으로 로그인해 주세요.'
+
 export const inviteTitle = (company: string) => `${company}에서 초대했어요`
 
 export const inviterLabel = (name: string, role: string) => `${name} 님(${role})`

@@ -5,7 +5,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query'
-import { conversationsDelete, conversationsList, conversationsMessages, conversationsTurns } from './fetchers'
+import { conversationsDelete, conversationsAll, conversationsMessages, conversationsTurns } from './fetchers'
 import { ApiError, type AccessMode, type ConversationListItem, type ListEnvelope, type Settings } from '@push/api-client'
 import { useSettings } from '../../auth'
 import { meConsents, mePatchConsents, meUpdateSettings } from '../../../shared/api/operations'
@@ -14,7 +14,7 @@ import { AI_NOTICE_VERSION, shownAccessMode } from '../constants'
 export const useEmployerConversations = () =>
   useQuery({
     queryKey: ['employer-conversations'],
-    queryFn: () => conversationsList({ audience: 'EMPLOYER' }),
+    queryFn: conversationsAll,
   })
 
 export const useDeleteConversation = () => {

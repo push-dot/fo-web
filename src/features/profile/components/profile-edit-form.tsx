@@ -5,7 +5,7 @@ import { uploadAvatar } from '../api/fetchers'
 import { assetUrl } from '../../../shared/api/client'
 import Icon from '../../../shared/ui/icon'
 import UploadNote from '../../../shared/ui/upload-note'
-import { CANCEL_LABEL, CAREER_ADD, PROFILE_EDIT, PROFILE_EDIT_SUB, PROFILE_FIELDS, PROFILE_LIMITS, PROFILE_PHOTO, SAVE_LABEL, TENURE_LABEL, TENURE_MAX } from '../constants'
+import { CANCEL_LABEL, CAREER_ADD, PHOTO_TYPES, PROFILE_EDIT, PROFILE_EDIT_SUB, PROFILE_FIELDS, PROFILE_LIMITS, PROFILE_PHOTO, SAVE_LABEL, TENURE_LABEL, TENURE_MAX } from '../constants'
 import CareerDialog from './career-dialog'
 import { careerSpan, countLabel } from '../utils/my-rules'
 import { careerStatusTone as statusTone } from '../utils/career-status'
@@ -14,6 +14,7 @@ import ProfileSelect from './profile-select'
 import SkillEditor from './skill-editor'
 import type { ProfileDraft } from '../types'
 import { UNSAVED_RESTORED } from '../../../shared/ui/constants'
+import { photoFailure, photoProblem } from '../utils/photo-problem'
 import LeaveDialog from '../../../shared/ui/leave-dialog'
 import { useUnsavedGuard, useUnsavedStash } from '../../../shared/utils/use-unsaved'
 
@@ -22,10 +23,8 @@ type ProfileEditFormProps = {
   busy: boolean
   onSave: (draft: ProfileDraft) => void
   onCancel: () => void
-  onPhotoFail: () => void
+  onPhotoFail: (reason: string) => void
 }
-
-const PHOTO_ACCEPT = 'image/jpeg,image/png'
 
 const TENURES = Array.from({ length: TENURE_MAX + 1 }, (_, years) => ({
   value: String(years),
@@ -99,19 +98,21 @@ const ProfileEditForm = ({
             ref={photoRef}
             type="file"
             hidden
-            accept={PHOTO_ACCEPT}
+            accept={PHOTO_TYPES.join(',')}
             aria-describedby={photoNoteId}
             onChange={(event) => {
               const file = event.target.files?.[0]
               event.target.value = ''
               if (!file) return
+              const problem = photoProblem(file)
+              if (problem) return onPhotoFail(problem)
               setUploading(true)
               uploadAvatar(file)
                 .then((image) => {
                   patch({ avatarKey: image.key })
                   setPhoto(assetUrl(image.url))
                 })
-                .catch(onPhotoFail)
+                .catch((error: unknown) => onPhotoFail(photoFailure(error)))
                 .finally(() => setUploading(false))
             }}
           />

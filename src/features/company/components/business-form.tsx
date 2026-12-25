@@ -1,13 +1,14 @@
-import { ApiError, type BusinessInput } from '../api/schemas'
+import type { BusinessInput } from '../api/schemas'
 import { useState, type FormEvent } from 'react'
 
 import { withCleanup } from '../../../shared/utils/with-cleanup'
 import Icon from '../../../shared/ui/icon'
 import { BNO_DIGITS, COMPANY_EXISTS_COPY, LABEL_BNM, LABEL_BNO, LABEL_PNM, LABEL_START, START_DT_DIGITS, VERIFY_MISMATCH, VERIFY_MISMATCH_DETAIL, VERIFY_NAME_HINT, VERIFY_PENDING, VERIFY_RETRY, VERIFY_STATUS_NOTE, VERIFY_SUBMIT } from '../constants'
 import { digitsOf, formatBno, formatStartDt } from '../utils/verify-input'
+import { verifyFailure } from '../utils/verify-failure'
 import VerifyField from './verify-field'
 
-const BusinessForm = ({ onVerify }: { onVerify: (input: BusinessInput) => Promise<void> }) => {
+const BusinessForm = ({ onVerify, autoFocus }: { onVerify: (input: BusinessInput) => Promise<void>; autoFocus?: boolean }) => {
   const [bNo, setBNo] = useState('')
   const [pNm, setPNm] = useState('')
   const [startDt, setStartDt] = useState('')
@@ -32,7 +33,7 @@ const BusinessForm = ({ onVerify }: { onVerify: (input: BusinessInput) => Promis
       try {
         await onVerify({ bNo: bNoDigits, startDt: startDigits, pNm: pNm.trim(), bNm: bNm.trim() })
       } catch (caught) {
-        setError(caught instanceof ApiError && caught.code === 'COMPANY_EXISTS' ? COMPANY_EXISTS_COPY : VERIFY_RETRY)
+        setError(verifyFailure(caught))
       }
     }, () => setPending(false))
   }
@@ -54,7 +55,7 @@ const BusinessForm = ({ onVerify }: { onVerify: (input: BusinessInput) => Promis
         </p>
       ) : null}
       <form className="auth-stack" onSubmit={(event) => void submit(event)}>
-        <VerifyField label={LABEL_BNM} hint={VERIFY_NAME_HINT} value={bNm} onChange={setBNm} />
+        <VerifyField autoFocus={autoFocus} label={LABEL_BNM} hint={VERIFY_NAME_HINT} value={bNm} onChange={setBNm} />
         <VerifyField
           label={LABEL_BNO}
           value={formatBno(bNo)}

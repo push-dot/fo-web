@@ -10,3 +10,6 @@ export const LEAVE_STAY = '계속 쓰기'
 export const UNSAVED_RESTORED = '로그인이 끊기기 전에 쓰던 내용을 다시 불러왔어요. 저장해 주세요.'
 
 export const NEAR_END_MARGIN = '0px 0px 150% 0px'
+
+export const SECOND_TAP_MS = 500
+export const SECOND_TAP_SLOP = 24
