@@ -236,6 +236,8 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
   }
   if (method === 'POST' && tail === '/me/links') {
     const payload = await readJson(input, init)
+    const same = links.find((item) => item.url === payload.url)
+    if (same) return json(200, { data: same })
     const created: UserLink = {
       id: `l-${links.length + 1}`,
       kind: (typeof payload.kind === 'string' ? payload.kind : 'other') as UserLink['kind'],

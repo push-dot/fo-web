@@ -9,7 +9,7 @@ const API = 'https://push-be.youngjoon568.workers.dev/api/v1'
 const SESSION_KEY = 'push-web-session'
 
 export type Persona = Parameters<Mock['mockSession']>[0]
-export type Fault = 500 | 422 | 404 | 403 | 401 | 400 | 'offline'
+export type Fault = 500 | 422 | 404 | 403 | 401 | 400 | 'offline' | 'lost'
 export type Sent = { method: string; path: string; body: unknown; text: string; key?: string }
 
 export const SENTENCE = '지금은 저장할 수 없어요'
@@ -29,6 +29,7 @@ export class FakeServer {
   private answers = new Map<string, () => unknown>()
   private lists = new Map<string, unknown[][]>()
   private gates = new Map<string, Promise<void>>()
+  private replies = new Map<string, Response>()
 
   constructor(
     private page: Page,
@@ -57,6 +58,10 @@ export class FakeServer {
 
   fail(key: string, fault: Fault) {
     this.faults.set(key, [...(this.faults.get(key) ?? []), fault])
+  }
+
+  restore(key: string) {
+    this.faults.delete(key)
   }
 
   async read<T>(path: string): Promise<T> {
@@ -102,13 +107,23 @@ export class FakeServer {
     await this.gates.get(key)
     const fault = this.faults.get(key)?.shift()
     if (fault === 'offline') return route.abort('internetdisconnected')
+    const forward = async () => this.mock.mockFetch(new Request(url, { method, headers: await request.allHeaders().then(clean), body: bytes ? new Uint8Array(bytes) : null }))
+    const sameKey = request.headers()['idempotency-key']
+    if (fault === 'lost') {
+      const done = await forward()
+      if (sameKey) this.replies.set(sameKey, done)
+      return route.abort('internetdisconnected')
+    }
+    const replay = sameKey ? this.replies.get(sameKey)?.clone() : undefined
     const response = fault
       ? this.failure(fault)
+      : replay
+        ? replay
       : this.lists.has(key)
         ? Response.json(pageOf(this.lists.get(key)!, new URL(url).searchParams.get('cursor')))
         : this.answers.has(key)
         ? Response.json({ data: this.answers.get(key)!() })
-        : await this.mock.mockFetch(new Request(url, { method, headers: await request.allHeaders().then(clean), body: bytes ? new Uint8Array(bytes) : null }))
+        : await forward()
     await route.fulfill({
       status: response.status,
       headers: { ...Object.fromEntries(response.headers), 'access-control-allow-origin': this.origin, 'access-control-allow-credentials': 'true' },
@@ -116,7 +131,7 @@ export class FakeServer {
     })
   }
 
-  private failure(status: 500 | 422 | 404 | 403 | 401 | 400) {
+  private failure(status: Exclude<Fault, 'offline' | 'lost'>) {
     const error: ApiErrorBody =
       status === 400
         ? { code: 'VALIDATION_ERROR', message: 'refused' }

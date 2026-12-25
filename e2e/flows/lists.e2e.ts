@@ -92,3 +92,8 @@ test.describe('a list longer than one page', () => {
     await expect(page.getByRole('dialog').getByText('둘째 알림')).toBeVisible()
   })
 })
+
+test('a filter the address names and nobody knows is left out', async ({ page }) => {
+  await page.goto('/jobs?category=NOPE&careerYears=99&employmentType=x')
+  await expect(page.locator('.job-grid > *').first()).toBeVisible()
+})

@@ -16,3 +16,5 @@ export type ProfileDraft = Pick<
   | 'careers'
   | 'skills'
 > & { avatarKey?: string }
+
+export type KeptProfile = { changes: Partial<ProfileDraft>; based: Partial<Pick<ProfileDraft, 'careers' | 'skills'>> }

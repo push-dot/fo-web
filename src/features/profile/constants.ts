@@ -217,6 +217,8 @@ export const PROFILE_LIMITS = { name: 20, headline: 40, intro: 500 } as const
 
 export const PROFILE_SAVE_FAILED = '저장하지 못했어요'
 
+export const SAVE_UNCONFIRMED = '연결이 끊겨서 저장됐는지 확인하지 못했어요. 다시 눌러 주세요.'
+
 export const PROFILE_LOAD_FAILED = '프로필을 불러오지 못했어요.'
 
 export const SKILL_ADD = '추가'
