@@ -2,6 +2,7 @@ import {
   meWebNotifications as fetchNotifications,
   meReadNotifications as meReadNotificationsOp,
   meNotice as meNoticeOp,
+  meUnreadNotifications as meUnreadNotificationsOp,
 } from '../../../shared/api/operations'
 
 export const meWebNotifications = (...args: Parameters<typeof fetchNotifications>) =>
@@ -11,3 +12,5 @@ export const meReadNotifications = (...args: Parameters<typeof meReadNotificatio
   meReadNotificationsOp(...args)
 
 export const meNotice = () => meNoticeOp()
+
+export const meUnreadNotifications = () => meUnreadNotificationsOp()

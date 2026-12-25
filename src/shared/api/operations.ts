@@ -1,5 +1,5 @@
 import { atDocumentRevision, type Api } from '@push/api-client'
-import { api } from './client'
+import { api, http } from './client'
 
 export const legalStatus = (...args: Parameters<Api['legal']>) => api.legal(...args)
 
@@ -251,3 +251,5 @@ export const meDeleteLink = (...args: Parameters<Api['me']['deleteLink']>) => ap
 export const meRestoreLink = (...args: Parameters<Api['me']['restoreLink']>) => api.me.restoreLink(...args)
 
 export const uploadsImage = (...args: Parameters<Api['uploads']['image']>) => api.uploads.image(...args)
+
+export const meUnreadNotifications = () => http.get<{ data: { count: number } }>('me/notifications/unread').then((answer) => answer.data.count)

@@ -262,3 +262,10 @@ test.describe('my profile photo', () => {
     await expect(page.getByText('연결이 끊겨 사진을 올리지 못했어요. 다시 골라 주세요.')).toBeVisible()
   })
 })
+
+test('the bell shows the number the server counts, not the number loaded', async ({ page, fake }) => {
+  fake.answer('GET /me/notifications/unread', () => ({ count: 57 }))
+  await fake.signIn('personal')
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: '알림 57개' }).or(page.getByRole('button', { name: '알림 57개' }))).toBeVisible()
+})

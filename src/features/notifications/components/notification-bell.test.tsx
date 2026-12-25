@@ -4,7 +4,7 @@ import NotificationPanel from './notification-panel'
 
 const query = vi.hoisted(() => ({ current: {} as Record<string, unknown> }))
 
-vi.mock('../api/hooks', () => ({ useNotifications: () => query.current, useNoticeActions: () => ({ read: { isPending: false, mutate: () => undefined }, open: () => undefined }) }))
+vi.mock('../api/hooks', () => ({ useNotifications: () => query.current, useUnreadCount: () => ({ data: 0 }), useNoticeActions: () => ({ read: { isPending: false, mutate: () => undefined }, open: () => undefined }) }))
 
 const render = (next: Record<string, unknown>) => {
   query.current = { isLoading: false, isError: false, isSuccess: false, refetch: () => undefined, ...next }
