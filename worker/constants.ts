@@ -4,6 +4,8 @@ export const API_TIMEOUT_MS = 1500
 
 export const JOBS_LIMIT = 30
 
+export const UNSHOWABLE_PICTURE = /\.heic$/i
+
 export const SITEMAP_LIMIT = 100
 
 export const REPORT_PATH = '/_report'

@@ -16,7 +16,7 @@ export const providerLogin = (name: string) => `${name}로 로그인`
 export const PHONE_TITLE = '휴대폰 번호를 입력해 주세요'
 
 export const PHONE_LEAD =
-  '지원 결과와 면접 일정을 알려 드릴 번호예요. 다른 사람에게는 보이지 않아요.'
+  '로그인하고 지원할 때 확인하는 번호예요. 회사와 다른 사람에게는 보이지 않아요.'
 
 export const PHONE_LABEL = '휴대폰 번호'
 

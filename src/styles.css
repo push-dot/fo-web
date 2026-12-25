@@ -1644,6 +1644,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .field textarea,.browser .sheet textarea{padding:14px 16px;min-height:132px}
 .browser :is(.field,.sheet) :is(input,select,textarea):focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--ac)}
 .browser .sheet .name-box input:focus-visible{background:var(--bg)}
+.browser .field input[type="date"]:focus{box-shadow:inset 0 0 0 1.5px var(--ac)}
 .browser :is(input,textarea)::placeholder{color:var(--t4)}
 
 .browser .confirm{gap:20px}

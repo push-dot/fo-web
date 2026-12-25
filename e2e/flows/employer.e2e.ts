@@ -15,6 +15,28 @@ test('the header search box never lies over the company links', async ({ page, f
   }
 })
 
+test('the chat box keeps the keyboard, and writing is announced', async ({ page, fake }) => {
+  await fake.signIn('employer')
+  const company = await fake.read<Record<string, unknown>>('/companies/me')
+  fake.answer('GET /companies/me', () => ({ ...company, plan: 'ULTRA' }))
+  let release = () => {}
+  const held = new Promise<void>((done) => (release = done))
+  await page.context().route('**/messages/stream', async (route) => {
+    await held
+    await route.fallback()
+  })
+  await page.goto('/employer/chat/new')
+  await page.getByRole('button', { name: '확인하고 시작하기' }).press('Enter')
+  const box = page.getByRole('textbox', { name: '메시지' })
+  await expect(box).toBeFocused()
+  await box.fill('검사 질문')
+  await box.press('Enter')
+  await expect(page).toHaveURL(/\/employer\/chat\/(?!new)/)
+  await expect(page.getByRole('status').filter({ hasText: '답변을 쓰고 있어요' })).toHaveCount(1)
+  await expect(box).toBeFocused()
+  release()
+})
+
 test.describe('posting', () => {
   test.use(WIDE)
   test('is saved as a draft, published, edited and closed', async ({ page, fake }) => {

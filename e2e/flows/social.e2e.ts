@@ -100,3 +100,13 @@ test.describe('deleting what one wrote', () => {
     await expect(page.getByRole('link', { name: /지울 글/ })).toHaveCount(0)
   })
 })
+
+test('a post sent without a category moves to the category', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  await page.goto('/social')
+  await page.getByRole('button', { name: /글쓰기/ }).filter({ visible: true }).first().press('Enter')
+  const dialog = page.getByRole('dialog', { name: '글쓰기' })
+  await dialog.getByRole('button', { name: '올리기' }).press('Enter')
+  await expect(dialog.getByRole('combobox')).toBeFocused()
+  expect(fake.of('POST /posts')).toHaveLength(0)
+})
