@@ -1,7 +1,8 @@
 import { Link, NavLink } from 'react-router-dom'
 import { LEGAL_VERSION, legalEffectiveLabel, type LegalBlock } from '@push/shared'
-import { LEGAL_VERSION_11, LEGAL_VERSION_14, shownVersion, useLegalStatus } from '../../shared/api/legal'
-import { EARLIEST_VERSION_NOTICE, LEGAL_DOC, LEGAL_DOC_BY_VERSION, LEGAL_PATH, LEGAL_TABS, appliesFromNotice, previousVersionLink, type LegalKind, NOTICE_HOLD_DATE } from './constants'
+import { LEGAL_VERSION_11, useLegalStatus } from '../../shared/api/legal'
+import { LEGAL_TABS, appliesFromNotice, previousVersionLink, type LegalKind, NOTICE_HOLD_DATE } from './constants'
+import { asksLegalStatus, hasEarliestVersion, legalView } from './legal-view'
 
 const Block = ({ block, label }: { block: LegalBlock; label: string }) => {
   if (block.kind === 'paragraph') return <p className="b2 t2">{block.text}</p>
@@ -47,17 +48,10 @@ const tableLabel = (heading: string, blocks: readonly LegalBlock[], block: Legal
 }
 
 const LegalPage = ({ kind, version }: { kind: LegalKind; version?: string }) => {
-  const legal = useLegalStatus(kind !== 'paidTerms' && (version === undefined || version === LEGAL_VERSION_14))
-  const shown = version ?? shownVersion(legal.data)
-  const doc = LEGAL_DOC_BY_VERSION[shown]?.(legal.data?.effectiveOn ?? null)[kind] ?? LEGAL_DOC[kind]
-  const release = shown === LEGAL_VERSION_14 && kind !== 'paidTerms' ? legal.data : undefined
-  const hasEarliest = kind === 'terms' || kind === 'privacy'
+  const legal = useLegalStatus(asksLegalStatus(kind, version))
   const pending = version === undefined && kind !== 'paidTerms' && legal.isPending
-  const earliestLink = (
-    <Link className="w7" to={`${LEGAL_PATH[kind]}/${LEGAL_VERSION_11}`}>
-      {previousVersionLink(LEGAL_VERSION_11)}
-    </Link>
-  )
+  const { doc, notes } = legalView(kind, version, legal.data, pending)
+  const hasEarliest = hasEarliestVersion(kind)
   return (
     <main className="page legal">
       <article>
@@ -78,17 +72,19 @@ const LegalPage = ({ kind, version }: { kind: LegalKind; version?: string }) => 
             {hasEarliest ? <> · <span className="w7">{previousVersionLink(LEGAL_VERSION_11)}</span></> : null}
           </p>
         ) : null}
-        {release?.previous ? (
-          <p className="b2 t2 legal-date">
-            {appliesFromNotice(release.effectiveOn)}{' '}
-            <Link className="w7" to={`${LEGAL_PATH[kind]}/${release.previous.version}`}>
-              {previousVersionLink(release.previous.version)}
-            </Link>
-            {hasEarliest ? <> · {earliestLink}</> : null}
+        {notes.map((segments, index) => (
+          <p key={index} className="b2 t2 legal-date">
+            {segments.map(({ text, to }) =>
+              to ? (
+                <Link key={to} className="w7" to={to}>
+                  {text}
+                </Link>
+              ) : (
+                text
+              ),
+            )}
           </p>
-        ) : null}
-        {!pending && hasEarliest && shown === LEGAL_VERSION ? <p className="b2 t2 legal-date">{earliestLink}</p> : null}
-        {shown === LEGAL_VERSION_11 ? <p className="b2 t2 legal-date">{EARLIEST_VERSION_NOTICE}</p> : null}
+        ))}
         <div className="legal-body">
           {doc.intro.map((block, index) => (
             <Block key={index} block={block} label={tableLabel(doc.title, doc.intro, block)} />

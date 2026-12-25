@@ -57,3 +57,9 @@ export const HOME_LINKS = [
   { to: '/terms', label: '이용약관' },
   { to: '/support', label: '고객 지원' },
 ] as const
+
+export const LEGAL_STATUS_TIMEOUT_MS = 1000
+
+export const LEGAL_STATUS_CACHE_SECONDS = 300
+
+export const LEGAL_STATUS_CACHE_KEY = 'https://push.devcyjoon.tech/__legal-status'

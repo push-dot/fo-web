@@ -1,6 +1,8 @@
 import { isPostingId } from '../src/features/postings/utils/posting-missing'
 import { ALL_PAGES, ASSETS_PREFIX, ASSOCIATION_BODY, ASSOCIATION_PATH, CRAWLER_AGENT, HTML_CACHE_CONTROL, HTML_TYPE, JOBS_LIMIT, JSON_TYPE, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
+import { htmlResponse } from './compress'
 import { withContent, type PageContent } from './html'
+import { legalAddress, legalPage } from './legal'
 import { homePage, invitePage, isInvitePath, jobsPage, missingPostingPage, postingPage, routePage, withPostingUrls } from './pages'
 import { fetchPosting, fetchPostings } from './postings'
 import { logReport } from './report'
@@ -19,6 +21,8 @@ const pageContent = async (pathname: string, crawler: boolean): Promise<PageCont
   if (!matched) return routePage(NOT_FOUND_META, canonicalPath(pathname), NOT_FOUND)
   const { route, params, path } = matched
   if (path === '/') return homePage(path)
+  const legal = legalAddress(path)
+  if (legal && route.meta) return legalPage(legal, routePage(route.meta, path))
   if (route.kind === 'posting' && !isPostingId(params[0] ?? '')) return missingPostingPage(path)
   if (route.kind === 'posting' && crawler) {
     const { status, data } = await fetchPosting(params[0] ?? '')
@@ -65,11 +69,11 @@ export const createHandler = (headersFile: string) => {
         for (const [name, value] of inviteHeaders) headers.set(name, value)
       }
       headers.set('Content-Type', HTML_TYPE)
-      headers.set('Vary', 'User-Agent')
+      headers.set('Vary', 'User-Agent, Accept-Encoding')
       headers.delete('Content-Length')
       headers.delete('ETag')
       const html = withContent(await shell.text(), content)
-      return new Response(request.method === 'HEAD' ? null : html, { status: content.status ?? shell.status, headers })
+      return htmlResponse(request, html, { status: content.status ?? shell.status, headers })
     },
   }
 }
