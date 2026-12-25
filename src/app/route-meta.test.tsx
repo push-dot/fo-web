@@ -47,6 +47,13 @@ describe('route meta', () => {
     expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_ORIGIN}/terms`)
   })
 
+  it('gives each legal document its own description', () => {
+    const { terms, paidTerms, privacy, privacyConsent, marketingConsent } = ROUTE_HANDLE
+    const lines = [terms, paidTerms, privacy, privacyConsent, marketingConsent].map((handle) => handle.meta.description)
+    expect(new Set(lines).size).toBe(5)
+    expect(lines.every(Boolean)).toBe(true)
+  })
+
   it('marks the 404 page noindex', async () => {
     await visit('/nowhere', ROUTE_HANDLE.notFound)
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex')
