@@ -1,5 +1,5 @@
 import type { CreatePostingInput, EmploymentType, JobCategory, PostingDetail } from '@push/api-client'
-import { EMPLOYMENT_TYPES, JOB_CATEGORIES, BulletField, CAREER_RANGES, POSTING_CLOSE, careerRangeOf, stripBullets, withBullets, SkillEditor, afterPostingClose, afterPostingSave, editorFailure, postingsClose, postingsCreate, postingsUpdate, uploadsImage, conditionsFromText, draftFields, draftOverlay, useEmployerPosting } from '../../features/postings'
+import { EMPLOYMENT_TYPES, JOB_CATEGORIES, BulletField, CAREER_RANGES, POSTING_CLOSE, careerRangeOf, stripBullets, withBullets, SkillEditor, afterPostingClose, afterPostingSave, editorFailure, postingsClose, postingsCreate, postingsUpdate, uploadsImage, conditionsFromText, draftFields, draftOverlay, useEmployerPosting, isPostingGone, PostingGone } from '../../features/postings'
 import { brandColor } from '@push/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
@@ -94,6 +94,7 @@ const toInput = (form: EditorForm, create: boolean): CreatePostingInput => ({
 
 const PostingEditorPage = () => {
   const imageNoteId = useId()
+  const errorRef = useRef<HTMLParagraphElement>(null)
   const imageRef = useRef<HTMLInputElement>(null)
   const barImageRef = useRef<HTMLInputElement>(null)
   const barNoteId = useId()
@@ -162,6 +163,9 @@ const PostingEditorPage = () => {
     onSuccess: ({ key, url }) => setForm((current) => ({ ...current, imageKey: key, imageUrl: url })),
     onError: () => setError(IMAGE_FAILED),
   })
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: 'center' })
+  }, [error])
   const submit = (status: 'OPEN' | 'DRAFT') => {
     if (formRef.current.title.trim().length === 0 || save.isPending) return
     setError(null)
@@ -172,7 +176,7 @@ const PostingEditorPage = () => {
     return (
       <main className="page biz-page">
         <h1 className="h1">{EDITOR_TITLE}</h1>
-        <ErrorState title={POSTINGS_FAILED} onRetry={() => void detail.refetch()} boxed />
+        {isPostingGone(detail.error) ? <PostingGone /> : <ErrorState title={POSTINGS_FAILED} onRetry={() => void detail.refetch()} boxed />}
       </main>
     )
   }
@@ -297,7 +301,7 @@ const PostingEditorPage = () => {
             <SkillEditor skills={form.skills} onChange={(skills) => patch({ skills })} />
           </div>
           {error ? (
-            <p className="auth-error" role="alert">
+            <p ref={errorRef} className="auth-error" role="alert">
               {error}
             </p>
           ) : null}

@@ -67,6 +67,7 @@ const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company;
             onChange={(event) => {
               setEmail(event.target.value)
               setFreeMail(false)
+              setFailed(false)
             }}
           />
           {freeMail ? (

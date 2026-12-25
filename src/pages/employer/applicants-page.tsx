@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { useApplicantCounts, employerStageLabel, useEmployerApplicants, ApplicantRow, stageConflict, stagePostingClosed, stageTabs, APPLICANTS_HEAD, useStageMove } from '../../features/applications'
-import { useEmployerPosting, STATUS_BADGE, statusOf } from '../../features/postings'
+import { useEmployerPosting, STATUS_BADGE, statusOf, isPostingGone, PostingGone } from '../../features/postings'
 import Icon from '../../shared/ui/icon'
 import StateBlock from '../../shared/ui/state-block'
 import ErrorState from '../../shared/ui/error-state'
@@ -54,15 +54,19 @@ const ApplicantsPage = () => {
           </>
         ) : null}
       </nav>
-      <div className="tabs" role="tablist">
-        {tabs.map((tab) => (
-          <button key={tab.label} type="button" role="tab" aria-selected={stage === tab.stage} onClick={() => setStage(tab.stage)}>
-            {tab.label}
-            {tab.count === undefined ? null : <> <span className="num">{tab.count}</span></>}
-          </button>
-        ))}
-      </div>
-      {applicants.isError || !id ? (
+      {isPostingGone(posting.error) ? null : (
+        <div className="tabs" role="tablist">
+          {tabs.map((tab) => (
+            <button key={tab.label} type="button" role="tab" aria-selected={stage === tab.stage} onClick={() => setStage(tab.stage)}>
+              {tab.label}
+              {tab.count === undefined ? null : <> <span className="num">{tab.count}</span></>}
+            </button>
+          ))}
+        </div>
+      )}
+      {isPostingGone(posting.error) ? (
+        <PostingGone />
+      ) : applicants.isError || !id ? (
         <ErrorState title={APPLICANTS_FAILED} onRetry={() => void applicants.refetch()} boxed />
       ) : !applicants.data ? (
         <p className="b2 t3 stack">{APPLICANTS_LOADING}</p>
