@@ -383,7 +383,7 @@ button.fit .fit-title .c1,.fit-head .fit-title .c1{white-space:nowrap;overflow:h
 .browser .hd{position:sticky;top:0;z-index:20;background:var(--headerGlass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--line)}
 .browser .hd .wrap,.browser .ft .wrap{display:flex;align-items:center;gap:28px;max-width:1200px;margin:0 auto;padding-left:max(32px,env(safe-area-inset-left));padding-right:max(32px,env(safe-area-inset-right))}
 .browser .hd .wrap{height:68px}
-.browser .wordmark{font-size:24px;font-weight:800;letter-spacing:-.04em;color:var(--t1);text-decoration:none}
+.browser .wordmark{flex:none;white-space:nowrap;font-size:24px;font-weight:800;letter-spacing:-.04em;color:var(--t1);text-decoration:none}
 .browser .wordmark i{font-style:normal;color:var(--ac)}
 .browser .ft .wordmark{font-size:18px;color:var(--t2)}
 .browser .nav{display:flex;gap:4px;min-width:0}
