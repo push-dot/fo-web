@@ -677,6 +677,12 @@ test('a reason is chosen with a button of ordinary size', async ({ page, fake })
   const box = await page.getByRole('radio', { name: '광고·도배' }).boundingBox()
   expect(box!.width).toBeLessThanOrEqual(24)
   expect(box!.height).toBeLessThanOrEqual(24)
+  const chosen = page.getByRole('dialog').locator('label', { hasText: '광고·도배' })
+  await page.getByRole('radio', { name: '광고·도배' }).check()
+  await expect(chosen).toHaveCSS('border-top-left-radius', '12px')
+  const frame = await chosen.boundingBox()
+  const button = await page.getByRole('radio', { name: '광고·도배' }).boundingBox()
+  expect(button!.x - frame!.x).toBeGreaterThanOrEqual(12)
 })
 
 test('a link typed without https is added', async ({ page, fake }) => {
