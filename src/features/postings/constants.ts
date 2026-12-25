@@ -167,3 +167,20 @@ export const APPLY_SOURCES_FAILED = '내 서류를 불러오지 못했어요'
 export const EDITOR_CONFLICT = '그사이에 공고가 바뀌었어요. 새로 고친 뒤 다시 저장해 주세요.'
 export const LOCATIONS_FAILED = '지역을 불러오지 못했어요'
 export const LOCATIONS_LOADING = '지역을 불러오고 있어요'
+
+export const EDITOR_FIELDS: readonly (readonly [string, readonly string[]])[] = [
+  ['공고 제목', ['title']],
+  ['직군', ['jobCategory']],
+  ['경력', ['careerMin', 'careerMax']],
+  ['고용형태', ['employmentType']],
+  ['근무지', ['location']],
+  ['마감일', ['deadline']],
+  ['하는 일', ['description']],
+  ['자격 요건', ['requirements']],
+  ['우대 사항', ['preferred']],
+  ['기술 스택', ['skills']],
+  ['대표 이미지', ['imageUrl', 'imageKey']],
+]
+export const EDITOR_MERGED = '그사이에 동료가 바꾼 내용을 불러왔어요. 확인하고 다시 저장해 주세요.'
+export const editorMergedBoth = (labels: string[]) => `동료도 바꾼 칸(${labels.join(', ')})은 입력한 내용을 그대로 뒀어요. 확인하고 다시 저장해 주세요.`
+export const editorFieldRefused = (label: string) => `‘${label}’ 칸을 확인해 주세요.`

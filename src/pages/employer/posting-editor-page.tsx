@@ -1,5 +1,5 @@
 import type { CreatePostingInput, EmploymentType, JobCategory, PostingDetail } from '@push/api-client'
-import { EMPLOYMENT_TYPES, JOB_CATEGORIES, BulletField, CAREER_RANGES, POSTING_CLOSE, careerRangeOf, stripBullets, withBullets, SkillEditor, afterPostingClose, afterPostingSave, editorFailure, postingsClose, postingsCreate, postingsUpdate, uploadsImage, conditionsFromText, draftFields, draftOverlay, useEmployerPosting, isPostingGone, PostingGone } from '../../features/postings'
+import { EMPLOYMENT_TYPES, JOB_CATEGORIES, BulletField, CAREER_RANGES, POSTING_CLOSE, careerRangeOf, stripBullets, withBullets, SkillEditor, afterPostingClose, afterPostingSave, editorFailure, mergeEdits, editorMergedBoth, EDITOR_MERGED, EDITOR_FAILED, postingsClose, postingsCreate, postingsUpdate, uploadsImage, conditionsFromText, draftFields, draftOverlay, useEmployerPosting, isPostingGone, PostingGone } from '../../features/postings'
 import { brandColor } from '@push/shared'
 import { ApiError } from '../../features/postings'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -146,6 +146,25 @@ const PostingEditorPage = () => {
     setDrafted(true)
     navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
   }, [detail.data, id, kept, location.pathname, location.search, location.state, navigate, readyFor])
+  const takeColleagueChanges = async () => {
+    const fresh = await detail.refetch()
+    if (fresh.isError || !fresh.data) {
+      setError(EDITOR_FAILED)
+      return
+    }
+    const theirs = formFromDetail(fresh.data)
+    const { merged, both } = mergeEdits(baseline, formRef.current, theirs)
+    setBaseline(theirs)
+    setForm(merged)
+    revisionRef.current = fresh.data.revision ?? 0
+    setClosedAt(fresh.data.closedAt ?? null)
+    setError(both.length ? editorMergedBoth(both) : EDITOR_MERGED)
+  }
+  const failed = async (error: unknown, fallback?: string) => {
+    if (refusesDeadline(error)) return setDeadlineRefused(true)
+    if (id && error instanceof ApiError && error.code === 'REVISION_CONFLICT') return takeColleagueChanges()
+    setError(editorFailure(error, fallback))
+  }
   const save = useMutation({
     mutationFn: (status: 'OPEN' | 'DRAFT') => {
       const body = toInput(formRef.current, !id)
@@ -156,7 +175,7 @@ const PostingEditorPage = () => {
       await afterPostingSave(queryClient, id)
       navigate('/employer/postings', { state: LEAVE_STATE })
     },
-    onError: (error) => (refusesDeadline(error) ? setDeadlineRefused(true) : setError(editorFailure(error))),
+    onError: (error) => failed(error),
   })
   const close = useMutation({
     mutationFn: () => postingsClose(id ?? '', revisionRef.current),
@@ -166,7 +185,7 @@ const PostingEditorPage = () => {
       setError(null)
       if (id) await afterPostingClose(queryClient, id, posting)
     },
-    onError: (error) => setError(editorFailure(error, POSTING_CLOSE_FAILED)),
+    onError: (error) => failed(error, POSTING_CLOSE_FAILED),
     onSettled: () => setConfirm(null),
   })
   const closeOnce = useSingleFlight<void>(close.mutate)
