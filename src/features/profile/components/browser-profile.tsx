@@ -12,7 +12,7 @@ import { profileStats } from '../utils/profile-stats'
 import ProfileTools from './profile-tools'
 import VerifiedCompanyBadge from './verified-company-badge'
 
-const BrowserProfile = ({ profile }: { profile: Profile }) => {
+const BrowserProfile = ({ profile, onType }: { profile: Profile; onType?: (text: string) => void }) => {
   const status = CAREER_STATUSES.find((item) => item.key === profile.careerStatus)?.label
   const category = JOB_CATEGORIES.find((item) => item.key === profile.jobCategory)?.label
   const meta = [category, profile.tenureYears != null ? `${profile.tenureYears}년` : null].filter(Boolean).join(' · ')
@@ -83,7 +83,7 @@ const BrowserProfile = ({ profile }: { profile: Profile }) => {
             </section>
           ) : null}
         </div>
-        <ProfileTools profile={profile} />
+        <ProfileTools profile={profile} onType={onType} />
       </div>
     </main>
   )

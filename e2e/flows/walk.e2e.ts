@@ -496,3 +496,49 @@ test('a reply to a comment that is gone says so and reads the comments again', a
   await expect(page.getByText('지금은 이 댓글에 답글을 남길 수 없어요.')).toBeVisible()
   await expect(page.getByText('삭제된 댓글이에요')).toBeVisible()
 })
+
+test.describe('something that is gone while it is open', () => {
+  test.use(NARROW)
+
+  test.beforeEach(async ({ fake }) => {
+    await fake.signIn('personal')
+  })
+
+  const back = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+  const lost = (page: Page) => page.getByRole('heading', { name: '페이지를 찾을 수 없어요' })
+  const gone = (fake: FakeServer, key: string) => fake.fail(key, 404)
+
+  test('a post found gone on return keeps the unsent comment', async ({ page, fake }) => {
+    const [post] = await fake.read<{ id: string }[]>('/posts')
+    await page.goto(`/posts/${post!.id}`)
+    await page.getByRole('textbox', { name: '댓글', exact: true }).fill('검사 쓰던 댓글')
+    gone(fake, `GET /posts/${post!.id}`)
+    await back(page)
+    await expect(lost(page)).toBeVisible()
+    await expect(page.getByRole('textbox', { name: '쓰던 글' })).toHaveValue('검사 쓰던 댓글')
+  })
+
+  test('a refused comment on a gone post shows the not-found page', async ({ page, fake }) => {
+    const [post] = await fake.read<{ id: string }[]>('/posts')
+    await page.goto(`/posts/${post!.id}`)
+    await page.getByRole('textbox', { name: '댓글', exact: true }).fill('검사 댓글')
+    gone(fake, `POST /posts/${post!.id}/comments`)
+    gone(fake, `GET /posts/${post!.id}`)
+    await page.getByRole('button', { name: '보내기' }).click()
+    await expect(lost(page)).toBeVisible()
+    await expect(page.getByRole('textbox', { name: '쓰던 글' })).toHaveValue('검사 댓글')
+  })
+
+  test('an offer to a gone profile keeps the message', async ({ page, fake }) => {
+    const [first] = await fake.read<{ userId: string }[]>('/profiles')
+    fake.answer(`GET /profiles/${first!.userId}`, () => ({ ...first, offered: false }))
+    await page.goto(`/profiles/${first!.userId}`)
+    await page.getByRole('button', { name: '제안하기' }).click()
+    await page.getByRole('textbox', { name: '메시지' }).fill('검사 제안 글')
+    gone(fake, `POST /profiles/${first!.userId}/offer`)
+    gone(fake, `GET /profiles/${first!.userId}`)
+    await page.getByRole('button', { name: '제안 보내기' }).click()
+    await expect(lost(page)).toBeVisible()
+    await expect(page.getByRole('textbox', { name: '쓰던 글' })).toHaveValue('검사 제안 글')
+  })
+})

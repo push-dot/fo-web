@@ -13,7 +13,7 @@ export const useMyCommentedPosts = (enabled = true) =>
   usePagedList(['my-commented-posts'], fetchCommentedPosts, enabled)
 
 export const usePost = (id: string) =>
-  useQuery({ queryKey: ['post', id], queryFn: () => postsGet(id) })
+  useQuery({ queryKey: ['post', id], queryFn: () => postsGet(id), refetchOnWindowFocus: 'always' })
 
 export const usePostComments = (id: string) =>
   useQuery({ queryKey: ['comments', id], queryFn: () => postsComments(id) })

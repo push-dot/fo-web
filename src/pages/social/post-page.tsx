@@ -10,14 +10,13 @@ import { assetUrl } from '../../shared/api/client'
 import { compactCount, relativeTime } from '../../shared/utils/format'
 import Icon from '../../shared/ui/icon'
 import LoadFail from '../../shared/ui/load-fail'
-import PageState from '../../shared/ui/page-state'
 import Menu from '../../shared/ui/menu'
 import Popover from '../../shared/ui/popover'
 import type { MenuItem } from '../../shared/ui/types'
 import Skeleton from '../../shared/ui/skeleton'
 import ErrorState from '../../shared/ui/error-state'
 import Toast, { useToast } from '../../shared/ui/toast'
-import { NOT_FOUND } from '../not-found/constants'
+import NotFoundPage from '../not-found/not-found-page'
 import { COMMENT_EMPTY, COMMENT_ERROR, COMMENT_UNAVAILABLE, REPLY_UNAVAILABLE, COMMENT_PLACEHOLDER, LINK_COPIED, LINK_FAILED, SOCIAL_TITLE } from './constants'
 import { useSingleFlight } from '../../shared/utils/use-single-flight'
 import { serverReason, unavailable } from '../../shared/utils/server-reason'
@@ -75,6 +74,7 @@ const PostPage = () => {
       setError(input.parentId ? REPLY_UNAVAILABLE : COMMENT_UNAVAILABLE)
       if (input.parentId) setReply(null)
       void queryClient.invalidateQueries({ queryKey: ['comments', id] })
+      void queryClient.invalidateQueries({ queryKey: ['post', id] })
     },
   })
   const sendOnce = useSingleFlight(send.mutate)
@@ -105,17 +105,7 @@ const PostPage = () => {
       return
     }
   }
-  if (postQuery.error instanceof ApiError && postQuery.error.status === 404 && !post)
-    return (
-      <PageState top={<span className="nf-code num">404</span>} title={NOT_FOUND.title} body={NOT_FOUND.body}>
-        <button type="button" className="btn sec" onClick={() => navigate(-1)}>
-          {NOT_FOUND.back}
-        </button>
-        <button type="button" className="btn pri" onClick={() => navigate('/')}>
-          {NOT_FOUND.home}
-        </button>
-      </PageState>
-    )
+  if (postQuery.error instanceof ApiError && postQuery.error.status === 404) return <NotFoundPage kept={[body, replyText].filter((text) => text.trim()).join('\n\n')} />
   if (postQuery.isError && !post) return <LoadFail onRetry={() => void postQuery.refetch()} />
   if (!post)
     return (

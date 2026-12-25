@@ -15,7 +15,9 @@ import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 
 type OfferTarget = Profile & { blockedMe?: boolean }
 
-const OfferSheet = ({ profile, onClose, onSent }: { profile: OfferTarget; onClose: () => void; onSent: (message: string) => void }) => {
+type Props = { profile: OfferTarget; onClose: () => void; onSent: (message: string) => void; onType?: (text: string) => void; onGone?: () => void }
+
+const OfferSheet = ({ profile, onClose, onSent, onType, onGone }: Props) => {
   const [message, setMessage] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [blocked, setBlocked] = useState(profile.blockedMe === true)
@@ -28,6 +30,7 @@ const OfferSheet = ({ profile, onClose, onSent }: { profile: OfferTarget; onClos
     onSuccess: () => onSent(OFFER_SENT),
     onError: (reason) => {
       const failure = offerFailure(reason)
+      if (failure.blocked) onGone?.()
       if (failure.blocked) setBlocked(true)
       else setError(failure.message)
     },
@@ -52,7 +55,10 @@ const OfferSheet = ({ profile, onClose, onSent }: { profile: OfferTarget; onClos
         </button>
       </div>
       <label className="offer-box">
-        <textarea aria-label="메시지" value={message} maxLength={OFFER_MAX} rows={5} onChange={(event) => setMessage(event.target.value)} />
+        <textarea aria-label="메시지" value={message} maxLength={OFFER_MAX} rows={5} onChange={(event) => {
+            setMessage(event.target.value)
+            onType?.(event.target.value)
+          }} />
         <span className="c1 t3 num">{lengthCount(message.length, OFFER_MAX)}</span>
       </label>
       {blocked ? (
