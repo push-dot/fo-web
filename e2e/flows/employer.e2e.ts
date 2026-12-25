@@ -142,3 +142,11 @@ test.describe('applicants and members', () => {
     expect(fake.of('POST /companies/me/invites')[0]!.body).toEqual({ email: 'new.person@push.app' } satisfies { email: Parameters<Api['companies']['invite']>[0] })
   })
 })
+
+test('a person removed from the company is told so', async ({ page, fake }) => {
+  await fake.signIn('employer')
+  for (let request = 0; request < 4; request += 1) fake.fail('GET /companies/me', 404)
+  await page.goto('/employer/members')
+  await expect(page.getByText('회사 담당자에서 빠졌어요')).toBeVisible()
+  await expect(page.getByRole('main').getByText('모아페이')).toHaveCount(0)
+})
