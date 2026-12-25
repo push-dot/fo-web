@@ -5,10 +5,13 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { withCleanup } from '../../shared/utils/with-cleanup'
 import { takeReturnTo } from '../../shared/auth/return-path'
 import { sessionStore } from '../../shared/auth/session'
+import { currentSide } from '../../shared/config/side'
 import { loginProviders } from '../../features/auth'
 import Dialog from '../../shared/ui/dialog'
 import GoogleMark from '../../shared/ui/google-mark'
 import { APPLE_APP_NOTE, BAD_CREDENTIALS_COPY, EMAIL_OR, EMPLOYER_EMAIL_LABEL, EMPLOYER_INVITE_NOTE, FORGOT_COPY, GOOGLE_CONTINUE, LOGIN_EMPLOYER_LEAD, LOGIN_EMPLOYER_TITLE, LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_METHOD, PASSWORD_LABEL, SESSION_ENDED_NOTE, SIGNUP_LINK_COPY, SOCIAL_FAIL_CONFIRM, SOCIAL_FAIL_DETAIL, SOCIAL_FAIL_TAIL, UNVERIFIED_TAIL, UNVERIFIED_TITLE } from './constants'
+
+const SIDE_TYPE = { personal: 'PERSONAL', company: 'EMPLOYER', both: null } as const
 
 const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
   const navigate = useNavigate()
@@ -16,7 +19,7 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
   const [params] = useSearchParams()
   useNextParam()
   const [accountType, setAccountType] = useState<AccountType>(
-    initialType ?? ((params.get('accountType') ?? sessionStore.expiredType()) === 'EMPLOYER' ? 'EMPLOYER' : 'PERSONAL'),
+    initialType ?? ((SIDE_TYPE[currentSide() ?? 'both'] ?? params.get('accountType') ?? sessionStore.expiredType()) === 'EMPLOYER' ? 'EMPLOYER' : 'PERSONAL'),
   )
   const [phone, setPhone] = useState(false)
   const [email, setEmail] = useState('')

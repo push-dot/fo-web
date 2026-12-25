@@ -1,3 +1,4 @@
+import { hostHref } from '../../../shared/config/hosts'
 import {
   AI_NOTICE_CONFIRM,
   AI_NOTICE_FAILED,
@@ -27,7 +28,7 @@ const AiNotice = ({
         </div>
       ))}
     </dl>
-    <a className="text-link" href="/privacy" target="_blank" rel="noreferrer">
+    <a className="text-link" href={hostHref('/privacy')} target="_blank" rel="noreferrer">
       {AI_NOTICE_POLICY}
     </a>
     <button type="button" className="btn pri" disabled={pending} onClick={onConfirm}>

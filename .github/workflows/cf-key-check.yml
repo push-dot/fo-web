@@ -1,0 +1,75 @@
+name: cf-key-check
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy-push-fo-web
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: May the key create a Worker, and list domains and the zone
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -uo pipefail
+          cd "$(mktemp -d)"
+          api=https://api.cloudflare.com/client/v4
+          name=push-web-personal
+          ask() { curl -sS -o body.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api$1" 2>/dev/null; }
+          failed=0
+          answer() { printf '%s: %s\n' "$1" "$2"; [ "$2" = yes ] || failed=1; }
+
+          if [ "$(ask "/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/domains")" = 200 ] && jq -e '.result | type == "array"' body.json >/dev/null 2>&1; then
+            answer 'may list Worker domains' yes
+          else
+            answer 'may list Worker domains' no
+            echo '{}' > body.json
+          fi
+          holds() { if jq -e "$1" body.json >/dev/null 2>&1; then echo yes; else echo no; fi; }
+          answer 'push.devcyjoon.tech belongs to push-fo-web' "$(holds '.result | any(.hostname == "push.devcyjoon.tech" and .service == "push-fo-web")')"
+          for host in personal.push.devcyjoon.tech company.push.devcyjoon.tech; do
+            answer "$host is free" "$(holds ".result | all(.hostname != \"$host\")")"
+          done
+
+          if [ "$(ask '/zones?name=devcyjoon.tech')" = 200 ] && jq -e '.result | length == 1' body.json >/dev/null; then
+            answer 'sees the zone devcyjoon.tech' yes
+          else
+            answer 'sees the zone devcyjoon.tech' no
+          fi
+
+          case "$(ask "/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/services/$name")" in
+            404) ;;
+            200) echo "$name exists already, so nothing was deployed"; exit 1 ;;
+            *) answer 'may create a Worker' no; exit 1 ;;
+          esac
+
+          printf '%s\n' "export default { fetch: () => new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } }) }" > probe.mjs
+          printf '{"name":"%s","main":"probe.mjs","compatibility_date":"2026-10-17","workers_dev":true,"preview_urls":false}\n' "$name" > wrangler.json
+          if npx --yes wrangler@4.158.0 deploy > deploy.log 2>&1; then
+            answer 'may create a Worker' yes
+          else
+            answer 'may create a Worker' no
+            exit 1
+          fi
+
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          served=no
+          for _ in 1 2 3 4 5 6; do
+            code=$(curl -sS -o /dev/null -D head.txt -w '%{http_code}' "$url/" 2>/dev/null || true)
+            if [ "$code" = 404 ] && grep -qi '^cache-control: no-store' head.txt && grep -qi '^x-robots-tag: noindex' head.txt; then served=yes; break; fi
+            sleep 10
+          done
+          answer 'the Worker answers 404, no-store, noindex' "$served"
+          echo 'not tried: attaching a custom domain'
+          exit "$failed"

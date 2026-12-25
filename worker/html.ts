@@ -1,6 +1,7 @@
 import { DEFAULT_DESCRIPTION, JSON_LD_ID, SITE_ORIGIN } from '../src/shared/seo/constants'
 import { jsonLdText } from '../src/shared/seo/json-ld'
-import { pageTitle, shareImage, type PageMeta } from '../src/shared/seo/page-meta'
+import { addressed, pageTitle, shareImage, type PageMeta } from '../src/shared/seo/page-meta'
+import { pageOrigin } from '../src/shared/config/side'
 
 export type PageContent = { status?: number; meta: PageMeta; body: string; head?: string; keepNoscript?: boolean; retryAfter?: number }
 
@@ -15,10 +16,10 @@ const metaTag = (attribute: 'name' | 'property', key: string, content: string): 
   html: `<meta ${attribute}="${key}" content="${escapeHtml(content)}" />`,
 })
 
-const headTags = (meta: PageMeta): HeadTag[] => {
+const headTags = (meta: PageMeta, at: URL): HeadTag[] => {
   const title = pageTitle(meta.title, meta.absoluteTitle)
   const description = meta.description ?? DEFAULT_DESCRIPTION
-  const url = `${SITE_ORIGIN}${meta.path ?? '/'}`
+  const url = `${pageOrigin(at, meta.path)}${meta.path ?? '/'}`
   const share = shareImage(meta)
   const imageSize = (key: 'width' | 'height') => {
     const tag = metaTag('property', `og:image:${key}`, String(share[key]))
@@ -30,7 +31,7 @@ const headTags = (meta: PageMeta): HeadTag[] => {
     metaTag('property', 'og:title', title),
     metaTag('property', 'og:description', description),
     metaTag('property', 'og:url', url),
-    metaTag('property', 'og:image', new URL(share.path, SITE_ORIGIN).href),
+    metaTag('property', 'og:image', new URL(share.path, pageOrigin(at)).href),
     imageSize('width'),
     imageSize('height'),
     metaTag('name', 'twitter:card', share.card),
@@ -40,7 +41,7 @@ const headTags = (meta: PageMeta): HeadTag[] => {
     { ...metaTag('name', 'robots', 'noindex'), html: meta.noindex ? metaTag('name', 'robots', 'noindex').html : '' },
     {
       existing: new RegExp(`<script\\b[^>]*\\bid="${JSON_LD_ID}"[^>]*>[\\s\\S]*?<\\/script>\\s*`, 'g'),
-      html: meta.jsonLd ? `<script type="application/ld+json" id="${JSON_LD_ID}">${jsonLdText(meta.jsonLd)}</script>` : '',
+      html: meta.jsonLd ? `<script type="application/ld+json" id="${JSON_LD_ID}">${jsonLdText(addressed(meta.jsonLd, url))}</script>` : '',
     },
   ]
 }
@@ -50,8 +51,8 @@ export const splitAtRoot = (html: string) => {
   return at < 0 ? null : ([html.slice(0, at), html.slice(at)] as const)
 }
 
-export const withContent = (html: string, { meta, body, head: extra, keepNoscript }: PageContent) => {
-  const tags = headTags(meta)
+export const withContent = (html: string, { meta, body, head: extra, keepNoscript }: PageContent, at = new URL(SITE_ORIGIN)) => {
+  const tags = headTags(meta, at)
   const head = tags
     .reduce((text, tag) => text.replace(tag.existing, ''), html)
     .replace('</head>', () => `  ${[...tags.map((tag) => tag.html), extra].filter(Boolean).join('\n    ')}\n  </head>`)

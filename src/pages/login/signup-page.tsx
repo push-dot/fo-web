@@ -1,3 +1,4 @@
+import { currentSide } from '../../shared/config/side'
 import type { Session } from '@push/api-client'
 import { AccountTypeControl, AuthProviderButton, loginProviders, useOAuthStart, useNextParam, PhoneFlow, pathAfterAuth } from '../../features/auth'
 import { useState } from 'react'
@@ -13,7 +14,7 @@ const SignupPage = () => {
   useNextParam()
   const navigate = useNavigate()
   const oauth = useOAuthStart()
-  const [employer, setEmployer] = useState(params.get('accountType') === 'EMPLOYER')
+  const [employer, setEmployer] = useState(currentSide() ? currentSide() === 'company' : params.get('accountType') === 'EMPLOYER')
   const [phone, setPhone] = useState(false)
 
   if (phone) {
