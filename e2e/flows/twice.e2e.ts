@@ -36,3 +36,32 @@ test('two presses in one moment close a posting once', async ({ page, fake }) =>
   await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(fake.sent.filter((item) => item.method === 'POST' && item.path.endsWith('/close'))).toHaveLength(1)
 })
+
+test('a double click renames a document once and a refusal keeps the typed name', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  await page.goto('/me?tab=documents')
+  await page.getByRole('button', { name: /더 보기/ }).first().click()
+  await page.getByRole('menuitem', { name: /이름/ }).click()
+  const field = page.getByRole('textbox', { name: '서류 이름' })
+  await field.fill('새 이름')
+  const sent = () => fake.sent.filter((item) => item.method === 'PATCH' && item.path.startsWith('/documents/'))
+  await page.route('**/api/v1/documents/**', async (route) => {
+    if (route.request().method() === 'PATCH' && !sent().length) fake.fail(`PATCH ${new URL(route.request().url()).pathname.slice('/api/v1'.length)}`, 500)
+    await route.fallback()
+  })
+  await page.getByRole('dialog').getByRole('button', { name: '저장' }).dblclick()
+  await expect(page.getByText('서류 이름을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.')).toBeVisible()
+  await expect(field).toHaveValue('새 이름')
+  expect(sent()).toHaveLength(1)
+})
+
+test('a name of only spaces does not leave the company signup form', async ({ page, fake }) => {
+  await page.goto('/signup?accountType=EMPLOYER')
+  const name = page.getByRole('textbox', { name: /이름/ })
+  await name.fill('   ')
+  await page.getByRole('textbox', { name: /메일/ }).fill('delivered+one@resend.dev')
+  await page.getByRole('checkbox').first().check({ force: true })
+  await page.locator('form button[type=submit]').click()
+  await expect(name).toBeFocused()
+  expect(fake.of('POST /auth/email/signup')).toHaveLength(0)
+})

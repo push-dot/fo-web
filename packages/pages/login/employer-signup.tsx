@@ -262,6 +262,7 @@ const EmployerSignup = ({
               value={displayName}
               autoComplete="name"
               required
+              pattern=".*\S.*"
               onChange={(event) => setDisplayName(event.target.value)}
             />
           </span>
