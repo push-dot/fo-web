@@ -1,7 +1,7 @@
 import type { CompanyPosting } from '@push/api-client'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { AI_POSTING, NEW_POSTING, POSTING_CLOSED, POSTING_CLOSE_BODY, POSTING_CLOSE_FAILED, POSTING_CLOSE_TITLE, POSTINGS_EMPTY, POSTINGS_FILTER_EMPTY, POSTINGS_FAILED, POSTINGS_LOADING, POSTINGS_TITLE } from './constants'
 import { FILTER_ALL } from '../../features/applications'
@@ -15,7 +15,9 @@ import Toast, { useToast } from '../../shared/ui/toast'
 const FILTER_LABEL: Record<PostingFilter, string> = { all: FILTER_ALL, open: STATUS_OPEN, draft: STATUS_DRAFT, closed: STATUS_CLOSED }
 
 const PostingsPage = () => {
-  const [filter, setFilter] = useState<PostingFilter>('all')
+  const [params, setParams] = useSearchParams()
+  const filter = FILTERS.find((item) => item.key === params.get('filter'))?.key ?? 'all'
+  const setFilter = (key: PostingFilter) => setParams(key === 'all' ? {} : { filter: key }, { replace: true, preventScrollReset: true })
   const [closing, setClosing] = useState<CompanyPosting | null>(null)
   const toast = useToast()
   const queryClient = useQueryClient()

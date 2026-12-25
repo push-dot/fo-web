@@ -1,6 +1,5 @@
 import type { ApplicantSummary, ApplicationStage, EmployerStage } from '@push/api-client'
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 
 import { useApplicantCounts, employerStageLabel, useEmployerApplicants, ApplicantRow, stageConflict, stagePostingClosed, stageTabs, APPLICANTS_HEAD, useStageMove } from '../../features/applications'
 import { useEmployerPosting, STATUS_BADGE, statusOf, isPostingGone, PostingGone } from '../../features/postings'
@@ -12,7 +11,10 @@ import { APPLICANTS_EMPTY, APPLICANTS_EMPTY_BODY, APPLICANTS_FAILED, APPLICANTS_
 
 const ApplicantsPage = () => {
   const { id } = useParams()
-  const [stage, setStage] = useState<ApplicationStage | null>(null)
+  const [params, setParams] = useSearchParams()
+  const asked = params.get('stage')
+  const stage = stageTabs(undefined).find((tab) => tab.stage === asked)?.stage ?? null
+  const setStage = (next: ApplicationStage | null) => setParams(next ? { stage: next } : {}, { replace: true, preventScrollReset: true })
   const toast = useToast()
   const posting = useEmployerPosting(id)
   const counts = useApplicantCounts(id)
