@@ -72,6 +72,7 @@ export const createHandler = (headersFile: string) => {
       headers.set('Vary', 'User-Agent, Accept-Encoding')
       headers.delete('Content-Length')
       headers.delete('ETag')
+      if (content.retryAfter) headers.set('Retry-After', String(content.retryAfter))
       const html = withContent(await shell.text(), content)
       return htmlResponse(request, html, { status: content.status ?? shell.status, headers })
     },

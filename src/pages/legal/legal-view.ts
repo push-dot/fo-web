@@ -1,9 +1,6 @@
-import type { LegalStatus } from '@push/api-client'
 import { LEGAL_VERSION } from '@push/shared'
-import { LEGAL_VERSION_11, LEGAL_VERSION_14, shownVersion } from '../../shared/api/legal-versions'
+import { LEGAL_VERSION_11, LEGAL_VERSION_14, shownVersion, type ReleaseStatus } from '../../shared/api/legal-versions'
 import { EARLIEST_VERSION_NOTICE, LEGAL_DOC, LEGAL_DOC_BY_VERSION, LEGAL_PATH, appliesFromNotice, previousVersionLink, type LegalKind } from './constants'
-
-export type ReleaseStatus = Pick<LegalStatus, 'version' | 'effectiveOn'> & { previous: { version: string } | null }
 
 export type LegalSegment = { text: string; to?: string }
 

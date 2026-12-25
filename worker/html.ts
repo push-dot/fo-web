@@ -2,7 +2,7 @@ import { DEFAULT_DESCRIPTION, JSON_LD_ID, SITE_ORIGIN } from '../src/shared/seo/
 import { jsonLdText } from '../src/shared/seo/json-ld'
 import { pageTitle, shareImage, type PageMeta } from '../src/shared/seo/page-meta'
 
-export type PageContent = { status?: number; meta: PageMeta; body: string; head?: string; keepNoscript?: boolean }
+export type PageContent = { status?: number; meta: PageMeta; body: string; head?: string; keepNoscript?: boolean; retryAfter?: number }
 
 type HeadTag = { existing: RegExp; html: string }
 
