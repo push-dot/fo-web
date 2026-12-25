@@ -4,7 +4,7 @@ import { CODE_CHANGE, CODE_EXPIRED, CODE_LIMIT_DETAIL, CODE_PLACEHOLDER, CODE_RE
 import { EMAIL_TAKEN_EMPLOYER_COPY, EMAIL_TAKEN_PERSONAL_COPY } from '../../features/auth'
 import { emailSignupInput, emailTakenCopy } from '../../features/auth'
 import { BusinessForm } from '../../features/company'
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
 import { shownVersion, useLegalStatus } from '../../shared/api/legal'
@@ -47,6 +47,9 @@ const EmployerSignup = ({
   onPersonal: () => void
 }) => {
   const navigate = useNavigate()
+  const id = useId()
+  const emailLabelId = `${id}label`
+  const emailErrorId = `${id}error`
   const [step, setStep] = useState<Step>('form')
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState(initialEmail)
@@ -233,13 +236,15 @@ const EmployerSignup = ({
           </span>
         </label>
         <label className="auth-block">
-          <span className="auth-label">{EMAIL_LABEL}</span>
+          <span id={emailLabelId} className="auth-label">{EMAIL_LABEL}</span>
           <span className={emailError ? 'auth-control err' : 'auth-control'}>
             <input
               type="email"
               value={email}
               autoComplete="email"
               required
+              aria-labelledby={emailLabelId}
+              aria-describedby={emailError ? emailErrorId : undefined}
               aria-invalid={emailError ? true : undefined}
               onChange={(event) => {
                 setEmail(event.target.value)
@@ -252,7 +257,7 @@ const EmployerSignup = ({
             {emailError ? <Icon name="warn" size={20} className="auth-warn" /> : null}
           </span>
           {emailError ? (
-            <span className="auth-error" role="alert">
+            <span id={emailErrorId} className="auth-error" role="alert">
               {error}
             </span>
           ) : null}
