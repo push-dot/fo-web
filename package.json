@@ -30,17 +30,18 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@push/eslint-config": "workspace:*",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.4.0",
+    "axe-core": "^4.14.1",
     "babel-plugin-react-compiler": "^1.0.0",
+    "eslint": "^9.39.0",
     "happy-dom": "^21.0.4",
     "typescript": "~5.8.3",
     "vite": "^6.3.5",
     "vitest": "^3.1.4",
-    "@push/eslint-config": "workspace:*",
-    "eslint": "^9.39.0",
-    "@playwright/test": "^1.65.2",
-    "axe-core": "^4.14.1"
+    "wrangler": "4.158.0"
   }
 }
