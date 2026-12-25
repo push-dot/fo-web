@@ -153,8 +153,14 @@ const CLOSED_STREAM_ERROR_TEXT: Record<string, string> = {
   INSUFFICIENT_CREDITS: CHAT_CREDITS_CLOSED,
 }
 
+export const PDF_REFUSED = '읽을 수 없는 파일이에요. 글자를 선택할 수 있는 PDF를 골라 주세요.'
+
+export const refusesFile = (error: unknown) =>
+  error instanceof ApiError && error.details?.field === 'file' && (error.code === 'VALIDATION_ERROR' || error.code === 'UNREADABLE_SOURCE')
+
 export const streamErrorText = (error: unknown, paymentsOpen = true) => {
   if (!(error instanceof ApiError)) return DEFAULT_STREAM_ERROR_TEXT
+  if (refusesFile(error)) return PDF_REFUSED
   const sec = error.code === 'QUEUE_BUSY' ? retryAfterSec(error) : undefined
   if (sec)
     return error.details?.reason === 'BILLING_LOCKED' ? billingLockedText(sec) : queueBusyText(sec)

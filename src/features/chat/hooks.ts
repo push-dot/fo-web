@@ -51,7 +51,7 @@ import { useCompanyBilling, usePaymentsOpen } from '../billing'
 import { useEmployerPlan } from '../company'
 import { PLAN_NAME } from '../billing'
 import { usedPercent } from './utils/chat-usage'
-import { UPLOAD_STOPPED_NOTICE } from './constants'
+import { UPLOAD_STOPPED_NOTICE, refusesFile } from './constants'
 
 const idle: ChatActions = {
   busy: true,
@@ -219,6 +219,7 @@ export const useChatSession = ({
     if (next === 'credits' || next === 'interview') return true
     endLive()
     composer.setText(value)
+    if (refusesFile(error)) composer.setFile(null)
     if (next === 'pdf' || next === 'verify') return false
     setAlert(
       next === 'busy' && !(error instanceof ApiError && error.code === 'QUEUE_BUSY')

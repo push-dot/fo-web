@@ -1,10 +1,10 @@
-import type { PostCategory } from '@push/api-client'
+import type { Post, PostCategory } from '@push/api-client'
 import { POST_CATEGORIES } from '../api'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useId, useRef, useState } from 'react'
 
-import { COMPOSER_PROMPT, COMPOSER_ACTION, COMPOSE_CANCEL, COMPOSE_CATEGORY_HINT, COMPOSE_ERRORS, COMPOSE_SUBMIT, POST_BODY_MAX, POST_IMAGE_MAX, POST_TITLE_MAX, PICTURE_COPY, PICTURE_TYPES, DISCARD_COPY } from '../constants'
-import { postsCreate, uploadsImage } from '../api/fetchers'
+import { COMPOSER_PROMPT, COMPOSER_ACTION, COMPOSE_CANCEL, COMPOSE_CATEGORY_HINT, COMPOSE_ERRORS, COMPOSE_SUBMIT, POST_BODY_MAX, POST_IMAGE_MAX, POST_TITLE_MAX, PICTURE_COPY, PICTURE_TYPES, DISCARD_COPY, EDIT_COPY, EDITED_KEYS } from '../constants'
+import { postsCreate, postsEdit, uploadsImage } from '../api/fetchers'
 import { displayName, lengthCount } from '../../../shared/utils/format'
 import ConfirmDialog from '../../../shared/ui/confirm-dialog'
 import Dialog from '../../../shared/ui/dialog'
@@ -13,16 +13,20 @@ import UploadNote from '../../../shared/ui/upload-note'
 import { invalidFields, type ComposeField } from '../utils/compose-fields'
 import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 import { pictureProblem, postFailure } from '../utils/picture-problem'
+import { editFailure, imageKeyOfUrl, type PostChanges } from '../utils/edit'
 
 const CATEGORY_OPTIONS = POST_CATEGORIES.filter((item) => item.key)
 
-const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCategory | null; onClose: () => void }) => {
+type Props = { initialCategory: PostCategory | null; post?: Post; onClose: () => void; onType?: (text: string) => void }
+
+const ComposerSheet = ({ initialCategory, post, onClose, onType }: Props) => {
   const queryClient = useQueryClient()
   const noteId = useId()
   const fileInput = useRef<HTMLInputElement>(null)
-  const [category, setCategory] = useState<PostCategory | ''>(initialCategory ?? '')
-  const [title, setTitle] = useState('')
-  const [body, setBody] = useState('')
+  const [category, setCategory] = useState<PostCategory | ''>(post?.category ?? initialCategory ?? '')
+  const [title, setTitle] = useState(post?.title ?? '')
+  const [body, setBody] = useState(post?.body ?? '')
+  const [kept, setKept] = useState(() => (post?.imageUrls ?? []).map((url) => imageKeyOfUrl(url)))
   const [files, setFiles] = useState<File[]>([])
   const [touched, setTouched] = useState({ category: false, title: false, body: false })
   const [error, setError] = useState<string | null>(null)
@@ -30,11 +34,22 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
   const [leaving, setLeaving] = useState(false)
   const invalid = invalidFields({ category, title, body })
   const touch = (field: ComposeField) => setTouched((current) => ({ ...current, [field]: true }))
+  const picturesChanged = files.length > 0 || kept.length !== (post?.imageUrls.length ?? 0)
+  const changes = (): PostChanges => ({
+    ...(title.trim() !== post?.title ? { title: title.trim() } : {}),
+    ...(body.trim() !== post?.body ? { body: body.trim() } : {}),
+    ...(category !== '' && category !== post?.category ? { category } : {}),
+  })
+  const dirty = post ? picturesChanged || Object.keys(changes()).length > 0 : Boolean(title.trim() || body.trim() || files.length > 0)
+  const close = () => {
+    onType?.('')
+    onClose()
+  }
   const create = useMutation({
     mutationFn: async () => {
       if (category === '') throw new Error('category')
       const imageKeys: string[] = []
-      for (const file of files.slice(0, POST_IMAGE_MAX)) {
+      for (const file of files.slice(0, POST_IMAGE_MAX - kept.length)) {
         let key = uploads.current.get(file)
         if (!key) {
           const form = new FormData()
@@ -44,27 +59,32 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
         }
         imageKeys.push(key)
       }
-      return postsCreate({ category, title: title.trim(), body: body.trim(), imageKeys })
+      if (!post) return postsCreate({ category, title: title.trim(), body: body.trim(), imageKeys })
+      return postsEdit(post.id, { ...changes(), ...(picturesChanged ? { imageKeys: [...kept, ...imageKeys] } : {}) })
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['posts'] })
-      onClose()
+      for (const queryKey of post ? EDITED_KEYS : [['posts']]) await queryClient.invalidateQueries({ queryKey })
+      close()
     },
-    onError: (failure) => setError(postFailure(failure)),
+    onError: (failure) => setError(post ? editFailure(failure, 'post') : postFailure(failure)),
   })
   const createOnce = useSingleFlight<void>(create.mutate)
   const submit = () => {
     setTouched({ category: true, title: true, body: true })
     if (invalid.category || invalid.title || invalid.body) return
+    if (post && !dirty) {
+      close()
+      return
+    }
     setError(null)
     createOnce()
   }
   const shown = (field: ComposeField) => touched[field] && invalid[field]
-  const leave = () => (title.trim() || body.trim() || files.length > 0 ? setLeaving(true) : onClose())
+  const leave = () => (dirty ? setLeaving(true) : close())
   return (
-    <Dialog label={COMPOSER_ACTION} onClose={leave} wide>
+    <Dialog label={post ? EDIT_COPY.title : COMPOSER_ACTION} onClose={leave} wide>
       <div className="cmp-head">
-        <h2 className="h2">{COMPOSER_ACTION}</h2>
+        <h2 className="h2">{post ? EDIT_COPY.title : COMPOSER_ACTION}</h2>
         <button type="button" className="hbtn cmp-close" aria-label="닫기" onClick={leave}>
           <Icon name="close" size={18} width={2.4} />
         </button>
@@ -98,13 +118,24 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
           maxLength={POST_BODY_MAX}
           placeholder={COMPOSER_PROMPT}
           aria-invalid={shown('body')}
-          onChange={(event) => setBody(event.target.value)}
+          onChange={(event) => {
+            setBody(event.target.value)
+            onType?.(event.target.value)
+          }}
           onBlur={() => touch('body')}
         />
         {shown('body') ? <span className="auth-error">{COMPOSE_ERRORS.body}</span> : null}
       </label>
-      {files.length > 0 ? (
+      {files.length > 0 || kept.length > 0 ? (
         <ul className="cmp-files">
+          {kept.map((key, index) => (
+            <li key={key} className="c1 t3">
+              <span>{EDIT_COPY.picture(index)}</span>
+              <button type="button" className="hbtn" aria-label={PICTURE_COPY.remove(EDIT_COPY.picture(index))} disabled={create.isPending} onClick={() => setKept((current) => current.filter((item) => item !== key))}>
+                <Icon name="close" size={14} width={2.4} />
+              </button>
+            </li>
+          ))}
           {files.map((file, index) => (
             <li key={`${index}-${file.name}`} className="c1 t3">
               <span>{displayName(file.name)}</span>
@@ -131,8 +162,8 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
             const fit = picked.filter((file) => !pictureProblem(file))
             const refused = picked.map(pictureProblem).find(Boolean)
             const next = [...files, ...fit]
-            setFiles(next.slice(0, POST_IMAGE_MAX))
-            setError(refused ?? (next.length > POST_IMAGE_MAX ? `이미지는 ${POST_IMAGE_MAX}장까지 올릴 수 있어요.` : null))
+            setFiles(next.slice(0, POST_IMAGE_MAX - kept.length))
+            setError(refused ?? (next.length + kept.length > POST_IMAGE_MAX ? `이미지는 ${POST_IMAGE_MAX}장까지 올릴 수 있어요.` : null))
           }}
         />
         <button type="button" className="hbtn cmp-image" aria-label="사진 추가" aria-describedby={noteId} onClick={() => fileInput.current?.click()}>
@@ -143,7 +174,7 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
           {COMPOSE_CANCEL}
         </button>
         <button type="button" className="btn pri" disabled={create.isPending} onClick={submit}>
-          {COMPOSE_SUBMIT}
+          {post ? EDIT_COPY.save : COMPOSE_SUBMIT}
         </button>
       </div>
       {leaving ? (
@@ -153,7 +184,7 @@ const ComposerSheet = ({ initialCategory, onClose }: { initialCategory: PostCate
           confirmLabel={DISCARD_COPY.confirm}
           cancelLabel={DISCARD_COPY.cancel}
           danger
-          onConfirm={onClose}
+          onConfirm={close}
           onClose={() => setLeaving(false)}
         />
       ) : null}
