@@ -39,11 +39,13 @@ const SettingsPage = () => {
   const [aiOffOpen, setAiOffOpen] = useState(false)
   const [aiWaitVisible, setAiWaitVisible] = useState(false)
   const aiOffSending = useRef(false)
+  const saving = useRef(new Set<string>())
   const [aiNoticeOpen, setAiNoticeOpen] = useState(false)
   const saveSettings = useMutation({
     mutationFn: (patch: Partial<Settings>) => meUpdateSettings(patch),
     onSuccess: (settings) => queryClient.setQueryData(['settings'], settings),
     onError: (error) => toast.show(serverReason(error) ?? SETTINGS_SAVE_FAILED, { tone: 'err' }),
+    onSettled: (_settings, _error, patch) => saving.current.delete(JSON.stringify(patch)),
   })
   const consents = useQuery({
     queryKey: ['consents'],
@@ -126,7 +128,12 @@ const SettingsPage = () => {
       : AI_TRANSFER_OFF_BODY_PERSONAL_BASE
     : AI_TRANSFER_OFF_BODY_EMPLOYER
   const settings = settingsQuery.data
-  const patch = (next: Partial<Settings>) => saveSettings.mutate(next)
+  const patch = (next: Partial<Settings>) => {
+    const key = JSON.stringify(next)
+    if (saving.current.has(key)) return
+    saving.current.add(key)
+    saveSettings.mutate(next)
+  }
   const name = session?.user.displayName ?? ''
   const login = LOGIN_LABEL[account.data?.provider ?? ''] ?? ''
   return (

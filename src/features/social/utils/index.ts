@@ -1,3 +1,5 @@
+export * from './delete-failure'
+export * from './purge-post'
 export * from './author-label'
 export * from './category-label'
 export * from './compose-fields'

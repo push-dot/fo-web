@@ -5,11 +5,14 @@ import { postCategoryLabel } from '../utils/category-label'
 import { compactCount } from '../../../shared/utils/format'
 import Icon from '../../../shared/ui/icon'
 import { postAge } from '../utils/post-age'
+import { useOwns } from '../hooks'
+import OwnPostMenu from './own-post-menu'
 
 const MyPostRow = ({ post }: { post: Post }) => {
   const category = postCategoryLabel(post.category)
+  const owns = useOwns(post.author.id)
   return (
-    <li>
+    <li className={owns ? 'post-item' : undefined}>
       <Link to={`/posts/${post.id}`} className="my-post">
         <span className="c1 t3">{`${category} · ${postAge(post.createdAt)}`}</span>
         <span className="h3">{post.title}</span>
@@ -19,6 +22,7 @@ const MyPostRow = ({ post }: { post: Post }) => {
           {compactCount(post.commentCount)}
         </span>
       </Link>
+      {owns ? <OwnPostMenu post={post} /> : null}
     </li>
   )
 }

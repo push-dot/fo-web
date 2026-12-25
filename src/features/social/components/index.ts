@@ -1,6 +1,7 @@
 export { default as AuthorAvatar } from './author-avatar'
 export { default as CommentItem } from './comment-item'
 export { default as ComposerSheet } from './composer-sheet'
+export { default as DeleteDialog } from './delete-dialog'
 export { default as EmployerBadge } from './employer-badge'
 export { default as MyPostRow } from './my-post-row'
 export { default as PostCard } from './post-card'
