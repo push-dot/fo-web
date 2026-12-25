@@ -68,6 +68,19 @@ export const CALENDAR_COPY = {
   added: '일정을 추가했어요',
   failed: '일정을 추가하지 못했어요. 잠시 후 다시 시도해 주세요.',
   defaultTime: '14:00',
+  menu: '일정 메뉴',
+  edit: '수정하기',
+  remove: '삭제하기',
+  editTitle: '일정을 어떻게 바꿀까요?',
+  save: '저장하기',
+  saved: '일정을 수정했어요',
+  saveFailed: '일정을 수정하지 못했어요. 잠시 후 다시 시도해 주세요.',
+  removeTitle: '일정을 삭제할까요?',
+  removeBody: '삭제하면 되돌릴 수 없어요.',
+  removed: '일정을 삭제했어요',
+  removeFailed: '일정을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.',
+  changed: '다른 곳에서 먼저 바뀐 일정이에요. 바뀐 내용을 확인해 주세요.',
+  gone: '이미 삭제된 일정이에요.',
 } as const
 
 export const CALENDAR_WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const

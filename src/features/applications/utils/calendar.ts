@@ -33,3 +33,7 @@ export const dateInput = (day: Date) =>
   `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
 
 export const localStart = (date: string, time: string) => new Date(`${date}T${time}:00`)
+
+export const isOwnEntry = (event: Pick<CalendarEvent, 'source' | 'applicationId'>) => event.source === 'LOCAL' && !event.applicationId
+
+export const timeInput = (day: Date) => `${String(day.getHours()).padStart(2, '0')}:${String(day.getMinutes()).padStart(2, '0')}`
