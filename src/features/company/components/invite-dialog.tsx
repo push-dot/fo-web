@@ -4,6 +4,8 @@ import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 
 import { companiesInvite } from '../api/fetchers'
+import { serverReason } from '../../../shared/utils/server-reason'
+import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 import { inviteHint } from '../utils/invite-hint'
 import { isFreeMail } from '../../../shared/utils/free-mail'
 import { inviteLimitCopy, INVITE_CANCEL, INVITE_DIALOG_TITLE, INVITE_EMAIL, INVITE_FAILED_SEND, INVITE_FREE_MAIL, INVITE_SUBMIT, MEMBERS_CLOSE, inviteFullNote, inviteLead, seatPlan } from '../constants'
@@ -13,7 +15,7 @@ import Icon from '../../../shared/ui/icon'
 
 const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company; refresh: () => Promise<void>; onClose: () => void; onSent: () => void }) => {
   const [email, setEmail] = useState('')
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<string | null>(null)
   const [freeMail, setFreeMail] = useState(false)
   const open = canInvite(company.plan, company.seats.used)
   const plan = seatPlan(company.plan)
@@ -27,14 +29,15 @@ const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company;
     onError: async (error) => {
       if (error instanceof ApiError && error.code === 'FREE_MAIL_DOMAIN') {
         setFreeMail(true)
-        setFailed(false)
+        setFailed(null)
         return
       }
       const forbidden = error instanceof ApiError && error.status === 403
-      setFailed(!(forbidden && error.code === 'SEAT_LIMIT'))
+      setFailed(forbidden && error.code === 'SEAT_LIMIT' ? null : (serverReason(error) ?? INVITE_FAILED_SEND))
       if (forbidden) await refresh()
     },
   })
+  const inviteOnce = useSingleFlight<string>(invite.mutate)
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const next = email.trim()
@@ -43,7 +46,7 @@ const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company;
       setFreeMail(true)
       return
     }
-    invite.mutate(next)
+    inviteOnce(next)
   }
   return (
     <Dialog label={INVITE_DIALOG_TITLE} onClose={onClose} wide>
@@ -67,7 +70,7 @@ const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company;
             onChange={(event) => {
               setEmail(event.target.value)
               setFreeMail(false)
-              setFailed(false)
+              setFailed(null)
             }}
           />
           {freeMail ? (
@@ -86,7 +89,7 @@ const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company;
         )}
         {failed ? (
           <p className="auth-error" role="alert">
-            {INVITE_FAILED_SEND}
+            {failed}
           </p>
         ) : null}
         <div className="sheet-actions">
