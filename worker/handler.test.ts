@@ -376,6 +376,14 @@ describe('HTML compression', () => {
     expect(await refused.text()).toContain('<div id="root"></div>')
   })
 
+  it('sends plain HTML when Cloudflare added gzip for a client that sent no Accept-Encoding', async () => {
+    const request = Object.assign(new Request('https://preview.push.example/support', { headers: { 'Accept-Encoding': 'br, gzip' } }), { cf: { clientAcceptEncoding: '' } })
+
+    const response = await handler.fetch(request, assets())
+
+    expect(response.headers.get('Content-Encoding')).toBeNull()
+  })
+
   it('reads what the browser sent when Cloudflare replaced the header', async () => {
     const request = Object.assign(new Request('https://preview.push.example/support'), { cf: { clientAcceptEncoding: 'gzip, br' } })
 
