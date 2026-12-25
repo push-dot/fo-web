@@ -1,8 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url))
+const ROOT = process.cwd()
 const FOLDERS = ['src', 'apps', 'packages', 'worker']
 
 const walk = (dir: string): string[] =>

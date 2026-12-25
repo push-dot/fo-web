@@ -88,3 +88,16 @@ describe('posting answers kept in the server part', () => {
     expect(read).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('a posting with a very long list of broken entries', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('is answered after reading no more entries than it keeps', async () => {
+    const requirements = Array<number>(1_000_000).fill(1)
+    api(() => Response.json({ data: { ...posting, requirements } }))
+    const before = process.memoryUsage().heapUsed
+    const result = await fetchPosting(posting.id)
+    expect(result).toMatchObject({ status: 200, data: { requirements: [] } })
+    expect(process.memoryUsage().heapUsed - before).toBeLessThan(200 * 1024 * 1024)
+  })
+})

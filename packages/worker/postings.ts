@@ -1,11 +1,12 @@
 import type { EmploymentType } from '@push/api-client'
-import { z } from 'zod/v4'
+import * as z from 'zod4'
 import { EMPLOYMENT_SCHEMA_TYPE } from '@web/features/postings/constants'
 import { JOB_PAGE_SIZE } from '@web/pages/jobs/constants'
 import { SITE_ORIGIN } from '@web/core/seo/constants'
 import { API_BASE_URL, API_TIMEOUT_MS, POSTINGS_CACHE_SECONDS, POSTINGS_MAX, REQUIREMENTS_MAX } from './constants'
 
-const capped = <T extends z.ZodType>(item: T, max: number) => z.array(item).transform((items) => items.slice(0, max))
+const capped = <T extends z.ZodType>(item: T, max: number) =>
+  z.preprocess((value) => (Array.isArray(value) ? value.slice(0, max) : value), z.array(item))
 
 const postingSummary = z.object({
   id: z.string(),

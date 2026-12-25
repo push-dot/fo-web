@@ -1,4 +1,5 @@
 import { sessionStore } from '../session/session'
+import { reportError } from '../monitoring'
 
 const STORE_PREFIX = 'push:detail:'
 
@@ -11,17 +12,26 @@ export const readStored = <T extends object>(key: string): T | undefined => {
   }
 }
 
+let reported = false
+const reportStorage = (action: string, error: unknown) => {
+  if (reported) return
+  reported = true
+  reportError(new Error(`stored detail not ${action}: ${(error as Error).name}`))
+}
+
 const write = (key: string, data: unknown) => {
   try {
     localStorage.setItem(STORE_PREFIX + key, JSON.stringify(data))
-  } catch {
+  } catch (error) {
+    reportStorage('written', error)
   }
 }
 
 export const forgetStored = () => {
   try {
     Object.keys(localStorage).filter((key) => key.startsWith(STORE_PREFIX)).forEach((key) => localStorage.removeItem(key))
-  } catch {
+  } catch (error) {
+    reportStorage('removed', error)
   }
 }
 

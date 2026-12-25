@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { data, fakeServer, fill, mount, refusal, shown, submit, unmount, until } from '@web/testing/test/screen'
-import { PASSWORD_CHANGED_COPY, RESET_EXPIRED_TITLE, RESET_INVALID_TITLE } from './constants'
+import { PASSWORD_CHANGED_COPY, RESET_EXPIRED_TITLE, RESET_INVALID_TITLE } from '@web/pages/login/constants'
 import ResetPage from './reset-page'
 
 const open = async (confirm: Parameters<typeof fakeServer>[0][string]) => {

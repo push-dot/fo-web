@@ -1,5 +1,5 @@
 import { legalEffectiveLabel, type LegalBlock } from '@push/shared'
-import { z } from 'zod/v4'
+import * as z from 'zod4'
 import { LEGAL_PATH, type LegalKind } from '../../src/pages/legal/constants'
 import { asksLegalStatus, legalView, type LegalSegment } from '../../src/pages/legal/legal-view'
 import { LEGAL_STATUS_ID, LEGAL_VERSION_14, type ReleaseStatus } from '@web/core/api/legal-versions'
