@@ -1,11 +1,26 @@
 import { expect, test } from '../fake'
 import { NARROW } from './steps'
 
+const LONG = 'VeryLongNameWithoutAnySpaces'.repeat(3).slice(0, 80)
+
+const overflow = () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+
 test.describe('a signed-in person', () => {
   test.use(NARROW)
 
   test.beforeEach(async ({ fake }) => {
     await fake.signIn('personal')
+  })
+
+  test('a long name and a long search stay inside the screen', async ({ page, fake }) => {
+    const mine = await fake.read<Record<string, unknown>>('/me/profile')
+    fake.answer('GET /me/profile', () => ({ ...mine, displayName: LONG }))
+    await page.goto('/me')
+    await expect(page.getByText(LONG).first()).toBeVisible()
+    expect(await page.evaluate(overflow)).toBe(0)
+    await page.goto(`/search?q=${LONG}`)
+    await expect(page.getByRole('button', { name: `${LONG} 삭제` })).toBeVisible()
+    expect(await page.evaluate(overflow)).toBe(0)
   })
 
   test('a profile that is gone says so', async ({ page, fake }) => {
