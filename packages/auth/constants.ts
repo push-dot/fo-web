@@ -39,7 +39,7 @@ export const SIGNUP_KEPT_KEY = 'push-web-signup'
 
 export const MAIL_CODE_TTL_MS = 600_000
 
-export const LOGIN_FAILED_COPY = '로그인에 실패했어요'
+export const LOGIN_FAILED_COPY = '로그인에 실패했어요. 잠시 후 다시 시도해 주세요.'
 
 export const LOGIN_UNREACHABLE_COPY = '연결이 끊겨 로그인하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'
 

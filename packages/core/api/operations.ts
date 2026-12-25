@@ -1,6 +1,6 @@
-import { atDocumentRevision, type Api, type Application, type DataEnvelope } from '@push/api-client'
+import { ApiError, atDocumentRevision, readEvents, type Api, type Application, type DataEnvelope, type StreamEvent } from '@push/api-client'
 import { api, http } from './client'
-import { sameKeyData, sameKeyPost } from './same-key'
+import { dropSlot, sameKeyData, sameKeyForm, sameKeyPost, slotFor, unanswered } from './same-key'
 
 export const legalStatus = (...args: Parameters<Api['legal']>) => api.legal(...args)
 
@@ -80,15 +80,17 @@ export const calendarCreate = (body: Parameters<Api['calendar']['create']>[0]) =
 
 export const integrationsGoogle = (...args: Parameters<Api['integrations']['google']>) => api.integrations.google(...args)
 
-export const companiesAcceptInvite = (...args: Parameters<Api['companies']['acceptInvite']>) => api.companies.acceptInvite(...args)
+export const companiesAcceptInvite = (token: string) =>
+  sameKeyPost<void>(`companies/invites/${encodeURIComponent(token)}/accept`, undefined)
 
-export const companiesInvite = (...args: Parameters<Api['companies']['invite']>) => api.companies.invite(...args)
+export const companiesInvite = (email: string) => sameKeyPost<void>('companies/me/invites', { email })
 
 export const companiesInvitePreview = (...args: Parameters<Api['companies']['invitePreview']>) => api.companies.invitePreview(...args)
 
 export const companiesInvites = (...args: Parameters<Api['companies']['invites']>) => api.companies.invites(...args)
 
-export const companiesResendInvite = (...args: Parameters<Api['companies']['resendInvite']>) => api.companies.resendInvite(...args)
+export const companiesResendInvite = (id: string) =>
+  sameKeyData<Awaited<ReturnType<Api['companies']['resendInvite']>>>(`companies/me/invites/${id}/resend`, undefined)
 
 export const companiesCancelInvite = (...args: Parameters<Api['companies']['cancelInvite']>) => api.companies.cancelInvite(...args)
 
@@ -102,11 +104,14 @@ export const companiesRemoveMember = (...args: Parameters<Api['companies']['remo
 
 export const companiesTransferAdmin = (...args: Parameters<Api['companies']['transferAdmin']>) => api.companies.transferAdmin(...args)
 
-export const companiesVerify = (...args: Parameters<Api['companies']['verify']>) => api.companies.verify(...args)
+export const companiesVerify = (body: Parameters<Api['companies']['verify']>[0]) =>
+  sameKeyData<Awaited<ReturnType<Api['companies']['verify']>>>('companies/verify', body)
 
-export const conversationsAttach = (...args: Parameters<Api['conversations']['attach']>) => api.conversations.attach(...args)
+export const conversationsAttach = (id: string, form: FormData) =>
+  sameKeyForm<Awaited<ReturnType<Api['conversations']['attach']>>>(`conversations/${id}/attachments`, form)
 
-export const conversationsCreateEmployer = (...args: Parameters<Api['conversations']['createEmployer']>) => api.conversations.createEmployer(...args)
+export const conversationsCreateEmployer = (body: Parameters<Api['conversations']['createEmployer']>[0]) =>
+  sameKeyData<Awaited<ReturnType<Api['conversations']['createEmployer']>>>('conversations', { ...body, audience: 'EMPLOYER' })
 
 export const conversationsDelete = (...args: Parameters<Api['conversations']['delete']>) => api.conversations.delete(...args)
 
@@ -118,7 +123,22 @@ export const conversationsMessages = (...args: Parameters<Api['conversations']['
 
 export const conversationsTurns = (...args: Parameters<Api['conversations']['turns']>) => api.conversations.turns(...args)
 
-export const conversationsStream = (...args: Parameters<Api['conversations']['stream']>) => api.conversations.stream(...args)
+export async function* conversationsStream(...[id, body, signal]: Parameters<Api['conversations']['stream']>) {
+  const path = `conversations/${id}/messages/stream`
+  const { key } = slotFor(path, JSON.stringify(body))
+  try {
+    const options = { body, signal, idempotencyKey: key, headers: { Accept: 'text/event-stream' }, frames: true }
+    const response = await http.raw('POST', path, options)
+    if (!response.body) throw new ApiError('empty stream', 'NETWORK_ERROR', 0)
+    for await (const event of readEvents<StreamEvent>(response.body, signal)) {
+      dropSlot(path)
+      yield event
+    }
+  } catch (error) {
+    if (signal?.aborted || (error instanceof ApiError && !unanswered(error))) dropSlot(path)
+    throw error
+  }
+}
 
 export const conversationsFollow = (...args: Parameters<Api['conversations']['follow']>) => api.conversations.follow(...args)
 
@@ -127,7 +147,8 @@ export const conversationsCancel = (...args: Parameters<Api['conversations']['ca
 export const conversationsResolveApproval = (...args: Parameters<Api['conversations']['resolveApproval']>) =>
   api.conversations.resolveApproval(...args)
 
-export const meAcceptOffer = (...args: Parameters<Api['me']['acceptOffer']>) => api.me.acceptOffer(...args)
+export const meAcceptOffer = (id: string, reply?: string) =>
+  sameKeyData<Awaited<ReturnType<Api['me']['acceptOffer']>>>(`me/offers/${id}/accept`, reply ? { reply } : {})
 
 export const meAddLink = (body: Parameters<Api['me']['addLink']>[0]) =>
   sameKeyData<Awaited<ReturnType<Api['me']['addLink']>>>('me/links', body)
@@ -144,17 +165,20 @@ export const meCommentedPosts = (...args: Parameters<Api['me']['commentedPosts']
 
 export const meContact = (...args: Parameters<Api['me']['contact']>) => api.me.contact(...args)
 
-export const meVerifyContactPhone = (...args: Parameters<Api['me']['verifyContactPhone']>) => api.me.verifyContactPhone(...args)
+export const meVerifyContactPhone = (body: Parameters<Api['me']['verifyContactPhone']>[0]) =>
+  sameKeyData<Awaited<ReturnType<Api['me']['verifyContactPhone']>>>('me/contact/phone', body)
 
 export const meSendContactEmail = (...args: Parameters<Api['me']['sendContactEmail']>) => api.me.sendContactEmail(...args)
 
-export const meVerifyContactEmail = (...args: Parameters<Api['me']['verifyContactEmail']>) => api.me.verifyContactEmail(...args)
+export const meVerifyContactEmail = (email: string, code: string) =>
+  sameKeyData<Awaited<ReturnType<Api['me']['verifyContactEmail']>>>('me/contact/email', { email, code })
 
 export const meConsents = (...args: Parameters<Api['me']['consents']>) => api.me.consents(...args)
 
 export const mePatchConsents = (...args: Parameters<Api['me']['patchConsents']>) => api.me.patchConsents(...args)
 
-export const meDeclineOffer = (...args: Parameters<Api['me']['declineOffer']>) => api.me.declineOffer(...args)
+export const meDeclineOffer = (id: string) =>
+  sameKeyData<Awaited<ReturnType<Api['me']['declineOffer']>>>(`me/offers/${id}/decline`, undefined)
 
 export const meDeleteAccount = (...args: Parameters<Api['me']['deleteAccount']>) => api.me.deleteAccount(...args)
 
@@ -174,7 +198,8 @@ export const meProfile = (...args: Parameters<Api['me']['profile']>) => api.me.p
 
 export const meReadNotifications = (...args: Parameters<Api['me']['readNotifications']>) => api.me.readNotifications(...args)
 
-export const meReportOffer = (...args: Parameters<Api['me']['reportOffer']>) => api.me.reportOffer(...args)
+export const meReportOffer = (id: string, reason?: string) =>
+  sameKeyPost<void>(`me/offers/${id}/report`, reason ? { reason } : {})
 
 export const meSendOfferMessage = (...[id, body]: Parameters<Api['me']['sendOfferMessage']>) =>
   sameKeyData<Awaited<ReturnType<Api['me']['sendOfferMessage']>>>(`me/offers/${id}/messages`, { body })
@@ -210,6 +235,9 @@ export const postingsClose = (...args: Parameters<Api['postings']['close']>) => 
 
 export const postingsCreate = (body: Parameters<Api['postings']['create']>[0]) =>
   sameKeyData<Awaited<ReturnType<Api['postings']['create']>>>('postings', body)
+
+export const postingsFit = (id: string, documentId: string) =>
+  sameKeyData<Awaited<ReturnType<Api['postings']['fit']>>>(`postings/${id}/fit`, { documentId })
 
 export const postingsGet = (...args: Parameters<Api['postings']['get']>) => api.postings.get(...args)
 
@@ -254,7 +282,7 @@ export const profilesUnfollow = (...args: Parameters<Api['profiles']['unfollow']
 
 export const sourcesList = (...args: Parameters<Api['sources']['list']>) => api.sources.list(...args)
 
-export const sourcesUpload = (...args: Parameters<Api['sources']['upload']>) => api.sources.upload(...args)
+export const sourcesUpload = (form: FormData) => sameKeyForm<Awaited<ReturnType<Api['sources']['upload']>>>('sources', form)
 
 export const sourcesRemove = (...args: Parameters<Api['sources']['remove']>) => api.sources.remove(...args)
 

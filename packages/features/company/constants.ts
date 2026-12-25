@@ -43,7 +43,7 @@ export const INVITE_EMAIL = '이메일'
 
 export const INVITE_SUBMIT = '초대 메일 보내기'
 
-export const INVITE_FAILED_SEND = '초대 메일을 보내지 못했어요.'
+export const INVITE_FAILED_SEND = '초대 메일을 보내지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 export const INVITE_BAD_MAIL = '메일 주소를 끝까지 입력해 주세요.'
 export const INVITE_FREE_MAIL = '회사 메일로만 초대할 수 있어요.'
