@@ -8,8 +8,8 @@ import Icon from '../../../shared/ui/icon'
 import AuthAlert from './auth-alert'
 import AuthBack from './auth-back'
 import ProviderMark from './provider-mark'
-import { CODE_CHANGE, CODE_COOLDOWN_TAIL, CODE_EXPIRED, CODE_LEAD_TAIL, CODE_LIMIT_DETAIL, CODE_PLACEHOLDER, CODE_RESEND, CODE_SEND_FAILED, CODE_SEND_LATER, CODE_SUBMIT, CODE_TITLE, CODE_WRONG, LOGIN_FAILED_COPY, PHONE_LABEL, PHONE_LEAD, PHONE_OTHER, PHONE_SEND, PHONE_TAKEN_APPLE, PHONE_TAKEN_HEAD, PHONE_TAKEN_OTHER, PHONE_TAKEN_TAIL, PHONE_TAKEN_TITLE, PHONE_TITLE, PROVIDER_NAME, TERMS_READ_FAILED, codeLimitTitle, providerLogin } from '../constants'
-import { clockOf, codeDigits, formatPhone, phoneFailure, sendCooldown, toE164, validPhone, type PhoneFailure } from '../utils/phone'
+import { CODE_CHANGE, CODE_COOLDOWN_TAIL, CODE_EXPIRED, CODE_LEAD_TAIL, CODE_LIMIT_DETAIL, CODE_PLACEHOLDER, CODE_RESEND, CODE_SEND_FAILED, CODE_SEND_LATER, CODE_SUBMIT, CODE_TITLE, CODE_WRONG, PHONE_LABEL, PHONE_LEAD, PHONE_OTHER, PHONE_SEND, PHONE_TAKEN_APPLE, PHONE_TAKEN_HEAD, PHONE_TAKEN_OTHER, PHONE_TAKEN_TAIL, PHONE_TAKEN_TITLE, PHONE_TITLE, PROVIDER_NAME, TERMS_READ_FAILED, codeLimitTitle, providerLogin } from '../constants'
+import { clockOf, codeDigits, formatPhone, phoneFailure, verifyFailedCopy, sendCooldown, toE164, validPhone, type PhoneFailure } from '../utils/phone'
 import PhoneConsent from './phone-consent'
 import { termsPending } from '../utils/terms-gate'
 
@@ -113,7 +113,7 @@ const PhoneFlow = ({
           setTaken({ provider: failure.provider })
           setStep('number')
         } else if (failure.kind === 'failed') {
-          setError(LOGIN_FAILED_COPY)
+          setError(verifyFailedCopy(caught))
         } else {
           if (failure.kind === 'limit') setCode('')
           setCodeState(failure)
@@ -146,7 +146,7 @@ const PhoneFlow = ({
               placeholder="010-0000-0000"
               aria-label={PHONE_LABEL}
               aria-describedby={error ? errorId : undefined}
-              readOnly={Boolean(taken)}
+              readOnly={Boolean(taken) || pending}
               onChange={(event) => setPhone(formatPhone(event.target.value))}
             />
           </span>
