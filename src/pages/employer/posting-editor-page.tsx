@@ -11,7 +11,7 @@ import Icon from '../../shared/ui/icon'
 import UploadNote from '../../shared/ui/upload-note'
 import ConfirmDialog from '../../shared/ui/confirm-dialog'
 import ErrorState from '../../shared/ui/error-state'
-import { CLOSE_POSTING, CLOSED_STATE, COMPANY_NAME_NOTE, DRAFT_CONFIRM_BODY, DRAFT_CONFIRM_TITLE, EDITOR_LOADING, EDITOR_TITLE, LABEL_CAREER, LABEL_COMPANY, LABEL_DEADLINE, LABEL_DESCRIPTION, LABEL_EMPLOYMENT_TYPE, LABEL_IMAGE, LABEL_JOB_CATEGORY, LABEL_LOCATION, LABEL_PREFERRED, LABEL_REQUIREMENTS, LABEL_SKILLS, LABEL_TITLE, AI_DRAFT_NOTE, AI_POLISH, IMAGE_CHANGE, IMAGE_FAILED, NEW_POSTING, POSTING_CLOSE_BODY, POSTING_CLOSE_TITLE, POSTINGS_FAILED, PREVIEW_POSTING, SAVE_DRAFT, SAVE_POSTING, polishAsk } from './constants'
+import { CLOSE_POSTING, CLOSED_STATE, COMPANY_NAME_NOTE, DRAFT_CONFIRM_BODY, DRAFT_CONFIRM_TITLE, EDITOR_LOADING, EDITOR_TITLE, LABEL_CAREER, LABEL_COMPANY, LABEL_DEADLINE, LABEL_DESCRIPTION, LABEL_EMPLOYMENT_TYPE, LABEL_IMAGE, LABEL_JOB_CATEGORY, LABEL_LOCATION, LABEL_PREFERRED, LABEL_REQUIREMENTS, LABEL_SKILLS, LABEL_TITLE, AI_DRAFT_NOTE, AI_POLISH, IMAGE_CHANGE, IMAGE_FAILED, NEW_POSTING, POSTING_CLOSE_BODY, POSTING_CLOSE_TITLE, POSTINGS_FAILED, PREVIEW_POSTING, SAVE_DRAFT, SAVE_POSTING, polishAsk, POSTING_CLOSE_FAILED } from './constants'
 import { useMyCompany } from '../../features/company'
 import { useSingleFlight } from '../../shared/utils/use-single-flight'
 import { UNSAVED_RESTORED } from '../../shared/ui/constants'
@@ -159,7 +159,7 @@ const PostingEditorPage = () => {
       setError(null)
       if (id) await afterPostingClose(queryClient, id, posting)
     },
-    onError: (error) => setError(editorFailure(error)),
+    onError: (error) => setError(editorFailure(error, POSTING_CLOSE_FAILED)),
     onSettled: () => setConfirm(null),
   })
   const closeOnce = useSingleFlight<void>(close.mutate)
