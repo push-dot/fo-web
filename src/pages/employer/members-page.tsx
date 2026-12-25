@@ -8,9 +8,10 @@ import { useSession } from '../../shared/auth/use-session'
 import { PLAN_NAME, canInvite } from '../../features/billing'
 import ConfirmDialog from '../../shared/ui/confirm-dialog'
 import Icon from '../../shared/ui/icon'
+import ErrorState from '../../shared/ui/error-state'
 import Toast, { useToast } from '../../shared/ui/toast'
 import { MySide } from '../../features/profile'
-import { COMPANY_MISSING, INVITE_RESENT, INVITE_REVOKE_BODY, INVITE_REVOKED, INVITE_SENT, MEMBERS_ADMIN_CAN, MEMBERS_FAILED, MEMBERS_LOADING, MEMBERS_MEMBER_CAN, MEMBERS_PERM_TITLE, MEMBERS_TITLE, SEAT_FULL_PLANS, TRANSFER_CONFIRM, adminOnlyNote, inviteExpiry, removeBody, removeTitle, revokeTitle, seatCount, seatFullBody, transferBody, transferTitle } from './constants'
+import { COMPANY_MISSING, INVITE_RESENT, INVITE_REVOKE_BODY, INVITE_REVOKED, INVITE_SENT, INVITES_FAILED, MEMBERS_ADMIN_CAN, MEMBERS_FAILED, MEMBERS_LOADING, MEMBERS_MEMBER_CAN, MEMBERS_PERM_TITLE, MEMBERS_TITLE, SEAT_FULL_PLANS, TRANSFER_CONFIRM, adminOnlyNote, inviteExpiry, removeBody, removeTitle, revokeTitle, seatCount, seatFullBody, transferBody, transferTitle } from './constants'
 
 type Pending = { kind: 'remove' | 'transfer'; member: CompanyMember } | { kind: 'revoke'; invite: CompanyInvite }
 
@@ -154,6 +155,7 @@ const MembersPage = () => {
           />
         ))}
       </ul>
+      {invitesQuery.isError ? <ErrorState title={INVITES_FAILED} onRetry={() => void invitesQuery.refetch()} /> : null}
       <section className="card perm">
         <p className="b2 w7">{MEMBERS_PERM_TITLE}</p>
         <p className="c1 t2">

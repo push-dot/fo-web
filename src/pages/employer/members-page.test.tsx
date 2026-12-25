@@ -89,4 +89,20 @@ describe('members page invites', () => {
     expect(markup).toContain(INVITE_RESEND)
     expect(markup).toContain('aria-label="더 보기"')
   })
+
+  it('says the sent invites did not load instead of showing none', async () => {
+    sessionStore.save(session('ADMIN'))
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, retryOnMount: false } } })
+    client.setQueryData(['company', 'me'], company('ADMIN'))
+    client.setQueryData(['company', 'members'], members())
+    await client.prefetchQuery({ queryKey: ['company', 'invites'], queryFn: () => Promise.reject(new Error('down')) })
+    const markup = renderToStaticMarkup(
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <MembersPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    expect(markup).toContain('보낸 초대를 불러오지 못했어요')
+  })
 })

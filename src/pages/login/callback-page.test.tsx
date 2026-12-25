@@ -5,6 +5,8 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 
+import { savePkceVerifier } from '../../shared/auth/pkce'
+import { saveReturnTo, takeReturnTo } from '../../shared/auth/return-path'
 import CallbackPage from './callback-page'
 import LoginPage from './login-page'
 
@@ -61,5 +63,41 @@ describe('callback page', () => {
     expect(host.querySelector('output')).not.toBeNull()
     expect(host.querySelector('[role="dialog"]')).toBeNull()
     act(() => root.unmount())
+  })
+
+  const comeBack = async (error: string) => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    sessionStorage.setItem('push-oauth-pending', JSON.stringify({ provider: 'github', accountType: 'EMPLOYER' }))
+    savePkceVerifier('verifier')
+    saveReturnTo('/postings/1')
+    const host = document.createElement('div')
+    const root = createRoot(host)
+    await act(async () => {
+      root.render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter initialEntries={[`/auth/callback?error=${error}&state=s`]}>
+            <Routes>
+              <Route path="/auth/callback" element={<CallbackPage />} />
+              <Route path="/login" element={<LoginAt />} />
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>,
+      )
+    })
+    const seen = {
+      search: host.querySelector('output')?.textContent,
+      dialog: host.querySelector('[role="dialog"]')?.getAttribute('aria-label') ?? null,
+      wanted: takeReturnTo(),
+    }
+    act(() => root.unmount())
+    return seen
+  }
+
+  it('shows the sign-in page quietly after a cancel and keeps the wanted page', async () => {
+    expect(await comeBack('SIGN_IN_CANCELLED')).toEqual({ search: '?accountType=EMPLOYER', dialog: null, wanted: '/postings/1' })
+  })
+
+  it('says sign-in failed on a provider error', async () => {
+    expect(await comeBack('PROVIDER_ERROR')).toEqual({ search: '?accountType=EMPLOYER', dialog: 'GitHub 로그인에 실패했어요', wanted: '/postings/1' })
   })
 })

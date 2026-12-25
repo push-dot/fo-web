@@ -24,7 +24,7 @@ const PostingPage = ({ notFound }: { notFound?: ReactNode }) => {
   usePageMeta(isWebView() ? undefined : postingPageMeta({ posting: missing ? undefined : p, failed: missing || !!error }))
   if (missing) return notFound
   if (!p) return <Status error={!!error} what="공고" />
-  if (!isWebView()) return <BrowserPosting posting={p} message={toast.message} onToast={toast.show} />
+  if (!isWebView()) return <BrowserPosting posting={p} message={toast.message} tone={toast.tone} onToast={toast.show} />
   const dday = dDay(p.deadline)
   const career = careerLabel(p)
   const duties = p.description.split('\n').map((s) => s.trim()).filter(Boolean)
@@ -63,7 +63,7 @@ const PostingPage = ({ notFound }: { notFound?: ReactNode }) => {
       <Section title="자격 요건" items={p.requirements} />
       <Section title="우대 사항" items={p.preferred ?? []} />
       <Section title="근무 조건" items={workConditionLines(p.workConditions)} />
-      <Toast message={toast.message} />
+      <Toast message={toast.message} tone={toast.tone} />
     </main>
   )
 }

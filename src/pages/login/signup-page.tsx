@@ -1,5 +1,5 @@
 import type { Session } from '@push/api-client'
-import { AccountTypeControl, AuthProviderButton, loginProviders, useOAuthStart, PhoneFlow, pathAfterAuth } from '../../features/auth'
+import { AccountTypeControl, AuthProviderButton, loginProviders, useOAuthStart, useNextParam, PhoneFlow, pathAfterAuth } from '../../features/auth'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
@@ -10,6 +10,7 @@ import { LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_SIG
 
 const SignupPage = () => {
   const [params] = useSearchParams()
+  useNextParam()
   const navigate = useNavigate()
   const oauth = useOAuthStart()
   const [employer, setEmployer] = useState(params.get('accountType') === 'EMPLOYER')

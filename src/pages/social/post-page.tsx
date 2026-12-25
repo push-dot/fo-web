@@ -17,6 +17,7 @@ import ErrorState from '../../shared/ui/error-state'
 import Toast, { useToast } from '../../shared/ui/toast'
 import { NOT_FOUND } from '../not-found/constants'
 import { COMMENT_EMPTY, COMMENT_ERROR, COMMENT_PLACEHOLDER, LINK_COPIED, SOCIAL_TITLE } from './constants'
+import { useSingleFlight } from '../../shared/utils/use-single-flight'
 
 type ReplyTarget = { rootId: string; name: string }
 
@@ -50,6 +51,7 @@ const PostPage = () => {
     },
     onError: () => setError('댓글을 올리지 못했어요. 잠시 후 다시 시도해 주세요.'),
   })
+  const sendOnce = useSingleFlight(send.mutate)
   const startReply = (root: Comment, target: Comment) => {
     setReply({ rootId: root.id, name: authorLabel(target.author) })
     setReplyText('')
@@ -147,7 +149,7 @@ const PostPage = () => {
                   pending={send.isPending}
                   onChange={setReplyText}
                   onCancel={() => setReply(null)}
-                  onSubmit={() => send.mutate({ text: `@${reply.name} ${replyText.trim()}`, parentId: root.id })}
+                  onSubmit={() => sendOnce({ text: `@${reply.name} ${replyText.trim()}`, parentId: root.id })}
                 />
               ) : null}
             </div>
@@ -157,7 +159,7 @@ const PostPage = () => {
           className="comment-pill"
           onSubmit={(event) => {
             event.preventDefault()
-            if (ready && !send.isPending) send.mutate({ text: body.trim() })
+            if (ready && !send.isPending) sendOnce({ text: body.trim() })
           }}
         >
           <input className="b1" aria-label="댓글" value={body} maxLength={COMMENT_MAX} placeholder={COMMENT_PLACEHOLDER} onChange={(event) => setBody(event.target.value)} />

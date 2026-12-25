@@ -242,3 +242,4 @@ export const LINK_COPIED = '링크를 복사했어요'
 export const OFFER_ONCE = '제안은 프로필마다 한 번 보낼 수 있어요'
 
 export const VERIFIED_COMPANY = '재직 인증'
+export const FOLLOW_FAILED = '팔로우를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'

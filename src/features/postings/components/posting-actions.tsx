@@ -11,7 +11,7 @@ import { useSession } from '../../../shared/auth/use-session'
 import { canUseEmployerAi } from '../../billing'
 import type { PostingView } from '../../../shared/api/mock'
 const ApplySheet = lazy(() => import('./apply-sheet'))
-import { APPLIED_HINT, APPLIED_LABEL, APPLIED_TOAST, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_LABEL, BOOKMARKED_TOAST, EMPLOYER_POSTING_CTA, EMPLOYER_POSTING_NOTE, EMPLOYER_VERIFY_PATH, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, WITHDRAWN_APPLY_BLOCKED, applicantsLabel, guestApplyAction } from '../constants'
+import { APPLIED_HINT, APPLIED_LABEL, APPLIED_TOAST, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_FAILED, BOOKMARK_LABEL, BOOKMARKED_TOAST, EMPLOYER_POSTING_CTA, EMPLOYER_POSTING_NOTE, EMPLOYER_VERIFY_PATH, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, WITHDRAWN_APPLY_BLOCKED, applicantsLabel, guestApplyAction } from '../constants'
 import GuestApplyDialog from './guest-apply-dialog'
 import { postingActionMode } from '../utils/posting-mode'
 import { shareLink } from '../utils/share-link'
@@ -37,7 +37,7 @@ const copyUrl = async (url: string) => {
   }
 }
 
-const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (message: string) => void }) => {
+const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (message: string, options?: { tone: 'err' }) => void }) => {
   const session = useSession()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -59,6 +59,7 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
       await queryClient.invalidateQueries({ queryKey: ['postings'] })
       await queryClient.invalidateQueries({ queryKey: ['bookmarks'] })
     },
+    onError: () => onToast(BOOKMARK_FAILED, { tone: 'err' }),
   })
   if (mode === 'webview') return null
   const returnTo = `/postings/${posting.id}`

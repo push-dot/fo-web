@@ -1900,3 +1900,9 @@ html:has(.browser .mtab){scroll-padding-bottom:calc(64px + env(safe-area-inset-b
 .browser :is(.jobs-sort-btn,.search-clear,.recent-head button,.social-head .text-link,.back,.cm-reply,.biz-count,.editor-polish,.skill-x,.editor-close,.biz-crumb a,.chat-usage a,.chat-notice .text-link,.member-main>.text-link)::after,.pb-faq-item a::after{content:'';position:absolute;top:50%;left:50%;width:max(100%,24px);height:max(100%,24px);transform:translate(-50%,-50%)}
 .browser .biz-crumb a+svg+a{padding-block:1px;margin-block:-1px}
 .status-load{min-height:100vh;min-height:100dvh}
+.outside-dialog h2{margin:0;font-size:19px;line-height:1.4;word-break:keep-all}
+.outside-dialog p{margin:0;color:var(--t2);word-break:keep-all}
+.outside-dialog p:empty{display:none}
+.outside-dialog .outside-address{overflow-wrap:anywhere;word-break:break-all;user-select:all}
+.outside-dialog .browser{min-height:0}
+.outside-dialog .text-link{align-self:center;min-height:44px;padding:0 16px;border:0;background:none;font-family:inherit}

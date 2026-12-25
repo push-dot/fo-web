@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import { sessionStore } from '../shared/auth/session'
 import AiConsentHost from './ai-consent-host'
+import OutsideBrowserHost from './outside-browser-host'
 
 export const shouldRetry = (failureCount: number, error: unknown) =>
   !(error instanceof ApiError && error.status < 500) && failureCount < 1
@@ -18,6 +19,7 @@ const Providers = ({ children }: { children: ReactNode }) => (
   <QueryClientProvider client={queryClient}>
     {children}
     <AiConsentHost />
+    <OutsideBrowserHost />
   </QueryClientProvider>
 )
 
