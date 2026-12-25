@@ -76,7 +76,6 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
     }, () => setPending(false))
   }
 
-  // The failure dialog opens on arrival, so there is no button to give the focus back to.
   useEffect(() => {
     if (hadFailed.current && !failed) heading.current?.focus()
     hadFailed.current = Boolean(failed)

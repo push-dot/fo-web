@@ -31,7 +31,6 @@ const Popover = ({ label, onClose, className, style, children }: PopoverProps) =
   }, [narrow, opener])
   useEffect(() => {
     const pop = ref.current
-    // A menu inside has already focused its first item: child effects run first.
     if (!pop || pop.contains(document.activeElement)) return
     const first = opener?.matches(':focus-visible') ? pop.querySelector<HTMLElement>(FOCUSABLE) : null
     ;(first ?? pop).focus({ preventScroll: true })
@@ -47,7 +46,6 @@ const Popover = ({ label, onClose, className, style, children }: PopoverProps) =
       const host = ref.current?.parentElement
       if (host && !host.contains(event.target as Node)) onClose()
     }
-    // focusin, not blur: by now the focus has landed, so closing does not pull it back to the opener.
     const onFocusIn = (event: FocusEvent) => {
       const host = ref.current?.parentElement
       if (host && !host.contains(event.target as Node)) onClose()

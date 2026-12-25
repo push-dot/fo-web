@@ -4,7 +4,6 @@ import { useRouteMeta } from '../shared/seo/use-page-meta'
 import { isWebView } from '../shared/utils/bridge'
 import { CONTENT_ID } from './constants'
 
-/** Moves the focus to the new page and has its title read after an in-app move. */
 const useRouteFocus = (owned: boolean) => {
   const { pathname } = useLocation()
   const shown = useRef(pathname)
@@ -19,7 +18,6 @@ const useRouteFocus = (owned: boolean) => {
     if (moved) {
       const content = document.getElementById(CONTENT_ID)
       if (content && !content.contains(document.activeElement)) content.focus({ preventScroll: true })
-      // A page that sets its own title may do so only after its data arrives.
       if (owned || document.title !== before.current) say()
       watch.observe(document.head, { subtree: true, childList: true, characterData: true })
     }
