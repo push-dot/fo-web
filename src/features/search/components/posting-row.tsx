@@ -1,7 +1,7 @@
 import type { Posting } from '@push/api-client'
 import { brandColor, careerLabel } from '@push/shared'
 import { Link } from 'react-router-dom'
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import Highlight from './highlight'
 
 const PostingRow = ({ posting, q }: { posting: Posting; q: string }) => (

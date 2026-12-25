@@ -1,5 +1,5 @@
 import type { SentCopy } from '../types'
-import { everyPage } from '../../../shared/utils/every-page'
+import { everyPage } from '@web/core/utils/every-page'
 import {
   applicationsGet as fetchApplication,
   applicationsSent as fetchSent,
@@ -13,7 +13,7 @@ import {
   postingsApplicants as fetchApplicants,
   calendarCreate as calendarCreateOp,
   postingsSetApplicantStage as postingsSetApplicantStageOp,
-} from '../../../shared/api/operations'
+} from '@web/core/api/operations'
 
 export const applicationsList = (...args: Parameters<typeof fetchApplications>) =>
   fetchApplications(...args)

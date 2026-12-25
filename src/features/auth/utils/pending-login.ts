@@ -1,5 +1,5 @@
 import type { AccountType } from '@push/api-client'
-import { browserSessionStorage } from '../../../shared/utils/storage'
+import { browserSessionStorage } from '@web/core/utils/storage'
 import type { OAuthProvider } from './login-providers'
 import { linkedProvider } from './phone'
 

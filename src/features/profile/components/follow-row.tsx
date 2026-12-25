@@ -4,11 +4,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 
 import { profilesUnfollow } from '../api/fetchers'
-import { initials } from '../../../shared/utils/format'
-import Toast, { useToast } from '../../../shared/ui/toast'
+import { initials } from '@web/core/utils/format'
+import Toast, { useToast } from '@web/ui/toast'
 import { FOLLOW_FAILED, FOLLOWING_LABEL } from '../constants'
 import { followLine } from '../utils/follow-line'
-import { serverReason } from '../../../shared/utils/server-reason'
+import { serverReason } from '@web/core/utils/server-reason'
 
 const FollowRow = ({ profile }: { profile: Profile }) => {
   const queryClient = useQueryClient()

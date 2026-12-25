@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(new URL('../../styles.css', import.meta.url), 'utf8')
+const css = readFileSync(new URL('../../../packages/ui/styles.css', import.meta.url), 'utf8')
 const mobile = css.slice(css.lastIndexOf('@media (max-width:600px){', css.indexOf('.browser .job-grid{grid-template-columns:repeat(2')))
 
 describe('home shortcuts on mobile', () => {

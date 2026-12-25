@@ -1,5 +1,5 @@
 import { CHAT_DELETE_LABEL } from '../constants'
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 
 const ChatDelete = ({
   admin,

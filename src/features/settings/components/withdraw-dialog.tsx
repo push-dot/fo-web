@@ -5,9 +5,9 @@ import { useNavigate } from 'react-router-dom'
 
 import { useSignOut } from '../../auth'
 import { meDeleteAccount } from '../api/fetchers'
-import ConfirmDialog from '../../../shared/ui/confirm-dialog'
-import Icon from '../../../shared/ui/icon'
-import { useSingleFlight } from '../../../shared/utils/use-single-flight'
+import ConfirmDialog from '@web/ui/confirm-dialog'
+import Icon from '@web/ui/icon'
+import { useSingleFlight } from '@web/core/utils/use-single-flight'
 import { ADMIN_TRANSFER, DELETE_FAILED, DELETE_RETENTION, DELETE_SUBSCRIPTION, REAUTH, WITHDRAW_CONFIRM, WITHDRAW_TITLE } from '../constants'
 
 const WithdrawDialog = ({ subscriptionNote, onClose }: { subscriptionNote: boolean; onClose: () => void }) => {

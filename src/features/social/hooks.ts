@@ -1,7 +1,7 @@
 import type { SocialAuthor } from '@push/api-client'
 
 import { useMyCompany } from '../company'
-import { useSession } from '../../shared/auth/use-session'
+import { useSession } from '@web/core/session/use-session'
 
 export const useOwns = (authorId: string) => {
   const session = useSession()

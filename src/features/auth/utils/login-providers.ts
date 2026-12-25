@@ -1,7 +1,7 @@
 import type { EmailSignupInput } from '@push/api-client'
 
 import type { AccountType } from './access'
-import { appleSignInLive } from '../../../shared/config/apple-sign-in'
+import { appleSignInLive } from '@web/core/config/apple-sign-in'
 import { PASSWORD_MAX, PASSWORD_MIN, EMAIL_TAKEN_EMPLOYER_COPY, EMAIL_TAKEN_PERSONAL_COPY, PASSWORD_LENGTH_COPY } from '../constants'
 
 export type OAuthProvider = 'google' | 'apple' | 'github'

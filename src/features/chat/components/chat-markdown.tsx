@@ -1,5 +1,5 @@
 import { memo, useState } from 'react'
-import { copyText } from '../../../shared/utils/copy-text'
+import { copyText } from '@web/core/utils/copy-text'
 import { markdownBlocks, type MdBlock } from '../utils/markdown'
 import MarkdownLine from './markdown-line'
 import { CODE_LABEL, COPIED, COPY, TABLE_LABEL } from '../utils/chat-copy'

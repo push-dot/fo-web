@@ -1,11 +1,11 @@
 import { ApiError } from '@push/api-client'
-import { useLegalStatus } from '../shared/api/legal'
-import Status from '../shared/ui/status'
-import { usePageMeta } from '../shared/seo/use-page-meta'
+import { useLegalStatus } from '@web/core/api/legal'
+import Status from '@web/ui/status'
+import { usePageMeta } from '@web/core/seo/use-page-meta'
 import LegalPage from '../pages/legal/legal-page'
 import type { LegalKind } from '../pages/legal/constants'
 import NotFoundPage from '../pages/not-found/not-found-page'
-import { ROUTE_HANDLE } from './constants'
+import { ROUTE_HANDLE } from '@web/core/routes/constants'
 
 const ReleasedLegalPage = ({ kind, version }: { kind: LegalKind; version: string }) => {
   const legal = useLegalStatus(true, true)

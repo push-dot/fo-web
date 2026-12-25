@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
-import { sessionStore } from '../../../shared/auth/session'
+import { sessionStore } from '@web/core/session/session'
 import CompanyPanel from './company-panel'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })

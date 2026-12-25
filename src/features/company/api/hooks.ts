@@ -1,7 +1,7 @@
 import { ApiError, type EmployerPlan } from '@push/api-client'
 import { useQuery } from '@tanstack/react-query'
 import { companiesMe, companiesMembers } from './fetchers'
-import { companiesInvites } from '../../../shared/api/operations'
+import { companiesInvites } from '@web/core/api/operations'
 
 type CompanyQueryOptions = {
   enabled?: boolean

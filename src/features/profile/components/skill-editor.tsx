@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import { SKILL_LIMITS, SKILL_ADD, SKILL_PLACEHOLDER, SKILL_REMOVE } from '../constants'
 
 const SkillEditor = ({

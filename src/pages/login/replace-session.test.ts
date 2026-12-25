@@ -3,16 +3,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const cookie = vi.hoisted(() => ({ on: false }))
 const logout = vi.hoisted(() => vi.fn(async () => undefined))
-vi.mock('../../shared/auth/cookie-session', async (original) => ({
+vi.mock('../../../packages/core/session/cookie-session', async (original) => ({
   ...(await original<object>()),
   get cookieSession() {
     return cookie.on
   },
 }))
-vi.mock('../../shared/api/operations', () => ({ authLogout: logout }))
+vi.mock('../../../packages/core/api/operations', () => ({ authLogout: logout }))
 
 const { replaceSession } = await import('./replace-session')
-const { sessionStore } = await import('../../shared/auth/session')
+const { sessionStore } = await import('@web/core/session/session')
 const session = (id: string) => ({ accessToken: id, refreshToken: `refresh-${id}`, user: { id } }) as never
 
 describe('replaceSession', () => {

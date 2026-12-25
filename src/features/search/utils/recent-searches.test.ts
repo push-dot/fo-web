@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { KeyValueStore } from '../../../shared/utils/storage'
+import type { KeyValueStore } from '@web/core/utils/storage'
 import { clearRecentSearches, readRecentSearches, removeRecentSearch, saveRecentSearch } from './recent-searches'
 
 const memory = (): KeyValueStore => {

@@ -1,4 +1,4 @@
-export { RECENT_SEARCH_KEY } from '../../shared/auth/constants'
+export { RECENT_SEARCH_KEY } from '@web/core/session/constants'
 
 export const RECENT_SEARCH_LIMIT = 8
 

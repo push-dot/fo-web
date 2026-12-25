@@ -4,9 +4,9 @@ import { Route, Routes, StaticRouter } from 'react-router-dom'
 import HomePage from '../pages/home/home-page'
 import JobsPage from '../pages/jobs/jobs-page'
 import PostingPage from '../pages/posting/posting-page'
-import { cookieSession } from '../shared/auth/cookie-session'
-import { FIRST_VIEW_DATA_ID, FIRST_VIEW_ID, FIRST_VIEW_SCRIPT, FIRST_VIEW_TEMPLATE_ID } from '../shared/config/first-view'
-import { jsonLdText } from '../shared/seo/json-ld'
+import { cookieSession } from '@web/core/session/cookie-session'
+import { FIRST_VIEW_DATA_ID, FIRST_VIEW_ID, FIRST_VIEW_SCRIPT, FIRST_VIEW_TEMPLATE_ID } from '@web/core/config/first-view'
+import { jsonLdText } from '@web/core/seo/json-ld'
 import Shell from './shell'
 
 const holdLazyPictures = (markup: string) =>

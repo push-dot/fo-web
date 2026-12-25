@@ -4,14 +4,14 @@ import { brandColor } from '@push/shared'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { assetUrl } from '../../../shared/api/client'
-import { initials, lengthCount } from '../../../shared/utils/format'
-import Dialog from '../../../shared/ui/dialog'
-import Icon from '../../../shared/ui/icon'
+import { assetUrl } from '@web/core/api/client'
+import { initials, lengthCount } from '@web/core/utils/format'
+import Dialog from '@web/ui/dialog'
+import Icon from '@web/ui/icon'
 import { OFFER_BLOCKED, OFFER_MAX, OFFER_SENT } from '../constants'
 import { offerFailure } from '../utils/offer-error'
 import { profilesOffer } from '../api/fetchers'
-import { useSingleFlight } from '../../../shared/utils/use-single-flight'
+import { useSingleFlight } from '@web/core/utils/use-single-flight'
 
 
 type Props = { profile: Profile; onClose: () => void; onSent: (message: string) => void; onType?: (text: string) => void; onGone?: () => void }

@@ -10,9 +10,9 @@ import {
   conversationsFollow,
   conversationsResolveApproval,
   conversationsStream,
-} from '../../../shared/api/operations'
+} from '@web/core/api/operations'
 import type { TurnDeps } from '../utils/chat-turn'
-import { everyPage } from '../../../shared/utils/every-page'
+import { everyPage } from '@web/core/utils/every-page'
 
 export const conversationsAll = () => everyPage((page) => fetchConversations({ audience: 'EMPLOYER', ...page }))
 

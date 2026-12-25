@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { CONTENT_ID } from './constants'
+import { CONTENT_ID } from '@web/core/routes/constants'
 import SkipLink from './skip-link'
 import shellSource from './shell?raw'
 
@@ -12,7 +12,7 @@ describe('skip link', () => {
   })
 
   it('is hidden off screen until it takes keyboard focus', async () => {
-    const css = (await import('../styles.css?raw')).default
+    const css = (await import('../../packages/ui/styles.css?raw')).default
     expect(css).toMatch(/\.skip-link\{[^}]*top:-\d+px/)
     expect(css).toMatch(/\.skip-link:focus-visible\{top:\d+px\}/)
   })

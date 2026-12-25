@@ -1,11 +1,11 @@
-import { currentSide } from '../../shared/config/side'
+import { currentSide } from '@web/core/config/side'
 import type { Session } from '@push/api-client'
 import { AccountTypeControl, AuthProviderButton, loginProviders, useOAuthStart, useNextParam, PhoneFlow, pathAfterAuth } from '../../features/auth'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
-import { takeReturnTo } from '../../shared/auth/return-path'
-import { sessionStore } from '../../shared/auth/session'
+import { takeReturnTo } from '@web/core/session/return-path'
+import { sessionStore } from '@web/core/session/session'
 import EmployerSignup from './employer-signup'
 import { LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_SIGNUP_METHOD, SIGNUP_HAS_ACCOUNT } from './constants'
 

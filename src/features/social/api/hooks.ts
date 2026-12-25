@@ -1,10 +1,10 @@
 import type { PostCategory } from '@push/api-client'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { meCommentedPosts as fetchCommentedPosts } from '../../../shared/api/operations'
+import { meCommentedPosts as fetchCommentedPosts } from '@web/core/api/operations'
 import { postsGet, postsList, postsComments, mePosts } from './fetchers'
 import { POPULAR_PARAMS } from '../constants'
 import { topByViews } from '../utils/popular-posts'
-import { usePagedList } from '../../../shared/utils/use-paged-list'
+import { usePagedList } from '@web/core/utils/use-paged-list'
 
 export const useMyPosts = (enabled = true) =>
   usePagedList(['my-posts'], mePosts, enabled)

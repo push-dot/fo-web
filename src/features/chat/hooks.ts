@@ -19,8 +19,8 @@ import {
 } from '@push/api-client'
 import { useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import type { SurfaceHost } from '../../shared/a2ui'
-import { withCleanup } from '../../shared/utils/with-cleanup'
+import type { SurfaceHost } from '@web/ui/a2ui'
+import { withCleanup } from '@web/core/utils/with-cleanup'
 import type { ChatIntent } from './utils/employer-chat'
 import {
   acceptedFailure,
@@ -47,9 +47,9 @@ import {
 } from './utils/chat-turn'
 import { conversationsAttach, conversationsCreateEmployer, chatTurnDeps } from './api/fetchers'
 import { createLiveTurnStore } from './stores'
-import { useCompanyBilling, usePaymentsOpen } from '../billing'
+import { useCompanyBilling, usePaymentsOpen } from '@web/features/billing'
 import { useEmployerPlan } from '../company'
-import { PLAN_NAME } from '../billing'
+import { PLAN_NAME } from '@web/features/billing'
 import { usedPercent } from './utils/chat-usage'
 import { UPLOAD_STOPPED_NOTICE, refusesFile } from './constants'
 

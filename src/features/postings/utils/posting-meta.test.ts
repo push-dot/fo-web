@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { jsonLdText } from '../../../shared/seo/json-ld'
+import { jsonLdText } from '@web/core/seo/json-ld'
 import { isPostingClosed, postingMeta, postingPageMeta } from './posting-meta'
 
 const NOW = Date.parse('2026-12-10T03:00:00+09:00')

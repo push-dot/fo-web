@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { NAV } from '../../../app/constants'
-import Dialog from '../../../shared/ui/dialog'
-import Icon from '../../../shared/ui/icon'
+import { NAV } from '@web/core/routes/constants'
+import Dialog from '@web/ui/dialog'
+import Icon from '@web/ui/icon'
 import { GUEST_APPLY_BODY, GUEST_APPLY_TITLE, SIGN_UP } from '../constants'
 
 const GuestApplyDialog = ({ onClose, onLogin, onSignup }: { onClose: () => void; onLogin: () => void; onSignup: () => void }) => (

@@ -17,8 +17,8 @@ import { APP_ROUTES } from './routes'
 
 const page = vi.hoisted(() => ({ status: vi.fn() }))
 
-vi.mock('../src/shared/api/operations', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../src/shared/api/operations')>()),
+vi.mock('../packages/core/api/operations', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@web/core/api/operations')>()),
   legalStatus: page.status,
 }))
 

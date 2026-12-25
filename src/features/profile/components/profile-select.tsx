@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import { PROFILE_FIELDS } from '../constants'
 
 type Option = { value: string; label: string }

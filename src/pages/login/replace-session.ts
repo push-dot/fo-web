@@ -1,8 +1,8 @@
 import type { Session } from '@push/api-client'
 
-import { authLogout } from '../../shared/api/operations'
-import { cookieSession } from '../../shared/auth/cookie-session'
-import { sessionStore } from '../../shared/auth/session'
+import { authLogout } from '@web/core/api/operations'
+import { cookieSession } from '@web/core/session/cookie-session'
+import { sessionStore } from '@web/core/session/session'
 
 export const replaceSession = async (next: Session) => {
   const old = sessionStore.load()?.refreshToken

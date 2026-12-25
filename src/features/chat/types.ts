@@ -1,4 +1,4 @@
-import type { SurfaceHost } from '../../shared/a2ui'
+import type { SurfaceHost } from '@web/ui/a2ui'
 import type { ChatIntent } from './utils/employer-chat'
 
 export type ChatPerson = {

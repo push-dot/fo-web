@@ -1,4 +1,4 @@
-import { IMAGE_MAX_BYTES, IMAGE_TOO_LARGE } from '../../../shared/utils/image-limit'
+import { IMAGE_MAX_BYTES, IMAGE_TOO_LARGE } from '@web/core/utils/image-limit'
 import { brandColor } from '@push/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useId, useRef, type ReactNode } from 'react'
@@ -6,12 +6,12 @@ import { Link } from 'react-router-dom'
 
 import { useMyCompany } from '../api/hooks'
 import { changeCompanyLogo } from '../api/fetchers'
-import { assetUrl } from '../../../shared/api/client'
-import { useSession } from '../../../shared/auth/use-session'
+import { assetUrl } from '@web/core/api/client'
+import { useSession } from '@web/core/session/use-session'
 import { formatBno } from '../utils/verify-input'
-import Icon from '../../../shared/ui/icon'
-import Toast, { useToast } from '../../../shared/ui/toast'
-import UploadNote from '../../../shared/ui/upload-note'
+import Icon from '@web/ui/icon'
+import Toast, { useToast } from '@web/ui/toast'
+import UploadNote from '@web/ui/upload-note'
 import { COMPANY_INDUSTRY, COMPANY_INTRO, COMPANY_LOCKED, COMPANY_LOGO, companyLogoError, COMPANY_NO_HUB, COMPANY_REPRESENTATIVE, COMPANY_UNVERIFIED, COMPANY_VERIFIED, COMPANY_WEBSITE } from '../constants'
 
 const Fact = ({ label, children }: { label: string; children: ReactNode }) => (

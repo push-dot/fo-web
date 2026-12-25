@@ -1,7 +1,7 @@
 import { ApiError } from '@push/api-client'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import { useSingleFlight } from '../../../shared/utils/use-single-flight'
+import { useSingleFlight } from '@web/core/utils/use-single-flight'
 import { REPORT_COPY } from '../constants'
 import type { ReportBody, ReportTarget } from '../types'
 import { meContentReport } from './fetchers'

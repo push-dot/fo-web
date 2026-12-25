@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import Icon from '../../../shared/ui/icon'
-import Menu from '../../../shared/ui/menu'
-import Popover from '../../../shared/ui/popover'
-import type { MenuItem } from '../../../shared/ui/types'
+import Icon from '@web/ui/icon'
+import Menu from '@web/ui/menu'
+import Popover from '@web/ui/popover'
+import type { MenuItem } from '@web/ui/types'
 import { MORE_LABEL } from '../constants'
 
 const RowMore = ({ label, items }: { label: string; items: MenuItem[] }) => {

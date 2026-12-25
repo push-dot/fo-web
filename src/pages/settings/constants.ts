@@ -1,6 +1,6 @@
 import type { Settings } from '@push/api-client'
 import { LEGAL_OPERATOR } from '@push/shared'
-import type { ThemeChoice } from '../../shared/utils/theme'
+import type { ThemeChoice } from '@web/core/utils/theme'
 
 export const CONSENT_COPY =
   '내 서류와 평가 결과를 가공해 다른 사용자와 기업의 AI가 참고 자료로 써요'
@@ -96,7 +96,7 @@ export {
   AI_TRANSFER_OFF_BODY_PERSONAL_APP,
   AI_TRANSFER_OFF_BODY_PERSONAL_BASE,
   AI_TRANSFER_STATE_OFF,
-} from '../../shared/config/ai-consent'
+} from '@web/core/config/ai-consent'
 
 export const AI_TRANSFER_OFF_TITLE = 'AI 제공사에 정보를 그만 보낼까요?'
 

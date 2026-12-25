@@ -1,4 +1,4 @@
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 
 type Option<T extends string> = { key: T; label: string }
 

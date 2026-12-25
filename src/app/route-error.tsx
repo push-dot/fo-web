@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
 import { useNavigate, useRouteError } from 'react-router-dom'
-import { isWebView } from '../shared/utils/bridge'
-import { reportError } from '../shared/monitoring'
-import { usePageMeta } from '../shared/seo/use-page-meta'
-import { ROUTE_ERROR_META } from './constants'
+import { isWebView } from '@web/core/utils/bridge'
+import { reportError } from '@web/core/monitoring'
+import { usePageMeta } from '@web/core/seo/use-page-meta'
+import { ROUTE_ERROR_META } from '@web/core/routes/constants'
 import ErrorScreen from './error-screen'
 
 const RouteError = () => {

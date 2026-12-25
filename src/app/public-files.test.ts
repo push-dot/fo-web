@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { SITE_ORIGIN } from '../shared/seo'
+import { SITE_ORIGIN } from '@web/core/seo'
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), 'utf8')
 const exists = (path: string) => existsSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)))

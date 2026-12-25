@@ -1,4 +1,4 @@
-import { browserSessionStorage } from '../../../shared/utils/storage/browser-storage'
+import { browserSessionStorage } from '@web/core/utils/storage/browser-storage'
 import { SIGNUP_KEPT_KEY } from '../constants'
 
 export type SignupKept = {

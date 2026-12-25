@@ -4,11 +4,11 @@ import { LegendList } from '@legendapp/list/react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { NARROW, useMedia } from '../../shared/utils/use-media'
-import Icon from '../../shared/ui/icon'
-import Skeleton from '../../shared/ui/skeleton'
-import StateBlock from '../../shared/ui/state-block'
-import ErrorState from '../../shared/ui/error-state'
+import { NARROW, useMedia } from '@web/core/utils/use-media'
+import Icon from '@web/ui/icon'
+import Skeleton from '@web/ui/skeleton'
+import StateBlock from '@web/ui/state-block'
+import ErrorState from '@web/ui/error-state'
 import { HUB_ERROR, HUB_PAGE_SIZE } from './constants'
 
 const HUB_CARD_HEIGHT = 120

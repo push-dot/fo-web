@@ -1,6 +1,6 @@
 import type { CurrentNotice } from '@push/api-client'
 
-import { browserLocalStorage, type KeyValueStore } from '../../../shared/utils/storage'
+import { browserLocalStorage, type KeyValueStore } from '@web/core/utils/storage'
 import { NOTICE_DISMISSED_KEY } from '../constants'
 
 export const visibleNotice = (notice: CurrentNotice | null | undefined, dismissed: string | null) =>

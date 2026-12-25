@@ -1,5 +1,5 @@
 import { LEGAL_DOCUMENTS, LEGAL_DOCUMENTS_11, LEGAL_EFFECTIVE_DATE, LEGAL_VERSION, legalDocuments14, type LegalDocument, type LegalDocumentKey } from '@push/shared'
-import { LEGAL_VERSION_11, LEGAL_VERSION_14 } from '../../shared/api/legal-versions'
+import { LEGAL_VERSION_11, LEGAL_VERSION_14 } from '@web/core/api/legal-versions'
 
 export type LegalKind = 'terms' | 'privacy' | 'privacyConsent' | 'marketingConsent' | 'paidTerms'
 

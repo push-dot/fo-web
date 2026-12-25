@@ -1,4 +1,4 @@
-import { appStoreLive } from '../../shared/config/app-store'
+import { appStoreLive } from '@web/core/config/app-store'
 import AppStoreButton from './app-store-button'
 
 const LandingCta = () => (

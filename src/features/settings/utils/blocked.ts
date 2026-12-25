@@ -1,6 +1,6 @@
 import type { BlockedUser, ListEnvelope } from '@push/api-client'
 
-import { dateLabel, koreaDay } from '../../../shared/utils/format'
+import { dateLabel, koreaDay } from '@web/core/utils/format'
 
 export const blockedCount = (total: number | undefined) => (total === undefined ? '' : `${total}명`)
 

@@ -1,9 +1,9 @@
 import type { Profile } from '@push/api-client'
 import { brandColor } from '@push/shared'
 
-import { assetUrl } from '../../../shared/api/client'
-import Toast, { useToast } from '../../../shared/ui/toast'
-import { initials } from '../../../shared/utils/format'
+import { assetUrl } from '@web/core/api/client'
+import Toast, { useToast } from '@web/ui/toast'
+import { initials } from '@web/core/utils/format'
 import { BLOCKED_COPY, useUnblockPerson } from '../../settings'
 import { BLOCKED_PROFILE_NOTE } from '../constants'
 

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 
 const AuthBack = ({ label, to, onClick }: { label: string; to?: string; onClick?: () => void }) => {
   const mark = <Icon name="back" size={18} />

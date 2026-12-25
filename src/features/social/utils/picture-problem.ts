@@ -1,7 +1,7 @@
 import { ApiError } from '@push/api-client'
 
-import { IMAGE_MAX_BYTES, IMAGE_TOO_LARGE } from '../../../shared/utils/image-limit'
-import { serverReason } from '../../../shared/utils/server-reason'
+import { IMAGE_MAX_BYTES, IMAGE_TOO_LARGE } from '@web/core/utils/image-limit'
+import { serverReason } from '@web/core/utils/server-reason'
 import { PICTURE_COPY, PICTURE_TYPES } from '../constants'
 
 export const pictureProblem = (file: Pick<File, 'type' | 'size'>) => {

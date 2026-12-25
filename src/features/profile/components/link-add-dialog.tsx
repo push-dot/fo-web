@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import Dialog from '../../../shared/ui/dialog'
-import Icon from '../../../shared/ui/icon'
+import Dialog from '@web/ui/dialog'
+import Icon from '@web/ui/icon'
 import { CANCEL_LABEL, CLOSE_LABEL, LINK_ADD, LINK_ADD_CONFIRM, LINK_FIELD, LINK_HINT, LINK_KINDS, LINK_PROBLEM } from '../constants'
 import { linkOf } from '../utils/entry-rules'
 import { guessLinkKind } from '../utils/my-rules'

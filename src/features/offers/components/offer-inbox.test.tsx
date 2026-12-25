@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import OfferInbox from './offer-inbox'
-import { sessionStore } from '../../../shared/auth/session'
+import { sessionStore } from '@web/core/session/session'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 

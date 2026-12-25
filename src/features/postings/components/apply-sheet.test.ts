@@ -3,13 +3,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiError } from '@push/api-client'
 import { APPLY_CONSENT } from '@push/shared'
 import { act, createElement } from 'react'
-import type { ListedSource } from '../../../shared/api/sources'
+import type { ListedSource } from '@web/core/api/sources'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ApplySheet from './apply-sheet'
 import { SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED } from '../constants'
-import { FILE_NOT_CHECKED_NOTICE, ORIGINAL_REMOVED_NOTICE } from '../../../shared/config/documents'
+import { FILE_NOT_CHECKED_NOTICE, ORIGINAL_REMOVED_NOTICE } from '@web/core/config/documents'
 import { APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_CONSENT_REQUIRED_ERROR, APPLY_LOCK, APPLY_RETRY, ORIGINAL_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, seoulWhen, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true

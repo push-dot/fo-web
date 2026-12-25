@@ -1,5 +1,5 @@
 import type { OriginalRemovedReason } from '@push/api-client'
-import { displayName } from '../../../shared/utils/format'
+import { displayName } from '@web/core/utils/format'
 
 export type RemovedOriginal = {
   id: string

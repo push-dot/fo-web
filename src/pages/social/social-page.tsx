@@ -4,10 +4,10 @@ import { LegendList } from '@legendapp/list/react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { compactCount } from '../../shared/utils/format'
-import Skeleton from '../../shared/ui/skeleton'
-import StateBlock from '../../shared/ui/state-block'
-import ErrorState from '../../shared/ui/error-state'
+import { compactCount } from '@web/core/utils/format'
+import Skeleton from '@web/ui/skeleton'
+import StateBlock from '@web/ui/state-block'
+import ErrorState from '@web/ui/error-state'
 import { POPULAR_TITLE, POST_PAGE_SIZE, SOCIAL_EMPTY, SOCIAL_ERROR, SOCIAL_RETRY, SOCIAL_TITLE } from './constants'
 
 const POST_CARD_HEIGHT = 170

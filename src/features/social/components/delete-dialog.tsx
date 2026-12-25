@@ -4,8 +4,8 @@ import { createPortal } from 'react-dom'
 
 import { DELETE_ACTION, type DeleteKind, DELETE_COPY } from '../constants'
 import { deleteFailure } from '../utils/delete-failure'
-import ConfirmDialog from '../../../shared/ui/confirm-dialog'
-import { useSingleFlight } from '../../../shared/utils/use-single-flight'
+import ConfirmDialog from '@web/ui/confirm-dialog'
+import { useSingleFlight } from '@web/core/utils/use-single-flight'
 
 type DeleteDialogProps = { kind: DeleteKind; onDelete: () => Promise<unknown>; onDeleted: () => void; onClose: () => void }
 

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest'
-import { api } from '../shared/api/client'
+import { api } from '@web/core/api/client'
 import { askPostingEarly } from './early-posting'
 import { queryClient } from './query-client'
 

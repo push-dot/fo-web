@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
   session: { user: { accountType: 'PERSONAL', companyId: null } } as unknown,
 }))
 
-vi.mock('../../../shared/auth/use-session', () => ({
+vi.mock('../../../../packages/core/session/use-session', () => ({
   useSession: () => mocks.session,
 }))
 

@@ -1,8 +1,8 @@
 import { useHasUnread, useNotifications, useNoticeActions } from '../api/hooks'
-import Toast, { useToast } from '../../../shared/ui/toast'
-import Skeleton from '../../../shared/ui/skeleton'
-import StateBlock from '../../../shared/ui/state-block'
-import ErrorState from '../../../shared/ui/error-state'
+import Toast, { useToast } from '@web/ui/toast'
+import Skeleton from '@web/ui/skeleton'
+import StateBlock from '@web/ui/state-block'
+import ErrorState from '@web/ui/error-state'
 import {
   NOTIFICATION_EMPTY,
   NOTIFICATION_ERROR,
@@ -12,7 +12,7 @@ import {
   NOTIFICATION_TITLE,
 } from '../constants'
 import NoticeRow from './notice-row'
-import NearEnd from '../../../shared/ui/near-end'
+import NearEnd from '@web/ui/near-end'
 
 const NotificationPanel = ({ onClose }: { onClose: () => void }) => {
   const query = useNotifications()

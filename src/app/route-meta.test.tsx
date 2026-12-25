@@ -4,8 +4,8 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { appRoutes } from './router'
-import { OLDER_LEGAL_HANDLE, ROUTE_HANDLE } from './constants'
-import { SITE_ORIGIN } from '../shared/seo'
+import { OLDER_LEGAL_HANDLE, ROUTE_HANDLE } from '@web/core/routes/constants'
+import { SITE_ORIGIN } from '@web/core/seo'
 import ScrollRoot from './scroll-root'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })

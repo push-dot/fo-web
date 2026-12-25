@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import styles from '../styles.css?raw'
+import styles from '../../packages/ui/styles.css?raw'
 
 type Rule = { at: number; selector: string; props: string[] }
 

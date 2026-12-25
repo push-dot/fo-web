@@ -1,14 +1,14 @@
 import { brandColor } from '@push/shared'
 import { NavLink, useLocation, useSearchParams } from 'react-router-dom'
 
-import { NAV } from '../../../app/constants'
+import { NAV } from '@web/core/routes/constants'
 import { useMyCompany } from '../../company'
 import { useOffers } from '../../offers'
 import { useMyProfile } from '../api/hooks'
-import { initials, roleLabel } from '../../../shared/utils/format'
-import { useSession } from '../../../shared/auth/use-session'
-import Icon from '../../../shared/ui/icon'
-import { ROLE_NAME } from '../../billing'
+import { initials, roleLabel } from '@web/core/utils/format'
+import { useSession } from '@web/core/session/use-session'
+import Icon from '@web/ui/icon'
+import { ROLE_NAME } from '@web/features/billing'
 import { EMPLOYER_ACTIVITY_MENU, EMPLOYER_MENU, PERSONAL_ACTIVITY_MENU, PERSONAL_MENU } from '../constants'
 
 const MySide = () => {

@@ -1,4 +1,4 @@
-import { closeAiNotice } from '../../../shared/utils/ai-notice-store'
+import { closeAiNotice } from '@web/core/utils/ai-notice-store'
 import { useAiNotice } from '../api/hooks'
 import AiNoticeDialog from './ai-notice-dialog'
 

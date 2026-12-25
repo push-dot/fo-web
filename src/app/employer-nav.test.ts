@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NAV } from './constants'
+import { NAV } from '@web/core/routes/constants'
 import { EMPLOYER_LINKS } from './shell-links'
 
 describe('employer header links', () => {

@@ -4,12 +4,12 @@ import { useState } from 'react'
 
 import { calendarUpdate } from '../api/hooks'
 import { calendarCreate } from '../api/fetchers'
-import Dialog from '../../../shared/ui/dialog'
-import Icon from '../../../shared/ui/icon'
+import Dialog from '@web/ui/dialog'
+import Icon from '@web/ui/icon'
 import { CALENDAR_COPY, EVENT_KINDS } from '../constants'
 import { staleEntry } from '../utils/calendar-failure'
 import { dateInput, dayChip, localStart, timeChip, timeInput } from '../utils/calendar'
-import { useSingleFlight } from '../../../shared/utils/use-single-flight'
+import { useSingleFlight } from '@web/core/utils/use-single-flight'
 
 const HOUR_MS = 3_600_000
 

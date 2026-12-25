@@ -2,7 +2,7 @@ import type { UserRef } from '@push/api-client'
 import { createPortal } from 'react-dom'
 
 import { useBlockPerson } from '../api/hooks'
-import ConfirmDialog from '../../../shared/ui/confirm-dialog'
+import ConfirmDialog from '@web/ui/confirm-dialog'
 import { BLOCK_COPY } from '../constants'
 
 type Props = { person: Pick<UserRef, 'id' | 'displayName'>; onClose: () => void; onDone: (message: string, failed: boolean) => void }

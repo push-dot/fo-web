@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
-import { displayName } from '../../../shared/utils/format'
-import Icon from '../../../shared/ui/icon'
+import { displayName } from '@web/core/utils/format'
+import Icon from '@web/ui/icon'
 import { CLOSE_LABEL } from '../constants'
 
 const DocumentErrorRow = ({

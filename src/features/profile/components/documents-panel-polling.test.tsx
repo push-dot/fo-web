@@ -4,7 +4,7 @@ import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ListedSource } from '../../../shared/api/sources'
+import type { ListedSource } from '@web/core/api/sources'
 import DocumentsPanel from './documents-panel'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -36,11 +36,11 @@ vi.mock('../hooks', () => ({
   useUndoDelete: () => ({ hidden: [], start: vi.fn(), undo: vi.fn() }),
 }))
 
-vi.mock('../../../shared/api/jobs', () => ({
+vi.mock('../../../../packages/core/api/jobs', () => ({
   useJob: () => ({ data: undefined }),
 }))
 
-vi.mock('../../../shared/ui/toast', () => ({
+vi.mock('../../../../packages/ui/toast', () => ({
   default: () => null,
   useToast: () => ({ message: null, tone: 'info', action: null, show: vi.fn() }),
 }))

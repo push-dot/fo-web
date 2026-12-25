@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import styles from '../../styles.css?raw'
+import styles from '../../../packages/ui/styles.css?raw'
 
 const shell = readFileSync(new URL('../../app/shell.tsx', import.meta.url), 'utf8')
 const rule = (selector: string) =>

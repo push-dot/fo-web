@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { createBrowserRouter } from 'react-router-dom'
-import { FIRST_VIEW_DATA_ID, FIRST_VIEW_ID } from '../shared/config/first-view'
+import { FIRST_VIEW_DATA_ID, FIRST_VIEW_ID } from '@web/core/config/first-view'
 import { queryClient } from './query-client'
 
 export const firstView = () => document.getElementById(FIRST_VIEW_ID)

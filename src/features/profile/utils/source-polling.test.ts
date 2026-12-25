@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SOURCE_POLL_INTERVAL_MS, SOURCE_POLL_LIMIT_MS } from '../../../shared/config/documents'
+import { SOURCE_POLL_INTERVAL_MS, SOURCE_POLL_LIMIT_MS } from '@web/core/config/documents'
 import { sourcePollActive } from './source-polling'
 
 describe('source polling', () => {

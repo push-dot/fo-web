@@ -1,4 +1,4 @@
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 import { EMPLOYER_BADGE } from '../constants'
 
 const EmployerBadge = () => (

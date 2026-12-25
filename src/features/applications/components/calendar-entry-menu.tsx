@@ -1,8 +1,8 @@
 import { useState } from 'react'
 
-import Icon from '../../../shared/ui/icon'
-import Menu from '../../../shared/ui/menu'
-import Popover from '../../../shared/ui/popover'
+import Icon from '@web/ui/icon'
+import Menu from '@web/ui/menu'
+import Popover from '@web/ui/popover'
 import { CALENDAR_COPY } from '../constants'
 
 type Props = { title: string; onEdit: () => void; onRemove: () => void }

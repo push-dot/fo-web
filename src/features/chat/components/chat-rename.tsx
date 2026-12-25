@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 
-import Dialog from '../../../shared/ui/dialog'
-import { useSingleFlight } from '../../../shared/utils/use-single-flight'
+import Dialog from '@web/ui/dialog'
+import { useSingleFlight } from '@web/core/utils/use-single-flight'
 import { useRenameConversation } from '../api/hooks'
 import { CHAT_RENAME_CANCEL, CHAT_RENAME_FIELD, CHAT_RENAME_LABEL, CHAT_RENAME_SAVE, CHAT_TITLE_MAX, chatRenameError } from '../constants'
 

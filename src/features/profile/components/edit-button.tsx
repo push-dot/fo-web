@@ -1,4 +1,4 @@
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 
 const EditButton = ({ label, onClick }: { label: string; onClick: () => void }) => (
   <button type="button" className="btn sec sm" onClick={onClick}>

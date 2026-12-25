@@ -1,4 +1,4 @@
-import { closeAiNotice } from '../../shared/utils/ai-notice-store'
+import { closeAiNotice } from '@web/core/utils/ai-notice-store'
 import { AI_NOTICE_CLOSE, AI_NOTICE_LOAD_FAIL, AI_NOTICE_RELOAD, AI_NOTICE_RETRY } from './constants'
 
 const AiConsentFailed = ({ again, onRetry }: { again: boolean; onRetry: () => void }) => {

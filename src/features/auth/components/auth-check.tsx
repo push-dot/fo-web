@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import Icon from '../../../shared/ui/icon'
+import Icon from '@web/ui/icon'
 
 const AuthCheck = ({
   checked,

@@ -1,6 +1,6 @@
 import { useAuthMe } from '../../features/auth'
-import { sessionStore } from '../../shared/auth/session'
-import ConfirmDialog from '../../shared/ui/confirm-dialog'
+import { sessionStore } from '@web/core/session/session'
+import ConfirmDialog from '@web/ui/confirm-dialog'
 import { SWITCH_BODY, SWITCH_CONFIRM, SWITCH_KEEP, SWITCH_NOW, SWITCH_OTHER, SWITCH_TITLE } from './constants'
 
 const SwitchAccountDialog = ({ onContinue, onKeep }: { onContinue: () => void; onKeep: () => void }) => {

@@ -1,4 +1,4 @@
-import Dialog from '../../../shared/ui/dialog'
+import Dialog from '@web/ui/dialog'
 import { AI_NOTICE_TITLE } from '../constants'
 import AiNotice from './ai-notice'
 

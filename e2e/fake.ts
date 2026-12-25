@@ -3,7 +3,7 @@ import { expect, test as base, type Page, type Route } from '@playwright/test'
 import { createServer, type ViteDevServer } from 'vite'
 
 type Mock = typeof import('../src/shared/api/mock/index')
-type SessionModule = typeof import('../src/shared/auth/session')
+type SessionModule = typeof import('@web/core/session/session')
 
 const API = 'https://push-be.youngjoon568.workers.dev/api/v1'
 const SESSION_KEY = 'push-web-session'
@@ -208,7 +208,7 @@ export const test = base.extend<{ fake: FakeServer }, { vite: ViteDevServer }>({
   fake: [async ({ page, baseURL, vite }, use) => {
     vite.moduleGraph.invalidateAll()
     const mock = (await vite.ssrLoadModule('/src/shared/api/mock/index.ts')) as Mock
-    const session = (await vite.ssrLoadModule('/src/shared/auth/session.ts')) as SessionModule
+    const session = (await vite.ssrLoadModule('/packages/core/session/session.ts')) as SessionModule
     const fake = new FakeServer(page, new URL(baseURL!).origin, mock, session)
     await fake.start()
     await use(fake)
