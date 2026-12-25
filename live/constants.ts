@@ -1,4 +1,17 @@
-export const BASE_URL = (process.env.LIVE_URL || 'https://push.devcyjoon.tech').replace(/\/+$/, '')
+const MAIN_HOSTS = 'push.devcyjoon.tech'
+const SPLIT_HOSTS = 'personal,company'
+const hosts = process.env.LIVE_HOSTS?.trim() || MAIN_HOSTS
+if (hosts !== MAIN_HOSTS && hosts !== SPLIT_HOSTS) throw new Error(`LIVE_HOSTS must be empty, ${MAIN_HOSTS} or ${SPLIT_HOSTS}, not ${hosts}`)
+
+export const SPLIT = hosts === SPLIT_HOSTS
+
+export const MAIN_URL = (process.env.LIVE_URL || `https://${MAIN_HOSTS}`).replace(/\/+$/, '')
+
+export const sideUrl = (side: 'personal' | 'company') => MAIN_URL.replace('//', `//${side}.`)
+
+export const BASE_URL = SPLIT ? sideUrl('personal') : MAIN_URL
+
+export const RELEASE_URLS = SPLIT ? [sideUrl('personal'), sideUrl('company')] : [MAIN_URL]
 
 export const EXPECTED_ENTRY = process.env.LIVE_ENTRY || undefined
 
