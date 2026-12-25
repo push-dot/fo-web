@@ -10,6 +10,8 @@ import Icon from '../../../shared/ui/icon'
 import AuthorAvatar from './author-avatar'
 import EmployerBadge from './employer-badge'
 import OwnPostMenu from './own-post-menu'
+import HiddenMark from './hidden-mark'
+import { editedMark } from '../utils/edit'
 import { useOwns } from '../hooks'
 import { POST_THUMBS } from '../constants'
 
@@ -25,9 +27,10 @@ const PostCard = ({ post }: { post: Post }) => {
             {authorLabel(post.author)}
             {post.author.employer ? <EmployerBadge /> : null}
           </span>
-          <span className="c1 t3">{`${category} · ${relativeTime(post.createdAt)}`}</span>
+          <span className="c1 t3">{`${category} · ${relativeTime(post.createdAt)}${editedMark(post)}`}</span>
         </span>
       </span>
+      <HiddenMark item={post} kind="post" />
       <strong className="h3">{post.title}</strong>
       <p className="b2 t2 post-excerpt">{post.body}</p>
       {post.imageUrls.length > 0 ? (

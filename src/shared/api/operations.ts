@@ -263,3 +263,10 @@ export const meRestoreLink = (...args: Parameters<Api['me']['restoreLink']>) => 
 export const uploadsImage = (...args: Parameters<Api['uploads']['image']>) => api.uploads.image(...args)
 
 export const meUnreadNotifications = () => http.get<{ data: { count: number } }>('me/notifications/unread').then((answer) => answer.data.count)
+
+export const meContentReport = (body: { targetType: 'post' | 'comment' | 'user'; targetId: string; reason: string; note?: string }) =>
+  sameKeyPost<unknown>('me/content-reports', body)
+
+export const postsEdit = (id: string, changes: object) => http.patch<unknown>(`posts/${id}`, { body: changes })
+
+export const postsEditComment = (id: string, commentId: string, body: string) => http.patch<unknown>(`posts/${id}/comments/${commentId}`, { body: { body } })

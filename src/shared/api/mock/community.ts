@@ -171,6 +171,13 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
     }
   }
   const commentMatch = tail.match(/^\/posts\/([^/]+)\/comments\/([^/]+)$/)
+  if (commentMatch && method === 'PATCH') {
+    const payload = await readJson(input, init)
+    const comment = (commentThreads.get(commentMatch[1] ?? '') ?? []).find((item) => item.id === commentMatch[2])
+    if (!comment) return json(404, { error: { code: 'NOT_FOUND', message: '댓글을 찾지 못했어요' } })
+    Object.assign(comment, { body: String(payload.body ?? comment.body), editedAt: new Date().toISOString() })
+    return json(200, { data: comment })
+  }
   if (commentMatch && method === 'DELETE') {
     const postId = commentMatch[1] ?? ''
     const list = commentThreads.get(postId) ?? []
@@ -188,6 +195,15 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
     return new Response(null, { status: 204 })
   }
   const postMatch = tail.match(/^\/posts\/([^/]+)$/)
+  if (postMatch && method === 'PATCH') {
+    const payload = await readJson(input, init)
+    const postItem = postById(postMatch[1] ?? '')
+    if (!postItem) return json(404, { error: { code: 'NOT_FOUND', message: '글을 찾지 못했어요' } })
+    const keys = asStrings(payload.imageKeys)
+    delete payload.imageKeys
+    Object.assign(postItem, payload, keys ? { imageUrls: keys.map((key) => `/api/v1/uploads/images/${key}`) } : {}, { editedAt: new Date().toISOString() })
+    return json(200, { data: postItem })
+  }
   if (postMatch && method === 'DELETE') {
     setFeed(feed.filter((item) => item.id !== postMatch[1]))
     commentThreads.delete(postMatch[1] ?? '')
@@ -323,6 +339,10 @@ export const handleCommunity = async (method: string, url: URL, pathname: string
   if (method === 'GET' && tail === '/me/blocks') {
     const data = blockList()
     return json(200, { data, page: { nextCursor: null, hasMore: false, total: data.length } })
+  }
+  if (method === 'POST' && tail === '/me/content-reports') {
+    await readJson(input, init)
+    return json(201, { data: {} })
   }
   if (method === 'POST' && tail === '/me/blocks') {
     const payload = await readJson(input, init)

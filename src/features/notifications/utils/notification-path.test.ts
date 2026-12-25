@@ -39,3 +39,18 @@ describe('notificationPath', () => {
     expect(notificationPath({ type: 'AI_DONE', target: { kind: 'conversation', id: 'c1' } }, true)).toBe('/employer/chat/c1')
   })
 })
+
+describe('a notice about a hidden post', () => {
+  const notice = (target: object) => notificationPath({ type: 'NOTICE', target: target as never })
+
+  it('opens the post, the comment in it, the general notice, or the notice page', () => {
+    expect(notice({ kind: 'post', id: 'p1' })).toBe('/posts/p1')
+    expect(notice({ kind: 'post', id: 'p1', commentId: 'c1' })).toBe('/posts/p1#comment-c1')
+    expect(notice({ kind: 'notice', id: 'terms-1.1' })).toBe('/terms')
+    expect(notificationPath({ type: 'NOTICE', target: { kind: 'notice', id: 'notice' } })).toBe('/terms')
+  })
+
+  it('goes nowhere for an unknown kind that names nothing', () => {
+    expect(notificationPath({ type: 'SOMETHING_NEW' as never, target: undefined as never })).toBeNull()
+  })
+})

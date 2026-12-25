@@ -87,3 +87,22 @@ export const DELETE_COPY = {
 }
 
 export type DeleteKind = keyof typeof DELETE_COPY
+
+export const EDIT_OFFERED: boolean = false
+
+export const EDIT_COPY = {
+  action: '수정하기',
+  title: '글 수정하기',
+  save: '저장하기',
+  cancel: '취소',
+  field: '댓글 수정',
+  edited: '수정됨',
+  picture: (index: number) => `사진 ${index + 1}`,
+  gone: { post: '이미 삭제된 글이에요.', comment: '이미 삭제된 댓글이에요.' },
+  refused: { post: '이 글은 수정할 수 없어요.', comment: '이 댓글은 수정할 수 없어요.' },
+  failed: '저장하지 못했어요. 잠시 후 다시 시도해 주세요.',
+}
+
+export const EDITED_KEYS = [['post'], ['posts'], ['my-posts'], ['my-commented-posts'], ['search', 'posts']]
+
+export const HIDDEN_COPY = { post: '가려진 글이에요. 나에게만 보여요.', comment: '가려진 댓글이에요. 나에게만 보여요.' }

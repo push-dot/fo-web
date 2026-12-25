@@ -13,12 +13,18 @@ import PostPage from './post-page'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
-const flag = vi.hoisted(() => ({ offered: false }))
+const flag = vi.hoisted(() => ({ offered: false, edit: false }))
 
 vi.mock('../../features/settings/constants', async (original) => ({
   ...(await original<typeof import('../../features/settings/constants')>()),
   get BLOCK_OFFERED() {
     return flag.offered
+  },
+}))
+vi.mock('../../features/social/constants', async (original) => ({
+  ...(await original<typeof import('../../features/social/constants')>()),
+  get EDIT_OFFERED() {
+    return flag.edit
   },
 }))
 vi.mock('../../features/social/api/hooks', async (original) => ({
@@ -89,8 +95,24 @@ describe.each([true, false])('with the block action offered: %s', (offered) => {
     expect((await menuItems('더 보기')).includes('차단하기')).toBe(offered)
   })
 
+  it('offers reporting beside it', async () => {
+    await show(<CommentItem comment={comment} onReply={() => undefined} onDelete={async () => undefined} onDeleted={() => undefined} />)
+    expect((await menuItems('남의 댓글 댓글 메뉴')).includes('신고하기')).toBe(offered)
+  })
+
   it('still undoes a block from the blocked profile', async () => {
     await show(<ProfileTools profile={profile(true)} />)
     expect(await menuItems('더 보기')).toContain('차단 해제')
+  })
+})
+
+describe.each([true, false])('with editing offered: %s', (offered) => {
+  beforeEach(() => {
+    flag.edit = offered
+  })
+
+  it('on one’s own comment', async () => {
+    await show(<CommentItem comment={{ ...comment, author: { id: 'u1', displayName: '다솜' } }} onReply={() => undefined} onDelete={async () => undefined} onDeleted={() => undefined} onEdit={async () => undefined} />)
+    expect((await menuItems('남의 댓글 댓글 메뉴')).includes('수정하기')).toBe(offered)
   })
 })
