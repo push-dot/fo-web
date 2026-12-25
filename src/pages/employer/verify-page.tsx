@@ -1,6 +1,7 @@
 import type { BusinessInput, Company } from '@push/api-client'
 import { BusinessForm, VerifyDone, VerifySteps, companiesVerify } from '../../features/company'
 import { useState } from 'react'
+import { Navigate } from 'react-router-dom'
 
 import { sessionStore } from '../../shared/auth/session'
 import { VERIFY_LEAD, VERIFY_TITLE } from './constants'
@@ -8,6 +9,7 @@ import { authMe } from '../../features/auth'
 
 const VerifyPage = () => {
   const [done, setDone] = useState<Company | null>(null)
+  const [verified] = useState(() => Boolean(sessionStore.load()?.user.companyId))
 
   const verify = async (input: BusinessInput) => {
     const company = await companiesVerify(input)
@@ -30,6 +32,8 @@ const VerifyPage = () => {
       </main>
     )
   }
+
+  if (verified) return <Navigate to="/employer/postings" replace />
 
   return (
     <main className="auth-card wide">

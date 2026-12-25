@@ -82,4 +82,12 @@ describe('invite dialog with free mail', () => {
     expect(input.closest('label')?.textContent).toContain(INVITE_FREE_MAIL)
     expect(document.body.textContent).not.toContain(INVITE_FAILED_SEND)
   })
+
+  it('takes the failure message away once the address is changed', async () => {
+    invite.mockRejectedValueOnce(new ApiError('invite mail failed', 'PROVIDER_ERROR', 502))
+    const input = await send('hr@acme.kr')
+    expect(document.body.textContent).toContain(INVITE_FAILED_SEND)
+    await act(async () => type(input, 'hr@acme.co.kr'))
+    expect(document.body.textContent).not.toContain(INVITE_FAILED_SEND)
+  })
 })

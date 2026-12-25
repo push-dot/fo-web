@@ -136,6 +136,9 @@ jobs:
           pnpm --filter @push/fo-web build
           test -f apps/fo-web/dist/index.html
 
+      - name: Entry script size
+        run: node apps/fo-web/scripts/check-entry-size.mjs apps/fo-web/dist
+
       - name: Install e2e browser
         run: pnpm --filter @push/fo-web exec playwright install --with-deps chromium
 
