@@ -257,9 +257,9 @@ export const PLANS_LOADING = '플랜을 불러오고 있어요'
 
 export const PLANS_PERSONAL = '기업 플랜은 기업 계정에서 구독해요'
 
-export const PLAN_CURRENT = '지금 쓰는 중'
+const PLAN_CURRENT = '지금 쓰는 중'
 
-export const PLAN_SUBSCRIBE = '구독하기'
+const PLAN_SUBSCRIBE = '구독하기'
 
 export const PLAN_LEAD = '플랜마다 받는 크레딧이 달라요'
 

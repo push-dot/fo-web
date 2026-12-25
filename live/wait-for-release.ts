@@ -1,5 +1,5 @@
-import { BROWSER_AGENT, EXPECTED_ENTRY, RELEASE_ANSWERS_IN_A_ROW, RELEASE_PAUSE_MS, RELEASE_URLS, RELEASE_WAIT_MS } from './constants'
-import { waitForRelease, type Probe } from './release'
+import { BROWSER_AGENT, EXPECTED_ENTRY, EXPECTED_VERSION, RELEASED, sideUrl, RELEASE_ANSWERS_IN_A_ROW, RELEASE_PAUSE_MS, RELEASE_URLS, RELEASE_WAIT_MS } from './constants'
+import { waitForApps, waitForRelease, type Probe } from './release'
 
 const headers = { 'User-Agent': BROWSER_AGENT }
 
@@ -16,6 +16,12 @@ const probe = (base: string): Probe => async () => {
 }
 
 const globalSetup = async () => {
+  await waitForApps(RELEASED, (app) => sideUrl(app as 'personal' | 'company'), {
+    expected: EXPECTED_VERSION,
+    inARow: RELEASE_ANSWERS_IN_A_ROW,
+    timeoutMs: RELEASE_WAIT_MS,
+    pauseMs: RELEASE_PAUSE_MS,
+  })
   for (const base of RELEASE_URLS) {
     const entry = await waitForRelease(probe(base), {
       expected: EXPECTED_ENTRY,

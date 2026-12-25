@@ -8,7 +8,7 @@ export const DRAFT_REPLY = [
   '등록하기 전에 공고 편집에서 고칠 수 있어요. 연봉 범위를 넣을까요?',
 ].join('\n')
 
-export type ChatSeed = {
+type ChatSeed = {
   id: string
   title: string
   updatedAt: string

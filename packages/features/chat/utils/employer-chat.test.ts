@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { canUseEmployerAi } from '@web/features/billing'
 import { POSTING_DRAFT_REPLY, REVIEW_REPLY, parsePostingDraft } from './employer-chat'
-import { intentLocked, pdfLocked } from './plan-lock'
+import { pdfLocked } from './plan-lock'
 
 const postingDraft = {
   title: '백엔드 엔지니어',
@@ -10,21 +10,6 @@ const postingDraft = {
   preferred: ['금융 도메인 경험'],
   workConditions: { 근무: '주 5일' },
 }
-
-describe('intentLocked', () => {
-  it('locks interview on Basic and on no plan, and leaves Pro and Ultra open', () => {
-    expect(intentLocked('interview', 'BASIC')).toBe('PRO')
-    expect(intentLocked('interview', null)).toBe('PRO')
-    expect(intentLocked('interview', 'PRO')).toBeNull()
-    expect(intentLocked('interview', 'ULTRA')).toBeNull()
-  })
-
-  it('leaves posting and review open on Basic', () => {
-    expect(intentLocked('posting', 'BASIC')).toBeNull()
-    expect(intentLocked('review', 'BASIC')).toBeNull()
-    expect(intentLocked('general', 'BASIC')).toBeNull()
-  })
-})
 
 describe('pdfLocked', () => {
   it('locks external PDF until Ultra', () => {

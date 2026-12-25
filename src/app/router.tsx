@@ -5,7 +5,6 @@ import { LEGAL_VERSION_11, LEGAL_VERSION_14 } from '@web/core/api/legal-versions
 import { currentSide } from '@web/core/config/side'
 import { OLDER_LEGAL_HANDLE, ROUTE_HANDLE } from '@web/core/routes/constants'
 import { page } from '@web/core/routes/page'
-import { isWebView } from '@web/core/utils/bridge'
 import WebViewNotFound from '@web/pages/not-found/web-view-not-found'
 import { browserPosting, notFoundRoute, posting, profile, sharedGuestRoutes, sharedSignedInRoutes } from '@web/pages/routes'
 import { appRoutes as routesOf, createRouter, type AppParts } from '@web/shell/app-routes'

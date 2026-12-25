@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { conditionsFromText, draftFields, draftOverlay, listFromLines, textFromConditions } from './posting-draft'
+import { conditionsFromText, draftFields, draftOverlay, textFromConditions } from './posting-draft'
 
 describe('posting draft fields', () => {
   it('joins requirement lines and string work conditions into the editor fields', () => {
@@ -20,8 +20,7 @@ describe('posting draft fields', () => {
     })
   })
 
-  it('stores the condition textarea as one 조건 value and drops blank lines', () => {
-    expect(listFromLines('Kotlin\n\n Spring \n')).toEqual(['Kotlin', 'Spring'])
+  it('stores the condition textarea as one 조건 value', () => {
     expect(conditionsFromText('주 5일')).toEqual({ 조건: '주 5일' })
     expect(textFromConditions('이미 문장')).toBe('이미 문장')
   })

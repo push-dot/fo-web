@@ -11,7 +11,6 @@ export const ATTACH_MENU = '첨부'
 export const PDF_UPLOAD = '외부 PDF 올리기'
 export const PDF_REMOVE = '첨부 빼기'
 export const PDF_BADGE = 'PDF'
-export const pageCount = (pages: number) => `${pages}쪽`
 export const STOP_MESSAGE = '멈추기'
 export const PICK_NONE = '첨부하지 않기'
 export const AWAITING_PLACEHOLDER = '승인하거나 취소하면 이어서 할게요'
@@ -69,7 +68,7 @@ export const LOCK_TITLE = '면접 준비는 Pro부터 쓸 수 있어요'
 const LOCK_BODY = '서류 검토에서 짚은 부분을 이어받아, 검증 질문과 확인할 점을 만들어 드려요.'
 export const lockBody = (plan: string | null) => (plan ? `${LOCK_BODY} 지금은 ${plan}이에요.` : LOCK_BODY)
 export const LOCK_REVIEW_ONLY = '서류 검토만 하기'
-export const LOCK_ADMIN_ONLY = '플랜은 관리자만 바꿀 수 있어요'
+const LOCK_ADMIN_ONLY = '플랜은 관리자만 바꿀 수 있어요'
 
 export const PDF_NOTE = 'Push 밖에서 받은 서류도 올려서 검토할 수 있어요. 올린 PDF는 이 대화에만 붙고, 대화를 지우면 함께 지워져요.'
 

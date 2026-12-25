@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import type { Company, CompanyBillingStatus } from '@push/api-client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToStaticMarkup } from 'react-dom/server'

@@ -5,9 +5,9 @@ import { CHAT_SCRIPTS, CHAT_SEED_ATTACHMENTS, CHAT_TURNS, type ChatScriptName } 
 import { CHAT_SEEDS, DRAFT_REPLY } from './fixtures'
 import { type MockSwitch, companyMe, json, mockSwitch, personaKey, readForm, readJson, routeTail } from './core'
 
-export type ChatListMeta = NonNullable<(typeof CHAT_SEEDS)[number]['list']>
+type ChatListMeta = NonNullable<(typeof CHAT_SEEDS)[number]['list']>
 
-export type ChatBucket = {
+type ChatBucket = {
   conversations: Conversation[]
   messages: Map<string, Message[]>
   postingIds: Map<string, string>
@@ -16,11 +16,11 @@ export type ChatBucket = {
   answers: Map<string, string[]>
 }
 
-export const chatBuckets = new Map<string, ChatBucket>()
-export let chatSeq = 0
-export let messageSeq = 0
+const chatBuckets = new Map<string, ChatBucket>()
+let chatSeq = 0
+let messageSeq = 0
 
-export const seededChat = (): ChatBucket => {
+const seededChat = (): ChatBucket => {
   const bucket: ChatBucket = { conversations: [], messages: new Map(), postingIds: new Map(), listMeta: new Map(), turns: new Map(), answers: new Map() }
   if (!companyMe()) return bucket
   for (const seed of CHAT_SEEDS) {
@@ -51,7 +51,7 @@ export const seededChat = (): ChatBucket => {
   return bucket
 }
 
-export const chatBucket = (): ChatBucket => {
+const chatBucket = (): ChatBucket => {
   const key = personaKey()
   const existing = chatBuckets.get(key)
   if (existing) return existing
@@ -60,7 +60,7 @@ export const chatBucket = (): ChatBucket => {
   return created
 }
 
-export const chatMessage = (conversationId: string, role: Message['role'], text: string): Message => ({
+const chatMessage = (conversationId: string, role: Message['role'], text: string): Message => ({
   id: `m-${++messageSeq}`,
   conversationId,
   role,
@@ -70,22 +70,22 @@ export const chatMessage = (conversationId: string, role: Message['role'], text:
   createdAt: new Date().toISOString(),
 })
 
-export const asIntent = (value: unknown): ChatIntent | undefined =>
+const asIntent = (value: unknown): ChatIntent | undefined =>
   value === 'posting' || value === 'review' || value === 'interview' || value === 'general' ? value : undefined
 
-export const planRequired = (requiredPlan: 'PRO' | 'ULTRA', message: string) =>
+const planRequired = (requiredPlan: 'PRO' | 'ULTRA', message: string) =>
   json(403, { error: { code: 'PLAN_REQUIRED', message, details: { requiredPlan } } })
 
-export const interviewBlocked = (payload: Record<string, unknown>) => {
+const interviewBlocked = (payload: Record<string, unknown>) => {
   const plan = companyMe()?.plan ?? null
   if (plan === 'PRO' || plan === 'ULTRA') return false
   const text = String(payload.text ?? '')
   return payload.intent === 'interview' || text.includes('면접 준비') || text.includes('면접 질문')
 }
 
-export const SSE_GAP_MS = 250
+const SSE_GAP_MS = 250
 
-export const LIVE_SCRIPTS: [MockSwitch, ChatScriptName][] = [
+const LIVE_SCRIPTS: [MockSwitch, ChatScriptName][] = [
   ['chat-approve', 'approve'],
   ['chat-tool', 'tool'],
   ['chat-writing', 'writing'],
@@ -95,9 +95,9 @@ export const LIVE_SCRIPTS: [MockSwitch, ChatScriptName][] = [
   ['chat-sections', 'sections'],
 ]
 
-export type JobFrame = ConversationTurn['events'][number] | StreamEvent
+type JobFrame = ConversationTurn['events'][number] | StreamEvent
 
-export type MockJob = {
+type MockJob = {
   conversationId: string
   jobId: string
   userMessageId: string | null
@@ -107,11 +107,11 @@ export type MockJob = {
   cancel: () => void
 }
 
-export const runningJobs = new Map<string, MockJob>()
-export const activeJobs = new Set<MockJob>()
-export let jobSeq = 0
+const runningJobs = new Map<string, MockJob>()
+const activeJobs = new Set<MockJob>()
+let jobSeq = 0
 
-export const tokensOf = (events: StreamEvent[]) => events.flatMap((event) => (event.type === 'token' ? [event.text] : [])).join('')
+const tokensOf = (events: StreamEvent[]) => events.flatMap((event) => (event.type === 'token' ? [event.text] : [])).join('')
 
 type SurfaceFrame = Extract<StreamEvent, { type: 'a2ui' }>
 
@@ -146,7 +146,7 @@ const surfaceTitle = (frame: A2uiFrame) => {
   return null
 }
 
-export const storedEvents = (frames: JobFrame[]): ConversationTurn['events'] => {
+const storedEvents = (frames: JobFrame[]): ConversationTurn['events'] => {
   const events: ConversationTurn['events'] = []
   for (const event of frames) {
     if (event.type === 'status' || event.type === 'done') continue
@@ -160,9 +160,9 @@ export const storedEvents = (frames: JobFrame[]): ConversationTurn['events'] => 
   return events
 }
 
-export const QUEUE_DEPTH_LIMIT = { FREE: 20, BASIC: 40, PRO: 200, ULTRA: 1000 } as const
+const QUEUE_DEPTH_LIMIT = { FREE: 20, BASIC: 40, PRO: 200, ULTRA: 1000 } as const
 
-export const queueBusy = (depth: number, plan: string | null | undefined) => {
+const queueBusy = (depth: number, plan: string | null | undefined) => {
   const limit = plan === 'BASIC' || plan === 'PRO' || plan === 'ULTRA' ? QUEUE_DEPTH_LIMIT[plan] : QUEUE_DEPTH_LIMIT.FREE
   return depth > limit
 }
@@ -172,7 +172,7 @@ export const queueBusyBody = (depth: number, plan: string | null | undefined) =>
     ? { code: 'QUEUE_BUSY' as const, message: 'queue is busy', details: { retryAfterSec: 30, ahead: depth } }
     : null
 
-export const startJob = (
+const startJob = (
   conversationId: string,
   events: StreamEvent[],
   stall: boolean,
@@ -224,7 +224,7 @@ export const startJob = (
   return job
 }
 
-export const jobStream = (job: MockJob, after = 0) => {
+const jobStream = (job: MockJob, after = 0) => {
   const encoder = new TextEncoder()
   let sent = after
   let listener: (() => void) | undefined
@@ -247,14 +247,14 @@ export const jobStream = (job: MockJob, after = 0) => {
   return new Response(body, { status: 200, headers: { 'Content-Type': 'text/event-stream' } })
 }
 
-export const creditsSpent = () => json(402, { error: { code: 'INSUFFICIENT_CREDITS', message: '이번 달 사용량을 다 썼어요' } })
+const creditsSpent = () => json(402, { error: { code: 'INSUFFICIENT_CREDITS', message: '이번 달 사용량을 다 썼어요' } })
 
-export const fileNameOf = (value: FormDataEntryValue | null) => {
+const fileNameOf = (value: FormDataEntryValue | null) => {
   if (typeof File !== 'undefined' && value instanceof File && value.name) return value.name
   return 'file'
 }
 
-export const rememberJob = (bucket: ChatBucket, conversation: Conversation) => (job: MockJob, status: 'DONE' | 'CANCELLED') => {
+const rememberJob = (bucket: ChatBucket, conversation: Conversation) => (job: MockJob, status: 'DONE' | 'CANCELLED') => {
   const id = conversation.id
   const text = status === 'DONE' ? tokensOf(job.frames as StreamEvent[]) : ''
   const reply = text ? chatMessage(id, 'ASSISTANT', text) : null
@@ -274,7 +274,7 @@ export const rememberJob = (bucket: ChatBucket, conversation: Conversation) => (
   ])
 }
 
-export const approvalTitle = (frames: JobFrame[]) => {
+const approvalTitle = (frames: JobFrame[]) => {
   for (let index = frames.length - 1; index >= 0; index -= 1) {
     const frame = frames[index]
     const title = isSurface(frame) && frame.kind === 'approval' ? surfaceTitle(frame) : null
@@ -283,7 +283,7 @@ export const approvalTitle = (frames: JobFrame[]) => {
   return null
 }
 
-export const runningLine = (frames: JobFrame[]) => {
+const runningLine = (frames: JobFrame[]) => {
   for (let index = frames.length - 1; index >= 0; index -= 1) {
     const frame = frames[index]
     if (!frame) continue
@@ -296,7 +296,7 @@ export const runningLine = (frames: JobFrame[]) => {
   return null
 }
 
-export const conversationListItem = (bucket: ChatBucket, conversation: Conversation): ConversationListItem => {
+const conversationListItem = (bucket: ChatBucket, conversation: Conversation): ConversationListItem => {
   const messages = bucket.messages.get(conversation.id) ?? []
   const job = runningJobs.get(conversation.id)
   const live = job && !job.ended ? job : undefined

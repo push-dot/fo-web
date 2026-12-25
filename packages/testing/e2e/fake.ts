@@ -10,7 +10,7 @@ const SESSION_KEY = 'push-web-session'
 
 export type Persona = Parameters<Mock['mockSession']>[0]
 export type Fault = 500 | 422 | 404 | 403 | 401 | 400 | 'offline' | 'lost'
-export type Sent = { method: string; path: string; body: unknown; text: string; key?: string }
+type Sent = { method: string; path: string; body: unknown; text: string; key?: string }
 
 export const SENTENCE = '지금은 저장할 수 없어요'
 

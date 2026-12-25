@@ -17,7 +17,7 @@ export const POSTS_VIEWS = [
 
 export const POSTS_VIEW_LABEL = '보기'
 
-export const POPULAR_FETCH = 10
+const POPULAR_FETCH = 10
 
 export const POPULAR_COUNT = 3
 

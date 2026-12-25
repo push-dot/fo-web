@@ -5,7 +5,7 @@ export type QuestionLine = { check: boolean; text: string }
 
 export type Question = { n: string; text: string; lines: QuestionLine[] }
 
-export type AnswerPart =
+type AnswerPart =
   | { kind: 'para'; text: string }
   | { kind: 'questions'; items: Question[]; raw: string[] }
   | { kind: 'draft'; draft: PostingDraft }

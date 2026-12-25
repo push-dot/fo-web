@@ -1,6 +1,6 @@
 import type { Comment } from '@push/api-client'
 
-export type CommentThread = { root: Comment; replies: Comment[] }
+type CommentThread = { root: Comment; replies: Comment[] }
 
 export const threadComments = (comments: Comment[]): CommentThread[] => {
   const byId = new Map(comments.map((comment) => [comment.id, comment]))

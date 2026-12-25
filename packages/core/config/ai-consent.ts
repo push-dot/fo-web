@@ -4,8 +4,6 @@ export const botAiSwitchLive = (value: unknown = import.meta.env.VITE_BOT_AI_SWI
 
 export const AI_TRANSFER_LABEL = 'AI 제공사에 정보 보내기'
 
-export const AI_TRANSFER_LABEL_EN = 'Send data to AI providers'
-
 export const AI_TRANSFER_DESCRIPTION = '에이전트가 답하는 데 필요한 정보를 해외 AI 제공사로 보내요.'
 
 export const AI_TRANSFER_DESCRIPTION_PERSONAL = 'Push Bot이 답하는 데 필요한 정보를 해외 AI 제공사로 보내요.'

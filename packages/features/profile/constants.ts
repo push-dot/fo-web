@@ -72,7 +72,7 @@ export const EMPLOYER_ACTIVITY_MENU = [
 
 export const PUSH_DOCS_TITLE = 'Push 프로필'
 
-export const UPLOADS_TITLE = '올린 파일'
+const UPLOADS_TITLE = '올린 파일'
 
 export const UPLOADS_GROUP = (count: number) => `${UPLOADS_TITLE} · ${count}개`
 

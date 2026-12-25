@@ -20,7 +20,7 @@ const implement = <P>(api: ComponentApi, view: FC<ViewProps<P>>) =>
     view as unknown as Parameters<typeof createComponentImplementation>[1],
   )
 
-export const pushCatalog = (protocol: A2uiProtocol): Catalog<ReactCatalogComponent> => {
+const pushCatalog = (protocol: A2uiProtocol): Catalog<ReactCatalogComponent> => {
   const basic = protocol.basic.components
   const schema = (name: string) => {
     const found = basic.get(name)

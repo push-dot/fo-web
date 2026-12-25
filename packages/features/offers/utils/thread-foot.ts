@@ -1,7 +1,7 @@
 import type { Offer } from '@push/api-client'
 import type { OfferBox } from '@push/shared'
 
-export type ThreadFoot = 'respond' | 'declined' | 'closed' | 'composer' | 'none'
+type ThreadFoot = 'respond' | 'declined' | 'closed' | 'composer' | 'none'
 
 export const threadFoot = (offer: Offer, box: OfferBox, sendBlocked = false): ThreadFoot => {
   if (offer.status === 'DECLINED') return 'declined'

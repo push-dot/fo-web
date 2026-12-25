@@ -11,7 +11,7 @@ import { refusal } from './refusals'
 import { handleEmployerPostings } from './postings'
 
 export { MOCK_SWITCHES, mockFit, mockPersona, mockSession, mockSwitch, setMockPersona, setMockSwitches } from './core'
-export type { Fit, MockPersona, MockSwitch, PostingView } from './core'
+export type { MockPersona, PostingView } from './core'
 export { queueBusyBody } from './chat'
 
 let signupEmail = ''

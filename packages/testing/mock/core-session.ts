@@ -2,7 +2,7 @@ import type { Session } from '@push/api-client'
 import { sessionStore } from '@web/core/session/session'
 import { isWebView } from '@web/core/utils/bridge'
 
-export type Fit = {
+type Fit = {
   document: string
   score: number
   parts: { label: string; value: number }[]
@@ -29,7 +29,7 @@ export const MEMBER_EMAIL = 'mina.lee@moapay.kr'
 
 export type MockPersona = 'personal' | 'employer' | 'employer-pro' | 'employer-ultra' | 'employer-new'
 
-export const PERSONAS: MockPersona[] = ['personal', 'employer', 'employer-pro', 'employer-ultra', 'employer-new']
+const PERSONAS: MockPersona[] = ['personal', 'employer', 'employer-pro', 'employer-ultra', 'employer-new']
 
 export let persona: MockPersona | null = null
 export const TAKEN_EMAILS = ['taken@push.app', 'seojun.kim@gmail.com']
@@ -114,7 +114,7 @@ export const setMockSwitches = (value: string | null | undefined) => {
 
 export const mockSwitch = (name: MockSwitch) => switches.has(name) && !isWebView()
 
-export const HOLD_MS = 20_000
+const HOLD_MS = 20_000
 
 export const hold = () => new Promise((resolve) => setTimeout(resolve, HOLD_MS))
 

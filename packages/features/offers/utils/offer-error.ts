@@ -1,7 +1,7 @@
 import { ApiError } from '@push/api-client'
 import { unanswered } from '@web/core/utils/server-reason'
 
-export type OfferFailure = { blocked: true } | { blocked: false; message: string }
+type OfferFailure = { blocked: true } | { blocked: false; message: string }
 
 export const offerFailure = (reason: unknown): OfferFailure => {
   if (reason instanceof ApiError && (reason.code === 'BLOCKED' || reason.code === 'FORBIDDEN' || reason.status === 404)) return { blocked: true }
