@@ -1,5 +1,4 @@
-import { ApiError } from '@push/api-client'
-import { CAREER_STATUSES, BrowserProfile, profilesGet, profileStats, VerifiedCompanyBadge } from '../../features/profile'
+import { CAREER_STATUSES, BrowserProfile, isProfileGone, profilesGet, profileStats, VerifiedCompanyBadge } from '../../features/profile'
 import { useParams } from 'react-router-dom'
 import { useAuthMe } from '../../features/auth'
 import { assetUrl } from '../../shared/api/client'
@@ -13,7 +12,7 @@ const ProfilePage = () => {
   const { id = '' } = useParams()
   const me = useAuthMe()
   const { data: p, error } = useDetail(['profile', id], () => profilesGet(id), (p) => p.displayName)
-  if (!p && !isWebView() && error instanceof ApiError && error.status === 404) return <NotFoundPage />
+  if (!p && !isWebView() && isProfileGone(error)) return <NotFoundPage />
   if (!p) return <Status error={!!error} what="프로필" />
   if (!isWebView()) return <BrowserProfile profile={p} />
   const mine = me.data?.id === p.userId
