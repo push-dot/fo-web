@@ -1,5 +1,7 @@
 export const API_BASE_URL = 'https://push-be.youngjoon568.workers.dev/api/v1'
 
+export const FIRST_VIEW_ON = true
+
 export const API_TIMEOUT_MS = 1500
 
 export const JOBS_LIMIT = 30

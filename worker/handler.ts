@@ -1,13 +1,15 @@
+import { isPostingClosed } from '../src/features/postings/utils/posting-meta'
 import { isPostingId } from '../src/features/postings/utils/posting-missing'
-import { ALL_PAGES, ASSETS_PREFIX, ASSOCIATION_BODY, ASSOCIATION_PATH, CRAWLER_AGENT, HTML_CACHE_CONTROL, HTML_TYPE, JOBS_LIMIT, JSON_TYPE, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
-import { htmlResponse } from './compress'
-import { withContent, type PageContent } from './html'
+import { ALL_PAGES, ASSETS_PREFIX, ASSOCIATION_BODY, ASSOCIATION_PATH, CRAWLER_AGENT, FIRST_VIEW_ON, HTML_CACHE_CONTROL, HTML_TYPE, JOBS_LIMIT, JSON_TYPE, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
+import { htmlResponse, streamedHtmlResponse } from './compress'
+import { splitAtRoot, withContent, type PageContent } from './html'
 import { legalAddress, legalPage } from './legal'
 import { homePage, invitePage, isInvitePath, jobsPage, missingPostingPage, postingPage, routePage, withPostingUrls } from './pages'
-import { fetchPosting, fetchPostings } from './postings'
+import { fetchPosting, fetchPostings, fetchShownPosting } from './postings'
 import { logReport } from './report'
 import { matchRoute, NOT_FOUND_META } from './routes'
 import { headersFor } from './security-headers'
+import { jobsRedirect } from './jobs-redirect'
 
 export type Env = { ASSETS: { fetch: (input: Request | string) => Promise<Response> } }
 
@@ -33,6 +35,20 @@ const pageContent = async (pathname: string, crawler: boolean): Promise<PageCont
   return route.meta ? routePage(route.meta, path) : { meta: { path }, body: '' }
 }
 
+export type RenderFirstView = (path: string, posting?: { id: string }) => string
+
+const APP_QUERIES = ['theme', 'mock']
+
+const firstViewOf = async (url: URL, render: RenderFirstView) => {
+  if (APP_QUERIES.some((name) => url.searchParams.has(name))) return ''
+  const matched = matchRoute(url.pathname)
+  if (matched?.path === '/' && url.pathname === '/') return render('/')
+  const id = matched?.route.kind === 'posting' ? (matched.params[0] ?? '') : ''
+  if (!isPostingId(id)) return ''
+  const { data } = await fetchShownPosting(id)
+  return data && !isPostingClosed(data, Date.now()) ? render(url.pathname, data) : ''
+}
+
 const sitemap = async (request: Request, env: Env) => {
   const [file, postings] = await Promise.all([env.ASSETS.fetch(request), fetchPostings(SITEMAP_LIMIT)])
   if (!file.ok || !postings.data) return file
@@ -43,9 +59,11 @@ const sitemap = async (request: Request, env: Env) => {
   return new Response(withPostingUrls(await file.text(), postings.data), { status: file.status, headers })
 }
 
-export const createHandler = (headersFile: string) => {
+export const createHandler = (headersFile: string, render?: RenderFirstView) => {
   const pageHeaders = headersFor(headersFile, ALL_PAGES)
   const inviteHeaders = headersFor(headersFile, '/invite/*')
+  let home: string | undefined
+  const renderOnce: RenderFirstView | undefined = render && ((path, posting) => (posting ? render(path, posting) : (home ??= render(path))))
   return {
     fetch: async (request: Request, env: Env) => {
       if (request.method === 'POST' && new URL(request.url).pathname === REPORT_PATH) return logReport(request)
@@ -57,9 +75,12 @@ export const createHandler = (headersFile: string) => {
           headers: { 'Content-Type': JSON_TYPE },
         })
       }
+      const moved = jobsRedirect(url)
+      if (moved) return moved
       if (url.pathname.startsWith(ASSETS_PREFIX)) return new Response(null, { status: NOT_FOUND, headers: { 'Cache-Control': 'no-store' } })
       if (url.pathname === SITEMAP_PATH) return request.method === 'GET' ? sitemap(request, env) : env.ASSETS.fetch(request)
       const crawler = request.method === 'GET' && isCrawler(request)
+      const first = FIRST_VIEW_ON && renderOnce && request.method === 'GET' && !crawler ? firstViewOf(url, renderOnce).catch(() => '') : null
       const [shell, content] = await Promise.all([env.ASSETS.fetch(new URL(SHELL_PATH, url).href), pageContent(url.pathname, crawler)])
       if (!shell.ok) return shell
       const headers = new Headers(shell.headers)
@@ -74,7 +95,10 @@ export const createHandler = (headersFile: string) => {
       headers.delete('ETag')
       if (content.retryAfter) headers.set('Retry-After', String(content.retryAfter))
       const html = withContent(await shell.text(), content)
-      return htmlResponse(request, html, { status: content.status ?? shell.status, headers })
+      const init = { status: content.status ?? shell.status, headers }
+      const parts = first && splitAtRoot(html)
+      if (!parts) return htmlResponse(request, html, init)
+      return streamedHtmlResponse(request, parts[0], first.then((view) => `${view}${parts[1]}`), init)
     },
   }
 }

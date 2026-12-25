@@ -46,4 +46,6 @@ export const getData = async <T>(path: string, schema: z.ZodType<T>, timeout = A
 
 export const fetchPosting = (id: string) => getData(`postings/${encodeURIComponent(id)}`, postingDetail)
 
+export const fetchShownPosting = (id: string) => getData(`postings/${encodeURIComponent(id)}`, postingDetail.loose())
+
 export const fetchPostings = (limit: number) => getData(`postings?limit=${limit}`, capped(postingSummary, POSTINGS_MAX))
