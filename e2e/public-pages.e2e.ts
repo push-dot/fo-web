@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fake'
 import { violationsOf } from './axe'
 import { HOME_BUTTON, NOT_FOUND_TITLE, PUBLIC_PATHS } from './constants'
 
