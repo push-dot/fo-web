@@ -4,6 +4,7 @@ import { LEGAL_VERSION } from '@push/shared'
 import { LEGAL_VERSION_11, LEGAL_VERSION_14 } from '../shared/api/legal-versions'
 import { isWebView } from '../shared/utils/bridge'
 import type { LegalKind } from '../pages/legal/constants'
+import { askPostingEarly } from './early-posting'
 import RequireAuth from './require-auth'
 import RouteError from './route-error'
 import WebViewNotFound from './web-view-not-found'
@@ -61,7 +62,7 @@ export const appRoutes = (webView: boolean) =>
           <Route path="/auth/verify" handle={ROUTE_HANDLE.authVerify} lazy={page(() => import('../pages/login/verify-page'))} />
           <Route path="/auth/reset" handle={ROUTE_HANDLE.authReset} lazy={page(() => import('../pages/login/reset-page'))} />
           <Route path="/invites/:token" handle={ROUTE_HANDLE.invite} lazy={page(() => import('../pages/employer/invite-page'))} />
-          <Route path="/postings/:id" lazy={browserPosting} />
+          <Route path="/postings/:id" loader={askPostingEarly} lazy={browserPosting} />
           <Route path="/terms" handle={ROUTE_HANDLE.terms} lazy={legal('terms')} />
           <Route path="/privacy" handle={ROUTE_HANDLE.privacy} lazy={legal('privacy')} />
           <Route path="/paid-terms" handle={ROUTE_HANDLE.paidTerms} lazy={legal('paidTerms')} />

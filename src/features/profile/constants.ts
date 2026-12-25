@@ -265,3 +265,5 @@ export const CAREER_PROBLEM = {
 }
 
 export const LINK_PROBLEM = '주소를 확인해 주세요. 예: github.com/name'
+
+export const BLOCKED_PROFILE_NOTE = '차단한 사람이에요.'

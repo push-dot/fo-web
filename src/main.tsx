@@ -1,4 +1,3 @@
-import '@fontsource-variable/noto-sans-kr'
 import '@push/design-system/tokens.css'
 import './styles.css'
 import './print.css'
@@ -17,6 +16,9 @@ watchErrors()
 
 if (isWebView()) holdForFonts()
 
+const faces = import('@fontsource-variable/noto-sans-kr').catch(() => undefined)
+const soon = isWebView() ? faces : Promise.race([faces, new Promise((resolve) => setTimeout(resolve, 50))])
+
 const Main = () => (
   <StrictMode>
     <Providers>
@@ -25,7 +27,7 @@ const Main = () => (
   </StrictMode>
 )
 
-void applyMockSearch(window.location.search, sessionStore).then(restoreSession).then(() => {
+void applyMockSearch(window.location.search, sessionStore).then(restoreSession).then(() => soon).then(() => {
   createRoot(document.getElementById('root')!).render(<Main />)
 })
 

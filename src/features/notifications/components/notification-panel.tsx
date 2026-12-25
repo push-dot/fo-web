@@ -14,7 +14,7 @@ import NearEnd from '../../../shared/ui/near-end'
 
 const NotificationPanel = ({ onClose }: { onClose: () => void }) => {
   const query = useNotifications()
-  const { read, open } = useNoticeActions(onClose)
+  const { read, open, stays } = useNoticeActions(onClose)
   const items = query.data?.data ?? []
   const counted = useUnreadCount().data ?? 0
   const unread = counted > 0 || items.some((notice) => !notice.readAt)
@@ -43,7 +43,7 @@ const NotificationPanel = ({ onClose }: { onClose: () => void }) => {
       {items.length > 0 ? (
         <div className="notif-list">
           {items.map((notice) => (
-            <NoticeRow key={notice.id} notice={notice} onOpen={(next) => void open(next)} />
+            <NoticeRow key={notice.id} notice={notice} stays={stays(notice)} onOpen={(next) => void open(next)} />
           ))}
         </div>
       ) : null}

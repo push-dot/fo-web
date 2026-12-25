@@ -4,24 +4,7 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { nativeDetailFor, onNativeDetail, send } from './bridge'
 import { releaseAfterFonts } from './hold-for-fonts'
-
-const STORE_PREFIX = 'push:detail:'
-
-const read = <T extends object>(key: string): T | undefined => {
-  try {
-    const raw = localStorage.getItem(STORE_PREFIX + key)
-    return raw ? (JSON.parse(raw) as T) : undefined
-  } catch {
-    return undefined
-  }
-}
-
-const write = (key: string, data: unknown) => {
-  try {
-    localStorage.setItem(STORE_PREFIX + key, JSON.stringify(data))
-  } catch {
-  }
-}
+import { readStored, storedLoad } from './stored-detail'
 
 export const useDetail = <T extends object>(key: unknown[], load: () => Promise<T>, titleOf: (data: T) => string, refetchOnWindowFocus: boolean | 'always' = true) => {
   const id = JSON.stringify(key)
@@ -31,14 +14,10 @@ export const useDetail = <T extends object>(key: unknown[], load: () => Promise<
   const q = useQuery({
     queryKey: key,
     refetchOnWindowFocus,
-    queryFn: async () => {
-      const data = await load()
-      write(id, data)
-      return data
-    },
+    queryFn: storedLoad(key, load),
     initialData: native?.data as T | undefined,
     initialDataUpdatedAt: native?.updatedAt,
-    placeholderData: (() => read<T>(id)) as () => never,
+    placeholderData: (() => readStored<T>(id)) as () => never,
   }) as UseQueryResult<T>
   useEffect(
     () =>

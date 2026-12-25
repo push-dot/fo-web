@@ -6,7 +6,7 @@ import NearEnd from '../../shared/ui/near-end'
 
 const NotificationsPage = () => {
   const query = useNotifications()
-  const { read, open } = useNoticeActions()
+  const { read, open, stays } = useNoticeActions()
   const items = query.data?.data ?? []
   return (
     <main className="page">
@@ -22,7 +22,7 @@ const NotificationsPage = () => {
       {items.length > 0 ? (
         <div className="notice-list">
           {items.map((notice) => (
-            <NoticeRow key={notice.id} notice={notice} onOpen={(next) => void open(next)} />
+            <NoticeRow key={notice.id} notice={notice} stays={stays(notice)} onOpen={(next) => void open(next)} />
           ))}
         </div>
       ) : null}

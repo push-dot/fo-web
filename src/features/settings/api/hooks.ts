@@ -7,6 +7,7 @@ import { meBlockUser, meUnblockUser } from './fetchers'
 export const useBlockPerson = (userId: string, onDone: (gone: boolean) => void) => {
   const queryClient = useQueryClient()
   const finish = (gone: boolean) => {
+    if (!gone) queryClient.setQueryData<object>(['profile', userId], (old) => old && { ...old, blocked: true })
     void queryClient.invalidateQueries()
     onDone(gone)
   }
@@ -25,6 +26,7 @@ export const useUnblockPerson = (userId: string, onDone: (failed: boolean) => vo
   const unblock = useMutation({
     mutationFn: () => meUnblockUser(userId),
     onSuccess: () => {
+      queryClient.setQueryData<object>(['profile', userId], (old) => old && { ...old, blocked: false })
       void queryClient.invalidateQueries()
       onDone(false)
     },

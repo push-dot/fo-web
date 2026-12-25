@@ -368,9 +368,9 @@ test.describe('a block the server enforces', () => {
     await expect(page.getByRole('heading', { name: first!.displayName })).toBeVisible()
     await expect(page.getByRole('button', { name: '제안하기' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: /^팔로우/ })).toHaveCount(0)
-    await page.getByRole('button', { name: '더 보기' }).click()
+    await expect(page.getByRole('button', { name: '더 보기' })).toHaveCount(0)
     blocked = false
-    await page.getByRole('menuitem', { name: '차단 해제' }).click()
+    await page.getByRole('button', { name: '차단 해제' }).click()
     await expect(page.getByRole('button', { name: '제안하기' })).toBeVisible()
     await expect(page.getByText('차단을 풀었어요')).toBeVisible()
   })
@@ -814,3 +814,30 @@ test('a refused file is said where the person can see it', async ({ page, fake }
   await page.locator('input[type=file]').first().setInputFiles({ name: '검사.hwp', mimeType: 'application/x-hwp', buffer: Buffer.from('x') })
   await expect(page.getByRole('alert').filter({ hasText: '검사' })).toBeInViewport()
 })
+
+for (const width of [390, 1280]) {
+  test(`a blocked profile shows the name, the picture and the way back, ${width}`, async ({ page, fake }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await fake.signIn('personal')
+    const profile = await fake.read<Record<string, unknown>>('/me/profile')
+    let blocked = true
+    fake.answer('GET /profiles/other-1', () => ({ ...profile, userId: 'other-1', displayName: '김다른', headline: '검사 한 줄', intro: '검사 소개', skills: ['검사기술'], blocked, following: false }))
+    fake.answer('DELETE /me/blocks/other-1', () => {
+      blocked = false
+      return null
+    })
+    await page.addInitScript((copy) => localStorage.setItem('push:detail:["profile","other-1"]', copy), JSON.stringify({ ...profile, userId: 'other-1', displayName: '김다른', intro: '검사 소개' }))
+    const release = fake.hold('GET /profiles/other-1')
+    await page.goto('/profiles/other-1')
+    await expect.poll(() => fake.of('GET /profiles/other-1').length).toBeGreaterThan(0)
+    await expect(page.getByText('검사 소개')).toHaveCount(0)
+    release()
+    await expect(page.getByRole('heading', { name: '김다른' })).toBeVisible()
+    await expect(page.getByText('차단한 사람이에요.')).toBeVisible()
+    for (const hidden of ['검사 한 줄', '검사 소개', '검사기술', '팔로워', '게시글 ']) await expect(page.locator('main').getByText(hidden)).toHaveCount(0)
+    for (const name of ['제안하기', '팔로우', '공유', '더 보기']) await expect(page.locator('main').getByRole('button', { name, exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: '차단 해제' }).click()
+    await expect(page.getByText('검사 소개')).toBeVisible()
+    await expect(page.getByText('차단한 사람이에요.')).toHaveCount(0)
+  })
+}
