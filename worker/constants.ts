@@ -24,6 +24,8 @@ export const REPORT_RATE_KEYS_MAX = 1000
 
 export const POSTINGS_MAX = 100
 
+export const POSTINGS_CACHE_SECONDS = 30
+
 export const REQUIREMENTS_MAX = 50
 
 export const SITEMAP_PATH = '/sitemap.xml'

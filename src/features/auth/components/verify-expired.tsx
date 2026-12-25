@@ -7,7 +7,7 @@ import {
   VERIFY_EXPIRED_WHY,
   VERIFY_MAIL_OTHER,
   VERIFY_MAIL_RESEND,
-} from '../constants'
+} from './copy'
 
 export const SIGNUP = '/signup?accountType=EMPLOYER'
 

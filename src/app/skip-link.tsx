@@ -1,4 +1,5 @@
-import { CONTENT_ID, SKIP_TO_CONTENT } from './constants'
+import { CONTENT_ID } from './constants'
+import { SKIP_TO_CONTENT } from './shell-texts'
 
 const SkipLink = () => (
   <a className="skip-link" href={`#${CONTENT_ID}`}>

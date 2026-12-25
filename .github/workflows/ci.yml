@@ -21,15 +21,18 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check:
+  ref:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.fe.outputs.sha }}
     steps:
       - name: Resolve push-fe ref
         id: fe
         env:
           INPUT_REF: ${{ inputs.push-fe-ref }}
           PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           ref=$(printf '%s' "${INPUT_REF:-}" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
@@ -49,14 +52,25 @@ jobs:
               exit 1
               ;;
           esac
-          printf 'ref=%s\n' "$ref" >> "$GITHUB_OUTPUT"
-          printf 'push-fe ref: %s\n' "$ref"
+          # One commit for every part, even when the branch moves while they start.
+          sha=$(gh api "repos/push-dot/push-fe/commits/$ref" --jq .sha)
+          printf 'sha=%s\n' "$sha" >> "$GITHUB_OUTPUT"
+          printf 'push-fe ref: %s (%s)\n' "$ref" "$sha"
 
+  part:
+    needs: ref
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [code, e2e-1, e2e-2]
+    steps:
       - name: Checkout push-fe
         uses: actions/checkout@v4
         with:
           repository: push-dot/push-fe
-          ref: ${{ steps.fe.outputs.ref }}
+          ref: ${{ needs.ref.outputs.sha }}
           token: ${{ secrets.GITHUB_TOKEN }}
           submodules: false
           fetch-depth: 1
@@ -90,7 +104,7 @@ jobs:
       - name: Record commits
         env:
           APP_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-          FE_REF: ${{ steps.fe.outputs.ref }}
+          FE_REF: ${{ needs.ref.outputs.sha }}
         run: |
           set -euo pipefail
           printf 'push-fe ref: %s\n' "$FE_REF"
@@ -128,28 +142,47 @@ jobs:
           EOF
 
       - name: Typecheck, lint, test
+        if: matrix.part == 'code'
         run: pnpm exec turbo run typecheck lint test --filter=@push/fo-web...
 
+      # The code part typechecks this same commit, so the browser parts only bundle.
       - name: Build
+        if: matrix.part != 'code'
         run: |
           set -euo pipefail
-          pnpm --filter @push/fo-web build
+          pnpm --filter @push/fo-web bundle
           test -f apps/fo-web/dist/index.html
 
       - name: Entry script size
+        if: matrix.part == 'e2e-1'
         run: node apps/fo-web/scripts/check-entry-size.mjs apps/fo-web/dist
 
       - name: Install e2e browser
+        if: matrix.part != 'code'
         run: pnpm --filter @push/fo-web exec playwright install --with-deps chromium
 
       - name: E2E and axe
-        run: pnpm --filter @push/fo-web test:e2e
+        if: matrix.part != 'code'
+        run: pnpm --filter @push/fo-web test:e2e --shard=${{ matrix.part == 'e2e-1' && '1/2' || '2/2' }}
 
       - name: Keep the trace of a failed test
-        if: failure()
+        if: failure() && matrix.part != 'code'
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-failures-${{ github.run_attempt }}
+          name: e2e-failures-${{ matrix.part }}-${{ github.run_attempt }}
           path: apps/fo-web/test-results
           if-no-files-found: ignore
           retention-days: 7
+
+  # The one name that says all is green.
+  check:
+    needs: [ref, part]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All parts passed
+        env:
+          REF: ${{ needs.ref.result }}
+          PARTS: ${{ needs.part.result }}
+        run: test "$REF" = success && test "$PARTS" = success

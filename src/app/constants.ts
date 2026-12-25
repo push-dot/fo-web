@@ -1,10 +1,7 @@
-import { LEGAL_OPERATOR, businessLines, LEGAL_VERSION } from '@push/shared'
+import { LEGAL_VERSION } from '@push/shared'
 import { LEGAL_VERSION_11 } from '../shared/api/legal-versions'
 
-export const AUTH_BIZ = '기업'
-export const AUTH_LOGOUT = '로그아웃'
 export const CONTENT_ID = 'content'
-export const SKIP_TO_CONTENT = '본문으로 건너뛰기'
 
 export const NAV = {
   home: '홈',
@@ -20,24 +17,6 @@ export const NAV = {
   offers: '제안함',
   signup: '회원가입',
 } as const
-
-export const HEADER_SEARCH_LABEL = '상단 검색'
-
-export const ACCOUNT_MENU = {
-  label: '계정 메뉴',
-  settings: '설정',
-  logout: '로그아웃',
-  company: '회사 정보',
-  members: '담당자 관리',
-  plans: '기업 플랜',
-} as const
-export const FOOTER_LINKS = [
-  { label: '이용약관', to: '/terms' },
-  { label: '개인정보 처리방침', to: '/privacy' },
-  { label: '고객센터', to: '/support' },
-] as const
-export const FOOTER_MARK = '© 2026 Push'
-export const FOOTER_BUSINESS = businessLines(LEGAL_OPERATOR)
 
 const meta = (title: string, description?: string, noindex = false) => ({ meta: { title, description, noindex } })
 

@@ -16,7 +16,7 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
   const [params] = useSearchParams()
   useNextParam()
   const [accountType, setAccountType] = useState<AccountType>(
-    initialType ?? (params.get('accountType') === 'EMPLOYER' ? 'EMPLOYER' : 'PERSONAL'),
+    initialType ?? ((params.get('accountType') ?? sessionStore.expiredType()) === 'EMPLOYER' ? 'EMPLOYER' : 'PERSONAL'),
   )
   const [phone, setPhone] = useState(false)
   const [email, setEmail] = useState('')
