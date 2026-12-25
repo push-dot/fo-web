@@ -169,3 +169,31 @@ test.describe('a calendar entry of mine', () => {
     await expect(page.getByRole('button', { name: /일정 메뉴$/ })).toHaveCount(1)
   })
 })
+
+test.describe('my documents', () => {
+  test.use(NARROW)
+
+  test.beforeEach(async ({ page, fake }) => {
+    await fake.signIn('personal')
+    await page.goto('/me?tab=documents')
+    await expect(page.locator('.doc-panel .doc-head')).toBeVisible()
+  })
+
+  test('an empty file is refused before it is sent', async ({ page, fake }) => {
+    await page.locator('.doc-panel input[type=file]').setInputFiles({ name: '빈파일.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(0) })
+    await expect(page.getByText('내용이 없는 파일이에요. 다른 파일을 골라 주세요.')).toBeVisible()
+    expect(fake.sent.filter((item) => item.method === 'POST')).toHaveLength(0)
+  })
+
+  test('a deleted file stays deleted after a reload inside the undo time', async ({ page, fake }) => {
+    page.on('dialog', (dialog) => void dialog.accept())
+    await page.locator('.doc-panel input[type=file]').setInputFiles({ name: '검사.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') })
+    await expect(page.getByText('파일을 올렸어요')).toBeVisible()
+    await page.locator('.doc-panel .doc-line', { hasText: '검사' }).locator('[aria-haspopup=menu]').click()
+    await page.getByRole('menuitem', { name: /삭제/ }).click()
+    await page.getByRole('dialog').getByRole('button', { name: /삭제/ }).click()
+    await expect(page.getByText('서류를 삭제했어요')).toBeVisible()
+    await page.reload()
+    await expect.poll(() => fake.sent.filter((item) => item.method === 'DELETE').length).toBe(1)
+  })
+})
