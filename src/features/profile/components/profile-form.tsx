@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useMyProfile } from '../api/hooks'
 import { meUpdateProfile } from '../api/fetchers'
+import { useSingleFlight } from '../../../shared/utils/use-single-flight'
 import Skeleton from '../../../shared/ui/skeleton'
 import ErrorState from '../../../shared/ui/error-state'
 import Toast, { useToast } from '../../../shared/ui/toast'
@@ -61,9 +62,10 @@ const ProfileForm = () => {
     onError: (error, draft) =>
       toast.show(serverReason(error) ?? PROFILE_SAVE_FAILED, {
         tone: 'err',
-        action: { label: RETRY_LABEL, onClick: () => save.mutate(draft) },
+        action: { label: RETRY_LABEL, onClick: () => saveOnce(draft) },
       }),
   })
+  const saveOnce = useSingleFlight<ProfileDraft>(save.mutate)
   if (query.isError)
     return <ErrorState boxed title={PROFILE_LOAD_FAILED} onRetry={() => void query.refetch()} />
   if (!query.data) return <Skeleton rows={4} />
@@ -73,7 +75,7 @@ const ProfileForm = () => {
         <ProfileEditForm
           profile={query.data}
           busy={save.isPending}
-          onSave={(draft) => save.mutate(draft)}
+          onSave={saveOnce}
           onCancel={() => setEditing(false)}
           onPhotoFail={() => toast.show(PROFILE_PHOTO.failed, { tone: 'err' })}
         />
