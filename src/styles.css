@@ -299,7 +299,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .auth-check-title{font-size:15px;line-height:22px;font-weight:600}
 .browser .auth-req{margin-left:4px;font-size:12px;font-weight:700}
 .browser .auth-req{color:var(--red)}
-.browser .auth-legal-links{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-12px 0 0 34px;font-size:13px;line-height:18px}
+.browser .auth-legal-links{display:flex;flex-wrap:wrap;gap:0 14px;margin:-12px 0 0 34px;font-size:13px;line-height:24px}
 .browser .auth-legal-links a{color:var(--t2);text-decoration:underline}
 .browser .auth-consents.plain{gap:16px;padding:4px 0;border-radius:0;background:none}
 .browser .auth-consents.plain>.auth-check{align-items:center}
@@ -773,7 +773,7 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .composer{display:flex;align-items:center;gap:12px;padding:14px 16px}
 .browser .search-tabs{gap:24px;border-bottom:1px solid var(--line);margin:14px 0 0}
 .browser .search-tabs .chip,.browser .tabs button,.browser .tabs a{flex:none;height:auto;padding:12px 0;border-radius:0;background:none;color:var(--t3);font-size:16px;line-height:22px;font-weight:600;text-decoration:none;box-shadow:inset 0 -2px 0 transparent}
-.browser .search-tabs .chip[aria-selected="true"],.browser .tabs button[aria-selected="true"],.browser .tabs a.on{background:none;color:var(--acText);box-shadow:inset 0 -2px 0 var(--ac)}
+.browser .search-tabs .chip[aria-pressed="true"],.browser .tabs button[aria-selected="true"],.browser .tabs a.on{background:none;color:var(--acText);box-shadow:inset 0 -2px 0 var(--ac)}
 .browser .tabs{gap:24px;margin:0;padding:0;border-radius:0;background:none;box-shadow:inset 0 -1px 0 var(--line);overflow-x:auto;scrollbar-width:none}
 .browser .search-field{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:24px;background:var(--fill)}
 .browser .search-field input{flex:1;min-width:0;height:48px;border:0;background:transparent;color:var(--t1);font:inherit;font-size:16px;padding:0}
@@ -790,7 +790,8 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .browser .trend-panel{gap:4px}
 .browser .trend-panel>h2{margin-bottom:6px}
 .browser .search-chip{background:var(--bg);padding:0 14px}
-.browser .search-chip button{display:inline-flex;align-items:center;color:inherit;font:inherit}
+.browser .search-chip button{display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;color:inherit;font:inherit}
+.browser .search-chip button+button{margin:0 -6px 0 -4px}
 .browser .search-clear{display:flex;color:var(--deco)}
 .browser .search-more{display:flex;align-items:center;gap:2px;padding:8px 0;color:var(--t1);text-decoration:none}
 .browser .search-hr{height:1px;margin:16px 0;border:0;background:var(--line)}
@@ -1802,6 +1803,11 @@ button.shortcut{border:0;cursor:pointer;font:inherit}
 .skip-link{position:absolute;left:12px;top:-64px;z-index:100;padding:10px 16px;border-radius:12px;background:var(--t1);color:var(--bg);font-size:15px;font-weight:700;text-decoration:none}
 .skip-link:focus-visible{top:12px}
 .shell-main:focus{outline:none}
+html:has(.browser .hd){scroll-padding-top:calc(68px + 1px)}
+@media (max-width:1024px){
+html:has(.browser .hd){scroll-padding-top:calc(64px + 1px)}
+html:has(.browser .mtab){scroll-padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+}
 .browser :is(.search-field,.sbox,.comment-pill):has(:focus-visible){box-shadow:inset 0 0 0 1.5px var(--ac)}
 .browser .chat-compose:has(:focus-visible){box-shadow:0 0 0 1.5px var(--ac),var(--shadow)}
 .notice-banner{display:flex;align-items:center;gap:10px;max-width:1080px;margin:12px auto 0;padding:10px 10px 10px 14px;border-radius:18px;background:var(--bg2)}
