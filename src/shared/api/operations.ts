@@ -207,6 +207,10 @@ export const postsComments = (...args: Parameters<Api['posts']['comments']>) => 
 
 export const postsCreate = (...args: Parameters<Api['posts']['create']>) => api.posts.create(...args)
 
+export const postsDelete = (...args: Parameters<Api['posts']['delete']>) => api.posts.delete(...args)
+
+export const postsDeleteComment = (...args: Parameters<Api['posts']['deleteComment']>) => api.posts.deleteComment(...args)
+
 export const postsGet = (...args: Parameters<Api['posts']['get']>) => api.posts.get(...args)
 
 export const postsList = (...args: Parameters<Api['posts']['list']>) => api.posts.list(...args)

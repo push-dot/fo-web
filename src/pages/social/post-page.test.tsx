@@ -16,7 +16,7 @@ vi.mock('../../features/social/api/hooks', async (importOriginal) => {
     usePostComments: () => state.comments,
   }
 })
-vi.mock('../../features/social/hooks', () => ({ useViewerAuthor: () => null }))
+vi.mock('../../features/social/hooks', () => ({ useViewerAuthor: () => null, useOwns: () => false }))
 
 const post = {
   id: 'p1',

@@ -1877,3 +1877,6 @@ html:has(.browser .mtab){scroll-padding-bottom:calc(64px + env(safe-area-inset-b
 .callback-wait{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;margin:0;padding:12px 18px;border-radius:14px;background:var(--t1);color:var(--bg);white-space:nowrap}
 .browser .auth-btn[aria-busy="true"]::after{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;opacity:0;animation:auth-spin .8s linear infinite,auth-wait 0s 1s forwards}
 @keyframes auth-wait{to{opacity:.7}}
+.post-item{position:relative}
+.post-item>.post-more{position:absolute;top:14px;right:0;margin:0}
+.post-item .post-head,.post-item .my-post>.c1:first-child{padding-right:44px}

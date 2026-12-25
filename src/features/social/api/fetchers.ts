@@ -1,4 +1,7 @@
+import { ApiError } from '@push/api-client'
 import {
+  postsDelete as postsDeleteOp,
+  postsDeleteComment as postsDeleteCommentOp,
   mePosts as fetchMyPosts,
   postsComments as fetchComments,
   postsGet as fetchPost,
@@ -21,3 +24,12 @@ export const postsComment = (...args: Parameters<typeof postsCommentOp>) => post
 export const uploadsImage = (...args: Parameters<typeof uploadsImageOp>) => uploadsImageOp(...args)
 
 export const postsCreate = (...args: Parameters<typeof postsCreateOp>) => postsCreateOp(...args)
+
+const goneIsDeleted = (error: unknown) => {
+  if (error instanceof ApiError && error.status === 404) return
+  throw error
+}
+
+export const postsDelete = (id: string) => postsDeleteOp(id).catch(goneIsDeleted)
+
+export const postsDeleteComment = (id: string, commentId: string) => postsDeleteCommentOp(id, commentId).catch(goneIsDeleted)
