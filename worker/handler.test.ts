@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { REQUIREMENTS_MAX } from './constants'
 import { createHandler, type Env } from './handler'
+import { headersFor } from './security-headers'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -367,6 +368,38 @@ describe('invite link page', () => {
     expect(response.status).toBe(200)
     expect(html).toContain('<title>초대 수락 · Push</title>')
     expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/invites/token123" />`)
+  })
+})
+
+describe('HTML is not rewritten on the way', () => {
+  const PAGE_CACHE = 'public, max-age=0, must-revalidate, no-transform'
+  const staticRules = (path: string) => headersFor(read('public/_headers'), path)
+
+  it.each([
+    ['/support', 200],
+    ['/no-such-page', 404],
+    ['/postings/nothing', 404],
+  ])('sends the worker HTML of %s with no-transform and status %i', async (path, status) => {
+    const response = await get(path, BROWSER)
+
+    expect(response.status).toBe(status)
+    expect(response.headers.get('Cache-Control')).toBe(PAGE_CACHE)
+  })
+
+  it('leaves the sitemap alone', async () => {
+    api({ postings: [] })
+    const response = await get('/sitemap.xml')
+
+    expect(response.headers.get('Cache-Control') ?? '').not.toContain('no-transform')
+  })
+
+  it.each(['/', '/index.html'])('tells the static %s the same', (path) => {
+    expect(staticRules(path)).toEqual([['Cache-Control', PAGE_CACHE]])
+  })
+
+  it('keeps build files cacheable and transformable', () => {
+    expect(staticRules('/assets/*')).toEqual([['Cache-Control', 'public, max-age=31536000, immutable']])
+    expect(staticRules('/*').map(([name]) => name)).not.toContain('Cache-Control')
   })
 })
 

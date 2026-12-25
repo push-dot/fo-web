@@ -33,6 +33,8 @@ export const ALL_PAGES = '/*'
 
 export const HTML_TYPE = 'text/html; charset=utf-8'
 
+export const HTML_CACHE_CONTROL = 'public, max-age=0, must-revalidate, no-transform'
+
 export const XML_TYPE = 'application/xml; charset=utf-8'
 
 export const NOT_FOUND = 404
