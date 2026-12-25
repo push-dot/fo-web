@@ -167,7 +167,7 @@ const MembersPage = () => {
           <b>{ROLE_MEMBER}</b> · {MEMBERS_MEMBER_CAN}
         </p>
       </section>
-      {inviting && isAdmin ? (
+      {inviting ? (
         <InviteDialog
           company={company}
           refresh={refresh}

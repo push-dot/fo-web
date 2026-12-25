@@ -8,7 +8,7 @@ import { serverReason } from '@web/core/utils/server-reason'
 import { useSingleFlight } from '@web/core/utils/use-single-flight'
 import { inviteHint } from '../utils/invite-hint'
 import { isFreeMail } from '@web/core/utils/free-mail'
-import { inviteLimitCopy, INVITE_BAD_MAIL, INVITE_CANCEL, INVITE_DIALOG_TITLE, INVITE_EMAIL, INVITE_FAILED_SEND, INVITE_FREE_MAIL, INVITE_SUBMIT, MEMBERS_CLOSE, inviteFullNote, inviteLead, seatPlan } from '../constants'
+import { inviteLimitCopy, INVITE_BAD_MAIL, INVITE_CANCEL, INVITE_DIALOG_TITLE, INVITE_EMAIL, INVITE_FAILED_SEND, INVITE_FREE_MAIL, INVITE_SUBMIT, MEMBERS_ADMIN_ONLY, MEMBERS_CLOSE, inviteFullNote, inviteLead, seatPlan } from '../constants'
 import { canInvite } from '@web/features/billing'
 import Dialog from '@web/ui/dialog'
 import Icon from '@web/ui/icon'
@@ -37,7 +37,8 @@ const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company;
         return
       }
       const forbidden = error instanceof ApiError && error.status === 403
-      setFailed(forbidden && error.code === 'SEAT_LIMIT' ? null : (serverReason(error) ?? INVITE_FAILED_SEND))
+      if (forbidden && error.code === 'FORBIDDEN') setFailed(MEMBERS_ADMIN_ONLY)
+      else setFailed(forbidden && error.code === 'SEAT_LIMIT' ? null : (serverReason(error) ?? INVITE_FAILED_SEND))
       if (forbidden) await refresh()
     },
   })

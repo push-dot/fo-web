@@ -52,8 +52,7 @@ export class FakeServer {
   }
 
   async signIn(kind: Persona) {
-    const session: Session = this.mock.mockSession(kind)
-    this.mock.setMockPersona(kind)
+    const session = this.signedIn(kind)
     this.session.sessionStore.save(session)
     await this.page.addInitScript(
       ([key, value]) => {
@@ -66,7 +65,12 @@ export class FakeServer {
   }
 
   sessionText(kind: Persona) {
-    return JSON.stringify(this.mock.mockSession(kind))
+    return JSON.stringify(this.signedIn(kind))
+  }
+
+  private signedIn(kind: Persona): Session {
+    this.mock.setMockPersona(kind)
+    return this.mock.mockSession(kind)
   }
 
   expire() {
@@ -157,6 +161,7 @@ export class FakeServer {
         : this.answers.has(key)
         ? Response.json({ data: this.answers.get(key)!() })
         : await forward()
+    if (key === 'POST /auth/email/login' && response.ok) this.mock.setMockPersona(this.mock.loginPersona((parsed(text) as { email: string }).email))
     await route.fulfill({
       status: response.status,
       headers: { ...Object.fromEntries(response.headers), 'access-control-allow-origin': request.headers()['origin'] ?? this.origin, 'access-control-allow-credentials': 'true' },
