@@ -4,16 +4,20 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { sessionStore } from '@web/core/session/session'
 import { click, data, fakeServer, mount, refusal, shown, unmount, until } from '@web/testing/test/screen'
-import { INVITE_ACCEPT_FAILED, INVITE_ALREADY_MEMBER, INVITE_DELETING_WHY, INVITE_EMAIL_ACCEPT, INVITE_USED_WHY, INVITE_OTHER_TITLE, inviteWelcome } from './constants'
+import { INVITE_ACCEPT_FAILED, INVITE_ACCEPT_OFFLINE, INVITE_ALREADY_MEMBER, INVITE_DELETING_WHY, INVITE_EMAIL_ACCEPT, INVITE_TO_POSTINGS, INVITE_USED_NEXT, INVITE_USED_WHY, INVITE_OTHER_TITLE, inviteAlreadyIn, inviteWelcome } from './constants'
 import InvitePage from './invite-page'
 
 const user = { id: 'u-jiho', displayName: '한지호', locale: 'ko' as const, accountType: 'EMPLOYER' as const, companyId: null, companyRole: null }
 
-const open = async (accept: Parameters<typeof fakeServer>[0][string]) => {
+type Reply = Parameters<typeof fakeServer>[0][string]
+const mine = (name: string) => data({ id: 'co-1', name, role: 'MEMBER' })
+
+const open = async (accept: Reply, preview?: Reply, company: Reply = refusal(404, 'NOT_FOUND'), ready = INVITE_EMAIL_ACCEPT) => {
   sessionStore.save({ accessToken: 'at', refreshToken: 'rt', expiresIn: 900, user })
   const server = fakeServer({
-    'GET companies/invites/tok': data({ email: 'jiho@moapay.kr', companyName: '모아페이', inviterName: '이민아', inviterRole: 'ADMIN', expiresAt: '2099-01-01T00:00:00.000Z' }),
+    'GET companies/invites/tok': preview ?? data({ email: 'jiho@moapay.kr', companyName: '모아페이', inviterName: '이민아', inviterRole: 'ADMIN', expiresAt: '2099-01-01T00:00:00.000Z' }),
     'POST companies/invites/tok/accept': accept,
+    'GET companies/me': company,
     'GET auth/me': data({ ...user, email: 'jiho@moapay.kr', companyId: 'co-1', companyRole: 'MEMBER' }),
   })
   await mount(
@@ -22,7 +26,7 @@ const open = async (accept: Parameters<typeof fakeServer>[0][string]) => {
     </Routes>,
     '/invites/tok',
   )
-  await until(() => expect(shown()).toContain(INVITE_EMAIL_ACCEPT))
+  await until(() => expect(shown()).toContain(ready))
   return server
 }
 
@@ -53,6 +57,16 @@ describe('accepting a company invite', () => {
     expect(sessionStore.load()?.user.companyId).toBeNull()
   })
 
+  it('blames the connection, not the link, when the press is not answered', async () => {
+    await open({ status: 204 })
+    vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')))
+
+    await click(INVITE_EMAIL_ACCEPT)
+
+    await until(() => expect(shown()).toContain(INVITE_ACCEPT_OFFLINE))
+    expect(shown()).not.toContain(INVITE_ACCEPT_FAILED)
+  })
+
   it('says why an account that already has a company cannot join', async () => {
     await open(refusal(409, 'CONFLICT', { reason: 'ALREADY_MEMBER' }))
 
@@ -67,6 +81,31 @@ describe('accepting a company invite', () => {
     await click(INVITE_EMAIL_ACCEPT)
 
     await until(() => expect(shown()).toContain(INVITE_USED_WHY))
+  })
+
+  it('tells a member of that company, on a tab left open, that they are in already', async () => {
+    await open(refusal(409, 'CONFLICT', { reason: 'ACCEPTED' }), undefined, mine('모아페이'))
+
+    await click(INVITE_EMAIL_ACCEPT)
+
+    await until(() => expect(shown()).toContain(inviteAlreadyIn('모아페이')))
+    expect(shown()).toContain(INVITE_TO_POSTINGS)
+    expect(shown()).not.toContain(INVITE_USED_NEXT)
+    expect(sessionStore.load()?.user).toMatchObject({ companyId: 'co-1', companyRole: 'MEMBER' })
+  })
+
+  it('tells a member who opens the used link the same', async () => {
+    await open({ status: 204 }, refusal(404, 'NOT_FOUND', { reason: 'ACCEPTED' }), mine('모아페이'), inviteAlreadyIn('모아페이'))
+
+    expect(shown()).toContain(INVITE_TO_POSTINGS)
+  })
+
+  it('does not call a member of another company a member of this one', async () => {
+    await open(refusal(409, 'CONFLICT', { reason: 'ALREADY_MEMBER' }), undefined, mine('다른회사'))
+
+    await click(INVITE_EMAIL_ACCEPT)
+
+    await until(() => expect(shown()).toContain(INVITE_ALREADY_MEMBER))
   })
 
   it('says the company is being deleted', async () => {
