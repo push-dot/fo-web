@@ -6,8 +6,9 @@ import { useEmployerPosting, badgeOf, isPostingGone, PostingGone } from '@web/fe
 import Icon from '@web/ui/icon'
 import StateBlock from '@web/ui/state-block'
 import ErrorState from '@web/ui/error-state'
+import { unanswered } from '@web/core/utils/server-reason'
 import Toast, { useToast } from '@web/ui/toast'
-import { APPLICANTS_EMPTY, APPLICANTS_EMPTY_BODY, APPLICANTS_FAILED, APPLICANTS_LOADING, APPLICANTS_NOTE, APPLICANTS_TITLE, POSTINGS_TITLE, STAGE_CONFLICT, STAGE_POSTING_CLOSED, STAGE_RETRY, VIEW_POSTING, stageEmpty, stageMoved, stageNotMoved } from './constants'
+import { APPLICANTS_EMPTY, APPLICANTS_EMPTY_BODY, APPLICANTS_FAILED, APPLICANTS_LOADING, APPLICANTS_NOTE, APPLICANTS_TITLE, POSTINGS_TITLE, STAGE_CONFLICT, STAGE_POSTING_CLOSED, STAGE_RETRY, STAGE_UNKNOWN, VIEW_POSTING, stageEmpty, stageMoved, stageNotMoved } from './constants'
 
 const ApplicantsPage = () => {
   const { id } = useParams()
@@ -34,7 +35,7 @@ const ApplicantsPage = () => {
             ? toast.show(STAGE_CONFLICT, { tone: 'err' })
             : stagePostingClosed(error)
               ? toast.show(STAGE_POSTING_CLOSED, { tone: 'err' })
-              : toast.show(stageNotMoved(name, label), { tone: 'err', action: { label: STAGE_RETRY, onClick: () => moveTo(row, next) } }),
+              : toast.show(unanswered(error) ? STAGE_UNKNOWN : stageNotMoved(name, label), { tone: 'err', action: { label: STAGE_RETRY, onClick: () => moveTo(row, next) } }),
       },
     )
   }
@@ -68,7 +69,7 @@ const ApplicantsPage = () => {
       )}
       {isPostingGone(posting.error) ? (
         <PostingGone />
-      ) : applicants.isError || !id ? (
+      ) : (applicants.isError && !applicants.data) || !id ? (
         <ErrorState title={APPLICANTS_FAILED} onRetry={() => void applicants.refetch()} boxed />
       ) : !applicants.data ? (
         <p className="b2 t3 stack">{APPLICANTS_LOADING}</p>

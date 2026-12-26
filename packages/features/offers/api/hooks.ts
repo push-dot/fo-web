@@ -16,7 +16,8 @@ import { OFFER_MENU_COPY, offerMenu, type OfferBox, type OfferMenuKey } from '@p
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { useToast } from '@web/ui/toast'
-import { OFFER_ACCEPTED, OFFER_DECLINED } from '../constants'
+import { OFFER_ACCEPTED, OFFER_DECLINED, OFFER_MESSAGE_UNKNOWN } from '../constants'
+import { unanswered } from '@web/core/utils/server-reason'
 import { blockedSend, type ThreadEntry } from '../utils/thread-entries'
 import { offerToast, type OfferToast } from '../utils/offer-toast'
 import { everyPage } from '@web/core/utils/every-page'
@@ -102,6 +103,10 @@ export const useOfferActions = (offer: Offer, box: OfferBox, listPath: string, s
     onSuccess: refresh,
     onError: (error, body) => {
       const entry = blockedSend(error, body)
+      if (!entry && unanswered(error)) {
+        toast({ message: OFFER_MESSAGE_UNKNOWN, tone: 'err' })
+        return void refresh()
+      }
       if (!entry) return failed()
       setBlocked((list) => [...list, entry])
       void refresh()

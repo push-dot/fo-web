@@ -39,7 +39,7 @@ const InviteDialog = ({ company, refresh, onClose, onSent }: { company: Company;
       const forbidden = error instanceof ApiError && error.status === 403
       if (forbidden && error.code === 'FORBIDDEN') setFailed(MEMBERS_ADMIN_ONLY)
       else setFailed(forbidden && error.code === 'SEAT_LIMIT' ? null : (serverReason(error) ?? (unanswered(error) ? INVITE_SEND_UNKNOWN : INVITE_FAILED_SEND)))
-      if (forbidden) await refresh()
+      if (forbidden || unanswered(error)) await refresh()
     },
   })
   const inviteOnce = useSingleFlight<string>(invite.mutate)

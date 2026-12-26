@@ -1,5 +1,5 @@
-import type { CreatePostingInput, EmploymentType, JobCategory, PostingDetail } from '@push/api-client'
-import { EMPLOYMENT_TYPES, JOB_CATEGORIES, BulletField, CAREER_RANGES, POSTING_CLOSE, careerRangeOf, stripBullets, withBullets, bulletProblem, SkillEditor, afterPostingClose, afterPostingSave, editorFailure, mergeEdits, editorMergedBoth, EDITOR_MERGED, EDITOR_FAILED, postingsClose, postingsCreate, postingsUpdate, uploadsImage, conditionsFromText, draftFields, draftOverlay, useEmployerPosting, isPostingGone, PostingGone, STATUS_CLOSED } from '@web/features/postings'
+import type { EmploymentType, JobCategory } from '@push/api-client'
+import { EMPLOYMENT_TYPES, JOB_CATEGORIES, BulletField, CAREER_RANGES, POSTING_CLOSE, careerRangeOf, bulletProblem, SkillEditor, descriptionProblem, afterPostingClose, afterPostingSave, editorFailure, mergeEdits, editorMergedBoth, EDITOR_MERGED, EDITOR_FAILED, postingsClose, postingsCreate, postingsUpdate, uploadsImage, draftFields, draftOverlay, useEmployerPosting, isPostingGone, PostingGone, STATUS_CLOSED } from '@web/features/postings'
 import { isDeadlinePassed } from '@web/core/utils/format'
 import { brandColor } from '@push/shared'
 import { IMAGE_MAX_BYTES, IMAGE_TOO_LARGE } from '@web/core/utils/image-limit'
@@ -14,90 +14,14 @@ import Icon from '@web/ui/icon'
 import UploadNote from '@web/ui/upload-note'
 import ConfirmDialog from '@web/ui/confirm-dialog'
 import ErrorState from '@web/ui/error-state'
-import { CLOSE_POSTING, CLOSED_STATE, COMPANY_NAME_NOTE, DRAFT_CONFIRM_BODY, DRAFT_CONFIRM_TITLE, EDITOR_LOADING, EDITOR_TITLE, LABEL_CAREER, LABEL_COMPANY, LABEL_DEADLINE, DEADLINE_PAST, LABEL_DESCRIPTION, LABEL_EMPLOYMENT_TYPE, LABEL_IMAGE, LABEL_JOB_CATEGORY, LABEL_LOCATION, LABEL_PREFERRED, LABEL_REQUIREMENTS, LABEL_SKILLS, LABEL_TITLE, AI_DRAFT_NOTE, AI_POLISH, IMAGE_CHANGE, IMAGE_FAILED, NEW_POSTING, POSTING_CLOSE_BODY, POSTING_CLOSE_TITLE, POSTINGS_FAILED, PREVIEW_POSTING, SAVE_DRAFT, SAVE_POSTING, polishAsk, POSTING_CLOSE_FAILED } from './constants'
+import { CLOSE_POSTING, CLOSED_STATE, COMPANY_NAME_NOTE, DRAFT_CONFIRM_BODY, DRAFT_CONFIRM_TITLE, EDITOR_LOADING, EDITOR_TITLE, LABEL_CAREER, LABEL_COMPANY, LABEL_DEADLINE, DEADLINE_PAST, LABEL_DESCRIPTION, LABEL_EMPLOYMENT_TYPE, LABEL_IMAGE, LABEL_JOB_CATEGORY, LABEL_LOCATION, LOCATION_MISSING, LABEL_PREFERRED, LABEL_REQUIREMENTS, LABEL_SKILLS, LABEL_TITLE, AI_DRAFT_NOTE, AI_POLISH, IMAGE_CHANGE, IMAGE_FAILED, NEW_POSTING, POSTING_CLOSE_BODY, POSTING_CLOSE_TITLE, POSTINGS_FAILED, PREVIEW_POSTING, SAVE_DRAFT, SAVE_POSTING, polishAsk, POSTING_CLOSE_FAILED, POSTING_CLOSE_UNKNOWN, POSTING_SAVE_UNKNOWN } from './constants'
 import { useMyCompany } from '@web/features/company'
 import { useSingleFlight } from '@web/core/utils/use-single-flight'
+import { unanswered } from '@web/core/utils/server-reason'
 import { UNSAVED_RESTORED } from '@web/ui/constants'
+import { alreadyThere, emptyForm, formFromDetail, seededForm, toInput, type EditorForm } from './posting-editor-form'
 import LeaveDialog from '@web/ui/leave-dialog'
 import { LEAVE_STATE, useUnsavedGuard, useUnsavedStash } from '@web/core/utils/use-unsaved'
-
-type EditorForm = {
-  title: string
-  description: string
-  requirements: string
-  preferred: string
-  workConditions: string
-  jobCategory: JobCategory
-  careerMin: number
-  careerMax: number | null
-  location: string
-  employmentType: EmploymentType
-  deadline: string
-  skills: string[]
-  imageKey: string | null
-  imageUrl: string | null
-}
-
-const emptyForm = (): EditorForm => ({
-  title: '',
-  description: '',
-  requirements: '',
-  preferred: '',
-  workConditions: '',
-  jobCategory: 'dev',
-  careerMin: 0,
-  careerMax: null,
-  location: '',
-  employmentType: 'full_time',
-  deadline: '',
-  skills: [],
-  imageKey: null,
-  imageUrl: null,
-})
-
-const seededForm = (fields: ReturnType<typeof draftFields>) => ({
-  ...fields,
-  description: withBullets(fields.description),
-  requirements: withBullets(fields.requirements),
-  preferred: withBullets(fields.preferred),
-})
-
-const formFromDetail = (posting: PostingDetail): EditorForm => ({
-  ...emptyForm(),
-  ...seededForm(
-    draftFields({
-      title: posting.title,
-      description: posting.description,
-      requirements: posting.requirements,
-      preferred: posting.preferred,
-    }),
-  ),
-  workConditions: '',
-  jobCategory: posting.jobCategory,
-  careerMin: posting.careerMin,
-  careerMax: posting.careerMax,
-  location: posting.location,
-  employmentType: posting.employmentType,
-  deadline: posting.deadline ?? '',
-  skills: posting.skills,
-  imageUrl: posting.imageUrl,
-})
-
-const toInput = (form: EditorForm, create: boolean): CreatePostingInput => ({
-  title: form.title.trim(),
-  description: stripBullets(form.description).join('\n'),
-  requirements: stripBullets(form.requirements),
-  preferred: stripBullets(form.preferred),
-  ...(create && form.workConditions.trim() ? { workConditions: conditionsFromText(form.workConditions) } : {}),
-  jobCategory: form.jobCategory,
-  careerMin: form.careerMin,
-  careerMax: form.careerMax,
-  location: form.location.trim(),
-  employmentType: form.employmentType,
-  deadline: form.deadline || null,
-  skills: form.skills,
-  ...(form.imageKey ? { imageKey: form.imageKey } : {}),
-})
 
 const koreaToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date())
 
@@ -126,6 +50,7 @@ const PostingEditorPage = () => {
   const [error, setError] = useState<string | null>(null)
   const [deadlineRefused, setDeadlineRefused] = useState(false)
   const deadlineRef = useRef<HTMLInputElement>(null)
+  const [presses, setPresses] = useState(0)
   const [confirm, setConfirm] = useState<'draft' | 'close' | null>(null)
   const [drafted, setDrafted] = useState(false)
   const revisionRef = useRef(0)
@@ -154,23 +79,34 @@ const PostingEditorPage = () => {
     setDrafted(true)
     navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
   }, [detail.data, id, keptBase, keptForm, location.pathname, location.search, location.state, navigate, readyFor])
-  const takeColleagueChanges = async () => {
+  const saved = async () => {
+    await afterPostingSave(queryClient, id)
+    navigate('/employer/postings', { state: LEAVE_STATE })
+  }
+  const takeColleagueChanges = async (asked: 'OPEN' | 'DRAFT' | 'close') => {
     const fresh = await detail.refetch()
     if (fresh.isError || !fresh.data) {
       setError(EDITOR_FAILED)
       return
     }
     const theirs = formFromDetail(fresh.data)
+    const closed = Boolean(fresh.data.closedAt)
+    if (asked !== 'close' && (closed || fresh.data.status === asked) && alreadyThere(formRef.current, theirs)) return saved()
     const { merged, both } = mergeEdits(baseline, formRef.current, theirs)
     setBaseline(theirs)
     setForm(merged)
     revisionRef.current = fresh.data.revision ?? 0
     setClosedAt(fresh.data.closedAt ?? null)
+    if (asked === 'close' && closed && id) {
+      setError(both.length ? editorMergedBoth(both) : null)
+      return afterPostingClose(queryClient, id, fresh.data)
+    }
     setError(both.length ? editorMergedBoth(both) : EDITOR_MERGED)
   }
-  const failed = async (error: unknown, fallback?: string) => {
+  const failed = async (error: unknown, asked: 'OPEN' | 'DRAFT' | 'close', fallback?: string) => {
     if (refusesDeadline(error)) return setDeadlineRefused(true)
-    if (id && error instanceof ApiError && error.code === 'REVISION_CONFLICT') return takeColleagueChanges()
+    if (id && error instanceof ApiError && error.code === 'REVISION_CONFLICT') return takeColleagueChanges(asked)
+    if (unanswered(error)) return setError(asked === 'close' ? POSTING_CLOSE_UNKNOWN : POSTING_SAVE_UNKNOWN)
     setError(editorFailure(error, fallback))
   }
   const save = useMutation({
@@ -179,11 +115,8 @@ const PostingEditorPage = () => {
       const withStatus = closedAt ? body : { ...body, status }
       return id ? postingsUpdate(id, { ...withStatus, expectedRevision: revisionRef.current }) : postingsCreate(withStatus)
     },
-    onSuccess: async () => {
-      await afterPostingSave(queryClient, id)
-      navigate('/employer/postings', { state: LEAVE_STATE })
-    },
-    onError: (error) => failed(error),
+    onSuccess: () => saved(),
+    onError: (error, status) => failed(error, status),
   })
   const close = useMutation({
     mutationFn: () => postingsClose(id ?? '', revisionRef.current),
@@ -193,7 +126,7 @@ const PostingEditorPage = () => {
       setError(null)
       if (id) await afterPostingClose(queryClient, id, posting)
     },
-    onError: (error) => failed(error, POSTING_CLOSE_FAILED),
+    onError: (error) => failed(error, 'close', POSTING_CLOSE_FAILED),
     onSettled: () => setConfirm(null),
   })
   const closeOnce = useSingleFlight<void>(close.mutate)
@@ -218,20 +151,25 @@ const PostingEditorPage = () => {
   const blocker = useUnsavedGuard(key, { ...form, base: baseline }, (!id || readyFor === id) && JSON.stringify(form) !== JSON.stringify(baseline))
   const submit = (status: 'OPEN' | 'DRAFT') => {
     if (formRef.current.title.trim().length === 0 || save.isPending || upload.isPending) return
-    if (bulletProblem(formRef.current.requirements) || bulletProblem(formRef.current.preferred)) return document.querySelector<HTMLElement>('textarea[aria-invalid]')?.focus()
     setError(null)
+    setPresses((count) => count + 1)
     const { deadline } = formRef.current
     const publishesDraft = status === 'OPEN' && detail.data?.status === 'DRAFT'
     const past = deadline !== '' && deadline < koreaToday() && (!id || deadline !== baseline.deadline || publishesDraft)
     setDeadlineRefused(past)
-    if (past) return
+    const { location: place, description, requirements, preferred } = formRef.current
+    if (past || !place.trim() || descriptionProblem(description) || bulletProblem(requirements) || bulletProblem(preferred)) return
     saveOnce(status)
   }
   useEffect(() => {
     if (deadlineRefused) deadlineRef.current?.focus()
   }, [deadlineRefused])
+  useEffect(() => {
+    if (presses) document.querySelector<HTMLElement>('.editor-form [aria-invalid]')?.focus()
+  }, [presses])
+  const placeProblem = presses && !form.location.trim() ? LOCATION_MISSING : null
   const patch = (next: Partial<EditorForm>) => setForm((current) => ({ ...current, ...next }))
-  if (id && detail.isError) {
+  if (id && detail.isError && (!detail.data || isPostingGone(detail.error))) {
     return (
       <main className="page biz-page">
         <h1 className="h1">{EDITOR_TITLE}</h1>
@@ -261,7 +199,7 @@ const PostingEditorPage = () => {
           </Link>
         ) : null}
       </span>
-      <BulletField label={label} value={form[key]} problem={key === 'description' ? null : bulletProblem(form[key])} onChange={(next) => patch({ [key]: next })} />
+      <BulletField label={label} value={form[key]} problem={key !== 'description' ? bulletProblem(form[key]) : presses ? descriptionProblem(form[key]) : null} onChange={(next) => patch({ [key]: next })} />
     </div>
   )
   const saveDraft = () => (detail.data?.status === 'OPEN' && !closedAt ? setConfirm('draft') : submit('DRAFT'))
@@ -354,9 +292,14 @@ const PostingEditorPage = () => {
             </label>
           </div>
           <div className="editor-row two">
-            <label className="field">
+            <label className={placeProblem ? 'field err' : 'field'}>
               <span>{LABEL_LOCATION}</span>
-              <input maxLength={80} value={form.location} onChange={(event) => patch({ location: event.target.value })} />
+              <input maxLength={80} value={form.location} aria-invalid={placeProblem ? true : undefined} onChange={(event) => patch({ location: event.target.value })} />
+              {placeProblem ? (
+                <span className="auth-error" role="alert">
+                  {placeProblem}
+                </span>
+              ) : null}
             </label>
             <label className={deadlineRefused ? 'field err' : 'field'}>
               <span>{LABEL_DEADLINE}</span>

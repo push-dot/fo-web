@@ -29,7 +29,7 @@ const open = async (path: string) => {
   await act(async () =>
     root.render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}>
-        <RouterProvider router={createMemoryRouter([{ path: '/new', element: <PostingEditorPage /> }, { path: '/:id', element: <PostingEditorPage /> }, { path: '*', element: <p /> }], { initialEntries: [path === '/new' ? { pathname: path, state: { title: '검사' } } : path] })} />
+        <RouterProvider router={createMemoryRouter([{ path: '/new', element: <PostingEditorPage /> }, { path: '/:id', element: <PostingEditorPage /> }, { path: '*', element: <p /> }], { initialEntries: [path === '/new' ? { pathname: path, state: { title: '검사', description: '일' } } : path] })} />
       </QueryClientProvider>,
     ),
   )
@@ -61,6 +61,11 @@ describe('a deadline in the past', () => {
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(date, '2020-01-01')
       date.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    const place = container.querySelector<HTMLInputElement>('input[maxlength="80"]')!
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(place, '서울')
+      place.dispatchEvent(new Event('input', { bubbles: true }))
     })
     await press(container, label)
     expect(container.querySelector('label.err [role=alert]')?.textContent).toBe(stopped)

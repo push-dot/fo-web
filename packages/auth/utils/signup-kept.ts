@@ -1,3 +1,4 @@
+import type { BusinessInput } from '@push/api-client'
 import { browserSessionStorage } from '@web/core/utils/storage/browser-storage'
 import { SIGNUP_KEPT_KEY } from '../constants'
 
@@ -7,6 +8,7 @@ type SignupKept = {
   email: string
   token?: string
   phone?: string
+  business?: BusinessInput
   expiresAt: string
   resendAt: number
 }
@@ -14,7 +16,9 @@ type SignupKept = {
 export const readSignupKept = (): SignupKept | null => {
   try {
     const kept = JSON.parse(browserSessionStorage()?.getItem(SIGNUP_KEPT_KEY) ?? 'null') as SignupKept | null
-    return kept && Date.parse(kept.expiresAt) > Date.now() ? kept : null
+    if (kept && Date.parse(kept.expiresAt) > Date.now()) return kept
+    keepSignup(null)
+    return null
   } catch {
     return null
   }
