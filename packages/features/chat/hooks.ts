@@ -47,7 +47,7 @@ import {
 } from './utils/chat-turn'
 import { conversationsAttach, conversationsCreateEmployer, chatTurnDeps } from './api/fetchers'
 import { createLiveTurnStore } from './stores'
-import { useCompanyBilling, usePaymentsOpen } from '@web/features/billing'
+import { creditState, useCompanyBilling, usePaymentsOpen } from '@web/features/billing'
 import { useEmployerPlan } from '../company'
 import { PLAN_NAME } from '@web/features/billing'
 import { usedPercent } from './utils/chat-usage'
@@ -468,6 +468,7 @@ export const useChatUsage = (): ChatUsage | null => {
   const percent = usedPercent(billing.data)
   return {
     plan: plan ? `기업 ${PLAN_NAME[plan]}` : '기업',
+    credits: creditState(billing.data),
     percent,
     full: percent >= 100 || billing.data.balanceMicroCredits <= 0,
     topup,

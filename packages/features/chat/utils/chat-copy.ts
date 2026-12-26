@@ -1,11 +1,14 @@
 import { EMPLOYMENT_TYPES } from '@push/api-client'
 import { careerLabel } from '@push/shared'
+import { NO_CREDITS, type CreditState } from '@web/features/billing'
 import type { ChatIntent, PostingDraft } from './employer-chat'
 
 export const CHAT_LIST_LABEL = '대화 목록'
 export const CHAT_BUY = '크레딧 구매'
 export const CHAT_UPGRADE = '플랜 올리기'
 export const usedText = (percent: number) => `이번 달 ${percent}% 썼어요`
+export const creditLine = ({ credits, percent }: { credits: CreditState; percent: number }) =>
+  credits === 'hidden' ? null : credits === 'empty' ? NO_CREDITS : usedText(percent)
 
 export const ATTACH_MENU = '첨부'
 export const PDF_UPLOAD = '외부 PDF 올리기'
@@ -61,9 +64,12 @@ export const QUEUE_TITLE = '지금 요청이 많아 순서를 기다리고 있�
 export const QUEUE_BODY = '차례가 되면 바로 시작해요. 이 화면을 나가도 이어서 진행돼요.'
 export const queueAhead = (ahead: number) => `앞에 대기 ${ahead}건`
 
-export const LIMIT_TITLE = '이번 달 사용량을 다 썼어요. 플랜을 올리거나 크레딧을 구매할 수 있어요.'
-export const LIMIT_TITLE_ULTRA = '이번 달 사용량을 다 썼어요. 크레딧을 구매하면 바로 이어서 쓸 수 있어요.'
-export const LIMIT_REFILL = '매월 1일에 사용량이 다시 채워져요.'
+const limitTitle = (spent: string) => ({
+  plan: `${spent} 플랜을 올리거나 크레딧을 구매할 수 있어요.`,
+  ultra: `${spent} 크레딧을 구매하면 바로 이어서 쓸 수 있어요.`,
+})
+export const LIMIT_TITLE = limitTitle('이번 달 사용량을 다 썼어요.')
+export const LIMIT_TITLE_EMPTY = limitTitle(`${NO_CREDITS}.`)
 export const LIMIT_ADMIN_ONLY = '플랜 변경과 구매는 관리자만 할 수 있어요'
 
 export const LOCK_TITLE = '면접 준비는 Pro부터 쓸 수 있어요'

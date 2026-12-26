@@ -2,7 +2,7 @@ import type { ConversationListItem } from '@push/api-client'
 import { LegendList } from '@legendapp/list/react'
 import { Link } from 'react-router-dom'
 import Icon from '@web/ui/icon'
-import { CHAT_BUY, usedText } from '../utils/chat-copy'
+import { CHAT_BUY, creditLine } from '../utils/chat-copy'
 import type { ChatUsage } from '../types'
 import { CHAT_EMPTY, CHAT_FAILED, CHAT_LOADING, CHAT_NEW, CHAT_SHARED } from '../constants'
 import UsageMeter from './usage-meter'
@@ -62,7 +62,7 @@ const ChatSide = ({
       <div className="chat-usage">
         <span className="c1 chat-usage-line">
           <span className="w7">{usage.plan}</span>
-          <span className="t3">{usedText(usage.percent)}</span>
+          <span className="t3">{creditLine(usage)}</span>
         </span>
         <UsageMeter usage={usage} className="chat-meter" />
         {usage.topup ? (
