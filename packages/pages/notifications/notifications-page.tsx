@@ -1,4 +1,4 @@
-import { useHasUnread, NOTIFICATION_READ_FAILED, useNotifications, NOTIFICATION_EMPTY, NOTIFICATION_ERROR, NOTIFICATION_NOTE, NOTIFICATION_READ_ALL, NOTIFICATION_TITLE, NoticeRow, useNoticeActions } from '@web/features/notifications'
+import { useHasUnread, useNotifications, NOTIFICATION_EMPTY, NOTIFICATION_ERROR, NOTIFICATION_NOTE, NOTIFICATION_READ_ALL, NOTIFICATION_TITLE, NoticeRow, useNoticeActions } from '@web/features/notifications'
 import StateBlock from '@web/ui/state-block'
 import ErrorState from '@web/ui/error-state'
 import Skeleton from '@web/ui/skeleton'
@@ -7,7 +7,7 @@ import Toast, { useToast } from '@web/ui/toast'
 
 const NotificationsPage = () => {
   const query = useNotifications()
-  const { read, open, stays } = useNoticeActions()
+  const { read, readAll, open, stays } = useNoticeActions()
   const items = query.data?.data ?? []
   const unread = useHasUnread(items)
   const { message, tone, show } = useToast()
@@ -15,7 +15,7 @@ const NotificationsPage = () => {
     <main className="page">
       <header className="head social-head">
         <h1 className="h1">{NOTIFICATION_TITLE}</h1>
-        <button type="button" className="text-link" disabled={read.isPending || !unread} onClick={() => read.mutate('all', { onError: () => show(NOTIFICATION_READ_FAILED, { tone: 'err' }) })}>
+        <button type="button" className="text-link" disabled={read.isPending || !unread} onClick={() => readAll((message) => show(message, { tone: 'err' }))}>
           {NOTIFICATION_READ_ALL}
         </button>
       </header>

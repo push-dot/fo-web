@@ -9,21 +9,23 @@ import { initials, periodLabel, roleLabel } from '@web/core/utils/format'
 import { useDetail } from '@web/core/utils/use-detail'
 import Status from '@web/ui/status'
 import NotFoundPage from '../not-found/not-found-page'
+import { readFailed } from '@web/core/utils/server-reason'
 
 const ProfilePage = () => {
   const { id = '' } = useParams()
   const me = useAuthMe()
   const session = useSession()
-  const { data: p, error, isPlaceholderData } = useDetail(['profile', id], () => profilesGet(id), (p) => p.displayName, 'always')
+  const query = useDetail(['profile', id], () => profilesGet(id), (p) => p.displayName, 'always')
+  const { data: p, error, isPlaceholderData, refetch } = query
   const [typed, setTyped] = useState('')
   if (!isWebView() && isProfileGone(error)) return <NotFoundPage kept={typed} />
   const stale = isPlaceholderData && !!p && (('blocked' in p && p.blocked === true) || (!!session && session.user.id !== id))
-  const shown = stale ? undefined : p
+  const shown = stale || readFailed(query) ? undefined : p
   const blocked = !!shown && 'blocked' in shown && shown.blocked === true
   if (!shown || blocked || !isWebView())
     return (
       <>
-        {!shown ? <Status error={!!error} what="프로필" /> : blocked ? <BlockedProfile profile={shown} /> : <BrowserProfile profile={shown} onType={setTyped} />}
+        {!shown ? <Status error={!!error} what="프로필" onRetry={() => void refetch()} /> : blocked ? <BlockedProfile profile={shown} /> : <BrowserProfile profile={shown} onType={setTyped} />}
         <BlockChangeToast key={id} blocked={shown ? blocked : undefined} />
       </>
     )

@@ -3,7 +3,7 @@ import type { Comment, Profile } from '@push/api-client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CommentItem } from '@web/features/social'
@@ -32,7 +32,7 @@ const show = async (node: ReactNode, path = '/') => {
   await act(async () =>
     root.render(
       <QueryClientProvider client={new QueryClient()}>
-        <MemoryRouter initialEntries={[path]}>{node}</MemoryRouter>
+        <RouterProvider router={createMemoryRouter([{ path: path.startsWith('/posts/') ? '/posts/:id' : '*', element: node }], { initialEntries: [path] })} />
       </QueryClientProvider>,
     ),
   )
@@ -47,9 +47,7 @@ const menuItems = async (label: string) => {
 
 const onPost = () =>
   show(
-    <Routes>
-      <Route path="/posts/:id" element={<PostPage />} />
-    </Routes>,
+    <PostPage />,
     '/posts/p1',
   )
 

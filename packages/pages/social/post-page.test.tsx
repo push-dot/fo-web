@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@push/api-client'
 import PostPage from './post-page'
@@ -35,11 +35,7 @@ const render = (postState: Record<string, unknown>, comments: Record<string, unk
   state.comments = { isLoading: false, isError: false, isSuccess: false, refetch: () => undefined, ...comments }
   return renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter initialEntries={['/social/p1']}>
-        <Routes>
-          <Route path="/social/:id" element={<PostPage />} />
-        </Routes>
-      </MemoryRouter>
+      <RouterProvider router={createMemoryRouter([{ path: '/social/:id', element: <PostPage /> }], { initialEntries: ['/social/p1'] })} />
     </QueryClientProvider>,
   )
 }

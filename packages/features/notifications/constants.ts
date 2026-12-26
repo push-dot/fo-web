@@ -1,3 +1,4 @@
+export const NOTIFICATION_READ_UNKNOWN = '연결이 끊겨서 읽음으로 바뀌었는지 확인하지 못했어요. 다시 눌러 주세요.'
 export const NOTIFICATION_READ_FAILED = '알림을 읽음으로 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'
 export const NOTIFICATION_NOTE = '에이전트 작업 완료 알림은 앱에서 받아요'
 

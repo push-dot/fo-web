@@ -8,6 +8,7 @@ import Popover from '@web/ui/popover'
 import Toast, { useToast } from '@web/ui/toast'
 import { useUnblockPerson } from '../api/hooks'
 import { BLOCK_COPY, BLOCKED_COPY } from '../constants'
+import { unblockFailure } from '../utils/blocked'
 import BlockDialog from './block-dialog'
 
 type Props = { person: Pick<UserRef, 'id' | 'displayName'>; label?: string; blocked?: boolean; report?: ReportTarget }
@@ -17,7 +18,7 @@ const BlockMenu = ({ person, label = BLOCK_COPY.menu, blocked = false, report }:
   const [asking, setAsking] = useState(false)
   const [reporting, setReporting] = useState(false)
   const { message, tone, show } = useToast()
-  const unblock = useUnblockPerson(person.id, (failed) => show(failed ? BLOCKED_COPY.failed : BLOCK_COPY.unblocked, failed ? { tone: 'err' } : undefined))
+  const unblock = useUnblockPerson(person.id, (error) => show(error ? unblockFailure(error) : BLOCK_COPY.unblocked, error ? { tone: 'err' } : undefined))
   const items = [
     ...(report ? [{ label: REPORT_COPY.action, onSelect: () => setReporting(true) }] : []),
     blocked ? { label: BLOCKED_COPY.unblock, onSelect: () => unblock() } : { label: BLOCK_COPY.action, danger: true, onSelect: () => setAsking(true) },
