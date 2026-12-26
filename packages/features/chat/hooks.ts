@@ -51,7 +51,7 @@ import { creditState, useCompanyBilling, usePaymentsOpen } from '@web/features/b
 import { useEmployerPlan } from '../company'
 import { PLAN_NAME } from '@web/features/billing'
 import { usedPercent } from './utils/chat-usage'
-import { UPLOAD_STOPPED_NOTICE, refusesFile } from './constants'
+import { CHAT_LINK_LOST, UPLOAD_STOPPED_NOTICE, refusesFile } from './constants'
 
 const idle: ChatActions = {
   busy: true,
@@ -135,6 +135,8 @@ export const useChatSession = ({
   const [shell, setShell] = useState<LiveShell | null>(null)
   const [sending, setSending] = useState(false)
   const [halting, setHalting] = useState(false)
+  // The ids the thread held when the stream was lost and could not be read back.
+  const [lost, setLost] = useState<string[] | null>(null)
   const [sent, setSent] = useState(0)
   const [announce, setAnnounce] = useState('')
   const [store] = useState(createLiveTurnStore)
@@ -165,7 +167,13 @@ export const useChatSession = ({
     onPollRecovered: clearPollNotice,
   }
 
+  const found = () => {
+    setLost(null)
+    setAlert((current) => (current === CHAT_LINK_LOST ? null : current))
+  }
+
   const startLive = (next: LiveShell, turn: ChatTurn | null) => {
+    found()
     store.end()
     store.begin(turn)
     setShell(next)
@@ -252,6 +260,7 @@ export const useChatSession = ({
     const track = tracker(current)
     let keep = false
     let vanished: unknown = null
+    let cut = false
     const knownAtSend = knownIds()
     const payload = {
       text: out.text,
@@ -267,6 +276,8 @@ export const useChatSession = ({
         vanished = error
       } else if (!current.started || accepted !== 'dropped') {
         keep = fail(error, out.text)
+      } else {
+        cut = true
       }
     }
     await withCleanup(
@@ -306,6 +317,12 @@ export const useChatSession = ({
       },
       async () => {
         await refresh()
+        const read = queryClient.getQueryState(['employer-messages', conversationId])
+        if (cut && (read?.status === 'error' || read?.fetchStatus === 'paused')) {
+          keep = true
+          setLost(knownAtSend)
+          setAlert(CHAT_LINK_LOST)
+        }
         const back = vanished
           ? questionForComposer(vanished, out.text, savedMessages(conversationId), knownAtSend)
           : null
@@ -383,6 +400,13 @@ export const useChatSession = ({
     }
     void run(id, out)
   }, [id])
+
+  // Before the effect that follows a running turn, which draws the live turn again.
+  useEffect(() => {
+    if (!lost || !messages.some((message) => !lost.includes(message.id))) return
+    found()
+    endLive()
+  }, [messages.map((message) => message.id).join()])
 
   useEffect(() => {
     if (!running || sending || halting || attached.current === running.jobId) return
