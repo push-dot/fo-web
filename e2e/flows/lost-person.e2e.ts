@@ -33,7 +33,7 @@ test('an application whose answer was lost is read and said as sent', async ({ p
   const sheet = await pressApply(page)
   server.applied = true
   release()
-  await expect(page.getByText(/^지원했어요/)).toBeVisible()
+  await expect(page.getByText(/^지원했어요/).first()).toBeVisible()
   await expect(sheet).toHaveCount(0)
 })
 
@@ -59,7 +59,7 @@ test('a bookmark whose answer was lost is not called a failure', async ({ page, 
   await button.click()
   server.bookmarked = true
   release()
-  await expect(page.getByText('공고를 북마크했어요')).toBeVisible()
+  await expect(page.getByText('공고를 북마크했어요').first()).toBeVisible()
   await expect(button).toHaveAttribute('aria-pressed', 'true')
 })
 
@@ -76,7 +76,7 @@ test('an offer answer with no reply and no reading says it is not known', async 
   await decline.click()
   for (let i = 0; i < 6; i++) fake.fail('GET /me/offers/offer-1', 'offline')
   release()
-  await expect(page.getByText('연결이 끊겨서 답이 갔는지 확인하지 못했어요. 다시 눌러 주세요.')).toBeVisible()
+  await expect(page.getByText('연결이 끊겨서 답이 갔는지 확인하지 못했어요. 다시 눌러 주세요.').first()).toBeVisible()
 })
 
 test('a file whose upload answer was lost is not called a failure', async ({ page, fake }) => {
@@ -85,7 +85,7 @@ test('a file whose upload answer was lost is not called a failure', async ({ pag
   await expect(page.locator('.doc-head')).toBeVisible()
   fake.fail('POST /sources', 'offline')
   await page.locator('input[type=file]').setInputFiles({ name: '도착.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') })
-  await expect(page.getByText('연결이 끊겨서 파일이 올라갔는지 확인하지 못했어요. 목록을 확인하고 다시 올려 주세요.')).toBeVisible()
+  await expect(page.getByText('연결이 끊겨서 파일이 올라갔는지 확인하지 못했어요. 목록을 확인하고 다시 올려 주세요.').first()).toBeVisible()
 })
 
 test('a new file name whose answer was lost says it is not known and reads the list again', async ({ page, fake }) => {
@@ -106,7 +106,7 @@ test('a new file name whose answer was lost says it is not known and reads the l
     return route.abort('internetdisconnected')
   })
   await page.getByRole('dialog').getByRole('button', { name: '저장' }).click()
-  await expect(page.getByText('연결이 끊겨서 저장됐는지 확인하지 못했어요. 다시 눌러 주세요.')).toBeVisible()
+  await expect(page.getByText('연결이 끊겨서 저장됐는지 확인하지 못했어요. 다시 눌러 주세요.').first()).toBeVisible()
   await expect(page.getByRole('button', { name: /나중.*더 보기/ })).toBeVisible()
   expect(sent().length).toBe(before)
 })
@@ -124,7 +124,7 @@ test('a removed link whose answer was lost is taken off the list', async ({ page
   await page.getByRole('menuitem', { name: /삭제/ }).click()
   links = links.slice(1)
   release()
-  await expect(page.getByText('링크를 삭제했어요')).toBeVisible()
+  await expect(page.getByText('링크를 삭제했어요').first()).toBeVisible()
   await expect(page.getByText('링크를 삭제하지 못했어요')).toHaveCount(0)
 })
 
@@ -136,7 +136,7 @@ test('a calendar add whose answer was lost is called unconfirmed, and pressing a
   await dialog.getByRole('textbox', { name: '일정 이름' }).fill('검사 일정')
   fake.fail('POST /calendar/events', 'offline')
   await dialog.getByRole('button', { name: '일정 추가하기' }).click()
-  await expect(page.getByText('연결이 끊겨서 일정이 추가됐는지 확인하지 못했어요. 다시 눌러 주세요.')).toBeVisible()
+  await expect(page.getByText('연결이 끊겨서 일정이 추가됐는지 확인하지 못했어요. 다시 눌러 주세요.').first()).toBeVisible()
   await dialog.getByRole('button', { name: '일정 추가하기' }).click()
   await expect(dialog).toHaveCount(0)
   const [first, second] = fake.of('POST /calendar/events')
@@ -150,7 +150,7 @@ test('a follow whose answer was lost is called unconfirmed', async ({ page, fake
   await page.goto('/profiles/u-haeun')
   fake.fail('POST /users/u-haeun/follow', 'offline')
   await page.getByRole('button', { name: '팔로우', exact: true }).click()
-  await expect(page.getByText('연결이 끊겨서 팔로우가 바뀌었는지 확인하지 못했어요. 다시 눌러 주세요.')).toBeVisible()
+  await expect(page.getByText('연결이 끊겨서 팔로우가 바뀌었는지 확인하지 못했어요. 다시 눌러 주세요.').first()).toBeVisible()
 })
 
 test('a follow whose answer was lost, and that the server has, is shown as done', async ({ page, fake }) => {
@@ -177,7 +177,7 @@ test('an unfollow from the list whose answer was lost is called unconfirmed', as
   fake.answer(`GET /profiles/${id}`, () => ({ ...profile, following: true }))
   fake.fail(`DELETE /users/${id}/follow`, 'offline')
   await row.getByRole('button').click()
-  await expect(page.getByText('연결이 끊겨서 팔로우가 바뀌었는지 확인하지 못했어요. 다시 눌러 주세요.')).toBeVisible()
+  await expect(page.getByText('연결이 끊겨서 팔로우가 바뀌었는지 확인하지 못했어요. 다시 눌러 주세요.').first()).toBeVisible()
 })
 
 test('a calendar edit whose answer was lost is called unconfirmed', async ({ page, fake }) => {
@@ -193,5 +193,5 @@ test('a calendar edit whose answer was lost is called unconfirmed', async ({ pag
   const events = await fake.read<{ data: { id: string }[] } | { id: string }[]>('/calendar/events')
   for (const event of Array.isArray(events) ? events : events.data) fake.fail(`${id}${event.id}`, 'offline')
   await page.getByRole('dialog').getByRole('button', { name: '저장하기' }).click()
-  await expect(page.getByText('연결이 끊겨서 일정이 수정됐는지 확인하지 못했어요. 일정을 확인해 주세요.')).toBeVisible()
+  await expect(page.getByText('연결이 끊겨서 일정이 수정됐는지 확인하지 못했어요. 일정을 확인해 주세요.').first()).toBeVisible()
 })

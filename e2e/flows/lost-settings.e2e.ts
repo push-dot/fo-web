@@ -10,7 +10,7 @@ const lostWithNoRead = async (page: Page, fake: FakeServer, write: string, read:
   fake.fail(write, 'offline')
   for (let i = 0; i < 4; i++) fake.fail(read, 'offline')
   await press()
-  await expect(page.getByText(unconfirmed)).toBeVisible()
+  await expect(page.getByText(unconfirmed).first()).toBeVisible()
 }
 
 test('a setting with no answer and no reading is unconfirmed', async ({ page, fake }) => {

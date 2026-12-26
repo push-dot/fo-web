@@ -50,7 +50,7 @@ test('a double click renames a document once and a refusal keeps the typed name'
     await route.fallback()
   })
   await page.getByRole('dialog').getByRole('button', { name: '저장' }).dblclick()
-  await expect(page.getByText('서류 이름을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.')).toBeVisible()
+  await expect(page.getByText('서류 이름을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.').first()).toBeVisible()
   await expect(field).toHaveValue('새 이름')
   expect(sent()).toHaveLength(1)
 })

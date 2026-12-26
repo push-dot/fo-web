@@ -38,7 +38,7 @@ for (const [name, fault] of [['a refused link', 422], ['a lost connection', 'off
     await fill(page)
     const before = await page.evaluate(() => localStorage.getItem('push-web-session'))
     await page.getByRole('button', { name: '로그아웃하고 계속' }).click()
-    await expect(page.getByRole('alert')).toBeVisible()
+    await expect(page.getByRole('alert').filter({ hasText: /./ })).toHaveText('비밀번호를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.')
     expect(await page.evaluate(() => localStorage.getItem('push-web-session'))).toBe(before)
     expect(fake.of('POST /auth/logout')).toHaveLength(0)
   })
