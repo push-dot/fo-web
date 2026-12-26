@@ -50,7 +50,7 @@ const OfferThread = ({ offer, messages, viewerId, box, listPath, show, onType }:
       <OfferBubbles offer={offer} entries={[...threadEntries(offer, messages, viewerId), ...actions.blocked]} declined={declineMarked(offer, box)} />
       {foot === 'composer' ? (
         <div className="thread-foot">
-          <OfferComposer sending={actions.send.isPending} onSend={actions.send.mutateAsync} onType={onType} />
+          <OfferComposer offerId={offer.id} sending={actions.send.isPending} onSend={actions.send.mutateAsync} onType={onType} />
         </div>
       ) : null}
       {foot === 'respond' ? (

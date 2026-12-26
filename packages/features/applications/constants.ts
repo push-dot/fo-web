@@ -67,6 +67,8 @@ export const CALENDAR_COPY = {
   close: '닫기',
   added: '일정을 추가했어요',
   failed: '일정을 추가하지 못했어요. 잠시 후 다시 시도해 주세요.',
+  addUnknown: '연결이 끊겨서 일정이 추가됐는지 확인하지 못했어요. 다시 눌러 주세요.',
+  saveUnknown: '연결이 끊겨서 일정이 수정됐는지 확인하지 못했어요. 일정을 확인해 주세요.',
   defaultTime: '14:00',
   menu: '일정 메뉴',
   edit: '수정하기',

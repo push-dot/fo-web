@@ -10,6 +10,7 @@ import OfferList from './offer-list'
 import type { OfferView } from '../types'
 import OfferPick from './offer-pick'
 import OfferThread from './offer-thread'
+import { readFailed } from '@web/core/utils/server-reason'
 
 const viewOf = (box: string | null, company: boolean): OfferView => {
   if (box === 'sent' || box === 'archived' || box === 'received') return box
@@ -28,16 +29,20 @@ const OfferInbox = ({ selectedId, onType = () => undefined }: { selectedId?: str
   const offerQuery = useOffer(selectedId)
   const messagesQuery = useOfferMessages(selectedId)
   const lists = { received, sent, archived }
-  const count = (key: OfferView) => lists[key].data && (lists[key].data.page.total ?? lists[key].data.data.length)
+  const count = (key: OfferView) => {
+    const data = readFailed(lists[key]) ? undefined : lists[key].data
+    return data && (data.page.total ?? data.data.length)
+  }
   const current = lists[view]
-  const items = current.data?.data ?? []
-  const single = !selectedId && (current.data ? items.length === 0 : current.isError)
+  const listed = readFailed(current) ? undefined : current.data
+  const items = listed?.data ?? []
+  const single = !selectedId && (listed ? items.length === 0 : current.isError)
   const listPath = view === 'received' && !company ? OFFERS_PATH : `${OFFERS_PATH}?box=${view}`
   const offer = offerQuery.data
   const viewerId = session?.user.id
   const pane = () => {
     if (!selectedId) return <OfferPick />
-    if (offerQuery.isError && !offerQuery.data) {
+    if (readFailed(offerQuery)) {
       return (
         <section className="inbox-pick">
           <ErrorState title={OFFER_LOAD_ERROR} onRetry={() => void offerQuery.refetch()} />
@@ -61,7 +66,7 @@ const OfferInbox = ({ selectedId, onType = () => undefined }: { selectedId?: str
   return (
     <main className="page inbox-page">
       <div className={['inbox', selectedId ? 'is-thread' : 'is-list', single ? 'single' : ''].filter(Boolean).join(' ')}>
-        <OfferList view={view} items={items} ready={Boolean(current.data)} failed={current.isError} onRetry={() => void current.refetch()} selectedId={selectedId} counts={{ received: count('received'), sent: count('sent'), archived: count('archived') }} />
+        <OfferList view={view} items={items} ready={Boolean(listed)} failed={current.isError} onRetry={() => void current.refetch()} selectedId={selectedId} counts={{ received: count('received'), sent: count('sent'), archived: count('archived') }} />
         {single ? null : pane()}
       </div>
       <Toast message={toast.message} tone={toast.tone} action={toast.action} />

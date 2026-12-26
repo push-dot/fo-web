@@ -11,4 +11,7 @@ export const unanswered = (error: unknown) => error instanceof ApiError && error
 
 export const unavailable = (error: unknown) => error instanceof ApiError && (error.status === 403 || error.status === 404)
 
+export const readFailed = ({ isError, data, error }: { isError: boolean; data: unknown; error: unknown }) =>
+  isError && (data === undefined || !(error instanceof ApiError && (error.status === 0 || error.status >= 500)))
+
 export const profileChanged = (error: unknown) => error instanceof ApiError && error.code === 'PROFILE_CHANGED'

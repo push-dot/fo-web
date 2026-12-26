@@ -6,7 +6,7 @@ import { useEmployerPosting, badgeOf, isPostingGone, PostingGone } from '@web/fe
 import Icon from '@web/ui/icon'
 import StateBlock from '@web/ui/state-block'
 import ErrorState from '@web/ui/error-state'
-import { unanswered } from '@web/core/utils/server-reason'
+import { unanswered, readFailed } from '@web/core/utils/server-reason'
 import Toast, { useToast } from '@web/ui/toast'
 import { APPLICANTS_EMPTY, APPLICANTS_EMPTY_BODY, APPLICANTS_FAILED, APPLICANTS_LOADING, APPLICANTS_NOTE, APPLICANTS_TITLE, POSTINGS_TITLE, STAGE_CONFLICT, STAGE_POSTING_CLOSED, STAGE_RETRY, STAGE_UNKNOWN, VIEW_POSTING, stageEmpty, stageMoved, stageNotMoved } from './constants'
 
@@ -69,7 +69,7 @@ const ApplicantsPage = () => {
       )}
       {isPostingGone(posting.error) ? (
         <PostingGone />
-      ) : (applicants.isError && !applicants.data) || !id ? (
+      ) : readFailed(applicants) || !id ? (
         <ErrorState title={APPLICANTS_FAILED} onRetry={() => void applicants.refetch()} boxed />
       ) : !applicants.data ? (
         <p className="b2 t3 stack">{APPLICANTS_LOADING}</p>

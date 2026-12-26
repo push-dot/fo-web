@@ -13,6 +13,7 @@ import Toast, { useToast } from '@web/ui/toast'
 import { MySide } from '@web/features/profile'
 import { COMPANY_MISSING, INVITE_RESENT, INVITE_REVOKE_BODY, INVITE_REVOKED, INVITE_SENT, INVITES_FAILED, MEMBERS_ADMIN_CAN, MEMBERS_FAILED, MEMBERS_LOADING, MEMBERS_MEMBER_CAN, MEMBERS_PERM_TITLE, MEMBERS_TITLE, SEAT_FULL_PLANS, TRANSFER_CONFIRM, adminOnlyNote, inviteExpiry, removeBody, removeTitle, revokeTitle, seatCount, seatFullBody, transferBody, transferTitle } from './constants'
 import { useSingleFlight } from '@web/core/utils/use-single-flight'
+import { readFailed } from '@web/core/utils/server-reason'
 
 type Pending = { kind: 'remove' | 'transfer'; member: CompanyMember } | { kind: 'revoke'; invite: CompanyInvite }
 
@@ -67,7 +68,7 @@ const MembersPage = () => {
       <div className="my-main member-main">{body}</div>
     </main>
   )
-  if (companyQuery.isError || membersQuery.isError) {
+  if (readFailed(companyQuery) || readFailed(membersQuery)) {
     const missing = companyQuery.error instanceof ApiError && companyQuery.error.code === 'NOT_FOUND'
     return frame(
       <>

@@ -16,7 +16,7 @@ import LinkAddDialog from './link-add-dialog'
 import LinkRow from './link-row'
 import { guessLinkKind } from '../utils/my-rules'
 import { useSingleFlight } from '@web/core/utils/use-single-flight'
-import { serverReason, unanswered } from '@web/core/utils/server-reason'
+import { serverReason, unanswered, readFailed } from '@web/core/utils/server-reason'
 
 const LINKS_KEY = ['links']
 
@@ -40,7 +40,12 @@ const LinksPanel = () => {
   const addOnce = useSingleFlight(add.mutate)
   const restore = useMutation({ mutationFn: (id: string) => restoreLink(id), onSettled: refresh })
   const remove = useMutation({
-    mutationFn: (link: UserLink) => removeLink(link.id),
+    mutationFn: (link: UserLink) =>
+      removeLink(link.id).catch(async (error: unknown) => {
+        await refresh()
+        if (queryClient.getQueryData<{ data: UserLink[] }>([...LINKS_KEY, 'all'])?.data.some((item) => item.id === link.id) === false) return
+        throw error
+      }),
     onSuccess: async (_, link) => {
       toast.show(LINK_DELETE.done, {
         action: {
@@ -68,8 +73,10 @@ const LinksPanel = () => {
     { divider: true },
     { label: LINK_MENU.remove, icon: 'trash', danger: true, onSelect: () => remove.mutate(link) },
   ]
-  const total = all.data?.data.length ?? 0
-  const items = query.data?.data ?? []
+  const lost = readFailed(all)
+  const kindLost = readFailed(query)
+  const total = lost ? 0 : (all.data?.data.length ?? 0)
+  const items = kindLost ? [] : (query.data?.data ?? [])
   const addButton = (
     <button type="button" className="btn pri sm" onClick={() => setAdding(true)}>
       <Icon name="plus" size={16} />
@@ -79,10 +86,10 @@ const LinksPanel = () => {
   return (
     <section className="links-panel">
       {all.isLoading ? <Skeleton rows={4} /> : null}
-      {all.isError ? (
+      {lost ? (
         <ErrorState boxed title={LINK_FAILED} onRetry={() => void all.refetch()} />
       ) : null}
-      {all.isSuccess && total === 0 ? (
+      {!lost && all.data && total === 0 ? (
         <StateBlock
           boxed
           icon="link"
@@ -91,7 +98,7 @@ const LinksPanel = () => {
           action={addButton}
         />
       ) : null}
-      {all.isSuccess && total > 0 ? (
+      {total > 0 ? (
         <>
           <div className="link-bar">
             <div className="kind-row">
@@ -109,10 +116,10 @@ const LinksPanel = () => {
             </div>
             {addButton}
           </div>
-          {query.isError ? (
+          {kindLost ? (
             <ErrorState boxed title={LINK_FAILED} onRetry={() => void query.refetch()} />
           ) : null}
-          {query.isSuccess && items.length === 0 ? (
+          {!kindLost && query.data && items.length === 0 ? (
             <StateBlock boxed icon="link" title={LINK_KIND_EMPTY} />
           ) : null}
           {items.length ? (
