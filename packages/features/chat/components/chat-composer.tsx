@@ -1,9 +1,10 @@
 import type { AccessMode } from '@push/api-client'
 import { fileSize } from '@push/shared'
-import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { displayName } from '@web/core/utils/format'
 import Icon from '@web/ui/icon'
 import Popover from '@web/ui/popover'
+import { swallowSecondTap } from '@web/ui/second-tap'
 import UploadNote from '@web/ui/upload-note'
 import { ATTACH_MENU, AWAITING_PLACEHOLDER, PDF_BADGE, PDF_REMOVE, PDF_UPLOAD, PICK_NONE, STOP_MESSAGE } from '../utils/chat-copy'
 import { ACCESS_MODE_GROUP, ACCESS_MODES, ATTACH_LABEL, COMPOSER_LABEL, COMPOSER_PLACEHOLDER, PDF_LOCK, SEND_MESSAGE } from '../constants'
@@ -50,6 +51,7 @@ const ChatComposer = ({
   const several = severalPostings(people)
   const ready = text.trim().length > 0 && !sending
   const close = () => setMenu(null)
+  useLayoutEffect(() => swallowSecondTap(), [sending])
   const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
     event.preventDefault()

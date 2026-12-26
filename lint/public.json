@@ -94,6 +94,7 @@
   "packages/ui/original-removed-notice",
   "packages/ui/page-state",
   "packages/ui/popover",
+  "packages/ui/second-tap",
   "packages/ui/section",
   "packages/ui/skeleton",
   "packages/ui/state-block",

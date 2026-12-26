@@ -47,6 +47,7 @@ const Dialog = ({ label, onClose, wide = false, className, lockFocus = false, ch
   }, [lockFocus])
   useLayoutEffect(() => {
     const dialog = ref.current
+    swallowSecondTap()
     return () => {
       swallowSecondTap()
       returnFocus(opener, dialog)

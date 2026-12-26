@@ -36,6 +36,8 @@ export const CHAT_FAILED = '대화를 불러오지 못했어요'
 
 export const CHAT_GONE = '지워졌거나 없는 대화예요. 새 대화를 시작해 주세요.'
 
+export const CHAT_LINK_LOST = '연결이 끊겼어요. 인터넷 연결을 확인하고 새로고침해 주세요.'
+
 export const CHAT_STOP_FAILED = '멈추지 못했어요. 한 번 더 눌러 주세요'
 
 export const CHAT_STOP_FORBIDDEN = '다른 담당자가 시작한 작업이라 멈출 수 없어요'

@@ -234,7 +234,7 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
           {APPROVAL_FAILURE[session.answerFailure]}
         </p>
       ) : null}
-      {session.alert ? (
+      {session.alert && !(session.alert === CHAT_GONE && messages.isError) ? (
         <p className="b2" role="alert">
           {session.alert}
         </p>
