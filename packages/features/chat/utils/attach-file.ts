@@ -1,5 +1,5 @@
 import { attachedNotice, uploadRefusal } from '@web/core/utils/masking'
-import { UPLOAD_STOPPED_NOTICE } from '../constants'
+import { refusesFile, UPLOAD_STOPPED_NOTICE } from '../constants'
 
 type AttachStep = {
   upload: (form: FormData) => Promise<object>
@@ -15,7 +15,7 @@ export const attachFile = async ({ upload, file, text, job, composer, setAlert }
   form.append('file', file)
   const attached = await upload(form).catch((error: unknown) => {
     const refusal = uploadRefusal(error)
-    if (!refusal) throw error
+    if (!refusal || refusesFile(error)) throw error
     composer.setText(text)
     setAlert(refusal)
     return null

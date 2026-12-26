@@ -107,6 +107,19 @@ describe('documents panel polling', () => {
     vi.unstubAllGlobals()
   })
 
+  it('does not poll after an answer with a final text quality', async () => {
+    mocks.upload.mockResolvedValue({ id: 'u2', fileName: '이력서.txt', textQuality: 'READABLE' })
+    await render()
+    await upload()
+    mocks.refetch.mockClear()
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000)
+    })
+
+    expect(mocks.refetch).not.toHaveBeenCalled()
+  })
+
   it('refetches every 2 seconds after an upload while a file is UNKNOWN', async () => {
     await render()
     await upload()

@@ -6,11 +6,13 @@ import {
   MASKED_KIND_NAMES,
   MASKED_NOTICE,
   maskedKindNotice,
+  UNREADABLE_NOTICE,
+  UNREADABLE_REASONS,
   UPLOAD_REFUSALS,
 } from '@web/core/config/masking'
 import { displayName } from '@web/core/utils/format'
 
-type Checked = { fileName?: string; maskedKinds?: unknown; originalRemovedReason?: string | null }
+type Checked = { fileName?: string; reason?: unknown; maskedKinds?: unknown; originalRemovedReason?: string | null }
 
 const REMOVED_REASONS: readonly string[] = ['RESIDENT_NUMBER', 'SENSITIVE_NUMBER']
 
@@ -38,6 +40,9 @@ export const attachedNotice = (answer: object) => {
 
 export const uploadRefusal = (error: unknown) => {
   if (!(error instanceof ApiError)) return null
+  if (error.code === 'UNREADABLE_SOURCE') {
+    return UNREADABLE_REASONS[String((error.details as Checked | undefined)?.reason)] ?? UNREADABLE_NOTICE
+  }
   if (error.code !== 'PICTURE_HOLDS_NUMBER') return UPLOAD_REFUSALS[error.code] ?? null
   const name = onlyName(kindList((error.details as Checked | undefined)?.maskedKinds))
   return name ? heldKindNotice(name) : HELD_NOTICE

@@ -151,7 +151,7 @@ const DocumentsPanel = () => {
           return
         }
         setFresh(source.id)
-        setPollStartedAt(Date.now())
+        if ((source.textQuality ?? 'UNKNOWN') === 'UNKNOWN') setPollStartedAt(Date.now())
         toast.show(isMasked(source) ? maskedNotice(maskedKindsOf(source)) : DOCUMENT_UPLOADED)
         await refresh()
       },
