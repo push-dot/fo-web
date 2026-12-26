@@ -21,6 +21,8 @@ export const INVITE_SENT = '초대 메일을 보냈어요'
 
 export const INVITE_ACCEPT_FAILED = '초대를 받지 못했어요. 링크를 다시 확인해 주세요.'
 
+export const INVITE_ACCEPT_OFFLINE = '초대를 수락하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'
+
 export const INVITE_ALREADY_MEMBER = '이미 회사에 속한 계정이에요. 한 계정은 한 회사에만 들어갈 수 있어요.'
 
 export const INVITE_DELETING_WHY = '삭제하고 있는 회사의 초대예요.'
@@ -86,7 +88,10 @@ export const INVITE_RELOGIN = '로그아웃하고 다시 로그인'
 
 export const INVITE_KEEP = '지금 계정 유지하기'
 
+export const inviteAlreadyIn = (company: string) => `이미 ${company}에 들어와 있어요`
 export const inviteWelcome = (company: string) => `${company}에 들어왔어요`
+
+export const INVITE_ALREADY_IN_LEAD = '초대를 다시 수락하지 않아도 돼요.'
 
 export const INVITE_WELCOME_ROLE = ' · 채용 담당자'
 
