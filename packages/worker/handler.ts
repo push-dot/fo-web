@@ -1,6 +1,7 @@
 import { isPostingClosed } from '@web/features/postings/utils/posting-meta'
 import { isPostingId } from '@web/features/postings/utils/posting-missing'
-import { ALL_PAGES, ASSETS_PREFIX, ASSOCIATION_BODY, ASSOCIATION_PATH, CRAWLER_AGENT, FIRST_VIEW_ON, HTML_CACHE_CONTROL, HTML_TYPE, JOBS_LIMIT, JSON_TYPE, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
+import { forwardApi, type Gateway } from './api'
+import { ALL_PAGES, API_ROUTE, ASSETS_PREFIX, ASSOCIATION_BODY, ASSOCIATION_PATH, CRAWLER_AGENT, FIRST_VIEW_ON, HTML_CACHE_CONTROL, HTML_TYPE, JOBS_LIMIT, JSON_TYPE, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
 import { htmlResponse, streamedHtmlResponse } from './compress'
 import { splitAtRoot, withContent, type PageContent } from './html'
 import { legalAddress, legalPage } from './legal'
@@ -14,7 +15,7 @@ import { hostMove } from '@web/core/config/hosts'
 import { sideOf, type Side } from '@web/core/config/side'
 import { sideFile, sideStartPage } from './hosts'
 
-export type Env = { ASSETS: { fetch: (input: Request | string) => Promise<Response> } }
+export type Env = { ASSETS: { fetch: (input: Request | string) => Promise<Response> }; API?: Gateway }
 
 const isCrawler = (request: Request) => CRAWLER_AGENT.test(request.headers.get('User-Agent') ?? '')
 
@@ -75,6 +76,7 @@ export const createHandler = (headersFile: string, render?: RenderFirstView) => 
   const renderOnce: RenderFirstView | undefined = render && ((path, posting, list) => (posting || list ? render(path, posting, list) : (home ??= render(path))))
   return {
     fetch: async (request: Request, env: Env) => {
+      if (env.API && new URL(request.url).pathname.startsWith(API_ROUTE)) return forwardApi(request, env.API)
       if (request.method === 'POST' && new URL(request.url).pathname === REPORT_PATH) return logReport(request)
       if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request)
       const url = new URL(request.url)

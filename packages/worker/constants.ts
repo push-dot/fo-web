@@ -2,6 +2,23 @@ export const API_BASE_URL = 'https://push-be.youngjoon568.workers.dev/api/v1'
 
 export const FIRST_VIEW_ON = true
 
+export const API_ROUTE = '/api/'
+
+export const API_PREFIX = '/api/v1/'
+
+export const API_SESSION_COOKIE = 'push_rt'
+
+export const API_PATHS: readonly string[] = [
+  'ai', 'applications', 'auth', 'billing', 'calendar', 'companies', 'conversations', 'documents', 'integrations',
+  'legal', 'me', 'postings', 'posts', 'profiles', 'search', 'sources', 'uploads', 'users',
+]
+
+export const API_ANSWER_HEADERS = {
+  'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; sandbox",
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+}
+
 export const API_TIMEOUT_MS = 1500
 
 export const JOBS_LIMIT = 30
