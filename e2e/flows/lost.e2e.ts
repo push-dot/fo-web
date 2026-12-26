@@ -33,7 +33,7 @@ test('a message whose answer was lost is not sent twice by pressing again', asyn
   await box.fill('검사 메시지')
   fake.fail('POST /me/offers/offer-1/messages', 'offline')
   await box.press('Enter')
-  await expect(page.getByText('잠시 뒤에 다시 시도해 주세요.')).toBeVisible()
+  await expect(page.getByText('연결이 끊겨서 메시지가 갔는지 확인하지 못했어요. 대화를 확인하고 다시 보내 주세요.')).toBeVisible()
   await box.press('Enter')
   await expect(box).toHaveValue('')
   const [first, second] = fake.of('POST /me/offers/offer-1/messages')

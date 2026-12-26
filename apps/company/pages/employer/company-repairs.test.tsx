@@ -76,16 +76,24 @@ describe('company pages for a posting that is gone', () => {
   })
 })
 
+const fillRequired = async (page: HTMLElement) =>
+  act(async () => {
+    const [title, place] = [page.querySelector('input')!, page.querySelector<HTMLInputElement>('input[maxlength="80"]')!]
+    const set = (field: HTMLInputElement | HTMLTextAreaElement, value: string) => {
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value')?.set?.call(field, value)
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    set(title, '검사')
+    set(place, '서울')
+    set(page.querySelector('textarea')!, '일')
+  })
+
 describe('posting editor when saving fails', () => {
   it('brings the message into view', async () => {
     api.create.mockRejectedValue(new ApiError('boom', 'INTERNAL', 500))
     const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined)
     const page = await open('/employer/postings/new', '/employer/postings/new', <PostingEditorPage />)
-    const title = page.querySelector('input')!
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(title, '검사')
-      title.dispatchEvent(new Event('input', { bubbles: true }))
-    })
+    await fillRequired(page)
     await act(async () => {
       page.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
       await new Promise((resolve) => setTimeout(resolve, 0))
@@ -97,11 +105,7 @@ describe('posting editor when saving fails', () => {
   it('leaves for the list without a question once saved', async () => {
     api.create.mockResolvedValue({ id: 'p9' })
     const page = await open('/employer/postings/new', '/employer/postings/new', <PostingEditorPage />)
-    const title = page.querySelector('input')!
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(title, '검사')
-      title.dispatchEvent(new Event('input', { bubbles: true }))
-    })
+    await fillRequired(page)
     await act(async () => {
       page.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
       await new Promise((resolve) => setTimeout(resolve, 0))

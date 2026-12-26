@@ -132,8 +132,14 @@ type Move = { applicationId: string; stage: EmployerStage; expectedRevision: num
 export const useStageMove = (postingId: string | undefined) => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ applicationId, stage, expectedRevision }: Move) =>
-      postingsSetApplicantStage(postingId ?? '', applicationId, stage, expectedRevision),
+    mutationFn: async ({ applicationId, stage, expectedRevision }: Move) => {
+      try {
+        await postingsSetApplicantStage(postingId ?? '', applicationId, stage, expectedRevision)
+      } catch (error) {
+        const latest = await postingsApplicant(postingId ?? '', applicationId).catch(() => null)
+        if (latest?.application.stage !== stage) throw error
+      }
+    },
     onSettled: async () => {
       await Promise.all(
         ['employer-applicants', 'employer-applicant-counts', 'employer-applicant'].map((key) =>

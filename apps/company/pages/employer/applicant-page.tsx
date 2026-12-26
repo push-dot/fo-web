@@ -9,14 +9,15 @@ import { NAV } from '@web/core/routes/constants'
 import { saveFile } from '@web/core/utils/save-file'
 import { EMPLOYER_STAGE_ACTIONS, stageChangeBlocked } from '@web/features/applications'
 import AgentMark from '@web/ui/agent-mark'
+import { unanswered } from '@web/core/utils/server-reason'
 import Icon from '@web/ui/icon'
 import ErrorState from '@web/ui/error-state'
 import Toast, { useToast } from '@web/ui/toast'
-import { AI_INTERVIEW, AI_REVIEW, APPLICANT_FAILED, APPLICANT_LOADING, DOCS_NONE, HUB_PROFILE, POSTINGS_TITLE, STAGE_CONFLICT, STAGE_ENDED, STAGE_POSTING_CLOSED, STAGE_RETRY, STAGE_RETRY_NOTE, APPLICANTS_TITLE, FILE_FAILED, stageFailed, stageMoved, stageNotice } from './constants'
+import { AI_INTERVIEW, AI_REVIEW, APPLICANT_FAILED, APPLICANT_LOADING, DOCS_NONE, HUB_PROFILE, POSTINGS_TITLE, STAGE_CONFLICT, STAGE_ENDED, STAGE_POSTING_CLOSED, STAGE_RETRY, STAGE_RETRY_NOTE, STAGE_UNKNOWN, APPLICANTS_TITLE, FILE_FAILED, stageFailed, stageMoved, stageNotice } from './constants'
 import { memberInitials, dateLabel } from '@web/core/utils/format'
 import NotFoundPage from '@web/pages/not-found/not-found-page'
 
-type Failure = { stage: EmployerStage; final: string | null }
+type Failure = { stage: EmployerStage; final: string | null; unknown: boolean }
 
 const finalFailure = (error: unknown): string | null =>
   stagePostingClosed(error) ? STAGE_POSTING_CLOSED : error instanceof ApiError && error.code === 'INVALID_TRANSITION' ? STAGE_ENDED : null
@@ -36,7 +37,7 @@ const ApplicantPage = () => {
     onError: () => toast.show(FILE_FAILED, { tone: 'err' }),
   })
   if (!detail.data && detail.error instanceof ApiError && detail.error.status === 404) return <NotFoundPage />
-  if (!id || !applicationId || detail.isError) {
+  if (!id || !applicationId || (detail.isError && !detail.data)) {
     return (
       <main className="page biz-page">
         <ErrorState title={APPLICANT_FAILED} onRetry={() => void detail.refetch()} boxed />
@@ -69,7 +70,7 @@ const ApplicantPage = () => {
         onError: (error) =>
           stageConflict(error)
             ? toast.show(STAGE_CONFLICT, { tone: 'err' })
-            : setFailure({ stage, final: finalFailure(error) }),
+            : setFailure({ stage, final: finalFailure(error), unknown: unanswered(error) }),
       },
     )
   }
@@ -163,8 +164,8 @@ const ApplicantPage = () => {
                     <Icon name="warn" size={18} />
                     <span>
                       <span className="t2">
-                        <b className="w7">{failure.final ?? stageFailed(failure.stage)}</b>
-                        {failure.final ? null : ` ${STAGE_RETRY_NOTE}`}
+                        <b className="w7">{failure.final ?? (failure.unknown ? STAGE_UNKNOWN : stageFailed(failure.stage))}</b>
+                        {failure.final || failure.unknown ? null : ` ${STAGE_RETRY_NOTE}`}
                       </span>
                       {failure.final ? null : (
                         <button type="button" className="w7 red" onClick={() => change(failure.stage)}>

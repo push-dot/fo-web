@@ -31,13 +31,13 @@ const OfferInbox = ({ selectedId, onType = () => undefined }: { selectedId?: str
   const count = (key: OfferView) => lists[key].data && (lists[key].data.page.total ?? lists[key].data.data.length)
   const current = lists[view]
   const items = current.data?.data ?? []
-  const single = !selectedId && (current.isError || (Boolean(current.data) && items.length === 0))
+  const single = !selectedId && (current.data ? items.length === 0 : current.isError)
   const listPath = view === 'received' && !company ? OFFERS_PATH : `${OFFERS_PATH}?box=${view}`
   const offer = offerQuery.data
   const viewerId = session?.user.id
   const pane = () => {
     if (!selectedId) return <OfferPick />
-    if (offerQuery.isError) {
+    if (offerQuery.isError && !offerQuery.data) {
       return (
         <section className="inbox-pick">
           <ErrorState title={OFFER_LOAD_ERROR} onRetry={() => void offerQuery.refetch()} />

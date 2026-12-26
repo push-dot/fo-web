@@ -61,6 +61,8 @@ export const OFFER_MESSAGE = '메시지'
 
 export const OFFER_MESSAGE_PLACEHOLDER = '메시지를 입력해 주세요'
 
+export const OFFER_MESSAGE_UNKNOWN = '연결이 끊겨서 메시지가 갔는지 확인하지 못했어요. 대화를 확인하고 다시 보내 주세요.'
+
 export const OFFER_MESSAGE_FAILED = '메시지를 보낼 수 없어요'
 
 export const OFFER_MAX = 500
