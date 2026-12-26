@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ApiError } from '@push/api-client'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, expect, it, vi } from 'vitest'
@@ -34,6 +35,31 @@ describe('an invitation address without a complete domain', () => {
 
     expect(document.querySelector('.field.err [role=alert]')?.textContent).toBe('메일 주소를 끝까지 입력해 주세요.')
     expect(invite).not.toHaveBeenCalled()
+    act(() => root.unmount())
+    document.body.innerHTML = ''
+  })
+})
+
+describe('an invitation whose answer does not arrive', () => {
+  it('does not say the mail was not sent', async () => {
+    invite.mockRejectedValueOnce(new ApiError('fetch failed', 'NETWORK', 0, null))
+    const root = createRoot(document.body.appendChild(document.createElement('div')))
+    const company = { name: '테스트', plan: 'ULTRA', seats: { used: 1, limit: 5 } } as Parameters<typeof InviteDialog>[0]['company']
+    await act(async () =>
+      root.render(
+        <QueryClientProvider client={new QueryClient()}>
+          <InviteDialog company={company} refresh={() => Promise.resolve()} onClose={() => undefined} onSent={() => undefined} />
+        </QueryClientProvider>,
+      ),
+    )
+    const input = document.querySelector<HTMLInputElement>('input[type=email]')!
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, 'a@moapay.kr')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await act(async () => input.form?.requestSubmit())
+
+    expect(document.querySelector('[role=alert]')?.textContent).toBe('연결이 끊겨서 초대 메일이 갔는지 확인하지 못했어요. 다시 눌러도 한 번만 보내요.')
     act(() => root.unmount())
     document.body.innerHTML = ''
   })

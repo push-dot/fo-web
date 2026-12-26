@@ -122,6 +122,8 @@ export const REP_PHONE_LABEL = '가입하는 분의 휴대폰 번호'
 
 export const SMS_UNAVAILABLE = '지금은 문자 인증을 쓸 수 없어요. 잠시 뒤 다시 시도해 주세요.'
 
+export const SMS_SEND_UNKNOWN = '연결이 끊겨서 인증번호가 갔는지 확인하지 못했어요. 다시 눌러 주세요.'
+
 export const SIGNUP_RESTART = '가입 시간이 지났어요. 처음부터 다시 진행해 주세요.'
 
 export const CODE_CHECK_FAILED = '확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.'
