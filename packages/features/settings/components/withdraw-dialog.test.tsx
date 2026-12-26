@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { sessionStore } from '@web/core/session/session'
 import { click, currentPath, fakeServer, mount, refusal, shown, unmount, until } from '@web/testing/test/screen'
-import { ADMIN_TRANSFER, DELETE_FAILED, REAUTH, WITHDRAW_CONFIRM } from '../constants'
+import { ADMIN_TRANSFER, DELETE_FAILED, DELETE_NOT_BACK, DELETE_NOT_BACK_ADMIN, DELETE_RETENTION, REAUTH, WITHDRAW_CONFIRM } from '../constants'
 import WithdrawDialog from './withdraw-dialog'
 
 const session = {
@@ -44,6 +44,18 @@ describe('withdraw dialog', () => {
     expect(onClose).toHaveBeenCalled()
     expect(server.calls()).toEqual([])
     expect(sessionStore.load()).not.toBeNull()
+  })
+
+  it.each([
+    ['a person', 'PERSONAL', null, DELETE_NOT_BACK],
+    ['a company member', 'EMPLOYER', 'MEMBER', DELETE_NOT_BACK],
+    ['the company admin', 'EMPLOYER', 'ADMIN', DELETE_NOT_BACK_ADMIN],
+  ] as const)('tells %s what has to be registered again', async (_, accountType, companyRole, sentence) => {
+    sessionStore.save({ ...session, user: { ...session.user, accountType, companyRole } })
+
+    await open({ status: 204 })
+
+    expect(shown()).toContain(`${DELETE_RETENTION}${sentence}`)
   })
 
   it('deletes the account once, then signs out and goes home', async () => {

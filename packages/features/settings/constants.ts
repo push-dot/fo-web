@@ -1,5 +1,7 @@
 export const DELETE_RETENTION =
   '30일 안에 다시 로그인하면 계정이 복구되고, 30일이 지나면 이력서·서류·글·댓글이 모두 삭제돼요. 삭제된 뒤에는 되돌릴 수 없어요. 결제 기록은 법에 따라 거래한 날부터 5년 동안 따로 보관해요.'
+export const DELETE_NOT_BACK = '다시 로그인하면 계정은 돌아오지만, Google, Notion, GitHub 같은 앱 연결과 저장한 로그인 정보는 다시 등록해야 해요.'
+export const DELETE_NOT_BACK_ADMIN = '다시 로그인하면 계정은 돌아오지만, Google, Notion, GitHub 같은 앱 연결과 저장한 로그인 정보, 결제 카드와 자동 결제는 다시 등록해야 해요.'
 
 export const DELETE_SUBSCRIPTION =
   '구독은 탈퇴해도 자동으로 해지되지 않아요. App Store에서 직접 해지해 주세요.'
@@ -25,6 +27,7 @@ export const NOTIFY_ROWS: { key: NotifyKey; label: string; sub: string; personal
   },
 ]
 
+export const DELETE_UNCONFIRMED = '연결이 끊겨서 탈퇴됐는지 확인하지 못했어요. 다시 눌러 주세요.'
 export const WITHDRAW_TITLE = '회원 탈퇴할까요?'
 
 export const WITHDRAW_CONFIRM = '탈퇴'

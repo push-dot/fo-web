@@ -1,28 +1,46 @@
 import { ApiError } from '../api'
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { useSignOut } from '@web/auth'
+import { authMe, useSignOut } from '@web/auth'
+import { leaving } from '@web/core/session/session'
+import { useSession } from '@web/core/session/use-session'
 import { meDeleteAccount } from '../api/fetchers'
 import ConfirmDialog from '@web/ui/confirm-dialog'
 import Icon from '@web/ui/icon'
 import { useSingleFlight } from '@web/core/utils/use-single-flight'
-import { ADMIN_TRANSFER, DELETE_FAILED, DELETE_RETENTION, DELETE_SUBSCRIPTION, REAUTH, WITHDRAW_CONFIRM, WITHDRAW_TITLE } from '../constants'
+import { ADMIN_TRANSFER, DELETE_FAILED, DELETE_NOT_BACK, DELETE_NOT_BACK_ADMIN, DELETE_RETENTION, DELETE_SUBSCRIPTION, DELETE_UNCONFIRMED, REAUTH, WITHDRAW_CONFIRM, WITHDRAW_TITLE } from '../constants'
+
+const unanswered = (error: unknown) => error instanceof ApiError && error.status === 0
 
 const WithdrawDialog = ({ subscriptionNote, onClose }: { subscriptionNote: boolean; onClose: () => void }) => {
   const navigate = useNavigate()
   const signOut = useSignOut()
-  const [failed, setFailed] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
+  const lost = useRef(false)
+  const admin = useSession()?.user.companyRole === 'ADMIN'
   const [adminBlocked, setAdminBlocked] = useState(false)
   const [reauth, setReauth] = useState(false)
   const withdraw = useMutation({
-    mutationFn: () => meDeleteAccount(),
+    mutationFn: async () => {
+      if (lost.current) leaving.note()
+      try {
+        await meDeleteAccount()
+      } catch (error) {
+        if (!unanswered(error)) throw error
+        lost.current = true
+        leaving.note()
+        await authMe().then(leaving.forget, () => {})
+        throw error
+      }
+    },
     onSuccess: () => signOut({ revoke: false }),
     onError: (error) => {
+      if (error instanceof ApiError && error.status !== 0 && error.status !== 401) leaving.forget()
       if (error instanceof ApiError && error.code === 'ADMIN_TRANSFER_REQUIRED') setAdminBlocked(true)
       else if (error instanceof ApiError && error.code === 'REAUTH_REQUIRED') setReauth(true)
-      else setFailed(true)
+      else setFailure(unanswered(error) ? DELETE_UNCONFIRMED : DELETE_FAILED)
     },
   })
   const confirm = useSingleFlight<void>(withdraw.mutate)
@@ -68,9 +86,10 @@ const WithdrawDialog = ({ subscriptionNote, onClose }: { subscriptionNote: boole
             </p>
           ) : null}
           <p>{DELETE_RETENTION}</p>
-          {failed ? (
+          <p>{admin ? DELETE_NOT_BACK_ADMIN : DELETE_NOT_BACK}</p>
+          {failure ? (
             <p className="auth-error" role="alert">
-              {DELETE_FAILED}
+              {failure}
             </p>
           ) : null}
         </div>
