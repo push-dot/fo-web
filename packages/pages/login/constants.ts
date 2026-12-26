@@ -155,6 +155,7 @@ export const CALLBACK_WAITING = '로그인하고 있어요'
 
 export const PASSWORD_SAVE_FAILED = '비밀번호를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'
 
+export const LEFT_UNSURE_NOTE = '탈퇴됐을 수 있어요. 다시 로그인하면 탈퇴가 취소되고 계정이 돌아와요.'
 export const SESSION_ENDED_NOTE = '로그인이 끊겼어요. 다시 로그인해 주세요.'
 
 export const SWITCH_TITLE = '다른 계정으로 로그인돼 있어요'
