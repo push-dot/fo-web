@@ -12,13 +12,13 @@ import { canUseEmployerAi } from '@web/features/billing'
 import { useAcceptedOffer } from '../../offers'
 import type { PostingView } from '@web/testing/mock'
 const ApplySheet = lazy(() => import('./apply-sheet'))
-import { APPLIED_HINT, APPLIED_LABEL, APPLIED_TOAST, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_FAILED, BOOKMARK_LABEL, BOOKMARKED_TOAST, DEADLINE_PASSED_NOTE, OFFERS_UNREAD_NOTE, OFFERS_UNREAD_RETRY, EMPLOYER_POSTING_CTA, EMPLOYER_POSTING_NOTE, EMPLOYER_VERIFY_PATH, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, WITHDRAWN_APPLY_BLOCKED, applicantsLabel, guestApplyAction, LINK_COPY_FAILED_TOAST } from '../constants'
+import { APPLIED_HINT, APPLIED_LABEL, APPLIED_TOAST, APPLY_ASIDE, APPLY_LABEL, BOOKMARK_FAILED, BOOKMARK_UNKNOWN, BOOKMARK_LABEL, BOOKMARKED_TOAST, DEADLINE_PASSED_NOTE, OFFERS_UNREAD_NOTE, OFFERS_UNREAD_RETRY, EMPLOYER_POSTING_CTA, EMPLOYER_POSTING_NOTE, EMPLOYER_VERIFY_PATH, SAMPLE_APPLY_BLOCKED, SHARE_LABEL, WITHDRAWN_APPLY_BLOCKED, applicantsLabel, guestApplyAction, LINK_COPY_FAILED_TOAST } from '../constants'
 import GuestApplyDialog from './guest-apply-dialog'
 import { postingActionMode } from '../utils/posting-mode'
 import { shareLink } from '../utils/share-link'
 import { copyText } from '@web/core/utils/copy-text'
-import { postingsBookmark, postingsUnbookmark } from '../api/fetchers'
-import { serverReason } from '@web/core/utils/server-reason'
+import { postingsBookmark, postingsGet, postingsUnbookmark } from '../api/fetchers'
+import { serverReason, unanswered } from '@web/core/utils/server-reason'
 
 const ClockIcon = () => (
   <svg className="ic" viewBox="0 0 24 24" width={16} height={16} aria-hidden="true">
@@ -43,14 +43,21 @@ const PostingActions = ({ posting, onToast }: { posting: PostingView; onToast: (
   const passed = mode === 'personal' && !posting.applied && isDeadlinePassed(posting.deadline)
   const offers = useAcceptedOffer(posting.id, passed)
   const bookmark = useMutation({
-    mutationFn: () => (posting.bookmarked ? postingsUnbookmark(posting.id) : postingsBookmark(posting.id)),
+    mutationFn: async () => {
+      try {
+        await (posting.bookmarked ? postingsUnbookmark(posting.id) : postingsBookmark(posting.id))
+      } catch (error) {
+        const latest = unanswered(error) ? await postingsGet(posting.id).catch(() => null) : null
+        if (latest?.bookmarked !== !posting.bookmarked) throw error
+      }
+    },
     onSuccess: async () => {
       if (!posting.bookmarked) onToast(BOOKMARKED_TOAST)
       await queryClient.invalidateQueries({ queryKey: ['posting', posting.id] })
       await queryClient.invalidateQueries({ queryKey: ['postings'] })
       await queryClient.invalidateQueries({ queryKey: ['bookmarks'] })
     },
-    onError: (error) => onToast(serverReason(error) ?? BOOKMARK_FAILED, { tone: 'err' }),
+    onError: (error) => onToast(unanswered(error) ? BOOKMARK_UNKNOWN : (serverReason(error) ?? BOOKMARK_FAILED), { tone: 'err' }),
   })
   if (mode === 'webview') return null
   const returnTo = `/postings/${posting.id}`

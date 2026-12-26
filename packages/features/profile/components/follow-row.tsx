@@ -3,20 +3,20 @@ import { brandColor } from '@push/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 
-import { profilesUnfollow } from '../api/fetchers'
+import { changeFollow } from '../utils/change-follow'
 import { initials } from '@web/core/utils/format'
 import Toast, { useToast } from '@web/ui/toast'
-import { FOLLOW_FAILED, FOLLOWING_LABEL } from '../constants'
+import { FOLLOW_FAILED, FOLLOW_UNKNOWN, FOLLOWING_LABEL } from '../constants'
 import { followLine } from '../utils/follow-line'
-import { serverReason } from '@web/core/utils/server-reason'
+import { serverReason, unanswered } from '@web/core/utils/server-reason'
 
 const FollowRow = ({ profile }: { profile: Profile }) => {
   const queryClient = useQueryClient()
   const toast = useToast()
   const unfollow = useMutation({
-    mutationFn: () => profilesUnfollow(profile.userId),
+    mutationFn: () => changeFollow(profile.userId, true),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['follows'] }),
-    onError: (error) => toast.show(serverReason(error) ?? FOLLOW_FAILED, { tone: 'err' }),
+    onError: (error) => toast.show(unanswered(error) ? FOLLOW_UNKNOWN : (serverReason(error) ?? FOLLOW_FAILED), { tone: 'err' }),
   })
   return (
     <li className="my-row">

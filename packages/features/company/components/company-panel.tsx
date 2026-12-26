@@ -13,6 +13,7 @@ import Icon from '@web/ui/icon'
 import Toast, { useToast } from '@web/ui/toast'
 import UploadNote from '@web/ui/upload-note'
 import { COMPANY_INDUSTRY, COMPANY_INTRO, COMPANY_LOCKED, COMPANY_LOGO, COMPANY_LOGO_ADMIN_ONLY, companyLogoError, COMPANY_NO_HUB, COMPANY_REPRESENTATIVE, COMPANY_UNVERIFIED, COMPANY_VERIFIED, COMPANY_WEBSITE } from '../constants'
+import { readFailed } from '@web/core/utils/server-reason'
 
 const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
   <div>
@@ -47,7 +48,7 @@ const CompanyPanel = () => {
       </section>
     )
   }
-  if (query.isError) return <p className="b2 t3">회사 정보를 불러오지 못했어요.</p>
+  if (readFailed(query)) return <p className="b2 t3">회사 정보를 불러오지 못했어요.</p>
   if (!query.data) return <p className="b2 t3" aria-busy="true">회사 정보를 불러오고 있어요.</p>
   const company = query.data
   const logoSrc = assetUrl(company.logoUrl)

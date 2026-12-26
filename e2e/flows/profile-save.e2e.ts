@@ -105,3 +105,13 @@ test('a draft kept over a cut session brings back only what was typed, and still
   await page.goto('/me?edit=1')
   await expect(page.locator('input[value="예전 초안"]')).toBeVisible()
 })
+
+test('a name of only spaces says at the field why 저장 is off', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  await page.goto('/me?edit=1')
+  const name = page.getByRole('textbox', { name: /^이름/ })
+  await name.fill('   ')
+  await expect(name).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByRole('alert').filter({ hasText: '이름을 입력해 주세요.' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '저장' })).toBeDisabled()
+})

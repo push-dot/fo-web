@@ -1,5 +1,6 @@
+import { ApiError } from '@push/api-client'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { MemoryRouter } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 
 import OfferInbox from './offer-inbox'
@@ -19,7 +20,7 @@ const offer = {
   archivedAt: null,
 }
 
-const failedReload = vi.hoisted(() => ({ isError: true, refetch: vi.fn() }))
+const failedReload = vi.hoisted(() => ({ isError: true, error: null as unknown, refetch: vi.fn() }))
 
 vi.mock('../api/hooks', () => ({
   useOffers: () => ({ ...failedReload, data: { data: [offer], page: { total: 1 } } }),
@@ -29,14 +30,21 @@ vi.mock('../api/hooks', () => ({
   useOfferActions: () => ({ blocked: [], menu: { isPending: false }, send: { isPending: false }, accept: { isPending: false }, decline: { isPending: false } }),
 }))
 
+const reload = (status: number) => {
+  failedReload.error = new ApiError('x', 'X', status)
+  return renderToStaticMarkup(<RouterProvider router={createMemoryRouter([{ path: '/', element: <OfferInbox selectedId="o1" /> }])} />)
+}
+
 describe('a reload of the inbox that fails', () => {
-  it('keeps the conversation already read, with its message box', () => {
-    const markup = renderToStaticMarkup(
-      <MemoryRouter>
-        <OfferInbox selectedId="o1" />
-      </MemoryRouter>,
-    )
+  it.each([0, 503])('keeps the conversation already read, with its message box, on %i', (status) => {
+    const markup = reload(status)
     expect(markup).toContain('msg-composer')
     expect(markup).not.toContain(OFFER_LOAD_ERROR)
+  })
+
+  it.each([403, 404])('takes the conversation and the list off the screen on %i', (status) => {
+    const markup = reload(status)
+    expect(markup).not.toContain('msg-composer')
+    expect(markup).not.toContain('이담당')
   })
 })

@@ -12,7 +12,7 @@ import { EDIT_PARAM, PROFILE_CHANGED_ELSEWHERE, PROFILE_LOAD_FAILED, PROFILE_SAV
 import ProfileEditForm from './profile-edit-form'
 import type { OpenedProfile, ProfileDraft } from '../types'
 import ProfileView from './profile-view'
-import { profileChanged, serverReason, unanswered } from '@web/core/utils/server-reason'
+import { profileChanged, serverReason, unanswered, readFailed } from '@web/core/utils/server-reason'
 import { LEAVE_STATE } from '@web/core/utils/use-unsaved'
 
 const editButtons = () => [...document.querySelectorAll<HTMLElement>('.mp button')]
@@ -99,7 +99,7 @@ const ProfileForm = () => {
           }),
   })
   const saveOnce = useSingleFlight<Edit>(save.mutate)
-  if (query.isError)
+  if (readFailed(query))
     return <ErrorState boxed title={PROFILE_LOAD_FAILED} onRetry={() => void query.refetch()} />
   if (!query.data) return <Skeleton rows={4} />
   return (

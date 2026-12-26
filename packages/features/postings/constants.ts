@@ -161,6 +161,7 @@ export const POSTING_MISSING_TITLE = '공고를 찾을 수 없어요'
 export const REMOTE_LOCATION = /원격|재택|remote/i
 export const KST_END_OF_DAY = 'T23:59:59+09:00'
 export const POSTING_GONE_BACK = '공고 목록으로 가기'
+export const BOOKMARK_UNKNOWN = '연결이 끊겨서 북마크가 바뀌었는지 확인하지 못했어요. 다시 눌러 주세요.'
 export const BOOKMARK_FAILED = '북마크를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'
 export const APPLY_SOURCES_FAILED = '내 서류를 불러오지 못했어요'
 export const EDITOR_CONFLICT = '그사이에 공고가 바뀌었어요. 새로 고친 뒤 다시 저장해 주세요.'

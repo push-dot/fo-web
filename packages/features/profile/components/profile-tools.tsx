@@ -6,11 +6,11 @@ import { useState } from 'react'
 import { useSession } from '@web/core/session/use-session'
 import Icon from '@web/ui/icon'
 import Toast, { useToast } from '@web/ui/toast'
-import { FOLLOW_FAILED, FOLLOW_UNAVAILABLE, LINK_COPIED, LINK_COPY_FAILED, OFFER_ONCE } from '../constants'
+import { FOLLOW_FAILED, FOLLOW_UNAVAILABLE, FOLLOW_UNKNOWN, LINK_COPIED, LINK_COPY_FAILED, OFFER_ONCE } from '../constants'
 import { OfferSheet } from '../../offers'
 import { BlockMenu } from '../../settings'
-import { profilesFollow, profilesUnfollow } from '../api/fetchers'
-import { serverReason, unavailable } from '@web/core/utils/server-reason'
+import { changeFollow } from '../utils/change-follow'
+import { serverReason, unanswered, unavailable } from '@web/core/utils/server-reason'
 
 const ProfileTools = ({ profile, onType }: { profile: Profile & { blocked?: boolean }; onType?: (text: string) => void }) => {
   const session = useSession()
@@ -20,12 +20,12 @@ const ProfileTools = ({ profile, onType }: { profile: Profile & { blocked?: bool
   const self = session?.user.id === profile.userId
   const blocked = profile.blocked === true
   const follow = useMutation({
-    mutationFn: () => (profile.following ? profilesUnfollow(profile.userId) : profilesFollow(profile.userId)),
+    mutationFn: () => changeFollow(profile.userId, profile.following === true),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['profile', profile.userId] })
     },
     onError: (error) => {
-      show(unavailable(error) ? FOLLOW_UNAVAILABLE : (serverReason(error) ?? FOLLOW_FAILED), { tone: 'err' })
+      show(unanswered(error) ? FOLLOW_UNKNOWN : unavailable(error) ? FOLLOW_UNAVAILABLE : (serverReason(error) ?? FOLLOW_FAILED), { tone: 'err' })
       if (unavailable(error)) void queryClient.invalidateQueries({ queryKey: ['profile', profile.userId] })
     },
   })

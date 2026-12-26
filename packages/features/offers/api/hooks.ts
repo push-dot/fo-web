@@ -16,7 +16,7 @@ import { OFFER_MENU_COPY, offerMenu, type OfferBox, type OfferMenuKey } from '@p
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { useToast } from '@web/ui/toast'
-import { OFFER_ACCEPTED, OFFER_DECLINED, OFFER_MESSAGE_UNKNOWN } from '../constants'
+import { OFFER_ACCEPTED, OFFER_ANSWER_UNKNOWN, OFFER_DECLINED, OFFER_MESSAGE_UNKNOWN } from '../constants'
 import { unanswered } from '@web/core/utils/server-reason'
 import { blockedSend, type ThreadEntry } from '../utils/thread-entries'
 import { offerToast, type OfferToast } from '../utils/offer-toast'
@@ -84,9 +84,10 @@ export const useOfferActions = (offer: Offer, box: OfferBox, listPath: string, s
     await refresh()
   }
   const unsure = (status: Offer['status'], message: string) => async () => {
+    const latest = await meOffer(offer.id).catch(() => null)
     await refresh()
-    if (queryClient.getQueryData<Offer>(['offer', offer.id])?.status === status) toast({ message })
-    else toast({ message: OFFER_MENU_COPY.failed, tone: 'err' })
+    if (latest?.status === status) toast({ message })
+    else toast({ message: latest ? OFFER_MENU_COPY.failed : OFFER_ANSWER_UNKNOWN, tone: 'err' })
   }
   const accept = useMutation({
     mutationFn: () => meAcceptOffer(offer.id),

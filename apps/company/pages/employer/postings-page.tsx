@@ -12,6 +12,7 @@ import StateBlock from '@web/ui/state-block'
 import ErrorState from '@web/ui/error-state'
 import Toast, { useToast } from '@web/ui/toast'
 import { useSingleFlight } from '@web/core/utils/use-single-flight'
+import { readFailed } from '@web/core/utils/server-reason'
 
 const FILTER_LABEL: Record<PostingFilter, string> = { all: FILTER_ALL, open: STATUS_OPEN, draft: STATUS_DRAFT, closed: STATUS_CLOSED }
 
@@ -33,7 +34,7 @@ const PostingsPage = () => {
     onSettled: () => setClosing(null),
   })
   const closeOnce = useSingleFlight<CompanyPosting>(close.mutate)
-  if (postings.isError) {
+  if (readFailed(postings)) {
     return (
       <main className="page biz-page">
         <h1 className="h1">{POSTINGS_TITLE}</h1>

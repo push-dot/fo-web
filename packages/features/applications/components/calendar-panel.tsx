@@ -13,6 +13,7 @@ import CalendarRemoveDialog from './calendar-remove-dialog'
 import { CALENDAR_COPY, EVENT_KINDS } from '../constants'
 import { staleEntry } from '../utils/calendar-failure'
 import { focusHeading } from '@web/ui/focus'
+import { unanswered } from '@web/core/utils/server-reason'
 
 const monthStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1)
 
@@ -96,7 +97,11 @@ const CalendarPanel = () => {
           }}
           onFailed={(error) => {
             const stale = editing ? staleEntry(error) : null
-            if (!stale) return toast.show(editing ? CALENDAR_COPY.saveFailed : CALENDAR_COPY.failed, { tone: 'err' })
+            if (!stale) {
+              const unknown = unanswered(error)
+              const said = editing ? (unknown ? CALENDAR_COPY.saveUnknown : CALENDAR_COPY.saveFailed) : unknown ? CALENDAR_COPY.addUnknown : CALENDAR_COPY.failed
+              return toast.show(said, { tone: 'err' })
+            }
             close()
             toast.show(stale, { tone: 'err' })
           }}

@@ -12,12 +12,13 @@ import { APPLICATION_EMPTY, APPLY_FILTERS, APPLY_HEAD, FIT_NOTE } from '../const
 import { applyCounts, appliedLine, filterApplications, type ApplyFilter } from '../utils/apply-filter'
 import { ACTIVITY_LOAD_ERROR } from '@web/ui/constants'
 import { applicationStageLabel, applicationStageTone as stageTone } from '../utils/stage-label'
+import { readFailed } from '@web/core/utils/server-reason'
 
 const ApplyPanel = () => {
   const query = useApplications()
   const [filter, setFilter] = useState<ApplyFilter>('all')
   if (query.isLoading) return <Skeleton rows={4} />
-  if (query.isError || !query.data) return <ErrorState boxed title={ACTIVITY_LOAD_ERROR} description={LOAD_FAIL.body} onRetry={() => void query.refetch()} />
+  if (readFailed(query) || !query.data) return <ErrorState boxed title={ACTIVITY_LOAD_ERROR} description={LOAD_FAIL.body} onRetry={() => void query.refetch()} />
   const items = query.data.data
   if (items.length === 0) return <StateBlock boxed icon="brief" title={APPLICATION_EMPTY} />
   const counts = applyCounts(items)

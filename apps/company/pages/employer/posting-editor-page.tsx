@@ -17,7 +17,7 @@ import ErrorState from '@web/ui/error-state'
 import { CLOSE_POSTING, CLOSED_STATE, COMPANY_NAME_NOTE, DRAFT_CONFIRM_BODY, DRAFT_CONFIRM_TITLE, EDITOR_LOADING, EDITOR_TITLE, LABEL_CAREER, LABEL_COMPANY, LABEL_DEADLINE, DEADLINE_PAST, LABEL_DESCRIPTION, LABEL_EMPLOYMENT_TYPE, LABEL_IMAGE, LABEL_JOB_CATEGORY, LABEL_LOCATION, LOCATION_MISSING, LABEL_PREFERRED, LABEL_REQUIREMENTS, LABEL_SKILLS, LABEL_TITLE, AI_DRAFT_NOTE, AI_POLISH, IMAGE_CHANGE, IMAGE_FAILED, NEW_POSTING, POSTING_CLOSE_BODY, POSTING_CLOSE_TITLE, POSTINGS_FAILED, PREVIEW_POSTING, SAVE_DRAFT, SAVE_POSTING, polishAsk, POSTING_CLOSE_FAILED, POSTING_CLOSE_UNKNOWN, POSTING_SAVE_UNKNOWN } from './constants'
 import { useMyCompany } from '@web/features/company'
 import { useSingleFlight } from '@web/core/utils/use-single-flight'
-import { unanswered } from '@web/core/utils/server-reason'
+import { unanswered, readFailed } from '@web/core/utils/server-reason'
 import { UNSAVED_RESTORED } from '@web/ui/constants'
 import { alreadyThere, emptyForm, formFromDetail, seededForm, toInput, type EditorForm } from './posting-editor-form'
 import LeaveDialog from '@web/ui/leave-dialog'
@@ -169,7 +169,7 @@ const PostingEditorPage = () => {
   }, [presses])
   const placeProblem = presses && !form.location.trim() ? LOCATION_MISSING : null
   const patch = (next: Partial<EditorForm>) => setForm((current) => ({ ...current, ...next }))
-  if (id && detail.isError && (!detail.data || isPostingGone(detail.error))) {
+  if (id && readFailed(detail)) {
     return (
       <main className="page biz-page">
         <h1 className="h1">{EDITOR_TITLE}</h1>
