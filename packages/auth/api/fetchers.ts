@@ -13,6 +13,7 @@ import {
   authLogout,
   authEmailSignup as authEmailSignupOp,
   meUpdateTerms as meUpdateTermsOp,
+  authEmailSignupInvite as authEmailSignupInviteOp,
   authEmailSignupCode as authEmailSignupCodeOp,
   authEmailSignupBusiness as authEmailSignupBusinessOp,
   authEmailSignupPhoneSend as authEmailSignupPhoneSendOp,
@@ -82,3 +83,6 @@ export const authEmailSignupPhoneSend = (...args: Parameters<typeof authEmailSig
 
 export const authEmailSignupPhone = (...args: Parameters<typeof authEmailSignupPhoneOp>) =>
   authEmailSignupPhoneOp(...args)
+
+export const authEmailSignupInvite = (...args: Parameters<typeof authEmailSignupInviteOp>) =>
+  authEmailSignupInviteOp(...args)
