@@ -1,5 +1,5 @@
 import type { EmployerPlan } from '@push/api-client'
-import { ApiError, PAYMENTS_CLOSED, ledgerDate, planActionError, PlanCard, PlanUsage, useTossReturn, BuyDialog, CancelDialog, LedgerDialog, SubscribeDialog, useCompanyBilling, buyCreditPacks, cancelSubscription, subscribeToPlan, tossClientKey } from '@web/features/billing'
+import { ApiError, PAYMENTS_CLOSED, ledgerDate, planActionError, PlanCard, PlanUsage, useTossReturn, BuyDialog, CancelDialog, LedgerDialog, SubscribeDialog, useCompanyBilling, buyCreditPacks, cancelSubscription, subscribeToPlan, tossClientKey, creditState } from '@web/features/billing'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
@@ -117,6 +117,8 @@ const PlansPage = () => {
           </p>
         ) : null}
         <PlanUsage
+          credits={creditState(billing.data)}
+          refillsAt={billing.data?.creditsRefillAt}
           percent={percent}
           buy={open ? (canPay ? 'on' : 'off') : 'hidden'}
           onHistory={() => setDialog('history')}
