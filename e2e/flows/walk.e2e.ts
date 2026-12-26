@@ -775,7 +775,8 @@ test.describe('a posting past its deadline', () => {
     await expect(sheet.getByRole('alert')).toContainText('지원 기간이 끝났어요.')
     await expect(consent).toBeChecked()
     expect(await chosen()).toEqual(before)
-    expect(caught).toEqual([`POST https://push-be.youngjoon568.workers.dev/api/v1/postings/${id}/apply`])
+    const asked = process.env.VITE_OWN_API === '1' ? new URL(page.url()).origin : 'https://push-be.youngjoon568.workers.dev'
+    expect(caught).toEqual([`POST ${asked}/api/v1/postings/${id}/apply`])
     await expect(sheet.getByRole('button', { name: /지원하기$/ })).toBeDisabled()
     await expect(sheet.getByRole('button', { name: /다시/ })).toHaveCount(0)
   })

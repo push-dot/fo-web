@@ -7,6 +7,7 @@ type SessionModule = typeof import('@web/core/session/session')
 
 const API = 'https://push-be.youngjoon568.workers.dev/api/v1'
 const SESSION_KEY = 'push-web-session'
+const OWN_API = process.env.VITE_OWN_API === '1'
 
 export type Persona = Parameters<Mock['mockSession']>[0]
 export type Fault = 500 | 422 | 404 | 403 | 401 | 400 | 'offline' | 'lost'
@@ -128,13 +129,15 @@ export class FakeServer {
   private async handle(route: Route) {
     const request = route.request()
     const url = request.url()
-    if (this.own(url) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue()
-    if (!url.startsWith(`${API}/`)) {
+    const at = new URL(url)
+    const asked = this.own(url) && at.pathname.startsWith('/api/v1/')
+    if (!asked && (this.own(url) || url.startsWith('data:') || url.startsWith('blob:'))) return route.continue()
+    if (asked !== OWN_API || (!asked && !url.startsWith(`${API}/`))) {
       this.leaks.push(url)
       return route.abort()
     }
     const method = request.method()
-    const path = new URL(url).pathname.slice(new URL(API).pathname.length)
+    const path = at.pathname.slice(new URL(API).pathname.length)
     const key = `${method} ${path}`
     const bytes = request.postDataBuffer()
     const text = bytes?.toString('utf8') ?? ''
@@ -144,7 +147,7 @@ export class FakeServer {
     const refused = this.cut && (path === '/auth/refresh' || !!request.headers()['authorization'])
     const fault = refused ? 401 : this.faults.get(key)?.shift()
     if (fault === 'offline') return route.abort('internetdisconnected')
-    const forward = async () => this.mock.mockFetch(new Request(url, { method, headers: await request.allHeaders().then(clean), body: bytes ? new Uint8Array(bytes) : null }))
+    const forward = async () => this.mock.mockFetch(new Request(`${API}${path}${at.search}`, { method, headers: await request.allHeaders().then(clean), body: bytes ? new Uint8Array(bytes) : null }))
     const sameKey = request.headers()['idempotency-key']
     if (fault === 'lost') {
       const done = await forward()
