@@ -16,7 +16,8 @@ import { OFFER_MENU_COPY, offerMenu, type OfferBox, type OfferMenuKey } from '@p
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { useToast } from '@web/ui/toast'
-import { OFFER_ACCEPTED, OFFER_ANSWER_UNKNOWN, OFFER_DECLINED, OFFER_MESSAGE_UNKNOWN } from '../constants'
+import { OFFER_ACCEPTED, OFFER_ANSWER_UNKNOWN, OFFER_DECLINED, OFFER_GONE_TITLE, OFFER_MESSAGE_UNKNOWN } from '../constants'
+import { isOfferGone } from '../utils/offer-gone'
 import { unanswered } from '@web/core/utils/server-reason'
 import { blockedSend, type ThreadEntry } from '../utils/thread-entries'
 import { offerToast, type OfferToast } from '../utils/offer-toast'
@@ -83,7 +84,12 @@ export const useOfferActions = (offer: Offer, box: OfferBox, listPath: string, s
     toast({ message })
     await refresh()
   }
-  const unsure = (status: Offer['status'], message: string) => async () => {
+  const gone = async () => {
+    toast({ message: OFFER_GONE_TITLE, tone: 'err' })
+    await refresh()
+  }
+  const unsure = (status: Offer['status'], message: string) => async (error: unknown) => {
+    if (isOfferGone(error)) return gone()
     const latest = await meOffer(offer.id).catch(() => null)
     await refresh()
     if (latest?.status === status) toast({ message })
@@ -103,6 +109,7 @@ export const useOfferActions = (offer: Offer, box: OfferBox, listPath: string, s
     mutationFn: (body: string) => meSendOfferMessage(offer.id, body),
     onSuccess: refresh,
     onError: (error, body) => {
+      if (isOfferGone(error)) return void gone()
       const entry = blockedSend(error, body)
       if (!entry && unanswered(error)) {
         toast({ message: OFFER_MESSAGE_UNKNOWN, tone: 'err' })

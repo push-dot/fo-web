@@ -1,4 +1,4 @@
-import { EMPLOYMENT_TYPES, postingPageMeta, workConditionLines, FitCard, BrowserPosting, isPostingId, isPostingGone, PostingActions, postingsGet, postingTitleLines } from '@web/features/postings'
+import { EMPLOYMENT_TYPES, postingPageMeta, workConditionLines, FitCard, BrowserPosting, isPostingId, isPostingGone, PostingActions, PostingClosed, postingsGet, postingTitleLines } from '@web/features/postings'
 import { brandColor, careerLabel } from '@push/shared'
 import { Fragment, type ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
@@ -20,9 +20,11 @@ const PostingPage = ({ notFound }: { notFound?: ReactNode }) => {
   const askable = isWebView() || isMock() || isPostingId(id)
   const load = () => (askable ? (postingsGet(id) as Promise<PostingView>) : Promise.reject(new Error('not a posting id')))
   const { data: p, error, refetch } = useDetail(['posting', id], load, (item) => item.company)
-  const missing = !isWebView() && (!askable || isPostingGone(error))
-  usePageMeta(isWebView() ? undefined : postingPageMeta({ posting: missing ? undefined : p, failed: missing || !!error }))
+  const closed = !isWebView() && askable && isPostingGone(error)
+  const missing = !isWebView() && !askable
+  usePageMeta(isWebView() ? undefined : postingPageMeta({ posting: missing || closed ? undefined : p, failed: missing || !!error, closed }))
   if (missing) return notFound
+  if (closed) return <PostingClosed />
   if (!p) return <Status error={!!error} what="공고" onRetry={() => void refetch()} />
   if (!isWebView()) return <BrowserPosting posting={p} message={toast.message} tone={toast.tone} onToast={toast.show} />
   const dday = dDay(p.deadline)

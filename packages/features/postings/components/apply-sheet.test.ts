@@ -17,6 +17,7 @@ import { APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_CONSENT_REQUIRED_ERRO
 
 const mocks = vi.hoisted(() => ({
   apply: vi.fn(),
+  get: vi.fn(),
   profile: {
     data: {
       displayName: '김서준',
@@ -62,6 +63,7 @@ vi.mock('../api/fetchers', () => ({
   meVerifyContactEmail: vi.fn(),
   meVerifyContactPhone: vi.fn(),
   postingsApply: mocks.apply,
+  postingsGet: mocks.get,
 }))
 
 const now = new Date('2026-11-05T03:00:00.000Z')
@@ -507,6 +509,27 @@ describe('apply sheet', () => {
     expect(confirmButton()?.disabled).toBe(true)
     expect(confirmButton()?.textContent).not.toContain('다시')
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['posting', 'p1'] })
+  })
+
+  it('says the posting closed, not that sending failed, when the apply and the posting answer 404', async () => {
+    const gone = new ApiError('resource not found', 'NOT_FOUND', 404)
+    mocks.apply.mockRejectedValueOnce(gone)
+    mocks.get.mockReset().mockRejectedValueOnce(gone)
+    await renderSheet()
+    await click(consentBox())
+    await click(confirmButton())
+    expect(document.body.textContent).toContain('공고가 마감돼서 지원할 수 없어요.')
+    expect(document.body.textContent).not.toContain('지원을 보내지 못했어요')
+    expect(confirmButton()?.disabled).toBe(true)
+  })
+
+  it('keeps the send failure when only a chosen file is missing', async () => {
+    mocks.apply.mockRejectedValueOnce(new ApiError('resource not found', 'NOT_FOUND', 404))
+    mocks.get.mockReset().mockResolvedValueOnce({})
+    await renderSheet()
+    await click(consentBox())
+    await click(confirmButton())
+    expect(document.body.textContent).toContain('지원을 보내지 못했어요')
   })
 
   it('unchecks and explains when consent is required again', async () => {

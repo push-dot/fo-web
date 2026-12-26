@@ -33,7 +33,7 @@ const pageContent = async (pathname: string, crawler: boolean, side: Side | null
   if (route.kind === 'posting' && crawler) {
     const { status, data } = await fetchPosting(params[0] ?? '')
     if (data) return postingPage(data)
-    if (status === NOT_FOUND) return missingPostingPage(path)
+    if (status === NOT_FOUND) return missingPostingPage(path, true)
   }
   if (route.kind === 'jobs' && crawler) return jobsPage((await fetchPostings(JOBS_LIMIT)).data ?? [], path)
   return route.meta ? routePage(route.meta, path) : { meta: { path }, body: '' }

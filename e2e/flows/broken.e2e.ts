@@ -47,7 +47,7 @@ test('typed words kept on a page that is gone stand above the buttons', async ({
   for (const key of ['POST /me/offers/offer-1/messages', 'GET /me/offers/offer-1', 'GET /me/offers/offer-1']) fake.fail(key, 404)
   await page.getByRole('textbox', { name: '메시지' }).press('Enter')
   const box = (await page.getByRole('textbox', { name: '쓰던 글' }).boundingBox())!
-  const back = (await page.getByRole('button', { name: '이전으로' }).boundingBox())!
+  const back = (await page.getByRole('button', { name: '제안 목록으로 가기' }).boundingBox())!
   expect(box.y + box.height).toBeLessThanOrEqual(back.y)
 })
 
