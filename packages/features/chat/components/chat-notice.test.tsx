@@ -146,7 +146,7 @@ describe('chat AI notice', () => {
     await act(async () => {
       input?.dispatchEvent(new Event('change', { bubbles: true }))
     })
-    expect(container.querySelector('[role=alert]')?.textContent).toContain('내용이 없는 파일')
+    expect(container.querySelector('.toast.err')?.textContent).toContain('내용이 없는 파일')
   })
 
   it('shows the notice without a composer until the transfer is confirmed', async () => {

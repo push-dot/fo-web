@@ -57,7 +57,7 @@ const press = async (node: ReactNode, pick: (page: HTMLElement) => HTMLElement) 
     pick(page).click()
     await new Promise((resolve) => setTimeout(resolve, 0))
   })
-  return document.querySelector('[role="alert"]')?.textContent
+  return document.querySelector('.toast.err')?.textContent
 }
 
 afterEach(() => {
