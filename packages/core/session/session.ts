@@ -4,7 +4,6 @@ import { browserLocalStorage, browserSessionStorage, removeSessionKeys } from '.
 import { RECENT_SEARCH_KEY, RECENT_SEARCH_OWNER_KEY, SESSION_EXPIRED_KEY, SESSION_STORAGE_KEY, UNSAVED_PREFIX } from './constants'
 import { cookieSession } from './cookie-session'
 import { usesMockSessionStorage } from './mock-session-storage'
-import { forgetSignupReturnTo } from './return-path'
 
 export type StorageLike = {
   getItem: (key: string) => string | null
@@ -61,7 +60,6 @@ export const createSessionStore = (storage: StorageLike) => {
   }
   const end = () => {
     storage.removeItem(SESSION_STORAGE_KEY)
-    forgetSignupReturnTo()
     emit()
   }
   const emit = () => {

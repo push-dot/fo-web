@@ -1,4 +1,4 @@
-import { ApiError, AuthPasswordField, authEmailSignupInvite, passwordError, PASSWORD_LENGTH_COPY } from '@web/auth'
+import { ApiError, AuthPasswordField, authEmailSignupInvite, passwordError, passwordRefusal } from '@web/auth'
 import { shownVersion, useLegalStatus } from '@web/core/api/legal'
 import { saveReturnTo } from '@web/core/session/return-path'
 import { sessionStore } from '@web/core/session/session'
@@ -13,13 +13,14 @@ type Failure = { at: 'name' | 'password' | 'form' | 'taken'; text: string }
 
 const failureOf = (caught: unknown): Failure => {
   if (!(caught instanceof ApiError)) return { at: 'form', text: INVITE_JOIN_FAILED }
+  const refused = passwordRefusal(caught)
+  if (refused) return { at: 'password', text: refused }
   if (caught.status === 429) return { at: 'form', text: INVITE_JOIN_LIMIT }
   if (caught.code === 'EMAIL_TAKEN') {
     return caught.details?.accountType === 'PERSONAL' ? { at: 'form', text: INVITE_JOIN_PERSONAL } : { at: 'taken', text: INVITE_JOIN_TAKEN }
   }
   if (caught.status !== 400) return { at: 'form', text: INVITE_JOIN_FAILED }
   const field = caught.details?.field
-  if (field === 'password') return { at: 'password', text: PASSWORD_LENGTH_COPY }
   if (field === 'displayName') return { at: 'name', text: INVITE_JOIN_NAME }
   return { at: 'form', text: field === 'agreeTerms' || field === 'termsVersion' ? INVITE_JOIN_TERMS : INVITE_JOIN_FAILED }
 }

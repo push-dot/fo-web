@@ -69,6 +69,8 @@ describe('signing up through an invitation', () => {
   it.each([
     ['a refused name', refusal(400, 'VALIDATION_ERROR', { field: 'displayName' }), INVITE_JOIN_NAME],
     ['a refused password', refusal(400, 'VALIDATION_ERROR', { field: 'password' }), PASSWORD_LENGTH_COPY],
+    ['a common password', { status: 400, body: { error: { code: 'PASSWORD_COMMON', message: 'x', userMessage: '많이 쓰는 비밀번호예요. 다른 비밀번호를 입력해 주세요.', details: { field: 'password' } } } }, '많이 쓰는 비밀번호예요. 다른 비밀번호를 입력해 주세요.'],
+    ['the mail address as password', { status: 400, body: { error: { code: 'PASSWORD_IS_EMAIL', message: 'x', userMessage: '메일 주소와 다른 비밀번호를 입력해 주세요.', details: { field: 'password' } } } }, '메일 주소와 다른 비밀번호를 입력해 주세요.'],
     ['a personal address', refusal(409, 'EMAIL_TAKEN', { accountType: 'PERSONAL' }), INVITE_JOIN_PERSONAL],
     ['too many tries', refusal(429, 'RATE_LIMITED'), INVITE_JOIN_LIMIT],
     ['a server fault', refusal(500, 'INTERNAL'), INVITE_JOIN_FAILED],

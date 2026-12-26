@@ -64,7 +64,7 @@ export const SIGNUP_BUSINESS_TITLE = '사업자를 확인할게요'
 
 export const SIGNUP_BUSINESS_LEAD = '국세청 정보와 맞으면 바로 다음 단계로 넘어가요.'
 
-export const PASSWORD_HINT = '8자 이상, 영문과 숫자를 섞어 주세요'
+export const PASSWORD_HINT = '8자 이상 입력해 주세요'
 
 export const TERMS_LABEL = '만 14세 이상이며 이용약관과 개인정보 수집·이용에 동의해요'
 
