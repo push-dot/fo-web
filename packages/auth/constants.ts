@@ -43,7 +43,9 @@ export const LOGIN_FAILED_COPY = '로그인에 실패했어요. 잠시 후 다�
 
 export const LOGIN_UNREACHABLE_COPY = '연결이 끊겨 로그인하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'
 
-export const PASSWORD_LENGTH_COPY = '비밀번호가 너무 짧아요. 8자 이상, 영문과 숫자를 섞어 주세요.'
+export const PASSWORD_LENGTH_COPY = '비밀번호가 너무 짧아요. 8자 이상 입력해 주세요.'
+
+export const PASSWORD_LONG_COPY = '비밀번호가 너무 길어요. 128자 이하로 입력해 주세요.'
 
 export const EMAIL_TAKEN_PERSONAL_COPY = '이 이메일은 개인 계정으로 가입되어 있어요'
 

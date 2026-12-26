@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { authMe, AuthPasswordField, authEmailVerify, verifyOutcome, VerifyExpired, VerifyInvalid, pathAfterAuth } from '@web/auth'
-import { takeSignupReturnTo } from '@web/core/session/return-path'
+import { AuthPasswordField, authEmailVerify, verifyOutcome, VerifyExpired, VerifyInvalid, pathAfterAuth } from '@web/auth'
+import { takeReturnTo } from '@web/core/session/return-path'
 import { sessionStore } from '@web/core/session/session'
-import { PASSWORD_LENGTH_COPY } from '@web/auth'
-import { passwordError } from '@web/auth'
+import { passwordError, passwordRefusal } from '@web/auth'
 import SwitchAccountDialog from './switch-account-dialog'
 import { replaceSession } from './replace-session'
 import { CONFIRM_PASSWORD_PLACEHOLDER, PASSWORD_HINT, PASSWORD_LABEL, PASSWORD_SAVE_FAILED, SET_PASSWORD_CONFIRM_LABEL, SET_PASSWORD_LEAD, SET_PASSWORD_MISMATCH, SET_PASSWORD_SUBMIT, SET_PASSWORD_SUBMITTING, SET_PASSWORD_TITLE } from './constants'
@@ -41,16 +40,12 @@ const VerifyPage = () => {
       const session = await authEmailVerify(token, password)
       if (replace) await replaceSession(session)
       else sessionStore.save(session)
-      const email = await authMe().then(
-        (me) => me.email,
-        () => '',
-      )
-      navigate(pathAfterAuth(takeSignupReturnTo(email), session), { replace: true })
+      navigate(pathAfterAuth(takeReturnTo(), session), { replace: true })
     } catch (caught) {
       const outcome = verifyOutcome(caught)
       if (outcome.view === 'expired') setExpired(outcome.email)
       else if (outcome.view === 'invalid') setView('invalid')
-      else setError({ field: outcome.field, text: outcome.field === 'password' ? PASSWORD_LENGTH_COPY : PASSWORD_SAVE_FAILED })
+      else setError({ field: outcome.field, text: passwordRefusal(caught) ?? PASSWORD_SAVE_FAILED })
       setPending(false)
     }
   }

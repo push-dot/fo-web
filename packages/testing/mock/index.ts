@@ -3,7 +3,7 @@ import { sessionStore } from '@web/core/session/session'
 import { isWebView } from '@web/core/utils/bridge'
 import { LEGAL_VERSION_14 } from '@web/core/api/legal-versions'
 import { APP_PROFILES, HUB_PROFILES, LISTINGS, SEARCH_BOARDS } from './fixtures'
-import { handleBilling, handleContact, handleInvite, handleInviteSignup, handleOAuth, handlePhone, setFlag, switchResponse, tokenExpired } from './account'
+import { handleBilling, handleContact, handleInvite, handleInviteSignup, handleOAuth, handlePhone, newPasswordRefusal, setFlag, switchResponse, tokenExpired } from './account'
 import { handleEmployerChat } from './chat'
 import { handleCommunity } from './community'
 import { APP_VIEWER_ID, MEMBER_EMAIL, MEMBER_USER, REPEAT_MARK, TAKEN_EMAILS, allSources, catalogPage, companyRecord, detailFor, failure, feed, filteredPostings, hubProfiles, json, libraryItem, listings, loginPersona, matches, mockSession, mockSwitch, ownedPostingResponse, persona, present, profileById, readJson, routeTail, sentPost, signedOf, withFlags } from './core'
@@ -240,6 +240,8 @@ const answer: typeof fetch = async (input, init) => {
     if (String(payload.password ?? '').length < 8) {
       return json(400, { error: { code: 'VALIDATION_ERROR', message: 'password', details: { field: 'password' } } })
     }
+    const refused = newPasswordRefusal(String(payload.password), signupEmail)
+    if (refused) return refused
     const kind = token === 'employer' || signupEmail.startsWith('employer') ? 'employer-new' : 'personal'
     return json(200, { data: mockSession(kind) })
   }
@@ -247,6 +249,8 @@ const answer: typeof fetch = async (input, init) => {
     return mockSwitch('pw-reset-expired') ? tokenExpired(MEMBER_EMAIL) : json(200, { data: { email: MEMBER_EMAIL } })
   }
   if (method === 'POST' && matches(pathname, '/auth/email/password-reset/confirm')) {
+    const refused = newPasswordRefusal(String((await readJson(input, init)).password), MEMBER_EMAIL)
+    if (refused) return refused
     return new Response(null, { status: 204 })
   }
   if (method === 'POST' && matches(pathname, '/auth/email/password-reset')) {

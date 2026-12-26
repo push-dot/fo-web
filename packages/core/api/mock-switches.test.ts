@@ -429,3 +429,15 @@ describe('Push documents', () => {
     expect(response.body.error).toMatchObject({ code: 'UNREADABLE_SOURCE', details: { field: 'file' } })
   })
 })
+
+describe('the fake server refuses a new password as push-be does', () => {
+  it.each([
+    ['/auth/email/verify', 'qwer1234', 'PASSWORD_COMMON'],
+    ['/auth/email/password-reset/confirm', 'password1', 'PASSWORD_COMMON'],
+    ['/auth/email/password-reset/confirm', 'mina.lee@moapay.kr', 'PASSWORD_IS_EMAIL'],
+  ])('%s with %s', async (path, password, code) => {
+    using('employer', '')
+
+    expect(await errorCode(path, 'POST', { token: 'tok', password })).toMatchObject({ code, details: { field: 'password' } })
+  })
+})

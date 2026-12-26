@@ -13,18 +13,14 @@ const store = () => {
 const booted = async (answer: Response) => {
   const local = store()
   vi.stubGlobal('localStorage', local)
-  const tab = store()
-  vi.stubGlobal('sessionStorage', tab)
+  vi.stubGlobal('sessionStorage', store())
   vi.stubGlobal('fetch', vi.fn(async () => answer))
   vi.stubEnv('VITE_COOKIE_SESSION', '1')
   vi.resetModules()
-  const { saveSignupReturnTo, takeSignupReturnTo } = await import('../session/return-path')
   const { restoreSession } = await import('./client')
   const { sessionStore } = await import('../session/session')
-  saveSignupReturnTo('/invites/abc', 'kim@push.app')
-  tab.items.clear()
   await restoreSession()
-  return { sessionStore, takeSignupReturnTo, local }
+  return { sessionStore, local }
 }
 
 describe('restoreSession in cookie mode', () => {
@@ -34,11 +30,10 @@ describe('restoreSession in cookie mode', () => {
     vi.resetModules()
   })
 
-  it('leaves a signup return path alone when a visitor has no cookie', async () => {
-    const { sessionStore, takeSignupReturnTo } = await booted(new Response('{}', { status: 401 }))
+  it('stays signed out when a visitor has no cookie', async () => {
+    const { sessionStore } = await booted(new Response('{}', { status: 401 }))
 
     expect(sessionStore.load()).toBeNull()
-    expect(takeSignupReturnTo('kim@push.app')).toBe('/invites/abc')
   })
 
   it('brings the session back from the cookie, with nothing in localStorage', async () => {

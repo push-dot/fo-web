@@ -1,9 +1,16 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { PASSWORD_LENGTH_COPY } from '@web/auth'
 import { data, fakeServer, fill, mount, refusal, shown, submit, unmount, until } from '@web/testing/test/screen'
 import { PASSWORD_CHANGED_COPY, RESET_EXPIRED_TITLE, RESET_INVALID_TITLE } from '@web/pages/login/constants'
 import ResetPage from './reset-page'
+
+const REFUSED = [
+  ['PASSWORD_COMMON', '많이 쓰는 비밀번호예요. 다른 비밀번호를 입력해 주세요.', '많이 쓰는 비밀번호예요. 다른 비밀번호를 입력해 주세요.'],
+  ['PASSWORD_IS_EMAIL', '메일 주소와 다른 비밀번호를 입력해 주세요.', '메일 주소와 다른 비밀번호를 입력해 주세요.'],
+  ['VALIDATION_ERROR', '입력값을 확인해 주세요.', PASSWORD_LENGTH_COPY],
+] as const
 
 const open = async (confirm: Parameters<typeof fakeServer>[0][string]) => {
   const server = fakeServer({
@@ -64,5 +71,17 @@ describe('setting a new password', () => {
 
     await until(() => expect(shown()).toContain(title))
     expect(shown()).not.toContain(PASSWORD_CHANGED_COPY)
+  })
+
+  it.each(REFUSED)('puts the answer %s under the password and keeps the link and the entry', async (code, sentence, shownText) => {
+    const server = await open({ status: 400, body: { error: { code, message: code, userMessage: sentence, details: { field: 'password' } } } })
+
+    await type('new-pass-1234', 'new-pass-1234')
+
+    await until(() => expect(document.querySelector('.auth-control.err + .auth-error')?.textContent).toBe(shownText))
+    expect(document.querySelectorAll('input')[0]!.value).toBe('new-pass-1234')
+    expect(document.querySelectorAll('input')[1]!.value).toBe('new-pass-1234')
+    await type('other-pass-5678', 'other-pass-5678')
+    expect(server.calls().filter((call) => call.startsWith('POST'))).toHaveLength(2)
   })
 })
