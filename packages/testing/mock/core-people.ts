@@ -141,6 +141,7 @@ export const libraryItem = (source: SeedSource) => ({
   kind: source.kind ?? null,
   textQuality: source.textQuality ?? 'READABLE',
   originalRemovedReason: source.originalRemovedReason ?? null,
+  maskedKinds: source.originalRemovedReason ? ['RESIDENT_NUMBER'] : [],
 })
 
 export const asStrings = (value: unknown) => (Array.isArray(value) ? value.map(String) : null)

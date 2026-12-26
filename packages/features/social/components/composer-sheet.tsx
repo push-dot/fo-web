@@ -16,6 +16,9 @@ import { invalidFields, type ComposeField } from '../utils/compose-fields'
 import { useSingleFlight } from '@web/core/utils/use-single-flight'
 import { pictureProblem, postFailure } from '../utils/picture-problem'
 import { editFailure, imageKeyOfUrl, type PostChanges } from '../utils/edit'
+import { PICTURE_UPLOADS_OFF_NOTICE } from '@web/core/config/masking'
+import { usePicturesOff } from '@web/core/utils/pictures-off'
+import { uploadRefusal } from '@web/core/utils/masking'
 
 const CATEGORY_OPTIONS = POST_CATEGORIES.filter((item) => item.key)
 
@@ -24,6 +27,7 @@ type Props = { initialCategory: PostCategory | null; post?: Post; onClose: () =>
 const ComposerSheet = ({ initialCategory, post, onClose, onType, alsoDirty = false }: Props) => {
   const queryClient = useQueryClient()
   const noteId = useId()
+  const picturesOff = usePicturesOff()
   const fileInput = useRef<HTMLInputElement>(null)
   const { key, kept: typedBefore } = useUnsavedStash<{ category: PostCategory | ''; title: string; body: string }>(`post:${post?.id ?? 'new'}`)
   const [category, setCategory] = useState<PostCategory | ''>(typedBefore?.category ?? post?.category ?? initialCategory ?? '')
@@ -70,7 +74,10 @@ const ComposerSheet = ({ initialCategory, post, onClose, onType, alsoDirty = fal
       for (const queryKey of post ? EDITED_KEYS : [['posts']]) await queryClient.invalidateQueries({ queryKey })
       close()
     },
-    onError: (failure) => setError(post ? editFailure(failure, 'post') : postFailure(failure)),
+    onError: (failure) => {
+      const refusal = files.some((file) => !uploads.current.has(file)) ? uploadRefusal(failure) : null
+      setError(refusal ?? (post ? editFailure(failure, 'post') : postFailure(failure)))
+    },
   })
   const createOnce = useSingleFlight<void>(create.mutate)
   const submit = (form: Element | null) => {
@@ -155,7 +162,11 @@ const ComposerSheet = ({ initialCategory, post, onClose, onType, alsoDirty = fal
         </ul>
       ) : null}
       {error ? <p className="auth-error" role="alert">{error}</p> : null}
-      <UploadNote id={noteId} className="c1 t3" />
+      {picturesOff ? (
+        <p className="c1 t3" role="status">{PICTURE_UPLOADS_OFF_NOTICE}</p>
+      ) : (
+        <UploadNote id={noteId} className="c1 t3" />
+      )}
       <div className="cmp-foot">
         <input
           ref={fileInput}
@@ -174,9 +185,11 @@ const ComposerSheet = ({ initialCategory, post, onClose, onType, alsoDirty = fal
             setError(refused ?? (next.length + kept.length > POST_IMAGE_MAX ? `이미지는 ${POST_IMAGE_MAX}장까지 올릴 수 있어요.` : null))
           }}
         />
-        <button type="button" className="hbtn cmp-image" aria-label="사진 추가" aria-describedby={noteId} onClick={() => fileInput.current?.click()}>
-          <Icon name="image" size={20} />
-        </button>
+        {picturesOff ? null : (
+          <button type="button" className="hbtn cmp-image" aria-label="사진 추가" aria-describedby={noteId} onClick={() => fileInput.current?.click()}>
+            <Icon name="image" size={20} />
+          </button>
+        )}
         <span className="c1 t3 num cmp-count">{lengthCount(body.length, POST_BODY_MAX)}</span>
         <button type="button" className="btn sec" onClick={leave}>
           {COMPOSE_CANCEL}

@@ -1,0 +1,68 @@
+import { ApiError } from '@push/api-client'
+import { describe, expect, it } from 'vitest'
+
+import { HELD_NOTICE, MASKED_NOTICE, PICTURE_UPLOADS_OFF_NOTICE } from '@web/core/config/masking'
+import { attachedNotice, isMasked, maskedNotice, uploadRefusal } from './masking'
+
+const refused = (code: string, status: number, details?: Record<string, unknown>) =>
+  new ApiError('refused', code, status, details)
+
+describe('maskedNotice', () => {
+  it.each([
+    [['RESIDENT_NUMBER'], '주민등록번호를 가리고 글자만 저장했어요.'],
+    [['PASSPORT'], '여권번호를 가리고 글자만 저장했어요.'],
+    [['DRIVER_LICENCE'], '운전면허번호를 가리고 글자만 저장했어요.'],
+    [['CARD'], '카드 번호를 가리고 글자만 저장했어요.'],
+    [['CARD_CODE'], '카드 보안 코드를 가리고 글자만 저장했어요.'],
+    [['ACCOUNT'], '계좌번호를 가리고 글자만 저장했어요.'],
+    [['HEALTH_INSURANCE'], '건강보험증 번호를 가리고 글자만 저장했어요.'],
+    [['CARD', 'ACCOUNT'], MASKED_NOTICE],
+    [['SOMETHING_NEW'], MASKED_NOTICE],
+    [[], MASKED_NOTICE],
+  ])('%j', (kinds, text) => {
+    expect(maskedNotice(kinds)).toBe(text)
+  })
+})
+
+describe('isMasked', () => {
+  it('takes kinds or a removed original', () => {
+    expect(isMasked({ maskedKinds: ['CARD'] })).toBe(true)
+    expect(isMasked({ originalRemovedReason: 'SENSITIVE_NUMBER' })).toBe(true)
+    expect(isMasked({ originalRemovedReason: 'RESIDENT_NUMBER' })).toBe(true)
+    expect(isMasked({ maskedKinds: [], originalRemovedReason: null })).toBe(false)
+    expect(isMasked({})).toBe(false)
+  })
+})
+
+describe('attachedNotice', () => {
+  it('names the file of the answer, and says nothing when nothing was hidden', () => {
+    expect(attachedNotice({ fileName: 'a.pdf', originalRemovedReason: 'SENSITIVE_NUMBER' })).toBe(`a · ${MASKED_NOTICE}`)
+    expect(attachedNotice({ id: 'f1' })).toBeNull()
+  })
+})
+
+describe('uploadRefusal', () => {
+  it.each([
+    ['PICTURE_NOT_READABLE', 422, '사진 속 글자를 읽지 못해서 올리지 않았어요. 더 또렷한 사진을 올려 주세요.'],
+    ['TEMPORARILY_UNAVAILABLE', 503, '지금은 파일을 확인할 수 없어서 저장하지 않았어요. 잠시 뒤에 다시 올려 주세요.'],
+    ['PICTURE_LIMIT_REACHED', 429, '오늘은 사진을 더 올릴 수 없어요. 내일 다시 올려 주세요.'],
+    ['PICTURE_UPLOADS_OFF', 422, PICTURE_UPLOADS_OFF_NOTICE],
+  ])('%s', (code, status, text) => {
+    expect(uploadRefusal(refused(code, status))).toBe(text)
+  })
+
+  it('names the kind of a picture that holds one known number', () => {
+    expect(uploadRefusal(refused('PICTURE_HOLDS_NUMBER', 422, { maskedKinds: ['PASSPORT'] }))).toBe(
+      '사진에 여권번호가 있어서 올리지 않았어요. 다른 사진을 올려 주세요.',
+    )
+    expect(uploadRefusal(refused('PICTURE_HOLDS_NUMBER', 422, { maskedKinds: ['CARD', 'ACCOUNT'] }))).toBe(HELD_NOTICE)
+    expect(uploadRefusal(refused('PICTURE_HOLDS_NUMBER', 422, { maskedKinds: ['NEW'] }))).toBe(HELD_NOTICE)
+    expect(uploadRefusal(refused('PICTURE_HOLDS_NUMBER', 422))).toBe(HELD_NOTICE)
+  })
+
+  it('leaves other failures to the screen', () => {
+    expect(uploadRefusal(refused('INTERNAL', 500))).toBeNull()
+    expect(uploadRefusal(refused('UNREADABLE_SOURCE', 422))).toBeNull()
+    expect(uploadRefusal(new Error('x'))).toBeNull()
+  })
+})

@@ -1,4 +1,5 @@
 import { ApiError, type Career, type LinkKind, type SourceItem } from '@push/api-client'
+import { uploadRefusal } from '@web/core/utils/masking'
 import { fileSize } from '@push/shared'
 import { dateLabel } from '@web/core/utils/format'
 import { isPushDocument } from './documents'
@@ -52,7 +53,7 @@ export const uploadProblem = (file: { name: string; type: string; size: number }
 }
 
 export const uploadErrorProblem = (error: unknown) =>
-  error instanceof ApiError && error.code === 'UNREADABLE_SOURCE' ? DOCUMENT_UNREADABLE : null
+  uploadRefusal(error) ?? (error instanceof ApiError && error.code === 'UNREADABLE_SOURCE' ? DOCUMENT_UNREADABLE : null)
 
 const yearMonth = (iso: string) => ({
   year: Number(iso.slice(0, 4)),

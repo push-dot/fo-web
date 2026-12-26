@@ -1,5 +1,5 @@
-export const ORIGINAL_REMOVED_NOTICE =
-  '주민등록번호가 있어서 원본 파일을 지웠어요. 번호를 가린 파일을 다시 올려 주세요.'
+export const ORIGINAL_REMOVED_APPLY_REASON =
+  '원본을 저장하지 않아서 지원할 때 낼 수 없어요. 번호를 뺀 파일을 올리면 낼 수 있어요.'
 
 export const ORIGINAL_REMOVED_AGAIN_PREFIX = '번호가 아니라면 '
 
