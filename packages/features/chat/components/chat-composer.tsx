@@ -51,7 +51,6 @@ const ChatComposer = ({
   const several = severalPostings(people)
   const ready = text.trim().length > 0 && !sending
   const close = () => setMenu(null)
-  // Send and stop share one place, so a double tap on one must not press the other.
   useLayoutEffect(() => swallowSecondTap(), [sending])
   const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return

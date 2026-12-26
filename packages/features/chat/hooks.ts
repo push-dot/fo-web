@@ -135,8 +135,7 @@ export const useChatSession = ({
   const [shell, setShell] = useState<LiveShell | null>(null)
   const [sending, setSending] = useState(false)
   const [halting, setHalting] = useState(false)
-  // The ids the thread held when the stream was lost and could not be read back.
-  const [lost, setLost] = useState<string[] | null>(null)
+  const [knownWhenLost, setLost] = useState<string[] | null>(null)
   const [sent, setSent] = useState(0)
   const [announce, setAnnounce] = useState('')
   const [store] = useState(createLiveTurnStore)
@@ -401,9 +400,8 @@ export const useChatSession = ({
     void run(id, out)
   }, [id])
 
-  // Before the effect that follows a running turn, which draws the live turn again.
   useEffect(() => {
-    if (!lost || !messages.some((message) => !lost.includes(message.id))) return
+    if (!knownWhenLost || !messages.some((message) => !knownWhenLost.includes(message.id))) return
     found()
     endLive()
   }, [messages.map((message) => message.id).join()])
