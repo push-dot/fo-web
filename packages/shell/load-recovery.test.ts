@@ -64,7 +64,7 @@ const boot = ({ stored = new Map<string, string>(), online = true, storage = tru
     root,
     shown: () => children,
     words: () => made.map((node) => node.textContent).join(' '),
-    preload: () => listeners.get('vite:preloadError')!({}),
+    preload: (payload?: object) => listeners.get('vite:preloadError')!({ payload }),
     missing: (tagName: 'SCRIPT' | 'LINK', url: string) => listeners.get('error')!({ target: { tagName, src: url, href: url } }),
     type: (value: string, searching = false) => {
       const field = { value, isConnected: true, closest: () => (searching ? {} : null) }
@@ -107,9 +107,26 @@ describe('recovering when a release removed a file', () => {
   it('reloads for a page chunk that cannot be loaded', () => {
     const page = boot()
     page.preload()
-    vi.advanceTimersByTime(0)
+    vi.advanceTimersByTime(1)
 
     expect(page.reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not reload for a file the error report marks, and still reloads for one that fails with it', () => {
+    const quiet = boot()
+    const report: { quiet?: boolean } = {}
+    quiet.preload(report)
+    report.quiet = true
+    vi.runAllTimers()
+    expect(quiet.reload).not.toHaveBeenCalled()
+
+    const both = boot()
+    const marked: { quiet?: boolean } = {}
+    both.preload(marked)
+    both.preload(new Error('page chunk'))
+    marked.quiet = true
+    vi.runAllTimers()
+    expect(both.reload).toHaveBeenCalledTimes(1)
   })
 
   it('leaves files of other origins and outside the build alone', () => {
@@ -140,7 +157,7 @@ describe('recovering when a release removed a file', () => {
     vi.advanceTimersByTime(300_000)
     const later = boot({ stored })
     later.preload()
-    vi.advanceTimersByTime(0)
+    vi.advanceTimersByTime(1)
     expect(later.reload).toHaveBeenCalledTimes(1)
   })
 

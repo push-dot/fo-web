@@ -155,6 +155,25 @@ describe('sensitive numbers in a report', () => {
     expect(await sent(await load(), '900101-1234567')).toMatchObject(bare)
   })
 
+  it('marks the failed load so that the page does not reload for it', async () => {
+    const failed = new TypeError('Importing a module script failed.')
+    vi.doMock('../generated/sensitive-numbers', () => ({
+      get maskSensitiveNumbers(): never {
+        throw failed
+      },
+    }))
+    expect(await sent(await load(), 'boom')).toMatchObject({ message: RULE_NOT_LOADED, stack: '' })
+    expect(failed).toMatchObject({ quiet: true })
+  })
+
+  it('hides the digits of the first part of the path without the rule', async () => {
+    vi.doMock('../generated/sensitive-numbers', () => {
+      throw new SyntaxError('invalid group specifier name')
+    })
+    window.history.pushState({}, '', '/900101-1234567/edit')
+    expect((await sent(await load(), 'boom')).path).toBe('/******-*******')
+  })
+
   it('does not ask for the rule in a browser without lookbehind', async () => {
     const asked = vi.fn(() => ({ maskSensitiveNumbers: (text: string) => text }))
     vi.doMock('../generated/sensitive-numbers', asked)
