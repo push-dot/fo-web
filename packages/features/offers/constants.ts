@@ -60,7 +60,9 @@ export const OFFER_SEND = '보내기'
 export const OFFER_MESSAGE = '메시지'
 
 export const OFFER_MESSAGE_PLACEHOLDER = '메시지를 입력해 주세요'
+export const OFFER_RESTORED = '로그인이 끊기기 전에 쓰던 답장을 다시 불러왔어요. 보내 주세요.'
 
+export const OFFER_ANSWER_UNKNOWN = '연결이 끊겨서 답이 갔는지 확인하지 못했어요. 다시 눌러 주세요.'
 export const OFFER_MESSAGE_UNKNOWN = '연결이 끊겨서 메시지가 갔는지 확인하지 못했어요. 대화를 확인하고 다시 보내 주세요.'
 
 export const OFFER_MESSAGE_FAILED = '메시지를 보낼 수 없어요'

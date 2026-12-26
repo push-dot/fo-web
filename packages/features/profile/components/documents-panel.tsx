@@ -15,7 +15,7 @@ import StateBlock from '@web/ui/state-block'
 import ErrorState from '@web/ui/error-state'
 import Toast, { useToast } from '@web/ui/toast'
 import UploadNote from '@web/ui/upload-note'
-import { DELETE_LABEL, DOCUMENT_AI_LABEL, DOCUMENT_COUNT, DOCUMENT_DELETE, DOCUMENT_EMPTY, DOCUMENT_LOAD_FAILED, DOCUMENT_OPEN_FAILED, DOCUMENT_REGISTER, DOCUMENT_RENAME, DOCUMENT_UPLOAD, DOCUMENT_UPLOAD_FAILED, DOCUMENT_UPLOADED, DROP_HINT, DROP_TITLE, FILE_MENU, FRESH_MS, POSTING_NOT_FOUND, PUSH_DOC_MENU, PUSH_DOCS_TITLE, RETRY_LABEL, UNDO_LABEL, UPLOADS_GROUP } from '../constants'
+import { DELETE_LABEL, DOCUMENT_AI_LABEL, DOCUMENT_COUNT, DOCUMENT_DELETE, DOCUMENT_EMPTY, DOCUMENT_LOAD_FAILED, DOCUMENT_OPEN_FAILED, DOCUMENT_REGISTER, DOCUMENT_RENAME, DOCUMENT_UPLOAD, DOCUMENT_UPLOAD_FAILED, DOCUMENT_UPLOAD_UNKNOWN, DOCUMENT_UPLOADED, DROP_HINT, DROP_TITLE, FILE_MENU, FRESH_MS, POSTING_NOT_FOUND, PUSH_DOC_MENU, PUSH_DOCS_TITLE, RETRY_LABEL, SAVE_UNCONFIRMED, UNDO_LABEL, UPLOADS_GROUP } from '../constants'
 import DocumentErrorRow from './document-error-row'
 import DocumentFileRow from './document-file-row'
 import DocumentGroup from './document-group'
@@ -26,7 +26,7 @@ import { documentDeleteNotice, pushDocGroups, referencedByEvidence, splitDocumen
 import { isRepeatRemoved, rememberRemovedOriginals } from '../utils/removed-original'
 import { sourcePollActive } from '../utils/source-polling'
 import { useUndoDelete } from '../hooks'
-import { serverReason } from '@web/core/utils/server-reason'
+import { serverReason, unanswered, readFailed } from '@web/core/utils/server-reason'
 import { useSingleFlight } from '@web/core/utils/use-single-flight'
 
 const ACCEPT =
@@ -81,7 +81,10 @@ const DocumentsPanel = () => {
       toast.show(DOCUMENT_RENAME.done)
       await refresh()
     },
-    onError: () => toast.show(DOCUMENT_RENAME.failed, { tone: 'err' }),
+    onError: (error) => {
+      toast.show(unanswered(error) ? SAVE_UNCONFIRMED : DOCUMENT_RENAME.failed, { tone: 'err' })
+      void refresh()
+    },
   })
   const renameOnce = useSingleFlight<{ id: string; name: string }>(rename.mutate)
 
@@ -156,7 +159,7 @@ const DocumentsPanel = () => {
         void refresh()
         const unreadable = uploadErrorProblem(error)
         if (unreadable) setProblem({ name: file.name, text: unreadable })
-        else toast.show(serverReason(error) ?? DOCUMENT_UPLOAD_FAILED, { tone: 'err' })
+        else toast.show(unanswered(error) ? DOCUMENT_UPLOAD_UNKNOWN : (serverReason(error) ?? DOCUMENT_UPLOAD_FAILED), { tone: 'err' })
       },
     })
   }
@@ -222,10 +225,12 @@ const DocumentsPanel = () => {
     { label: FILE_MENU.remove, icon: 'trash', danger: true, onSelect: () => setDeleting(item) },
   ]
 
-  const items = (query.data ?? []).filter((item) => !hidden.includes(item.id))
+  const lost = readFailed(query)
+  const listed = lost ? undefined : query.data
+  const items = (listed ?? []).filter((item) => !hidden.includes(item.id))
   const { push, uploads } = splitDocuments(items)
   const uploading = upload.isPending && upload.variables !== cancelled ? upload.variables : null
-  const empty = query.isSuccess && items.length === 0 && !uploading && !problem
+  const empty = listed !== undefined && items.length === 0 && !uploading && !problem
 
   return (
     <section className="doc-panel">
@@ -244,7 +249,7 @@ const DocumentsPanel = () => {
       />
       <UploadNote id={noteId} className="c1 t3" />
       {query.isLoading ? <Skeleton rows={4} /> : null}
-      {query.isError ? (
+      {lost ? (
         <ErrorState boxed title={DOCUMENT_LOAD_FAILED} onRetry={() => void query.refetch()} />
       ) : null}
       {empty ? (
@@ -261,7 +266,7 @@ const DocumentsPanel = () => {
           }
         />
       ) : null}
-      {query.isSuccess && !empty ? (
+      {listed && !empty ? (
         <>
           <div className="doc-head">
             <span className="b2 t3">{DOCUMENT_COUNT(items.length)}</span>

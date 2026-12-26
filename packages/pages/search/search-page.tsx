@@ -11,6 +11,7 @@ import StateBlock from '@web/ui/state-block'
 import ErrorState from '@web/ui/error-state'
 import { SEARCH_CLEAR, SEARCH_EMPTY_HINT, SEARCH_ERROR, SEARCH_FORM_LABEL, SEARCH_HEADING, SEARCH_HOW_TO, SEARCH_LOGIN_COPY, SEARCH_PEOPLE_TITLE, SEARCH_PREVIEW_PEOPLE, SEARCH_PREVIEW_POSTINGS, SEARCH_TABS, searchAllPostings, searchEmptyTitle, type SearchType } from './constants'
 import { PersonRow, PostRow, PostingRow, SearchSide, SEARCH_QUERY_MAX, clearRecentSearches, readRecentSearches, removeRecentSearch, saveRecentSearch, useSearchPeople, useSearchPostings, useSearchPosts } from '@web/features/search'
+import { readFailed } from '@web/core/utils/server-reason'
 
 const isSearchType = (value: string | null): value is SearchType => SEARCH_TABS.some((tab) => tab.type === value)
 
@@ -72,7 +73,7 @@ const SearchPage = () => {
   )
   const totalOf = (next: SearchType) => {
     const data = byType[next].data
-    if (!data) return null
+    if (!data || readFailed(byType[next])) return null
     return data.page.total ?? data.data.length
   }
   const empty = (
@@ -87,15 +88,15 @@ const SearchPage = () => {
       }
     />
   )
-  const postingRows = (postings.data?.data ?? []) as Posting[]
-  const peopleRows = (people.data?.data ?? []) as Profile[]
-  const postRows = (posts.data?.data ?? []) as Post[]
+  const postingRows = (readFailed(postings) ? [] : (postings.data?.data ?? [])) as Posting[]
+  const peopleRows = (readFailed(people) ? [] : (people.data?.data ?? [])) as Profile[]
+  const postRows = (readFailed(posts) ? [] : (posts.data?.data ?? [])) as Post[]
   const waited = overview ? [postings, ...(session ? [people] : [])] : [byType[type]]
   const retry = () => waited.forEach((query) => void query.refetch())
   let body: ReactNode = null
   if (gated) {
     body = loginNote
-  } else if (ready && waited.every((query) => query.isError)) {
+  } else if (ready && waited.every(readFailed)) {
     body = <ErrorState title={SEARCH_ERROR} onRetry={retry} />
   } else if (ready && waited.some((query) => !query.data && !query.isError)) {
     body = <Skeleton rows={5} />
@@ -103,13 +104,13 @@ const SearchPage = () => {
     const postingTotal = totalOf('postings') ?? postingRows.length
     const shown = postingRows.slice(0, SEARCH_PREVIEW_POSTINGS)
     const persons = peopleRows.slice(0, SEARCH_PREVIEW_PEOPLE)
-    const peopleFailed = Boolean(session) && people.isError
+    const peopleFailed = Boolean(session) && readFailed(people)
     body =
-      !postings.isError && !peopleFailed && shown.length === 0 && persons.length === 0 ? (
+      !readFailed(postings) && !peopleFailed && shown.length === 0 && persons.length === 0 ? (
         empty
       ) : (
         <>
-          {postings.isError ? <ErrorState title={SEARCH_ERROR} onRetry={() => void postings.refetch()} /> : null}
+          {readFailed(postings) ? <ErrorState title={SEARCH_ERROR} onRetry={() => void postings.refetch()} /> : null}
           {shown.length > 0 ? (
             <div className="search-list">
               {shown.map((posting) => (

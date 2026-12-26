@@ -9,7 +9,7 @@ import { NAV } from '@web/core/routes/constants'
 import { saveFile } from '@web/core/utils/save-file'
 import { EMPLOYER_STAGE_ACTIONS, stageChangeBlocked } from '@web/features/applications'
 import AgentMark from '@web/ui/agent-mark'
-import { unanswered } from '@web/core/utils/server-reason'
+import { unanswered, readFailed } from '@web/core/utils/server-reason'
 import Icon from '@web/ui/icon'
 import ErrorState from '@web/ui/error-state'
 import Toast, { useToast } from '@web/ui/toast'
@@ -37,7 +37,7 @@ const ApplicantPage = () => {
     onError: () => toast.show(FILE_FAILED, { tone: 'err' }),
   })
   if (!detail.data && detail.error instanceof ApiError && detail.error.status === 404) return <NotFoundPage />
-  if (!id || !applicationId || (detail.isError && !detail.data)) {
+  if (!id || !applicationId || readFailed(detail)) {
     return (
       <main className="page biz-page">
         <ErrorState title={APPLICANT_FAILED} onRetry={() => void detail.refetch()} boxed />

@@ -5,7 +5,7 @@ import { uploadAvatar } from '../api/fetchers'
 import { assetUrl } from '@web/core/api/client'
 import Icon from '@web/ui/icon'
 import UploadNote from '@web/ui/upload-note'
-import { CANCEL_LABEL, CAREER_ADD, CAREER_LIMITS, PHOTO_TYPES, PROFILE_EDIT, PROFILE_EDIT_SUB, PROFILE_FIELDS, PROFILE_LIMITS, PROFILE_PHOTO, SAVE_LABEL, TENURE_LABEL, TENURE_MAX } from '../constants'
+import { CANCEL_LABEL, CAREER_ADD, CAREER_LIMITS, PHOTO_TYPES, PROFILE_EDIT, PROFILE_EDIT_SUB, PROFILE_FIELDS, PROFILE_LIMITS, PROFILE_NAME_MISSING, PROFILE_PHOTO, SAVE_LABEL, TENURE_LABEL, TENURE_MAX } from '../constants'
 import CareerDialog from './career-dialog'
 import { careerSpan, countLabel } from '../utils/my-rules'
 import { careerStatusTone as statusTone } from '../utils/career-status'
@@ -129,13 +129,19 @@ const ProfileEditForm = ({
           />
         </div>
         <div className="mp-grid">
-          <label className="field">
+          <label className={draft.displayName.trim() ? 'field' : 'field err'}>
             {PROFILE_FIELDS.name}
             <input
               value={draft.displayName}
               maxLength={PROFILE_LIMITS.name}
+              aria-invalid={draft.displayName.trim() ? undefined : true}
               onChange={(event) => patch({ displayName: event.target.value })}
             />
+            {draft.displayName.trim() ? null : (
+              <span className="auth-error" role="alert">
+                {PROFILE_NAME_MISSING}
+              </span>
+            )}
           </label>
           <ProfileSelect
             label={PROFILE_FIELDS.status}

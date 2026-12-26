@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { AuthCheck } from '@web/auth'
 import { useMyProfile, useSources } from '../../profile'
 import { applySourceIds } from '../utils/apply-source-ids'
-import { postingsApply } from '../api/fetchers'
+import { postingsApply, postingsGet } from '../api/fetchers'
 import { CONTACT_KEY, useContact } from '../api/hooks'
 import { contactRequired, missingContact } from '../utils/apply-contact'
 import {
@@ -27,10 +27,10 @@ import ErrorState from '@web/ui/error-state'
 import Icon from '@web/ui/icon'
 import OriginalRemovedNotice from '@web/ui/original-removed-notice'
 import type { ListedSource } from '@web/core/api/sources'
-import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_CONSENT_NEEDED, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, canApplyWithProfile, defaultPicked, fileBadge, profileSub, pushDocSub, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
+import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_CONSENT_NEEDED, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_UNKNOWN_BODY, APPLY_UNKNOWN_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, canApplyWithProfile, defaultPicked, fileBadge, profileSub, pushDocSub, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
 import { APPLY_SOURCES_FAILED, APPLY_TITLE, FILE_NOT_CHECKED_MAX_RETRIES, FILE_NOT_CHECKED_RETRY_MS, SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED, DEADLINE_PASSED_NOTE } from '../constants'
 import { isOriginalRemoved, isRepeatRemoved } from '../../profile'
-import { serverReason } from '@web/core/utils/server-reason'
+import { serverReason, unanswered } from '@web/core/utils/server-reason'
 
 type ItemProps = {
   on: boolean
@@ -97,6 +97,7 @@ const ApplySheet = ({
   const [notChecked, setNotChecked] = useState(false)
   const retryTimer = useRef<number | null>(null)
   const retries = useRef(0)
+  const [unconfirmed, setUnconfirmed] = useState(false)
   const sending = useRef(false)
   const list: ListedSource[] = sources.data ?? []
   const effective = list.map((source) =>
@@ -111,9 +112,18 @@ const ApplySheet = ({
     retryTimer.current = null
   }
   const apply = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const { documentIds, sourceIds } = applySourceIds(effective, picked)
-      return postingsApply(postingId, documentIds, sourceIds, { agreed: true, version: APPLY_CONSENT.version })
+      setUnconfirmed(false)
+      try {
+        await postingsApply(postingId, documentIds, sourceIds, { agreed: true, version: APPLY_CONSENT.version })
+      } catch (error) {
+        if (!unanswered(error)) throw error
+        const latest = await postingsGet(postingId).catch(() => null)
+        if (latest?.applied) return
+        setUnconfirmed(!latest)
+        throw error
+      }
     },
     onSuccess: async () => {
       sending.current = false
@@ -381,8 +391,8 @@ const ApplySheet = ({
         <div className="apply-error c1" role="alert">
           <Icon name="warn" size={18} className="red" />
           <span>
-            <span className="b2 w7 red">{APPLY_ERROR_TITLE}</span>
-            <span className="t2">{serverReason(apply.error) ?? APPLY_ERROR_BODY}</span>
+            <span className="b2 w7 red">{unconfirmed ? APPLY_UNKNOWN_TITLE : APPLY_ERROR_TITLE}</span>
+            <span className="t2">{unconfirmed ? APPLY_UNKNOWN_BODY : (serverReason(apply.error) ?? APPLY_ERROR_BODY)}</span>
           </span>
         </div>
       ) : null}

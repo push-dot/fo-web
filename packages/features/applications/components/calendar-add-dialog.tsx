@@ -10,6 +10,7 @@ import { CALENDAR_COPY, EVENT_KINDS } from '../constants'
 import { staleEntry } from '../utils/calendar-failure'
 import { dateInput, dayChip, localStart, timeChip, timeInput } from '../utils/calendar'
 import { useSingleFlight } from '@web/core/utils/use-single-flight'
+import { unanswered } from '@web/core/utils/server-reason'
 
 const HOUR_MS = 3_600_000
 
@@ -47,6 +48,7 @@ const CalendarAddDialog = ({ day, entry, onClose, onSaved, onFailed }: Props) =>
       onSaved(start)
     },
     onError: async (error) => {
+      if (unanswered(error)) void queryClient.invalidateQueries({ queryKey: ['calendar'] })
       if (entry && staleEntry(error)) await queryClient.invalidateQueries({ queryKey: ['calendar'] })
       onFailed(error)
     },

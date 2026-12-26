@@ -90,6 +90,7 @@ export const DOCUMENT_UPLOADING = '올리는 중'
 
 export const DOCUMENT_UPLOAD_CANCEL = '올리기 취소'
 
+export const DOCUMENT_UPLOAD_UNKNOWN = '연결이 끊겨서 파일이 올라갔는지 확인하지 못했어요. 목록을 확인하고 다시 올려 주세요.'
 export const DOCUMENT_UPLOAD_FAILED = '파일을 올리지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 export const DOCUMENT_BLANK_FILE = '내용이 없는 파일이에요. 다른 파일을 골라 주세요.'
@@ -191,6 +192,7 @@ export const PROFILE_EDIT_SUB = '허브에 이렇게 보여요 · 저장하면 �
 
 export const PROFILE_CHANGED_ELSEWHERE = '다른 곳에서 먼저 바뀌었어요. 한 번 더 저장해 주세요.'
 
+export const PROFILE_NAME_MISSING = '이름을 입력해 주세요.'
 export const PROFILE_PHOTO = {
   change: '사진 바꾸기',
   hint: 'JPG, PNG · 정사각형이 좋아요',
@@ -252,6 +254,7 @@ export const LINK_COPIED = '링크를 복사했어요'
 export const OFFER_ONCE = '제안은 프로필마다 한 번 보낼 수 있어요'
 
 export const VERIFIED_COMPANY = '재직 인증'
+export const FOLLOW_UNKNOWN = '연결이 끊겨서 팔로우가 바뀌었는지 확인하지 못했어요. 다시 눌러 주세요.'
 export const FOLLOW_FAILED = '팔로우를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 export const FOLLOW_UNAVAILABLE = '지금은 팔로우할 수 없는 사람이에요.'

@@ -1,4 +1,5 @@
 import type { ApplicantDetail } from '@push/api-client'
+import { ApiError } from '@push/api-client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -94,7 +95,7 @@ describe('a reload that fails', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, retryOnMount: false } } })
     const queryKey = ['employer-applicant', 'job-1', 'app-2']
     client.setQueryData(queryKey, detail('SUBMITTED'))
-    await client.prefetchQuery({ queryKey, queryFn: () => Promise.reject(new Error('down')) })
+    await client.prefetchQuery({ queryKey, queryFn: () => Promise.reject(new ApiError('down', 'NETWORK_ERROR', 0)) })
     const markup = renderToStaticMarkup(
       <QueryClientProvider client={client}>
         <MemoryRouter initialEntries={['/employer/postings/job-1/applicants/app-2']}>
