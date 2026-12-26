@@ -3,9 +3,11 @@ import { ApiError } from '@push/api-client'
 import {
   HELD_NOTICE,
   heldKindNotice,
+  HOLDS_FILES_NOTICE,
   MASKED_KIND_NAMES,
   MASKED_NOTICE,
   maskedKindNotice,
+  TEXT_ONLY_NOTICE,
   UNREADABLE_NOTICE,
   UNREADABLE_REASONS,
   UPLOAD_REFUSALS,
@@ -13,6 +15,8 @@ import {
 import { displayName } from '@web/core/utils/format'
 
 type Checked = { fileName?: string; reason?: unknown; maskedKinds?: unknown; originalRemovedReason?: string | null }
+
+const NUMBER_REASONS: readonly string[] = ['RESIDENT_NUMBER', 'SENSITIVE_NUMBER']
 
 const kindList = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : [])
 
@@ -24,7 +28,15 @@ export const isOriginalRemoved = (item: object) => Boolean((item as Checked).ori
 
 export const isMasked = (item: object) => isOriginalRemoved(item) || maskedKindsOf(item).length > 0
 
-export const maskedNotice = (kinds: string[] = []) => {
+export const removedWithoutNumber = (item: object) => {
+  const reason = (item as Checked).originalRemovedReason
+  return maskedKindsOf(item).length === 0 && reason && !NUMBER_REASONS.includes(reason) ? reason : null
+}
+
+export const maskedNotice = (item: object) => {
+  const other = removedWithoutNumber(item)
+  if (other) return other === 'HOLDS_FILES' ? HOLDS_FILES_NOTICE : TEXT_ONLY_NOTICE
+  const kinds = maskedKindsOf(item)
   const name = onlyName(kinds)
   return name ? maskedKindNotice(name) : MASKED_NOTICE
 }
@@ -32,7 +44,7 @@ export const maskedNotice = (kinds: string[] = []) => {
 export const attachedNotice = (answer: object) => {
   if (!isMasked(answer)) return null
   const { fileName } = answer as Checked
-  const notice = maskedNotice(maskedKindsOf(answer))
+  const notice = maskedNotice(answer)
   return fileName ? `${displayName(fileName)} · ${notice}` : notice
 }
 

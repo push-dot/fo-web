@@ -3,6 +3,7 @@ import { CAREER_STATUSES, JOB_CATEGORIES } from '../api'
 import { useId, useRef, useState } from 'react'
 import { uploadAvatar } from '../api/fetchers'
 import { assetUrl } from '@web/core/api/client'
+import BusySpin from '@web/ui/busy-spin'
 import Icon from '@web/ui/icon'
 import UploadNote from '@web/ui/upload-note'
 import { CANCEL_LABEL, CAREER_ADD, CAREER_LIMITS, PHOTO_TYPES, PROFILE_EDIT, PROFILE_EDIT_SUB, PROFILE_FIELDS, PROFILE_LIMITS, PROFILE_NAME_MISSING, PROFILE_PHOTO, SAVE_LABEL, TENURE_LABEL, TENURE_MAX } from '../constants'
@@ -106,7 +107,8 @@ const ProfileEditForm = ({
               <span className="c1 t3" role="status">{PICTURE_UPLOADS_OFF_NOTICE}</span>
             ) : (
               <>
-                <button type="button" className="btn sec sm" aria-describedby={photoNoteId} onClick={() => photoRef.current?.click()}>
+                <button type="button" className="btn sec sm" aria-describedby={photoNoteId} aria-busy={uploading} disabled={uploading} onClick={() => photoRef.current?.click()}>
+                  {uploading ? <BusySpin /> : null}
                   {PROFILE_PHOTO.change}
                 </button>
                 <span className="c1 t3">{PROFILE_PHOTO.hint}</span>

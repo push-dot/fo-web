@@ -3,7 +3,7 @@ import { useJob } from '@web/core/api/jobs'
 import type { ListedSource } from '@web/core/api/sources'
 import Icon from '@web/ui/icon'
 import OriginalRemovedNotice from '@web/ui/original-removed-notice'
-import { isMasked, maskedKindsOf } from '@web/core/utils/masking'
+import { isMasked } from '@web/core/utils/masking'
 import { displayName } from '@web/core/utils/format'
 import type { MenuItem } from '@web/ui/types'
 import { DOCUMENT_INGEST, DOCUMENT_VIEW } from '../constants'
@@ -30,7 +30,7 @@ const DocumentFileRow = ({ file, fresh, removedAgain, menu, onView }: DocumentFi
           <span className="b1 w7 cap">{displayName(file.fileName)}</span>
           <span className="c1 t3">{uploadMeta(file)}</span>
         </span>
-        {removed ? <OriginalRemovedNotice again={removedAgain} kinds={maskedKindsOf(file)} className="c1 doc-removed" /> : null}
+        {removed ? <OriginalRemovedNotice again={removedAgain} file={file} className="c1 doc-removed" /> : null}
       </span>
       {state ? (
         <span className={state === 'failed' ? 'badge red' : 'badge grey'}>

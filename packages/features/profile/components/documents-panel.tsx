@@ -27,7 +27,7 @@ import { isRepeatRemoved, rememberRemovedOriginals } from '../utils/removed-orig
 import { sourcePollActive } from '../utils/source-polling'
 import { useUndoDelete } from '../hooks'
 import { serverReason, unanswered, readFailed } from '@web/core/utils/server-reason'
-import { isMasked, maskedKindsOf, maskedNotice } from '@web/core/utils/masking'
+import { isMasked, maskedNotice } from '@web/core/utils/masking'
 import { useSingleFlight } from '@web/core/utils/use-single-flight'
 
 const ACCEPT =
@@ -152,7 +152,7 @@ const DocumentsPanel = () => {
         }
         setFresh(source.id)
         if ((source.textQuality ?? 'UNKNOWN') === 'UNKNOWN') setPollStartedAt(Date.now())
-        toast.show(isMasked(source) ? maskedNotice(maskedKindsOf(source)) : DOCUMENT_UPLOADED)
+        toast.show(isMasked(source) ? maskedNotice(source) : DOCUMENT_UPLOADED)
         await refresh()
       },
       onError: (error) => {

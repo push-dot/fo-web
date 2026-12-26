@@ -80,6 +80,7 @@
   "packages/ui/agent-mark",
   "packages/ui/apple-mark",
   "packages/ui/auth-logo",
+  "packages/ui/busy-spin",
   "packages/ui/card-skeletons",
   "packages/ui/confirm-dialog",
   "packages/ui/constants",
