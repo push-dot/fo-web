@@ -38,7 +38,7 @@ const MembersPage = () => {
   }
   const fail = (error: unknown, member = false) => {
     toast.show(memberActionError(error, member), { tone: 'err' })
-    if (error instanceof ApiError && (error.status === 403 || error.status === 404)) void refresh()
+    if (error instanceof ApiError && [0, 403, 404].includes(error.status)) void refresh()
   }
   const change = useMutation({
     mutationFn: async (next: Pending) => {

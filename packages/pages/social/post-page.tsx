@@ -5,6 +5,8 @@ import { BLOCK_COPY, BlockDialog } from '@web/features/settings'
 import { ApiError, authorLabel, postCategoryLabel, postImageAlt, usePost, usePostComments, postsComment, AuthorAvatar, CommentItem, COMMENT_MAX, EmployerBadge, ReplyRow, threadComments, useViewerAuthor, DeleteDialog, DELETE_ACTION, purgePost, postsDelete, postsDeleteComment, useOwns, ComposerSheet, EDIT_COPY, editedMark, postsEditComment, HiddenMark } from '@web/features/social'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
+import LeaveDialog from '@web/ui/leave-dialog'
+import { useUnsavedGuard, useUnsavedStash } from '@web/core/utils/use-unsaved'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 
 import { assetUrl } from '@web/core/api/client'
@@ -19,15 +21,17 @@ import ErrorState from '@web/ui/error-state'
 import Toast, { useToast } from '@web/ui/toast'
 import { REPORT_COPY, ReportDialog } from '@web/features/report'
 import NotFoundPage from '../not-found/not-found-page'
-import { COMMENT_EMPTY, COMMENT_ERROR, COMMENT_UNAVAILABLE, REPLY_UNAVAILABLE, COMMENT_PLACEHOLDER, LINK_COPIED, LINK_FAILED, SOCIAL_TITLE } from './constants'
+import { COMMENT_EMPTY, COMMENT_ERROR, COMMENT_UNKNOWN, COMMENT_UNAVAILABLE, REPLY_UNAVAILABLE, COMMENT_PLACEHOLDER, LINK_COPIED, LINK_FAILED, SOCIAL_TITLE } from './constants'
 import { useSingleFlight } from '@web/core/utils/use-single-flight'
-import { serverReason, unavailable } from '@web/core/utils/server-reason'
+import { readFailed, serverReason, unanswered, unavailable } from '@web/core/utils/server-reason'
 import { focusHeading } from '@web/ui/focus'
 
 type ReplyTarget = { rootId: string; parentId: string; name: string }
 
-const PostPage = () => {
-  const { id = '' } = useParams()
+type Typed = { body: string; reply: ReplyTarget | null; replyText: string }
+
+const PostView = ({ id }: { id: string }) => {
+  const { key, kept } = useUnsavedStash<Typed>(`comment:${id}`)
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const location = useLocation()
@@ -35,9 +39,13 @@ const PostPage = () => {
   const commentsQuery = usePostComments(id)
   const viewer = useViewerAuthor()
   const { message, show } = useToast()
-  const [body, setBody] = useState('')
-  const [replyText, setReplyText] = useState('')
-  const [reply, setReply] = useState<ReplyTarget | null>(null)
+  const [body, setBody] = useState(kept?.body ?? '')
+  const [replyText, setReplyText] = useState(kept?.replyText ?? '')
+  const [reply, setReply] = useState<ReplyTarget | null>(kept?.reply ?? null)
+  const [leaving, setLeaving] = useState(false)
+  const written = !leaving && Boolean(body.trim() || (reply && replyText.trim()))
+  const blocker = useUnsavedGuard(key, { body, reply, replyText }, written)
+  const leave = <LeaveDialog blocker={blocker} />
   const [menuOpen, setMenuOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const post = postQuery.data
@@ -78,7 +86,7 @@ const PostPage = () => {
     },
     onError: (failure, input) => {
       if (!unavailable(failure)) {
-        setError(serverReason(failure) ?? '댓글을 올리지 못했어요. 잠시 후 다시 시도해 주세요.')
+        setError(unanswered(failure) ? COMMENT_UNKNOWN : (serverReason(failure) ?? '댓글을 올리지 못했어요. 잠시 후 다시 시도해 주세요.'))
         return
       }
       setError(input.parentId ? REPLY_UNAVAILABLE : COMMENT_UNAVAILABLE)
@@ -95,9 +103,13 @@ const PostPage = () => {
   const leaveDeleted = () => {
     gone.add(id)
     purgePost(queryClient, id)
+    setLeaving(true)
+  }
+  useEffect(() => {
+    if (!leaving) return
     if (location.key === 'default') navigate('/social', { replace: true })
     else navigate(-1)
-  }
+  }, [leaving])
   const afterCommentDeleted = () => {
     setReply(null)
     focusHeading('.post-comments h2')
@@ -110,12 +122,24 @@ const PostPage = () => {
     const copied = await sharePage({ url: window.location.href, title: post?.title })
     if (copied !== null) show(copied ? LINK_COPIED : LINK_FAILED)
   }
-  if (postQuery.error instanceof ApiError && postQuery.error.status === 404) return <NotFoundPage kept={[body, replyText, typed].filter((text) => text.trim()).join('\n\n')} />
-  if (postQuery.isError && !post) return <LoadFail onRetry={() => void postQuery.refetch()} />
+  if (postQuery.error instanceof ApiError && postQuery.error.status === 404) return (
+      <>
+        <NotFoundPage kept={[body, replyText, typed].filter((text) => text.trim()).join('\n\n')} />
+        {leave}
+      </>
+    )
+  if (readFailed(postQuery))
+    return (
+      <>
+        <LoadFail onRetry={() => void postQuery.refetch()} />
+        {leave}
+      </>
+    )
   if (!post)
     return (
       <main className="page post-page">
         <Skeleton rows={5} />
+        {leave}
       </main>
     )
   const category = postCategoryLabel(post.category)
@@ -205,7 +229,7 @@ const PostPage = () => {
         </form>
         {error ? <p className="auth-error" role="alert">{error}</p> : null}
       </section>
-      {editing && owns ? <ComposerSheet initialCategory={null} post={post} onClose={() => setEditing(false)} onType={setTyped} /> : null}
+      {editing && owns ? <ComposerSheet initialCategory={null} post={post} onClose={() => setEditing(false)} onType={setTyped} alsoDirty={written} /> : null}
       {reporting ? <ReportDialog targetType="post" targetId={post.id} onClose={() => setReporting(false)} block={{ label: BLOCK_COPY.action, onSelect: () => setBlocking(true) }} /> : null}
       {blocking ? (
         <BlockDialog
@@ -220,8 +244,14 @@ const PostPage = () => {
       ) : null}
       {deleting ? <DeleteDialog kind="post" onDelete={() => postsDelete(id)} onDeleted={leaveDeleted} onClose={() => setDeleting(false)} /> : null}
       <Toast message={message} />
+      {leave}
     </main>
   )
+}
+
+const PostPage = () => {
+  const { id = '' } = useParams()
+  return <PostView key={id} id={id} />
 }
 
 export default PostPage

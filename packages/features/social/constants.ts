@@ -69,6 +69,8 @@ export const POPULAR_PARAMS: PostsListParams = {
 
 export const DELETE_ACTION = '삭제하기'
 
+export const DELETE_UNKNOWN = '연결이 끊겨서 삭제됐는지 확인하지 못했어요. 다시 눌러 주세요.'
+
 export const DELETE_COPY = {
   post: {
     menu: '글 메뉴',

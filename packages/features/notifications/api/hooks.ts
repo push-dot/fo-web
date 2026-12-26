@@ -5,6 +5,8 @@ import { useNavigate } from 'react-router-dom'
 import { reportOnce } from '@web/core/monitoring'
 import { useSession } from '@web/core/session/use-session'
 import { notificationPath } from '../utils/notification-path'
+import { unanswered } from '@web/core/utils/server-reason'
+import { NOTIFICATION_READ_FAILED, NOTIFICATION_READ_UNKNOWN } from '../constants'
 import { usePagedList } from '@web/core/utils/use-paged-list'
 
 export const useNotifications = (enabled = true) =>
@@ -30,6 +32,9 @@ export const useNoticeActions = (afterOpen?: () => void) => {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['notifications'] })
     },
+    onError: (error) => {
+      if (unanswered(error)) void queryClient.invalidateQueries({ queryKey: ['notifications'] })
+    },
   })
   const stays = (notice: WebNotification) => notificationPath(notice, company) === null
   const open = async (notice: WebNotification) => {
@@ -39,5 +44,7 @@ export const useNoticeActions = (afterOpen?: () => void) => {
     afterOpen?.()
     navigate(path)
   }
-  return { read, open, stays }
+  const readAll = (onFailed: (message: string) => void) =>
+    read.mutate('all', { onError: (error) => onFailed(unanswered(error) ? NOTIFICATION_READ_UNKNOWN : NOTIFICATION_READ_FAILED) })
+  return { read, readAll, open, stays }
 }

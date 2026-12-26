@@ -10,6 +10,8 @@ import ConfirmDialog from '@web/ui/confirm-dialog'
 import Dialog from '@web/ui/dialog'
 import Icon from '@web/ui/icon'
 import UploadNote from '@web/ui/upload-note'
+import LeaveDialog from '@web/ui/leave-dialog'
+import { useUnsavedGuard, useUnsavedStash } from '@web/core/utils/use-unsaved'
 import { invalidFields, type ComposeField } from '../utils/compose-fields'
 import { useSingleFlight } from '@web/core/utils/use-single-flight'
 import { pictureProblem, postFailure } from '../utils/picture-problem'
@@ -17,15 +19,16 @@ import { editFailure, imageKeyOfUrl, type PostChanges } from '../utils/edit'
 
 const CATEGORY_OPTIONS = POST_CATEGORIES.filter((item) => item.key)
 
-type Props = { initialCategory: PostCategory | null; post?: Post; onClose: () => void; onType?: (text: string) => void }
+type Props = { initialCategory: PostCategory | null; post?: Post; onClose: () => void; onType?: (text: string) => void; alsoDirty?: boolean }
 
-const ComposerSheet = ({ initialCategory, post, onClose, onType }: Props) => {
+const ComposerSheet = ({ initialCategory, post, onClose, onType, alsoDirty = false }: Props) => {
   const queryClient = useQueryClient()
   const noteId = useId()
   const fileInput = useRef<HTMLInputElement>(null)
-  const [category, setCategory] = useState<PostCategory | ''>(post?.category ?? initialCategory ?? '')
-  const [title, setTitle] = useState(post?.title ?? '')
-  const [body, setBody] = useState(post?.body ?? '')
+  const { key, kept: typedBefore } = useUnsavedStash<{ category: PostCategory | ''; title: string; body: string }>(`post:${post?.id ?? 'new'}`)
+  const [category, setCategory] = useState<PostCategory | ''>(typedBefore?.category ?? post?.category ?? initialCategory ?? '')
+  const [title, setTitle] = useState(typedBefore?.title ?? post?.title ?? '')
+  const [body, setBody] = useState(typedBefore?.body ?? post?.body ?? '')
   const [kept, setKept] = useState(() => (post?.imageUrls ?? []).map((url) => imageKeyOfUrl(url)))
   const [files, setFiles] = useState<File[]>([])
   const [touched, setTouched] = useState({ category: false, title: false, body: false })
@@ -41,6 +44,7 @@ const ComposerSheet = ({ initialCategory, post, onClose, onType }: Props) => {
     ...(category !== '' && category !== post?.category ? { category } : {}),
   })
   const dirty = post ? picturesChanged || Object.keys(changes()).length > 0 : Boolean(title.trim() || body.trim() || files.length > 0)
+  const blocker = useUnsavedGuard(key, { category, title, body }, dirty || alsoDirty)
   const close = () => {
     onType?.('')
     onClose()
@@ -181,6 +185,7 @@ const ComposerSheet = ({ initialCategory, post, onClose, onType }: Props) => {
           {post ? EDIT_COPY.save : COMPOSE_SUBMIT}
         </button>
       </div>
+      <LeaveDialog blocker={blocker} />
       {leaving ? (
         <ConfirmDialog
           title={DISCARD_COPY.title}

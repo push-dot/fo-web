@@ -324,7 +324,7 @@ test.describe('blocking a person', () => {
     fake.fail('POST /me/blocks', 'offline')
     const { ask } = await open(page, fake)
     await ask.getByRole('button', { name: '차단하기' }).click()
-    await expect(ask.getByRole('alert')).toContainText('차단하지 못했어요')
+    await expect(ask.getByRole('alert')).toContainText('차단됐는지 확인하지 못했어요')
     await ask.getByRole('button', { name: '차단하기' }).click()
     await expect(ask).toBeHidden()
   })
@@ -862,7 +862,7 @@ test('a failed read-all says so and stays off when nothing is unread', async ({ 
   await page.goto('/notifications')
   const all = page.getByRole('button', { name: '모두 읽음' })
   await all.click()
-  await expect(page.getByText('알림을 읽음으로 바꾸지 못했어요.')).toBeVisible()
+  await expect(page.getByText('읽음으로 바뀌었는지 확인하지 못했어요.')).toBeVisible()
   item.readAt = '2026-12-02T00:00:00.000Z'
   await page.reload()
   await expect(page.getByText('검사 알림')).toBeVisible()

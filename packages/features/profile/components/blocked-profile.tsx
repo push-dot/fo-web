@@ -4,13 +4,13 @@ import { brandColor } from '@push/shared'
 import { assetUrl } from '@web/core/api/client'
 import Toast, { useToast } from '@web/ui/toast'
 import { initials } from '@web/core/utils/format'
-import { BLOCKED_COPY, useUnblockPerson } from '../../settings'
+import { BLOCKED_COPY, unblockFailure, useUnblockPerson } from '../../settings'
 import { BLOCKED_PROFILE_NOTE } from '../constants'
 
 const BlockedProfile = ({ profile }: { profile: Profile }) => {
   const { message, tone, show } = useToast()
-  const unblock = useUnblockPerson(profile.userId, (failed) => {
-    if (failed) show(BLOCKED_COPY.failed, { tone: 'err' })
+  const unblock = useUnblockPerson(profile.userId, (error) => {
+    if (error) show(unblockFailure(error), { tone: 'err' })
   })
   return (
     <main className="page browser-profile">

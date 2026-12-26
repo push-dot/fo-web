@@ -17,7 +17,7 @@ const BlockDialog = ({ person, onClose, onDone }: Props) => {
           {BLOCK_COPY.body}
           {block.failed ? (
             <p className="auth-error" role="alert">
-              {BLOCK_COPY.failed}
+              {block.unknown ? BLOCK_COPY.unknown : BLOCK_COPY.failed}
             </p>
           ) : null}
         </>

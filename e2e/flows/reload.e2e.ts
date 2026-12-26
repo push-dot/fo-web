@@ -75,3 +75,21 @@ for (const [name, path, content, shown] of EMPLOYER) {
     await expect(page.locator(content).first()).toBeVisible()
   })
 }
+
+for (const [name, path, content, read] of [
+  ['public post', '/posts/post-2', '.post-detail', 'GET /posts/post-2'],
+  ['hub profile', '/profiles/u-haeun', '.browser-profile .pf-head', 'GET /profiles/u-haeun'],
+  ['settings', '/settings', '.set-account', 'GET /me/settings'],
+] as const) {
+  for (const status of [403, 404] as const) {
+    test(`a ${status} on reload takes the ${name} off the screen`, async ({ page, fake }) => {
+      await fake.signIn('personal')
+      await page.clock.install()
+      await page.goto(path)
+      await expect(page.locator(content)).toBeVisible()
+      await reloadFails(page, fake, status)
+      expect(fake.of(read).length).toBeGreaterThan(1)
+      await expect(page.locator(content)).toHaveCount(0)
+    })
+  }
+}
