@@ -22,6 +22,9 @@ import { UNSAVED_RESTORED } from '@web/ui/constants'
 import { alreadyThere, emptyForm, formFromDetail, seededForm, toInput, type EditorForm } from './posting-editor-form'
 import LeaveDialog from '@web/ui/leave-dialog'
 import { LEAVE_STATE, useUnsavedGuard, useUnsavedStash } from '@web/core/utils/use-unsaved'
+import { PICTURE_UPLOADS_OFF_NOTICE } from '@web/core/config/masking'
+import { usePicturesOff } from '@web/core/utils/pictures-off'
+import { uploadRefusal } from '@web/core/utils/masking'
 
 const koreaToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date())
 
@@ -131,6 +134,7 @@ const PostingEditorPage = () => {
   })
   const closeOnce = useSingleFlight<void>(close.mutate)
   const saveOnce = useSingleFlight<'OPEN' | 'DRAFT'>(save.mutate)
+  const picturesOff = usePicturesOff()
   const upload = useMutation({
     mutationFn: (file: File) => {
       const body = new FormData()
@@ -138,7 +142,7 @@ const PostingEditorPage = () => {
       return uploadsImage(body)
     },
     onSuccess: ({ key, url }) => setForm((current) => ({ ...current, imageKey: key, imageUrl: url })),
-    onError: () => setError(IMAGE_FAILED),
+    onError: (error) => setError(uploadRefusal(error) ?? IMAGE_FAILED),
   })
   const pickImage = (file: File) => {
     if (file.size > IMAGE_MAX_BYTES) return setError(IMAGE_TOO_LARGE)
@@ -340,10 +344,12 @@ const PostingEditorPage = () => {
             <div className="editor-tile" style={{ background: brandColor(company.data?.name ?? 'push') }}>
               {assetUrl(form.imageUrl) ? <img src={assetUrl(form.imageUrl)} alt="" /> : <b>{[...companyName][0] ?? ''}</b>}
             </div>
-            <button type="button" className="btn sec sm editor-image" disabled={upload.isPending} aria-describedby={imageNoteId} onClick={() => imageRef.current?.click()}>
-              <Icon name="image" size={16} />
-              {IMAGE_CHANGE}
-            </button>
+            {picturesOff ? null : (
+              <button type="button" className="btn sec sm editor-image" disabled={upload.isPending} aria-describedby={imageNoteId} onClick={() => imageRef.current?.click()}>
+                <Icon name="image" size={16} />
+                {IMAGE_CHANGE}
+              </button>
+            )}
             <input
               ref={imageRef}
               type="file"
@@ -356,7 +362,11 @@ const PostingEditorPage = () => {
                 event.target.value = ''
               }}
             />
-            <UploadNote id={imageNoteId} className="c1 t3 editor-upload-note" />
+            {picturesOff ? (
+              <p className="c1 t3 editor-upload-note" role="status">{PICTURE_UPLOADS_OFF_NOTICE}</p>
+            ) : (
+              <UploadNote id={imageNoteId} className="c1 t3 editor-upload-note" />
+            )}
             <div className="biz-hr" />
             <div className="editor-company c1 t3">
               <span>{LABEL_COMPANY}</span>
@@ -373,11 +383,17 @@ const PostingEditorPage = () => {
         </aside>
       </div>
       <div className="bottom-bar biz-sticky editor-bar">
-        <UploadNote id={barNoteId} className="c1 t3 editor-bar-note" />
-        <button type="button" className="btn sec lg msq editor-image" aria-label={IMAGE_CHANGE} disabled={upload.isPending} aria-describedby={barNoteId} onClick={() => barImageRef.current?.click()}>
-          <Icon name="image" size={20} />
-          <span className="msq-text">{IMAGE_CHANGE}</span>
-        </button>
+        {picturesOff ? (
+          <p className="c1 t3 editor-bar-note">{PICTURE_UPLOADS_OFF_NOTICE}</p>
+        ) : (
+          <>
+            <UploadNote id={barNoteId} className="c1 t3 editor-bar-note" />
+            <button type="button" className="btn sec lg msq editor-image" aria-label={IMAGE_CHANGE} disabled={upload.isPending} aria-describedby={barNoteId} onClick={() => barImageRef.current?.click()}>
+              <Icon name="image" size={20} />
+              <span className="msq-text">{IMAGE_CHANGE}</span>
+            </button>
+          </>
+        )}
         <input
           ref={barImageRef}
           type="file"

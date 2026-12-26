@@ -27,6 +27,8 @@ import Dialog from '@web/ui/dialog'
 import ErrorState from '@web/ui/error-state'
 import Icon from '@web/ui/icon'
 import OriginalRemovedNotice from '@web/ui/original-removed-notice'
+import { ORIGINAL_REMOVED_APPLY_REASON } from '@web/core/config/documents'
+import { maskedKindsOf } from '@web/core/utils/masking'
 import type { ListedSource } from '@web/core/api/sources'
 import { APPLY_CANCEL, APPLY_CLOSE, APPLY_COMPANY_MISSING, APPLY_CONSENT_NEEDED, APPLY_ERROR_BODY, APPLY_ERROR_TITLE, APPLY_UNKNOWN_BODY, APPLY_UNKNOWN_TITLE, APPLY_LOCK, APPLY_RETRY, APPLY_SENDING, DOCS_PATH, GROUP_PROFILE, GROUP_PUSH, GROUP_UPLOAD, NO_DOCS_BODY, NO_DOCS_CTA, NO_DOCS_TITLE, PROFILE_TITLE, PUSH_BADGE, applyConfirmLabel, applyPair, canApplyWithProfile, defaultPicked, fileBadge, profileSub, pushDocSub, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
 import { APPLY_SOURCES_FAILED, APPLY_TITLE, FILE_NOT_CHECKED_MAX_RETRIES, FILE_NOT_CHECKED_RETRY_MS, SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED, DEADLINE_PASSED_NOTE, APPLY_POSTING_CLOSED } from '../constants'
@@ -311,7 +313,7 @@ const ApplySheet = ({
               badge={<span className="badge ac">{SOURCE_AI}</span>}
               badgeBelow
               disabled={removed}
-              note={removed ? <OriginalRemovedNotice again={isRepeatRemoved(source, effective)} className="apply-removed-note" /> : undefined}
+              note={removed ? <OriginalRemovedNotice again={isRepeatRemoved(source, effective)} kinds={maskedKindsOf(source)} reason={ORIGINAL_REMOVED_APPLY_REASON} className="apply-removed-note" /> : undefined}
             />
           )
         })}
@@ -328,7 +330,7 @@ const ApplySheet = ({
               sub={uploadSub(source)}
               badge={<span className="badge grey">{sourceKindLabel(source.kind)}</span>}
               disabled={removed}
-              note={removed ? <OriginalRemovedNotice again={isRepeatRemoved(source, effective)} className="apply-removed-note" /> : undefined}
+              note={removed ? <OriginalRemovedNotice again={isRepeatRemoved(source, effective)} kinds={maskedKindsOf(source)} reason={ORIGINAL_REMOVED_APPLY_REASON} className="apply-removed-note" /> : undefined}
             />
           )
         })}

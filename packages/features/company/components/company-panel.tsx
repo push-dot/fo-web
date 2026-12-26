@@ -14,6 +14,8 @@ import Toast, { useToast } from '@web/ui/toast'
 import UploadNote from '@web/ui/upload-note'
 import { COMPANY_INDUSTRY, COMPANY_INTRO, COMPANY_LOCKED, COMPANY_LOGO, COMPANY_LOGO_ADMIN_ONLY, companyLogoError, COMPANY_NO_HUB, COMPANY_REPRESENTATIVE, COMPANY_UNVERIFIED, COMPANY_VERIFIED, COMPANY_WEBSITE } from '../constants'
 import { readFailed } from '@web/core/utils/server-reason'
+import { PICTURE_UPLOADS_OFF_NOTICE } from '@web/core/config/masking'
+import { usePicturesOff } from '@web/core/utils/pictures-off'
 
 const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
   <div>
@@ -29,6 +31,7 @@ const CompanyPanel = () => {
   const queryClient = useQueryClient()
   const toast = useToast()
   const noteId = useId()
+  const picturesOff = usePicturesOff()
   const file = useRef<HTMLInputElement>(null)
   const logo = useMutation({
     mutationFn: changeCompanyLogo,
@@ -70,11 +73,17 @@ const CompanyPanel = () => {
         {company.role === 'ADMIN' ? (
           <>
             <span className="company-logo-action">
-              <button type="button" className="btn sec sm" disabled={logo.isPending} aria-describedby={noteId} onClick={() => file.current?.click()}>
-                <Icon name="image" size={16} />
-                {COMPANY_LOGO}
-              </button>
-              <UploadNote id={noteId} className="c1 t3" />
+              {picturesOff ? (
+                <span className="c1 t3" role="status">{PICTURE_UPLOADS_OFF_NOTICE}</span>
+              ) : (
+                <>
+                  <button type="button" className="btn sec sm" disabled={logo.isPending} aria-describedby={noteId} onClick={() => file.current?.click()}>
+                    <Icon name="image" size={16} />
+                    {COMPANY_LOGO}
+                  </button>
+                  <UploadNote id={noteId} className="c1 t3" />
+                </>
+              )}
             </span>
             <input
               ref={file}

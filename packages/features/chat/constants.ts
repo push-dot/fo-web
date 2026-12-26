@@ -156,7 +156,7 @@ const CLOSED_STREAM_ERROR_TEXT: Record<string, string> = {
   INSUFFICIENT_CREDITS: CHAT_CREDITS_CLOSED,
 }
 
-export const PDF_REFUSED = '읽을 수 없는 파일이에요. 글자를 선택할 수 있는 PDF를 골라 주세요.'
+export const PDF_REFUSED = '글자를 읽을 수 없는 파일이에요. 암호를 풀고, 열리는지 확인한 뒤 글자를 선택할 수 있는 PDF를 골라 주세요. 너무 긴 파일은 나눠서 올려 주세요.'
 
 export const refusesFile = (error: unknown) =>
   error instanceof ApiError && error.details?.field === 'file' && (error.code === 'VALIDATION_ERROR' || error.code === 'UNREADABLE_SOURCE')

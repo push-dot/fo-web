@@ -1,4 +1,6 @@
 import type { OriginalRemovedReason } from '@push/api-client'
+
+import { isOriginalRemoved } from '@web/core/utils/masking'
 import { displayName } from '@web/core/utils/format'
 
 type RemovedOriginal = {
@@ -7,8 +9,7 @@ type RemovedOriginal = {
   originalRemovedReason?: OriginalRemovedReason | null
 }
 
-export const isOriginalRemoved = (item: Pick<RemovedOriginal, 'originalRemovedReason'>) =>
-  item.originalRemovedReason === 'RESIDENT_NUMBER'
+export { isOriginalRemoved }
 
 export const removedName = (fileName: string) => displayName(fileName)
 

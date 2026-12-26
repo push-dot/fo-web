@@ -2,12 +2,15 @@ import { LEGAL_OPERATOR } from '@push/shared/contact'
 import {
   ORIGINAL_REMOVED_AGAIN_PREFIX,
   ORIGINAL_REMOVED_AGAIN_SUFFIX,
-  ORIGINAL_REMOVED_NOTICE,
 } from '@web/core/config/documents'
+import { maskedNotice } from '@web/core/utils/masking'
 
-const OriginalRemovedNotice = ({ again = false, className }: { again?: boolean; className?: string }) => (
+type Props = { again?: boolean; kinds?: string[]; reason?: string; className?: string }
+
+const OriginalRemovedNotice = ({ again = false, kinds, reason, className }: Props) => (
   <span className={className}>
-    {ORIGINAL_REMOVED_NOTICE}
+    {maskedNotice(kinds)}
+    {reason ? ` ${reason}` : null}
     {again ? (
       <>
         {' '}

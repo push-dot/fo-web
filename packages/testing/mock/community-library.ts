@@ -4,7 +4,7 @@ import { allSources, archivedDocs, documentRevisions, failure, json, mockSwitch,
 export const handleLibrary = async (method: string, url: URL, pathname: string, input: RequestInfo | URL, init?: RequestInit) => {
   const tail = routeTail(pathname)
   if (method === 'POST' && tail === '/uploads/images') {
-    return json(200, { data: { key: `img-${Date.now()}`, url: '/api/v1/uploads/images/mock.png' } })
+    return json(200, { data: { key: `img-${Date.now()}`, url: '/api/v1/uploads/images/mock.png', maskedKinds: [] } })
   }
   if (method === 'POST' && tail === '/sources') {
     if (mockSwitch('docs-unreadable')) {
@@ -20,10 +20,11 @@ export const handleLibrary = async (method: string, url: URL, pathname: string, 
       size: named ? file.size : 1024,
       sha256: 'upload',
       status: 'READY',
+      originalRemovedReason: null,
       createdAt: new Date().toISOString(),
     }
     uploadedSources.unshift(source)
-    return json(200, { data: source })
+    return json(200, { data: { ...source, maskedKinds: [] } })
   }
   const sourceMatch = tail.match(/^\/sources\/([^/]+)$/)
   if (sourceMatch) {
