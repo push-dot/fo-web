@@ -196,12 +196,13 @@ const clean = (headers: Record<string, string>) => Object.fromEntries(Object.ent
 
 export const test = base.extend<{ fake: FakeServer }, { vite: ViteDevServer }>({
   vite: [
-    async ({}, use) => {
+    async ({}, use, { parallelIndex }) => {
       const vite = await createServer({
+        cacheDir: `node_modules/.vite-e2e-${parallelIndex}`,
         mode: 'test',
         appType: 'custom',
         logLevel: 'error',
-        server: { middlewareMode: true, hmr: false, watch: null },
+        server: { middlewareMode: true, hmr: false, ws: false, watch: null },
         optimizeDeps: { noDiscovery: true },
       })
       await use(vite)
