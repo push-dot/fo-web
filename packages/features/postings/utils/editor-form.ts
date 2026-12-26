@@ -21,6 +21,14 @@ export const careerRangeOf = (careerMin: number) =>
 const BULLET_LINES_MAX = 50
 const BULLET_LINE_MAX = 500
 
+const DESCRIPTION_MAX = 50_000
+
+export const descriptionProblem = (text: string): string | null => {
+  const written = stripBullets(text).join('\n')
+  if (!written) return '하는 일을 적어 주세요.'
+  return [...written].length > DESCRIPTION_MAX ? `하는 일은 ${DESCRIPTION_MAX.toLocaleString('ko-KR')}자까지 적을 수 있어요.` : null
+}
+
 export const bulletProblem = (text: string): string | null => {
   const lines = stripBullets(text)
   if (lines.length > BULLET_LINES_MAX) return `${BULLET_LINES_MAX}줄까지 적을 수 있어요.`

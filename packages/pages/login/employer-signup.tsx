@@ -1,5 +1,5 @@
 import type { BusinessInput } from '@push/api-client'
-import { ApiError, AccountTypeControl, CodeStep, RepresentativePhone, authEmailSignup, authEmailSignupBusiness, authEmailSignupCode, authEmailSignupPhone, authEmailSignupPhoneSend, sendCooldown, signupRestart, toE164, keepSignup, readSignupKept, MAIL_CODE_TTL_MS, type CodeCopy } from '@web/auth'
+import { ApiError, AccountTypeControl, CodeStep, RepresentativePhone, authEmailSignup, authEmailSignupBusiness, authEmailSignupCode, authEmailSignupPhone, authEmailSignupPhoneSend, sendCooldown, signupRestart, toE164, keepSignup, readSignupKept, MAIL_CODE_TTL_MS, SIGNUP_TOKEN_TTL_MS, type CodeCopy } from '@web/auth'
 import { CODE_CHANGE, CODE_EXPIRED, CODE_LIMIT_DETAIL, CODE_PLACEHOLDER, CODE_RESEND, CODE_TITLE, CODE_WRONG, CODE_LEAD_TAIL, MAIL_CODE_CHANGE, MAIL_CODE_EXPIRED, MAIL_CODE_LEAD_TAIL, MAIL_CODE_LIMIT_DETAIL, MAIL_CODE_PLACEHOLDER, MAIL_CODE_RESEND, MAIL_CODE_TITLE, MAIL_CODE_WRONG, SIGNUP_RESTART, codeLimitTitle, mailCodeLimitTitle } from '@web/auth'
 import { EMAIL_TAKEN_EMPLOYER_COPY, EMAIL_TAKEN_PERSONAL_COPY } from '@web/auth'
 import { emailSignupInput, emailTakenCopy } from '@web/auth'
@@ -68,7 +68,8 @@ const EmployerSignup = ({
   const [cooldown, setCooldown] = useState(() => Math.max(0, Math.ceil(((kept?.resendAt ?? 0) - Date.now()) / 1000)))
   const [token, setToken] = useState(kept?.token ?? '')
   const [phone, setPhone] = useState(kept?.phone ?? '')
-  const business = useRef<BusinessInput | undefined>(undefined)
+  const business = useRef<BusinessInput | undefined>(kept?.business)
+  const tokenEnds = useRef(kept?.token ? kept.expiresAt : '')
   const [step, goStep] = useStepHistory<Step>(kept?.step ?? 'form', (next) => (next === 'mail' || next === 'form' || token ? next : 'form'), 'form')
   const version = shownVersion(useLegalStatus().data)
   const emailTaken = error === EMAIL_TAKEN_PERSONAL_COPY || error === EMAIL_TAKEN_EMPLOYER_COPY
@@ -80,8 +81,14 @@ const EmployerSignup = ({
   const keepMail = (wait: number, expiresAt = new Date(Date.now() + MAIL_CODE_TTL_MS).toISOString()) =>
     keepSignup({ step: 'mail', displayName, email: input?.email ?? email, expiresAt, resendAt: Date.now() + wait * 1000 })
 
-  const keepStep = (next: 'business' | 'phone', kept: string) =>
-    keepSignup({ step: next, displayName, email: input?.email ?? email, token: kept, expiresAt: new Date(Date.now() + MAIL_CODE_TTL_MS).toISOString(), resendAt: 0 })
+  const keepStep = (step: 'business' | 'phone' | 'phoneCode', held: string, wait = 0, texted?: string) =>
+    keepSignup({ step, displayName, email: input?.email ?? email, token: held, phone: texted, business: business.current, expiresAt: tokenEnds.current, resendAt: Date.now() + wait * 1000 })
+
+  const keepTyped = (typed: BusinessInput) => {
+    business.current = typed
+    const now = readSignupKept()
+    if (now?.token) keepSignup({ ...now, business: typed })
+  }
 
   const restart = (copy: string) => {
     keepSignup(null)
@@ -145,6 +152,7 @@ const EmployerSignup = ({
   const checkMail = async (code: string) => {
     try {
       const checked = await authEmailSignupCode(input?.email ?? email, code)
+      tokenEnds.current = new Date(Date.now() + SIGNUP_TOKEN_TTL_MS).toISOString()
       keepStep('business', checked.token)
       setToken(checked.token)
       goStep('business', true)
@@ -168,7 +176,7 @@ const EmployerSignup = ({
   const sendPhone = async (typed: string) => {
     try {
       const sent = await authEmailSignupPhoneSend(token, toE164(typed))
-      keepSignup({ step: 'phoneCode', displayName, email, token, phone: typed, expiresAt: sent.expiresAt, resendAt: Date.now() + sent.cooldownSeconds * 1000 })
+      keepStep('phoneCode', token, sent.cooldownSeconds, typed)
       setCooldown(sent.cooldownSeconds)
       setPhone(typed)
       goStep('phoneCode')
@@ -176,7 +184,7 @@ const EmployerSignup = ({
       if (signupRestart(caught)) return restart(SIGNUP_RESTART)
       const wait = sendCooldown(caught)
       if (wait === null || wait > PHONE_WAIT_MAX_SEC) throw caught
-      keepSignup({ step: 'phoneCode', displayName, email, token, phone: typed, expiresAt: new Date(Date.now() + MAIL_CODE_TTL_MS).toISOString(), resendAt: Date.now() + wait * 1000 })
+      keepStep('phoneCode', token, wait, typed)
       setCooldown(wait)
       setPhone(typed)
       goStep('phoneCode')
@@ -185,7 +193,7 @@ const EmployerSignup = ({
 
   const resendPhone = async () => {
     const sent = await authEmailSignupPhoneSend(token, toE164(phone))
-    keepSignup({ step: 'phoneCode', displayName, email, token, phone, expiresAt: sent.expiresAt, resendAt: Date.now() + sent.cooldownSeconds * 1000 })
+    keepStep('phoneCode', token, sent.cooldownSeconds, phone)
     return sent.cooldownSeconds
   }
 
@@ -230,7 +238,7 @@ const EmployerSignup = ({
           <h1>{SIGNUP_BUSINESS_TITLE}</h1>
           <p>{SIGNUP_BUSINESS_LEAD}</p>
         </header>
-        <BusinessForm autoFocus initial={business.current} onType={(typed) => (business.current = typed)} onVerify={verifyBusiness} />
+        <BusinessForm autoFocus initial={business.current} onType={keepTyped} onVerify={verifyBusiness} />
       </main>
     )
   }

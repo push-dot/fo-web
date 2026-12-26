@@ -38,6 +38,7 @@ export const COMPANY_ONLY = {
 export const SIGNUP_KEPT_KEY = 'push-web-signup'
 
 export const MAIL_CODE_TTL_MS = 600_000
+export const SIGNUP_TOKEN_TTL_MS = 86_400_000
 
 export const LOGIN_FAILED_COPY = '로그인에 실패했어요. 잠시 후 다시 시도해 주세요.'
 

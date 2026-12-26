@@ -43,12 +43,13 @@ describe('an invitation address without a complete domain', () => {
 describe('an invitation whose answer does not arrive', () => {
   it('does not say the mail was not sent', async () => {
     invite.mockRejectedValueOnce(new ApiError('fetch failed', 'NETWORK', 0, null))
+    const refresh = vi.fn(() => Promise.resolve())
     const root = createRoot(document.body.appendChild(document.createElement('div')))
     const company = { name: '테스트', plan: 'ULTRA', seats: { used: 1, limit: 5 } } as Parameters<typeof InviteDialog>[0]['company']
     await act(async () =>
       root.render(
         <QueryClientProvider client={new QueryClient()}>
-          <InviteDialog company={company} refresh={() => Promise.resolve()} onClose={() => undefined} onSent={() => undefined} />
+          <InviteDialog company={company} refresh={refresh} onClose={() => undefined} onSent={() => undefined} />
         </QueryClientProvider>,
       ),
     )
@@ -59,7 +60,8 @@ describe('an invitation whose answer does not arrive', () => {
     })
     await act(async () => input.form?.requestSubmit())
 
-    expect(document.querySelector('[role=alert]')?.textContent).toBe('연결이 끊겨서 초대 메일이 갔는지 확인하지 못했어요. 다시 눌러도 한 번만 보내요.')
+    expect(document.querySelector('[role=alert]')?.textContent).toBe('연결이 끊겨서 초대 메일이 갔는지 확인하지 못했어요. 목록에서 ‘초대 보냄’을 확인하고 다시 눌러 주세요.')
+    expect(refresh).toHaveBeenCalled()
     act(() => root.unmount())
     document.body.innerHTML = ''
   })

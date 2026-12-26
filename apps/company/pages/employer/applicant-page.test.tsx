@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 import ApplicantPage from './applicant-page'
 import { PROFILE_NOW, submittedAsIs } from '@web/features/applications'
-import { DOCS_NONE } from './constants'
+import { APPLICANT_FAILED, DOCS_NONE } from './constants'
 
 const detail = (
   source: 'CURRENT' | 'SUBMITTED',
@@ -86,5 +86,25 @@ describe('applicant detail profile line', () => {
     expect(markup).not.toContain('role="radio"')
     expect(markup).not.toContain('aria-haspopup="menu"')
     expect(markup).not.toContain('알림이 가요')
+  })
+})
+
+describe('a reload that fails', () => {
+  it('keeps the applicant already read on screen', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, retryOnMount: false } } })
+    const queryKey = ['employer-applicant', 'job-1', 'app-2']
+    client.setQueryData(queryKey, detail('SUBMITTED'))
+    await client.prefetchQuery({ queryKey, queryFn: () => Promise.reject(new Error('down')) })
+    const markup = renderToStaticMarkup(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/employer/postings/job-1/applicants/app-2']}>
+          <Routes>
+            <Route path="/employer/postings/:id/applicants/:applicationId" element={<ApplicantPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    expect(markup).toContain('김태윤')
+    expect(markup).not.toContain(APPLICANT_FAILED)
   })
 })
