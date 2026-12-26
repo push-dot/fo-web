@@ -99,7 +99,7 @@ test.describe('links and documents', () => {
     const file = { name: 'e2e-resume.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 e2e') }
     fake.fail('POST /sources', 500)
     await chooseFile(page, page.getByRole('button', { name: '파일 올리기' }), file)
-    await expect(page.getByRole('alert')).toBeVisible()
+    await expect(page.getByRole('alert').filter({ hasText: /./ })).toHaveText('파일을 올리지 못했어요. 잠시 후 다시 시도해 주세요.')
     await chooseFile(page, page.getByRole('button', { name: '파일 올리기' }), file)
     await expect.poll(() => fake.of('POST /sources').length).toBe(2)
     expect(fake.of('POST /sources')[1]!.text).toContain('filename="e2e-resume.pdf"')
@@ -120,7 +120,7 @@ test.describe('settings switch', () => {
     await expect(offers).toBeChecked()
     fake.fail('PATCH /me/settings', 500)
     await offers.click()
-    await expect(page.getByRole('alert')).toBeVisible()
+    await expect(page.getByRole('alert').filter({ hasText: /./ })).toHaveText('설정을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.')
     await expect(offers).toBeChecked()
     const release = fake.hold('PATCH /me/settings')
     await offers.dblclick()

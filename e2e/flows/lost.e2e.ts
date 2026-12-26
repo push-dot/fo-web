@@ -20,7 +20,7 @@ test('a registration whose answer was half lost is finished by pressing again', 
   fake.fail('GET /auth/me', 'offline')
   const submit = page.locator('form button[type=submit]')
   await submit.click()
-  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: /./ })).toHaveText('지금은 확인하지 못했어요. 잠시 뒤에 다시 해 주세요.')
   await submit.click()
   await expect(submit).toHaveCount(0)
   expect(fake.of('POST /companies/verify')).toHaveLength(1)
