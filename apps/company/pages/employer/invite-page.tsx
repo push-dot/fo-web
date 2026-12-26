@@ -1,11 +1,12 @@
 import type { InvitePreview } from '@push/api-client'
-import { ApiError, companiesAcceptInvite, companiesInvitePreview } from '@web/features/company'
+import { ApiError, companiesAcceptInvite, companiesInvitePreview, useMyCompany } from '@web/features/company'
 import { brandColor } from '@push/shared'
 import { useQuery } from '@tanstack/react-query'
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { authMe, useAuthMe, signOut, AuthAlert, AuthResult, useOAuthStart } from '@web/auth'
+import { unanswered } from '@web/core/utils/server-reason'
 import { withCleanup } from '@web/core/utils/with-cleanup'
 import { saveReturnTo } from '@web/core/session/return-path'
 import { sessionStore } from '@web/core/session/session'
@@ -15,7 +16,7 @@ import GoogleMark from '@web/ui/google-mark'
 import Icon from '@web/ui/icon'
 import LoadFail from '@web/ui/load-fail'
 import Skeleton from '@web/ui/skeleton'
-import { INVITE_ACCEPT_FAILED, INVITE_ALREADY_MEMBER, INVITE_USED_NEXT, INVITE_USED_WHY, INVITE_DELETING_NEXT, INVITE_DELETING_WHY, INVITE_ACCEPTING, INVITE_CAN, INVITE_EMAIL_ACCEPT, INVITE_EXPIRED_NEXT, INVITE_EXPIRED_TITLE, INVITE_EXPIRED_WHY, INVITE_FACT_COMPANY, INVITE_FACT_EXPIRES, INVITE_FACT_INVITER, INVITE_GOOGLE, INVITE_HAS_ACCOUNT, INVITE_HOME, INVITE_INVALID_NEXT, INVITE_INVALID_TITLE, INVITE_INVALID_WHY, INVITE_KEEP, INVITE_LEAD_OBJECT, INVITE_LEAD_ROLE, INVITE_LEAD_SUBJECT, INVITE_LIMIT, INVITE_LOGIN, INVITE_OTHER_ACCOUNT, INVITE_OTHER_AS, INVITE_OTHER_NEED, INVITE_OTHER_NOW, INVITE_OTHER_PERSONAL, INVITE_OTHER_TITLE, INVITE_PERKS, INVITE_RELOGIN, INVITE_TO_AGENT, INVITE_TO_POSTINGS, INVITE_WELCOME_CAN, INVITE_WELCOME_LEAD, INVITE_WELCOME_ROLE, inviterLabel, invitePreparing, inviteTitle, inviteWelcome } from './constants'
+import { INVITE_ACCEPT_OFFLINE, INVITE_ALREADY_IN_LEAD, inviteAlreadyIn, INVITE_ACCEPT_FAILED, INVITE_ALREADY_MEMBER, INVITE_USED_NEXT, INVITE_USED_WHY, INVITE_DELETING_NEXT, INVITE_DELETING_WHY, INVITE_ACCEPTING, INVITE_CAN, INVITE_EMAIL_ACCEPT, INVITE_EXPIRED_NEXT, INVITE_EXPIRED_TITLE, INVITE_EXPIRED_WHY, INVITE_FACT_COMPANY, INVITE_FACT_EXPIRES, INVITE_FACT_INVITER, INVITE_GOOGLE, INVITE_HAS_ACCOUNT, INVITE_HOME, INVITE_INVALID_NEXT, INVITE_INVALID_TITLE, INVITE_INVALID_WHY, INVITE_KEEP, INVITE_LEAD_OBJECT, INVITE_LEAD_ROLE, INVITE_LEAD_SUBJECT, INVITE_LIMIT, INVITE_LOGIN, INVITE_OTHER_ACCOUNT, INVITE_OTHER_AS, INVITE_OTHER_NEED, INVITE_OTHER_NOW, INVITE_OTHER_PERSONAL, INVITE_OTHER_TITLE, INVITE_PERKS, INVITE_RELOGIN, INVITE_TO_AGENT, INVITE_TO_POSTINGS, INVITE_WELCOME_CAN, INVITE_WELCOME_LEAD, INVITE_WELCOME_ROLE, inviterLabel, invitePreparing, inviteTitle, inviteWelcome } from './constants'
 import { ledgerDate } from '@web/features/billing'
 import InviteSignup from './invite-signup'
 
@@ -70,7 +71,29 @@ const InvitePage = () => {
   const failure = preview.error ?? acceptError
   const reason = detailOf(failure, 'reason')
 
-  if (preview.isPending) return <main className="auth-card" aria-busy="true"><Skeleton rows={4} /></main>
+  const used = Boolean(session) && !personal && !joined && (reason === 'ACCEPTED' || reason === 'ALREADY_MEMBER')
+  const mine = useMyCompany({ enabled: used, retry: () => false })
+  const alreadyIn = used && mine.data && (!preview.data || preview.data.companyName === mine.data.name) ? mine.data : null
+
+  useEffect(() => {
+    const current = sessionStore.load()
+    if (alreadyIn && current) sessionStore.save({ ...current, user: { ...current.user, companyId: alreadyIn.id, companyRole: alreadyIn.role } })
+  }, [alreadyIn?.id, alreadyIn?.role])
+
+  if (preview.isPending || (used && mine.isPending)) return <main className="auth-card" aria-busy="true"><Skeleton rows={4} /></main>
+
+  if (alreadyIn) {
+    return (
+      <main className="auth-card">
+        <AuthResult icon="check" tone="green" title={inviteAlreadyIn(alreadyIn.name)}>
+          {INVITE_ALREADY_IN_LEAD}
+        </AuthResult>
+        <Link className="auth-btn pri" to="/employer/postings">
+          {INVITE_TO_POSTINGS}
+        </Link>
+      </main>
+    )
+  }
 
   if (reason === 'EXPIRED') {
     const company = detailOf(failure, 'companyName')
@@ -262,7 +285,7 @@ const InvitePage = () => {
       <Perks title={INVITE_CAN} items={INVITE_PERKS} />
       {acceptError ? (
         <p className="auth-error" role="alert">
-          {reason === 'ALREADY_MEMBER' ? INVITE_ALREADY_MEMBER : INVITE_ACCEPT_FAILED}
+          {reason === 'ALREADY_MEMBER' ? INVITE_ALREADY_MEMBER : unanswered(acceptError) ? INVITE_ACCEPT_OFFLINE : INVITE_ACCEPT_FAILED}
         </p>
       ) : null}
       <div className="auth-stack tight">
