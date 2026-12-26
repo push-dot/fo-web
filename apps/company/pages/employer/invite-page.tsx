@@ -7,7 +7,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { authMe, useAuthMe, signOut, AuthAlert, AuthResult, useOAuthStart } from '@web/auth'
 import { withCleanup } from '@web/core/utils/with-cleanup'
-import { saveReturnTo, saveSignupReturnTo } from '@web/core/session/return-path'
+import { saveReturnTo } from '@web/core/session/return-path'
 import { sessionStore } from '@web/core/session/session'
 import { useSession } from '@web/core/session/use-session'
 import { ROLE_NAME } from '@web/features/billing'
@@ -17,6 +17,7 @@ import LoadFail from '@web/ui/load-fail'
 import Skeleton from '@web/ui/skeleton'
 import { INVITE_ACCEPT_FAILED, INVITE_ALREADY_MEMBER, INVITE_USED_NEXT, INVITE_USED_WHY, INVITE_DELETING_NEXT, INVITE_DELETING_WHY, INVITE_ACCEPTING, INVITE_CAN, INVITE_EMAIL_ACCEPT, INVITE_EXPIRED_NEXT, INVITE_EXPIRED_TITLE, INVITE_EXPIRED_WHY, INVITE_FACT_COMPANY, INVITE_FACT_EXPIRES, INVITE_FACT_INVITER, INVITE_GOOGLE, INVITE_HAS_ACCOUNT, INVITE_HOME, INVITE_INVALID_NEXT, INVITE_INVALID_TITLE, INVITE_INVALID_WHY, INVITE_KEEP, INVITE_LEAD_OBJECT, INVITE_LEAD_ROLE, INVITE_LEAD_SUBJECT, INVITE_LIMIT, INVITE_LOGIN, INVITE_OTHER_ACCOUNT, INVITE_OTHER_AS, INVITE_OTHER_NEED, INVITE_OTHER_NOW, INVITE_OTHER_PERSONAL, INVITE_OTHER_TITLE, INVITE_PERKS, INVITE_RELOGIN, INVITE_TO_AGENT, INVITE_TO_POSTINGS, INVITE_WELCOME_CAN, INVITE_WELCOME_LEAD, INVITE_WELCOME_ROLE, inviterLabel, invitePreparing, inviteTitle, inviteWelcome } from './constants'
 import { ledgerDate } from '@web/features/billing'
+import InviteSignup from './invite-signup'
 
 const detailOf = (caught: unknown, key: string) =>
   caught instanceof ApiError && caught.details?.[key] != null ? String(caught.details[key]) : ''
@@ -222,17 +223,38 @@ const InvitePage = () => {
       }
     }, () => setAccepting(false))
   }
-  const viaGoogle = () => {
-    if (session) return void accept()
-    saveReturnTo(`/invites/${token}`)
-    void oauth.start('google', 'EMPLOYER')
+  const returnHere = () => saveReturnTo(`/invites/${token}`)
+
+  if (!session) {
+    return (
+      <main className="auth-card">
+        {head}
+        <Perks title={INVITE_CAN} items={INVITE_PERKS} />
+        <InviteSignup token={token} email={invite.email} recheck={() => preview.refetch()} />
+        <p className="auth-foot">
+          {INVITE_HAS_ACCOUNT}{' '}
+          <Link to="/login?accountType=EMPLOYER" onClick={returnHere}>
+            {INVITE_LOGIN}
+          </Link>
+        </p>
+        <div className="auth-stack tight">
+          <button
+            type="button"
+            className={oauth.pending ? 'auth-btn line dis' : 'auth-btn line'}
+            disabled={oauth.pending}
+            onClick={() => {
+              returnHere()
+              void oauth.start('google', 'EMPLOYER')
+            }}
+          >
+            <GoogleMark />
+            {INVITE_GOOGLE}
+          </button>
+        </div>
+        <p className="auth-hint center">{INVITE_LIMIT}</p>
+      </main>
+    )
   }
-  const viaEmail = () => {
-    if (session) return void accept()
-    saveSignupReturnTo(`/invites/${token}`, invite.email)
-    navigate(`/signup?accountType=EMPLOYER&email=${encodeURIComponent(invite.email)}`)
-  }
-  const busy = accepting || oauth.pending
 
   return (
     <main className="auth-card">
@@ -244,11 +266,7 @@ const InvitePage = () => {
         </p>
       ) : null}
       <div className="auth-stack tight">
-        <button type="button" className={busy ? 'auth-btn line dis' : 'auth-btn line'} disabled={busy} onClick={viaGoogle}>
-          <GoogleMark />
-          {INVITE_GOOGLE}
-        </button>
-        <button type="button" className="auth-btn pri" disabled={busy} aria-busy={accepting || undefined} onClick={viaEmail}>
+        <button type="button" className="auth-btn pri" disabled={accepting} aria-busy={accepting || undefined} onClick={() => void accept()}>
           {accepting ? (
             <>
               <span className="auth-spin" aria-hidden="true" />

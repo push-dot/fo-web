@@ -30,6 +30,9 @@ export const authEmailSignup = (...args: Parameters<Api['auth']['emailSignup']>)
 export const authEmailVerify = (token: string, password: string) =>
   sameKeyData<Awaited<ReturnType<Api['auth']['emailVerify']>>>('auth/email/verify', { token, password })
 
+export const authEmailSignupInvite = (body: { token: string; displayName: string; password: string; agreeTerms: true; termsVersion: string }) =>
+  sameKeyData<Awaited<ReturnType<Api['auth']['emailVerify']>>>('auth/email/signup/invite', body)
+
 export const authEmailSignupCode = (email: string, code: string) =>
   sameKeyData<Awaited<ReturnType<Api['auth']['emailSignupCode']>>>('auth/email/signup/code', { email, code })
 

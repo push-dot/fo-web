@@ -40,9 +40,9 @@ describe('emailTakenCopy', () => {
 
 describe('passwordError', () => {
   it('rejects passwords shorter than 8 or longer than 128', () => {
-    expect(passwordError('short')).toBe('비밀번호가 너무 짧아요. 8자 이상, 영문과 숫자를 섞어 주세요.')
-    expect(passwordError('1234567')).toBe('비밀번호가 너무 짧아요. 8자 이상, 영문과 숫자를 섞어 주세요.')
-    expect(passwordError('a'.repeat(129))).toBe('비밀번호가 너무 짧아요. 8자 이상, 영문과 숫자를 섞어 주세요.')
+    expect(passwordError('short')).toBe('비밀번호가 너무 짧아요. 8자 이상 입력해 주세요.')
+    expect(passwordError('1234567')).toBe('비밀번호가 너무 짧아요. 8자 이상 입력해 주세요.')
+    expect(passwordError('a'.repeat(129))).toBe('비밀번호가 너무 길어요. 128자 이하로 입력해 주세요.')
   })
 
   it('accepts passwords from 8 through 128 characters', () => {

@@ -209,6 +209,39 @@ export const handleInvite = async (method: string, tail: string) => {
   return new Response(null, { status: 204 })
 }
 
+const COMMON_PASSWORDS = new Set(['password1', 'qwer1234'])
+
+export const newPasswordRefusal = (password: string, email: string) => {
+  const refused = (code: string, userMessage: string) => json(400, { error: { code, message: code, userMessage, details: { field: 'password' } } })
+  if (COMMON_PASSWORDS.has(password.toLowerCase())) return refused('PASSWORD_COMMON', '많이 쓰는 비밀번호예요. 다른 비밀번호를 입력해 주세요.')
+  if (password.toLowerCase() === email.toLowerCase()) return refused('PASSWORD_IS_EMAIL', '메일 주소와 다른 비밀번호를 입력해 주세요.')
+  return null
+}
+
+const joinedKeys = new Map<string, string>()
+
+export const handleInviteSignup = async (method: string, tail: string, input: RequestInfo | URL, init?: RequestInit) => {
+  if (method !== 'POST' || tail !== '/auth/email/signup/invite') return null
+  const request = new Request(input, init)
+  const key = request.headers.get('Idempotency-Key') ?? ''
+  const body = (await request.json()) as Record<string, unknown>
+  const token = String(body.token ?? '')
+  const session = () => json(200, { data: mockSession('employer') })
+  if (key && joinedKeys.get(token) === key) return session()
+  if (mockSwitch('invite-join-limit')) return failure(429, 'RATE_LIMITED', 'slow down')
+  const invalid = (field: string) => failure(400, 'VALIDATION_ERROR', 'refused', { field })
+  if (!String(body.displayName ?? '').trim()) return invalid('displayName')
+  if (!/^.{8,128}$/.test(String(body.password ?? ''))) return invalid('password')
+  if (body.agreeTerms !== true) return invalid('agreeTerms')
+  const refused = newPasswordRefusal(String(body.password), INVITE.email)
+  if (refused) return refused
+  if (inviteFailure(token) || joinedKeys.has(token)) return failure(404, 'NOT_FOUND', 'not found')
+  if (mockSwitch('signup-taken-employer')) return failure(409, 'EMAIL_TAKEN', 'taken', { accountType: 'EMPLOYER' })
+  if (mockSwitch('invite-other-account')) return failure(409, 'EMAIL_TAKEN', 'taken', { accountType: 'PERSONAL' })
+  joinedKeys.set(token, key)
+  return session()
+}
+
 export const tokenExpired = (email: string) => failure(410, 'TOKEN_EXPIRED', '링크가 만료됐어요', { email })
 
 const emptyPage = () => json(200, { data: [], page: { nextCursor: null, hasMore: false, total: 0 } })
