@@ -118,7 +118,7 @@ test.describe('applicants and members', () => {
     const key = () => fake.sent.filter((item) => item.method === 'PATCH')
     fake.fail('PATCH /postings/job-1/applicants/app-3', 500)
     await move()
-    await expect(page.getByRole('alert')).toBeVisible()
+    await expect(page.getByRole('alert').filter({ hasText: /./ })).toHaveText('정민재 님을 면접 단계로 옮기지 못했어요')
     await expect(page.getByRole('button', { name: '정민재 단계 지원함, 바꾸기' })).toBeVisible()
     await move()
     await expect(page.getByRole('button', { name: '정민재 단계 면접, 바꾸기' })).toBeVisible()

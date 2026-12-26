@@ -81,14 +81,14 @@ test.describe('a person’s own application', () => {
     await open.click()
     fake.fail(`PATCH /applications/${first!.id}`, 'offline')
     await page.getByRole('dialog').getByRole('button', { name: '지원 취소하기' }).click()
-    await expect(page.getByText('지원을 취소하지 못했어요. 잠시 후 다시 시도해 주세요.')).toBeVisible()
+    await expect(page.getByText('지원을 취소하지 못했어요. 잠시 후 다시 시도해 주세요.').first()).toBeVisible()
     await open.click()
     const release = fake.hold(`PATCH /applications/${first!.id}`)
     const before = fake.of(`PATCH /applications/${first!.id}`).length
     await page.getByRole('dialog').getByRole('button', { name: '지원 취소하기' }).dblclick()
     application.stage = 'WITHDRAWN'
     release()
-    await expect(page.getByText('지원을 취소했어요.')).toBeVisible()
+    await expect(page.getByText('지원을 취소했어요.').first()).toBeVisible()
     await expect(page.getByRole('heading', { name: '지원 취소', exact: true })).toBeVisible()
     await expect(open).toHaveCount(0)
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
@@ -108,7 +108,7 @@ test.describe('a person’s own application', () => {
       return route.abort()
     })
     await page.getByRole('dialog').getByRole('button', { name: '지원 취소하기' }).click()
-    await expect(page.getByText('지원을 취소했어요.')).toBeVisible()
+    await expect(page.getByText('지원을 취소했어요.').first()).toBeVisible()
     await expect(page.getByRole('heading', { name: '지원 취소', exact: true })).toBeVisible()
   })
 
@@ -132,10 +132,10 @@ test.describe('a person’s own application', () => {
       await page.getByRole('dialog').getByRole('button', { name: '지원 취소하기' }).click()
     }
     await press()
-    await expect(page.getByText('연결이 끊겨서 취소됐는지 확인하지 못했어요. 다시 눌러 주세요.')).toBeVisible()
+    await expect(page.getByText('연결이 끊겨서 취소됐는지 확인하지 못했어요. 다시 눌러 주세요.').first()).toBeVisible()
     cut = false
     await press()
-    await expect(page.getByText('지원을 취소했어요.')).toBeVisible()
+    await expect(page.getByText('지원을 취소했어요.').first()).toBeVisible()
   })
 
   test('a stage that moved meanwhile is read again and said', async ({ page, fake }) => {
@@ -149,7 +149,7 @@ test.describe('a person’s own application', () => {
       route.request().method() === 'PATCH' ? route.fulfill({ status: 409, json: { error: { code: 'REVISION_CONFLICT', message: 'x' } } }) : route.fallback(),
     )
     await page.getByRole('dialog').getByRole('button', { name: '지원 취소하기' }).click()
-    await expect(page.getByText('그사이 전형 단계가 바뀌었어요. 확인하고 다시 시도해 주세요.')).toBeVisible()
+    await expect(page.getByText('그사이 전형 단계가 바뀌었어요. 확인하고 다시 시도해 주세요.').first()).toBeVisible()
     await expect(page.getByRole('heading', { name: '불합격', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: '지원 취소하기' })).toHaveCount(0)
   })

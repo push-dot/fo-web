@@ -149,14 +149,14 @@ test.describe('a calendar entry of mine', () => {
     await choose(page, '사라질 일정', '수정하기')
     list = []
     await page.getByRole('dialog').getByRole('button', { name: '저장하기' }).click()
-    await expect(page.getByText('이미 삭제된 일정이에요.')).toBeVisible()
+    await expect(page.getByText('이미 삭제된 일정이에요.').first()).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(page.getByText('사라질 일정')).toHaveCount(0)
     list = [entry('ev-1', '바뀐 일정', { revision: 7 })]
     await page.reload()
     await choose(page, '바뀐 일정', '삭제하기')
     await page.getByRole('dialog').getByRole('button', { name: '삭제하기' }).click()
-    await expect(page.getByText('다른 곳에서 먼저 바뀐 일정이에요. 바뀐 내용을 확인해 주세요.')).toBeVisible()
+    await expect(page.getByText('다른 곳에서 먼저 바뀐 일정이에요. 바뀐 내용을 확인해 주세요.').first()).toBeVisible()
   })
 
   test('is the only kind that offers either', async ({ page, fake }) => {
@@ -190,11 +190,11 @@ test.describe('my documents', () => {
   test('a deleted file stays deleted after a reload inside the undo time', async ({ page, fake }) => {
     page.on('dialog', (dialog) => void dialog.accept())
     await page.locator('.doc-panel input[type=file]').setInputFiles({ name: '검사.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') })
-    await expect(page.getByText('파일을 올렸어요')).toBeVisible()
+    await expect(page.getByText('파일을 올렸어요').first()).toBeVisible()
     await page.locator('.doc-panel .doc-line', { hasText: '검사' }).locator('[aria-haspopup=menu]').click()
     await page.getByRole('menuitem', { name: /삭제/ }).click()
     await page.getByRole('dialog').getByRole('button', { name: /삭제/ }).click()
-    await expect(page.getByText('서류를 삭제했어요')).toBeVisible()
+    await expect(page.getByText('서류를 삭제했어요').first()).toBeVisible()
     await page.reload()
     await expect.poll(() => fake.sent.filter((item) => item.method === 'DELETE').length).toBe(1)
   })
@@ -253,7 +253,7 @@ test.describe('my profile photo', () => {
       [png((10 << 20) + 1), '사진은 10MB까지 올릴 수 있어요.'],
     ] as const) {
       await input.setInputFiles(file)
-      await expect(page.getByText(reason)).toBeVisible()
+      await expect(page.getByText(reason).first()).toBeVisible()
     }
     expect(uploads(fake)).toHaveLength(0)
   })
@@ -261,7 +261,7 @@ test.describe('my profile photo', () => {
   test('that never arrives says the connection was lost', async ({ page, fake }) => {
     fake.fail('POST /uploads/images', 'offline')
     await page.locator('input[type=file]').setInputFiles(png(100))
-    await expect(page.getByText('연결이 끊겨 사진을 올리지 못했어요. 다시 골라 주세요.')).toBeVisible()
+    await expect(page.getByText('연결이 끊겨 사진을 올리지 못했어요. 다시 골라 주세요.').first()).toBeVisible()
   })
 })
 
@@ -313,7 +313,7 @@ test.describe('blocking a person', () => {
     await expect(ask).toContainText('서로의 글, 댓글, 프로필, 제안이 보이지 않고 팔로우가 끊겨요')
     await ask.getByRole('button', { name: '차단하기' }).dblclick()
     await expect(ask).toBeHidden()
-    await expect(page.getByText('차단했어요')).toBeVisible()
+    await expect(page.getByText('차단했어요').first()).toBeVisible()
     await expect(page.getByRole('heading', { name: person.displayName })).toBeVisible()
     await expect(page.getByText('차단한 사람이에요.')).toBeVisible()
     expect(sent(fake)).toHaveLength(1)
@@ -374,7 +374,7 @@ test.describe('a block the server enforces', () => {
     blocked = false
     await page.getByRole('button', { name: '차단 해제' }).click()
     await expect(page.getByRole('button', { name: '제안하기' })).toBeVisible()
-    await expect(page.getByText('차단을 풀었어요')).toBeVisible()
+    await expect(page.getByText('차단을 풀었어요').first()).toBeVisible()
   })
 
   test('blocking the author of a post that is then gone leaves the post', async ({ page, fake }) => {
@@ -394,7 +394,7 @@ test.describe('a block the server enforces', () => {
     fake.answer(`GET /profiles/${first!.userId}`, () => ({ ...first, following: false }))
     await page.goto(`/profiles/${first!.userId}`)
     await page.getByRole('button', { name: '팔로우', exact: true }).click()
-    await expect(page.getByText('지금은 팔로우할 수 없는 사람이에요.')).toBeVisible()
+    await expect(page.getByText('지금은 팔로우할 수 없는 사람이에요.').first()).toBeVisible()
     const [post] = await fake.read<{ id: string }[]>('/posts')
     fake.fail(`POST /posts/${post!.id}/comments`, 404)
     await page.goto(`/posts/${post!.id}`)
@@ -479,7 +479,7 @@ test.describe('writing on the community', () => {
     await page.goto(`/posts/${post!.id}`)
     await page.getByRole('button', { name: '더 보기', exact: true }).click()
     await page.getByRole('menuitem', { name: '링크 복사' }).click()
-    await expect(page.getByText('링크를 복사하지 못했어요')).toBeVisible()
+    await expect(page.getByText('링크를 복사하지 못했어요').first()).toBeVisible()
   })
 })
 
@@ -648,7 +648,7 @@ test.describe('editing what one wrote', () => {
     await page.getByRole('textbox', { name: '댓글 수정' }).fill('검사 새 댓글')
     fake.fail(`PATCH /posts/${post.id}/comments/c1`, 403)
     await page.getByRole('button', { name: '저장하기' }).click()
-    await expect(page.getByRole('alert')).toContainText('이 댓글은 수정할 수 없어요.')
+    await expect(page.getByRole('alert').filter({ hasText: /./ })).toContainText('이 댓글은 수정할 수 없어요.')
     await expect(page.getByRole('textbox', { name: '댓글 수정' })).toHaveValue('검사 새 댓글')
   })
 })
@@ -802,7 +802,7 @@ test('a lost connection at the code step is called a lost connection', async ({ 
   fake.fail('POST /auth/phone/verify', 'offline')
   await page.getByRole('textbox').fill('111111')
   await page.getByRole('button', { name: '확인' }).click()
-  await expect(page.getByRole('alert')).toContainText('연결이 끊겨')
+  await expect(page.getByRole('alert').filter({ hasText: /./ })).toContainText('연결이 끊겨')
 })
 
 test('the company email cannot change while its code is being sent', async ({ page, fake }) => {
@@ -862,7 +862,7 @@ test('a failed read-all says so and stays off when nothing is unread', async ({ 
   await page.goto('/notifications')
   const all = page.getByRole('button', { name: '모두 읽음' })
   await all.click()
-  await expect(page.getByText('읽음으로 바뀌었는지 확인하지 못했어요.')).toBeVisible()
+  await expect(page.getByText('읽음으로 바뀌었는지 확인하지 못했어요.').first()).toBeVisible()
   item.readAt = '2026-12-02T00:00:00.000Z'
   await page.reload()
   await expect(page.getByText('검사 알림')).toBeVisible()
@@ -912,7 +912,7 @@ test.describe('unblocking a profile the server had emptied', () => {
     await hasNoEmptyProfile(page)
     release()
     await expect(page.getByText('검사 소개')).toBeVisible()
-    await expect(page.getByText('차단을 풀었어요')).toBeVisible()
+    await expect(page.getByText('차단을 풀었어요').first()).toBeVisible()
   })
 
   test('says it could not load on a lost connection, also on the next visit', async ({ page, fake }) => {
@@ -938,13 +938,13 @@ test('a company address that the server would refuse is named at the field', asy
   await email.fill('geomsa@company')
   await send.click()
   await expect(email).toHaveAttribute('aria-invalid', 'true')
-  await expect(page.getByRole('alert')).toContainText('이메일 주소를 끝까지 확인해 주세요.')
+  await expect(page.getByRole('alert').filter({ hasText: /./ })).toContainText('이메일 주소를 끝까지 확인해 주세요.')
   expect(fake.of('POST /auth/email/signup')).toHaveLength(0)
   await page.route('**/auth/email/signup', (route) => route.fulfill({ status: 400, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: { code: 'VALIDATION_ERROR', message: 'must be an email', details: { field: 'email' } } }) }))
   await email.fill('geomsa@company.invalid')
   await send.click()
   await expect(email).toHaveAttribute('aria-invalid', 'true')
-  await expect(page.getByRole('alert')).toContainText('이메일 주소를 끝까지 확인해 주세요.')
+  await expect(page.getByRole('alert').filter({ hasText: /./ })).toContainText('이메일 주소를 끝까지 확인해 주세요.')
 })
 
 test('a late posting says when the offers cannot be read and opens applying after a retry', async ({ page, fake }) => {

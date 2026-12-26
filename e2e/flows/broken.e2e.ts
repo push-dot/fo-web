@@ -37,7 +37,7 @@ test('a logo the server refuses as no picture is not to be tried again later', a
   await page.goto('/me')
   fake.fail('POST /uploads/images', 400)
   await page.locator('input[type=file]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('x') })
-  await expect(page.getByText('JPG, PNG, WebP 사진만 올릴 수 있어요.')).toBeVisible()
+  await expect(page.getByText('JPG, PNG, WebP 사진만 올릴 수 있어요.').first()).toBeVisible()
 })
 
 test('typed words kept on a page that is gone stand above the buttons', async ({ page, fake }) => {
@@ -56,8 +56,8 @@ test('a second refused file and a closed refusal leave the page standing', async
   await page.goto('/me?tab=documents')
   const file = page.locator('input[type=file]')
   for (const name of ['첫째.txt', '둘째.txt']) await file.setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from('x') })
-  await expect(page.getByRole('alert')).toContainText('둘째')
+  await expect(page.getByRole('alert').filter({ hasText: /./ })).toContainText('둘째')
   await page.getByRole('alert').getByRole('button', { name: '닫기' }).click()
-  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.getByRole('alert').filter({ hasText: /./ })).toHaveCount(0)
   await expect(file).toHaveCount(1)
 })

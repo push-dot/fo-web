@@ -19,7 +19,7 @@ test('a comment whose answer was lost is not called a failure', async ({ page, f
   await page.getByRole('textbox', { name: '댓글' }).fill('검사 댓글')
   fake.fail('POST /posts/post-2/comments', 'lost')
   await page.getByRole('button', { name: '보내기' }).click()
-  await expect(page.getByRole('alert')).toHaveText('연결이 끊겨서 댓글이 올라갔는지 확인하지 못했어요. 다시 눌러 주세요.')
+  await expect(page.getByRole('alert').filter({ hasText: /./ })).toHaveText('연결이 끊겨서 댓글이 올라갔는지 확인하지 못했어요. 다시 눌러 주세요.')
   await page.getByRole('button', { name: '보내기' }).click()
   await expect(page.getByRole('textbox', { name: '댓글' })).toHaveValue('')
   const [first, second] = fake.of('POST /posts/post-2/comments')
@@ -46,7 +46,7 @@ test('an unblock whose answer was lost shows the list the server holds', async (
   await page.getByRole('button', { name: '차단 해제' }).click()
   rows.length = 0
   release()
-  await expect(page.getByText('연결이 끊겨서 차단이 풀렸는지 확인하지 못했어요. 목록을 확인해 주세요.')).toBeVisible()
+  await expect(page.getByText('연결이 끊겨서 차단이 풀렸는지 확인하지 못했어요. 목록을 확인해 주세요.').first()).toBeVisible()
   await expect(page.getByRole('button', { name: '차단 해제' })).toHaveCount(0)
 })
 
@@ -62,7 +62,7 @@ test('a member removal whose answer was lost shows the members the server holds'
   const gone = members.find((member) => member.role === 'MEMBER')!.userId
   fake.fail(`DELETE ${path}/${gone}`, 'lost')
   await page.getByRole('dialog').getByRole('button', { name: '내보내기' }).click()
-  await expect(page.getByText('연결이 끊겨서 처리됐는지 확인하지 못했어요. 목록을 확인해 주세요.')).toBeVisible()
+  await expect(page.getByText('연결이 끊겨서 처리됐는지 확인하지 못했어요. 목록을 확인해 주세요.').first()).toBeVisible()
   await expect(remove).toHaveCount(before - 1)
 })
 
@@ -72,7 +72,7 @@ test('a logo change whose answer was lost is not called a failure', async ({ pag
   await expect(page.getByRole('button', { name: '로고 바꾸기' })).toBeVisible()
   fake.fail('PATCH /companies/me', 'lost')
   await chooseFile(page, page.getByRole('button', { name: '로고 바꾸기' }), PHOTO)
-  await expect(page.getByText('연결이 끊겨서 로고가 바뀌었는지 확인하지 못했어요. 다시 눌러 주세요.')).toBeVisible()
+  await expect(page.getByText('연결이 끊겨서 로고가 바뀌었는지 확인하지 못했어요. 다시 눌러 주세요.').first()).toBeVisible()
 })
 
 test('a read mark whose answer was lost shows what the server holds', async ({ page, fake }) => {
@@ -82,7 +82,7 @@ test('a read mark whose answer was lost shows what the server holds', async ({ p
   await expect(all).toBeEnabled()
   fake.fail('POST /me/notifications/read', 'lost')
   await all.click()
-  await expect(page.getByText('연결이 끊겨서 읽음으로 바뀌었는지 확인하지 못했어요. 다시 눌러 주세요.')).toBeVisible()
+  await expect(page.getByText('연결이 끊겨서 읽음으로 바뀌었는지 확인하지 못했어요. 다시 눌러 주세요.').first()).toBeVisible()
   await expect(all).toBeDisabled()
 })
 

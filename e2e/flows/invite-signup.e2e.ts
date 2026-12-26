@@ -13,7 +13,7 @@ test('an invited person signs up, and a lost answer is sent again with the same 
   await page.getByText('동의해요').click()
   const join = page.getByRole('button', { name: '가입하고 수락하기' })
   await join.click()
-  await expect(page.getByRole('alert')).toContainText('가입하지 못했어요')
+  await expect(page.getByRole('alert').filter({ hasText: /./ })).toContainText('가입하지 못했어요')
   await expect(page.getByLabel('이름')).toHaveValue('한지호')
   loadLegal()
   await expect(page.getByRole('link', { name: '이용약관 보기' })).toBeVisible()
