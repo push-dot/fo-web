@@ -28,9 +28,9 @@ export const postingPage = (posting: PostingDetail, now = Date.now()): PageConte
   ].join(''),
 })
 
-export const missingPostingPage = (path: string): PageContent => ({
+export const missingPostingPage = (path: string, closed = false): PageContent => ({
   status: NOT_FOUND,
-  meta: { ...postingPageMeta({ failed: true }), path },
+  meta: { ...postingPageMeta({ failed: true, closed }), path },
   body: '',
 })
 

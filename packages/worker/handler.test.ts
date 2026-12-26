@@ -201,14 +201,14 @@ describe('posting pages for crawlers and link previews', () => {
     expect(html).toContain(`<link rel="canonical" href="${ORIGIN}/postings/${ID}" />`)
   })
 
-  it('answers a missing posting with 404, noindex and the app missing title', async () => {
+  it('answers a missing posting with 404, noindex and the app closed title', async () => {
     api({})
     const response = await get('/postings/00000000-0000-4000-8000-000000000000')
     const html = await response.text()
 
     expect(response.status).toBe(404)
     expect(meta(html, 'robots')).toBe('noindex')
-    expect(html).toContain('<title>공고를 찾을 수 없어요 · Push</title>')
+    expect(html).toContain('<title>마감됐거나 없는 공고예요 · Push</title>')
   })
 
   it('serves the app shell with 200 when push-be fails for a moment', async () => {
