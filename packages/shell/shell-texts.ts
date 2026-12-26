@@ -1,5 +1,6 @@
 import { LEGAL_OPERATOR, businessLines } from '@push/shared'
 
+export const RESTORED_NOTE = '탈퇴를 취소했어요. 계정을 다시 쓸 수 있어요.'
 export const AUTH_BIZ = '기업'
 export const AUTH_LOGOUT = '로그아웃'
 export const SKIP_TO_CONTENT = '본문으로 건너뛰기'

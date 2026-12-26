@@ -4,12 +4,12 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { withCleanup } from '@web/core/utils/with-cleanup'
 import { takeReturnTo } from '@web/core/session/return-path'
-import { sessionStore } from '@web/core/session/session'
+import { leaving, sessionStore } from '@web/core/session/session'
 import { currentSide } from '@web/core/config/side'
 import { loginProviders } from '@web/auth'
 import Dialog from '@web/ui/dialog'
 import GoogleMark from '@web/ui/google-mark'
-import { APPLE_APP_NOTE, BAD_CREDENTIALS_COPY, EMAIL_OR, EMPLOYER_EMAIL_LABEL, EMPLOYER_INVITE_NOTE, FORGOT_COPY, GOOGLE_CONTINUE, LOGIN_EMPLOYER_LEAD, LOGIN_EMPLOYER_TITLE, LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_METHOD, PASSWORD_LABEL, SESSION_ENDED_NOTE, SIGNUP_LINK_COPY, SOCIAL_FAIL_CONFIRM, SOCIAL_FAIL_DETAIL, SOCIAL_FAIL_TAIL, UNVERIFIED_TAIL, UNVERIFIED_TITLE } from './constants'
+import { APPLE_APP_NOTE, BAD_CREDENTIALS_COPY, EMAIL_OR, EMPLOYER_EMAIL_LABEL, EMPLOYER_INVITE_NOTE, FORGOT_COPY, GOOGLE_CONTINUE, LEFT_UNSURE_NOTE, LOGIN_EMPLOYER_LEAD, LOGIN_EMPLOYER_TITLE, LOGIN_PERSONAL_LEAD, LOGIN_PERSONAL_TITLE, LOGIN_SUBMIT_COPY, OTHER_METHOD, PASSWORD_LABEL, SESSION_ENDED_NOTE, SIGNUP_LINK_COPY, SOCIAL_FAIL_CONFIRM, SOCIAL_FAIL_DETAIL, SOCIAL_FAIL_TAIL, UNVERIFIED_TAIL, UNVERIFIED_TITLE } from './constants'
 
 const SIDE_TYPE = { personal: 'PERSONAL', company: 'EMPLOYER', both: null } as const
 
@@ -35,6 +35,9 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
   const heading = useRef<HTMLHeadingElement>(null)
   const hadFailed = useRef(false)
   const employer = accountType === 'EMPLOYER'
+  const leftUnsure = leaving.unsure() && !sessionStore.load()
+
+  useEffect(leaving.shown, [])
 
   useEffect(() => {
     if (redirected.current) return
@@ -144,9 +147,9 @@ const LoginPage = ({ initialType }: { initialType?: AccountType }) => {
           setAccountType(next)
         }}
       />
-      {sessionStore.expired() && !(employer && sessionStore.expiredType() === 'PERSONAL') ? (
+      {leftUnsure || (sessionStore.expired() && !(employer && sessionStore.expiredType() === 'PERSONAL')) ? (
         <p className="auth-aside" role="status">
-          {SESSION_ENDED_NOTE}
+          {leftUnsure ? LEFT_UNSURE_NOTE : SESSION_ENDED_NOTE}
         </p>
       ) : null}
       {alert}

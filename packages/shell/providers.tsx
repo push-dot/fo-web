@@ -7,6 +7,7 @@ import { forgetStored } from '@web/core/utils/stored-detail'
 import AiConsentHost from './ai-consent-host'
 import OutsideBrowserHost from './outside-browser-host'
 import { queryClient } from './query-client'
+import RestoredNoticeHost from './restored-notice-host'
 
 let owner = sessionStore.load()?.user?.id
 
@@ -36,6 +37,7 @@ const Providers = ({ children }: { children: ReactNode }) => {
       {children}
       <AiConsentHost />
       <OutsideBrowserHost />
+      <RestoredNoticeHost />
     </QueryClientProvider>
   )
 }

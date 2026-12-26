@@ -1,7 +1,7 @@
 import type { Session } from '@push/api-client'
 import { mockBuild } from '../utils/bridge'
 import { browserLocalStorage, browserSessionStorage, removeSessionKeys } from '../utils/storage'
-import { RECENT_SEARCH_KEY, RECENT_SEARCH_OWNER_KEY, SESSION_EXPIRED_KEY, SESSION_STORAGE_KEY, UNSAVED_PREFIX } from './constants'
+import { LEAVING_KEY, RECENT_SEARCH_KEY, RECENT_SEARCH_OWNER_KEY, SESSION_EXPIRED_KEY, SESSION_STORAGE_KEY, UNSAVED_PREFIX } from './constants'
 import { cookieSession } from './cookie-session'
 import { usesMockSessionStorage } from './mock-session-storage'
 
@@ -50,8 +50,28 @@ const dropSearches = (next?: string, previous?: string) => {
   local?.removeItem(RECENT_SEARCH_OWNER_KEY)
 }
 
+let viewers = 0
+
+export const leaving = {
+  unsure: () => Boolean(browserSessionStorage()?.getItem(LEAVING_KEY)),
+  note: () => browserSessionStorage()?.setItem(LEAVING_KEY, '1'),
+  forget: () => browserSessionStorage()?.removeItem(LEAVING_KEY),
+  shown: () => {
+    viewers += 1
+    return () => {
+      viewers -= 1
+      queueMicrotask(() => {
+        if (!viewers) leaving.forget()
+      })
+    }
+  },
+}
+
+type SignedIn = Session & { restored?: boolean }
+
 export const createSessionStore = (storage: StorageLike) => {
   const listeners = new Set<() => void>()
+  let cameBack = false
   const expired = () => storage.getItem(SESSION_EXPIRED_KEY) !== null
   const forgetUnsaved = () => {
     const owner = load()?.user?.id
@@ -64,6 +84,7 @@ export const createSessionStore = (storage: StorageLike) => {
   }
   const emit = () => {
     forgetUnsaved()
+    if (load() || !expired()) leaving.forget()
     listeners.forEach((listener) => listener())
   }
   const load = (): Session | null => {
@@ -86,7 +107,12 @@ export const createSessionStore = (storage: StorageLike) => {
     load,
     expired,
     expiredType: () => storage.getItem(SESSION_EXPIRED_KEY),
-    save: (session: Session) => {
+    cameBack: () => cameBack,
+    cameBackSaid: () => {
+      cameBack = false
+    },
+    save: ({ restored, ...session }: SignedIn) => {
+      if (restored) cameBack = true
       if (session.user) dropSearches(session.user.id, load()?.user?.id)
       storage.removeItem(SESSION_EXPIRED_KEY)
       storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session))
