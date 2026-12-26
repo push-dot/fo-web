@@ -9,11 +9,14 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { shownVersion, useLegalStatus } from '@web/core/api/legal'
 import { isFreeMail } from '@web/core/utils/free-mail'
+import { unanswered } from '@web/core/utils/server-reason'
 import { withCleanup } from '@web/core/utils/with-cleanup'
 import Icon from '@web/ui/icon'
 import { NameField, TermsConsent } from './signup-fields'
 import { useStepHistory } from './use-step-history'
-import { EMAIL_LABEL, FREE_MAIL_SIGNUP_COPY, MAIL_WITH_DOMAIN, SIGNUP_BAD_MAIL_COPY, LOGIN_SUBMIT_COPY, SIGNUP_BUSINESS_LEAD, SIGNUP_BUSINESS_TITLE, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_MAIL_FAILED_COPY, SIGNUP_PHONE_NOTICE, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY } from './constants'
+import { EMAIL_LABEL, FREE_MAIL_SIGNUP_COPY, MAIL_WITH_DOMAIN, SIGNUP_BAD_MAIL_COPY, LOGIN_SUBMIT_COPY, SIGNUP_BUSINESS_LEAD, SIGNUP_BUSINESS_TITLE, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_MAIL_FAILED_COPY, SIGNUP_MAIL_UNKNOWN_COPY, SIGNUP_PHONE_NOTICE, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY } from './constants'
+
+const PHONE_WAIT_MAX_SEC = 600
 
 type Step = 'form' | 'mail' | 'business' | 'phone' | 'phoneCode'
 
@@ -134,7 +137,7 @@ const EmployerSignup = ({
           return
         }
         const badMail = caught instanceof ApiError && caught.details?.field === 'email'
-        setError(badMail ? SIGNUP_BAD_MAIL_COPY : SIGNUP_MAIL_FAILED_COPY)
+        setError(badMail ? SIGNUP_BAD_MAIL_COPY : unanswered(caught) ? SIGNUP_MAIL_UNKNOWN_COPY : SIGNUP_MAIL_FAILED_COPY)
       }
     }, () => setPending(false))
   }
@@ -171,7 +174,12 @@ const EmployerSignup = ({
       goStep('phoneCode')
     } catch (caught) {
       if (signupRestart(caught)) return restart(SIGNUP_RESTART)
-      throw caught
+      const wait = sendCooldown(caught)
+      if (wait === null || wait > PHONE_WAIT_MAX_SEC) throw caught
+      keepSignup({ step: 'phoneCode', displayName, email, token, phone: typed, expiresAt: new Date(Date.now() + MAIL_CODE_TTL_MS).toISOString(), resendAt: Date.now() + wait * 1000 })
+      setCooldown(wait)
+      setPhone(typed)
+      goStep('phoneCode')
     }
   }
 

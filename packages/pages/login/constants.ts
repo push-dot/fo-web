@@ -60,6 +60,8 @@ export const MAIL_WITH_DOMAIN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const FREE_MAIL_SIGNUP_COPY = '회사 메일로만 가입할 수 있어요.'
 export const SIGNUP_MAIL_FAILED_COPY = '인증 코드를 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.'
 
+export const SIGNUP_MAIL_UNKNOWN_COPY = '연결이 끊겨서 인증 코드가 갔는지 확인하지 못했어요. 메일함을 보고 다시 눌러 주세요.'
+
 export const SIGNUP_BUSINESS_TITLE = '사업자를 확인할게요'
 
 export const SIGNUP_BUSINESS_LEAD = '국세청 정보와 맞으면 바로 다음 단계로 넘어가요.'
