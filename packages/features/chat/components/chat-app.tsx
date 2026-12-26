@@ -6,7 +6,7 @@ import { useDeleteConversation, useEmployerConversations } from '../api/hooks'
 import { useMyCompany } from '../../company'
 import Icon from '@web/ui/icon'
 import ConfirmDialog from '@web/ui/confirm-dialog'
-import { CHAT_LIST_LABEL, usedText } from '../utils/chat-copy'
+import { CHAT_LIST_LABEL, creditLine } from '../utils/chat-copy'
 import { conversationBusy } from '../utils/chat-list-mark'
 import ChatRename from './chat-rename'
 import ChatSide from './chat-side'
@@ -87,7 +87,7 @@ const ChatApp = ({ screen, activeId, title, dock, announce, children }: ChatAppP
             {usage ? (
               <span className="c2 t3 chat-top-usage">
                 <UsageMeter usage={usage} className="chat-top-meter" />
-                <span className="cap">{`${usage.plan} · ${usedText(usage.percent)}`}</span>
+                <span className="cap">{[usage.plan, creditLine(usage)].filter(Boolean).join(' · ')}</span>
               </span>
             ) : null}
           </span>

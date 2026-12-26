@@ -1,3 +1,4 @@
+import type { CreditState } from '@web/features/billing'
 import type { SurfaceHost } from '@web/ui/a2ui'
 import type { ChatIntent } from './utils/employer-chat'
 
@@ -22,4 +23,4 @@ export type ChatActions = {
 
 export type ComposerFile = { name: string; size: number }
 
-export type ChatUsage = { plan: string; percent: number; full: boolean; topup: boolean }
+export type ChatUsage = { plan: string; credits: CreditState; percent: number; full: boolean; topup: boolean }

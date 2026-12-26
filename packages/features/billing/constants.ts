@@ -7,7 +7,7 @@ export const PAYMENTS_CLOSED = '결제는 아직 준비 중이에요'
 
 export const PLAN_USAGE_TITLE = '이번 달 사용량'
 
-export const PLAN_USAGE_RESET = '결제일마다 사용량이 채워져요.'
+export const NO_CREDITS = '지금 쓸 수 있는 크레딧이 없어요'
 
 export const PLAN_BUY_TITLE = '크레딧 구매'
 
@@ -106,6 +106,12 @@ export const ledgerDate = (iso: string) =>
     day: 'numeric',
     timeZone: 'Asia/Seoul',
   }).format(new Date(iso))
+
+export const refillLine = (creditsRefillAt: string | undefined) => {
+  const day = new Date(creditsRefillAt ?? '')
+  if (Number.isNaN(day.getTime())) return null
+  return `${new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', timeZone: 'Asia/Seoul' }).format(day)}에 사용량이 다시 채워져요.`
+}
 
 const usd = (amount: number) =>
   new Intl.NumberFormat('en-US', {

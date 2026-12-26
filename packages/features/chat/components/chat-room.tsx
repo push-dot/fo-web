@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } fro
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { useApplicantsByPosting } from '../../applications'
-import { usePaymentsOpen } from '@web/features/billing'
+import { creditState, useCompanyBilling, usePaymentsOpen } from '@web/features/billing'
 import { useEmployerPlan, useMyCompany, VERIFY_LINK } from '../../company'
 import { useAiNotice, useEmployerConversations, useEmployerMessages, useEmployerTurns, useAccessMode } from '../api/hooks'
 import { useMyPostings } from '../../postings'
@@ -47,6 +47,7 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
   const { plan, settled } = useEmployerPlan()
   const admin = useMyCompany().data?.role === 'ADMIN'
   const payable = usePaymentsOpen()
+  const billing = useCompanyBilling().data
   const mode = useAccessMode()
   const [intent, setIntent] = useState<ChatIntent>(routed.intent)
   const [text, setText] = useState(routed.text ?? '')
@@ -200,7 +201,7 @@ const ChatRoomBody = ({ id, screen }: { id?: string; screen: 'list' | 'new' | 't
   )
   const dock =
     gate === 'credits' ? (
-      <ChatLimitCard ultra={plan === 'ULTRA'} admin={admin} payable={payable} />
+      <ChatLimitCard ultra={plan === 'ULTRA'} admin={admin} payable={payable} credits={creditState(billing)} refillsAt={billing?.creditsRefillAt} />
     ) : (
       composer
     )
