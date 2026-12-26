@@ -49,7 +49,7 @@ test.describe('writing', () => {
       key: 'POST /posts/post-2/comments',
       button: page.getByRole('button', { name: '보내기' }),
       fault: 'offline',
-      says: '댓글을 올리지 못했어요',
+      says: '댓글이 올라갔는지 확인하지 못했어요',
       kept: [[comment, '저도 궁금해요']],
     })
   })

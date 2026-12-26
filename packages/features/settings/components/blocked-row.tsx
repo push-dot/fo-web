@@ -5,9 +5,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { meUnblockUser } from '../api/fetchers'
 import { initials } from '@web/core/utils/format'
 import { BLOCKED_COPY } from '../constants'
+import { unanswered } from '@web/core/utils/server-reason'
 import { blockedLine, withoutBlocked } from '../utils/blocked'
 
-const BlockedRow = ({ row, onFailed }: { row: BlockedUser; onFailed: () => void }) => {
+const BlockedRow = ({ row, onFailed }: { row: BlockedUser; onFailed: (error: unknown) => void }) => {
   const queryClient = useQueryClient()
   const unblock = useMutation({
     mutationFn: () => meUnblockUser(row.user.id),
@@ -16,7 +17,10 @@ const BlockedRow = ({ row, onFailed }: { row: BlockedUser; onFailed: () => void 
       void queryClient.resetQueries({ queryKey: ['profile', row.user.id] })
       void queryClient.invalidateQueries()
     },
-    onError: onFailed,
+    onError: (error) => {
+      if (unanswered(error)) void queryClient.invalidateQueries({ queryKey: ['blocks'] })
+      onFailed(error)
+    },
   })
   return (
     <li className="my-row">

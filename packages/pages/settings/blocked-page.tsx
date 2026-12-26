@@ -8,7 +8,7 @@ import Skeleton from '@web/ui/skeleton'
 import StateBlock from '@web/ui/state-block'
 import ErrorState from '@web/ui/error-state'
 import Toast, { useToast } from '@web/ui/toast'
-import { BlockedRow, BLOCKED_COPY } from '@web/features/settings'
+import { BlockedRow, BLOCKED_COPY, unblockFailure } from '@web/features/settings'
 
 const BlockedPage = () => {
   const query = useBlocks()
@@ -31,7 +31,7 @@ const BlockedPage = () => {
           <>
             <ul className="box my-rows">
               {rows.map((row) => (
-                <BlockedRow key={row.user.id} row={row} onFailed={() => toast.show(BLOCKED_COPY.failed, { tone: 'err' })} />
+                <BlockedRow key={row.user.id} row={row} onFailed={(error) => toast.show(unblockFailure(error), { tone: 'err' })} />
               ))}
             </ul>
             <p className="c1 t3 set-foot">{BLOCKED_COPY.note}</p>

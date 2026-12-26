@@ -1,11 +1,11 @@
 import { hostHref } from '@web/core/config/hosts'
-import type { ConsentPatch, Settings } from '@push/api-client'
+import type { Consent, ConsentPatch, Settings } from '@push/api-client'
 import { brandColor } from '@push/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { MySide } from '@web/features/profile'
+import { MySide, SAVE_UNCONFIRMED } from '@web/features/profile'
 import { useSession } from '@web/core/session/use-session'
 import { useAuthMe, useBlocks, useSettings, useSignOut } from '@web/auth'
 import { initials } from '@web/core/utils/format'
@@ -19,7 +19,7 @@ import Toast, { useToast } from '@web/ui/toast'
 import { meConsents, mePatchConsents } from '@web/core/api/operations'
 import { AI_NOTICE_VERSION, botAiSwitchLive } from '@web/core/config/ai-consent'
 import { AI_TRANSFER_APP_ON_HINT, AI_TRANSFER_DESCRIPTION, AI_TRANSFER_DESCRIPTION_PERSONAL, AI_TRANSFER_FAILED, AI_TRANSFER_LABEL, AI_TRANSFER_OFF_BODY_EMPLOYER, AI_TRANSFER_OFF_BODY_PERSONAL_APP, AI_TRANSFER_OFF_BODY_PERSONAL_BASE, AI_TRANSFER_OFF_CONFIRM, AI_TRANSFER_OFF_PENDING, AI_TRANSFER_OFF_TITLE, AI_TRANSFER_OFF_WAITING, AI_TRANSFER_STATE_OFF, AI_TRANSFER_WAIT_NOTICE_MS, CAREER_VISIBILITY, CONSENT_COPY, CONTACT_VISIBILITY, HIDE_COMPANY_LABEL, LOCALES, LOCALE_NOTE, LOGIN_LABEL, LOGOUT_TITLE, REFERENCE_AGREE, REFERENCE_DECLINE, REFERENCE_FAILED, REFERENCE_OFF, REFERENCE_ON, REFERENCE_ROWS, REFERENCE_TITLE, REFERENCE_VERSION, SETTINGS_CHANNEL_NOTE, SETTINGS_GROUPS, SETTINGS_LABELS, SETTINGS_LOAD_ERROR, SETTINGS_SAVE_FAILED, SUPPORT_MAIL, THEME_LABEL } from './constants'
-import { serverReason } from '@web/core/utils/server-reason'
+import { readFailed, serverReason, unanswered } from '@web/core/utils/server-reason'
 import { useSingleFlight } from '@web/core/utils/use-single-flight'
 
 const AiNoticeDialog = lazy(() =>
@@ -43,11 +43,13 @@ const SettingsPage = () => {
   const aiOffSending = useRef(false)
   const saving = useRef(new Set<string>())
   const [aiNoticeOpen, setAiNoticeOpen] = useState(false)
+  const unread = (key: string, error: unknown) => unanswered(error) && queryClient.getQueryState([key])?.status === 'error'
   const saveSettings = useMutation({
     mutationFn: (patch: Partial<Settings>) => meUpdateSettings(patch),
     onSuccess: (settings) => queryClient.setQueryData(['settings'], settings),
     onError: async (error, patch) => {
       await queryClient.invalidateQueries({ queryKey: ['settings'] })
+      if (unread('settings', error)) return toast.show(SAVE_UNCONFIRMED, { tone: 'err' })
       const kept = queryClient.getQueryData<Settings>(['settings'])
       if (Object.entries(patch).every(([name, value]) => kept?.[name as keyof Settings] === value)) return
       toast.show(serverReason(error) ?? SETTINGS_SAVE_FAILED, { tone: 'err' })
@@ -65,7 +67,12 @@ const SettingsPage = () => {
       queryClient.setQueryData(['consents'], next)
       toast.show('referenceData' in patch && patch.referenceData ? REFERENCE_ON : REFERENCE_OFF)
     },
-    onError: () => toast.show(REFERENCE_FAILED, { tone: 'err' }),
+    onError: async (error, patch) => {
+      await queryClient.invalidateQueries({ queryKey: ['consents'] })
+      if (unread('consents', error)) return toast.show(SAVE_UNCONFIRMED, { tone: 'err' })
+      if (queryClient.getQueryData<Consent>(['consents'])?.referenceData === ('referenceData' in patch && patch.referenceData)) return
+      toast.show(REFERENCE_FAILED, { tone: 'err' })
+    },
   })
   const saveReferenceOnce = useSingleFlight<ConsentPatch>(saveReference.mutate)
   const changeReference = (next: boolean) => {
@@ -82,10 +89,13 @@ const SettingsPage = () => {
       queryClient.setQueryData(['consents'], next)
       setAiOffOpen(false)
     },
-    onError: () => {
+    onError: async (error) => {
       setAiOffOpen(false)
+      await queryClient.invalidateQueries({ queryKey: ['consents'] })
+      if (unread('consents', error)) return toast.show(SAVE_UNCONFIRMED, { tone: 'err' })
+      const kept = queryClient.getQueryData<Consent>(['consents'])
+      if (kept && !kept.aiTransfer?.at) return
       toast.show(AI_TRANSFER_FAILED, { tone: 'err' })
-      void queryClient.invalidateQueries({ queryKey: ['consents'] })
     },
     onSettled: () => {
       aiOffSending.current = false
@@ -136,7 +146,8 @@ const SettingsPage = () => {
       ? AI_TRANSFER_OFF_BODY_PERSONAL_APP
       : AI_TRANSFER_OFF_BODY_PERSONAL_BASE
     : AI_TRANSFER_OFF_BODY_EMPLOYER
-  const settings = settingsQuery.data
+  const settings = readFailed(settingsQuery) ? undefined : settingsQuery.data
+  const consentData = readFailed(consents) ? undefined : consents.data
   const patch = (next: Partial<Settings>) => {
     const key = JSON.stringify(next)
     if (saving.current.has(key)) return
@@ -159,7 +170,7 @@ const SettingsPage = () => {
       <MySide />
       <div className="my-main">
         <h1 className="h1">{SETTINGS_LABELS.title}</h1>
-        {settingsQuery.isError ? <ErrorState boxed title={SETTINGS_LOAD_ERROR} onRetry={() => void settingsQuery.refetch()} /> : null}
+        {readFailed(settingsQuery) ? <ErrorState boxed title={SETTINGS_LOAD_ERROR} onRetry={() => void settingsQuery.refetch()} /> : null}
         {settingsQuery.isLoading ? <Skeleton rows={4} /> : null}
         {settings ? (
           <>
@@ -203,10 +214,10 @@ const SettingsPage = () => {
                 <h2 className="b2 w7 t3">{SETTINGS_GROUPS.agent}</h2>
                 <div className="box">
                   {consents.isLoading ? <Skeleton rows={1} /> : null}
-                  {consents.isError ? (
+                  {readFailed(consents) ? (
                     <ErrorState boxed title={SETTINGS_LOAD_ERROR} onRetry={() => void consents.refetch()} />
                   ) : null}
-                  {consents.data ? (
+                  {consentData ? (
                     personal ? (
                       aiOn ? (
                         <SettingsSwitch

@@ -8,7 +8,6 @@ import {
   NOTIFICATION_ERROR,
   NOTIFICATION_NOTE,
   NOTIFICATION_READ_ALL,
-  NOTIFICATION_READ_FAILED,
   NOTIFICATION_TITLE,
 } from '../constants'
 import NoticeRow from './notice-row'
@@ -16,7 +15,7 @@ import NearEnd from '@web/ui/near-end'
 
 const NotificationPanel = ({ onClose }: { onClose: () => void }) => {
   const query = useNotifications()
-  const { read, open, stays } = useNoticeActions(onClose)
+  const { read, readAll, open, stays } = useNoticeActions(onClose)
   const items = query.data?.data ?? []
   const unread = useHasUnread(items)
   const { message, tone, show } = useToast()
@@ -29,7 +28,7 @@ const NotificationPanel = ({ onClose }: { onClose: () => void }) => {
             type="button"
             className="c1 w7"
             disabled={read.isPending || !unread}
-            onClick={() => read.mutate('all', { onError: () => show(NOTIFICATION_READ_FAILED, { tone: 'err' }) })}
+            onClick={() => readAll((message) => show(message, { tone: 'err' }))}
           >
             {NOTIFICATION_READ_ALL}
           </button>

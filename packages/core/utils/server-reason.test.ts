@@ -1,7 +1,7 @@
 import { ApiError } from '@push/api-client'
 import { describe, expect, it } from 'vitest'
 
-import { serverReason } from './server-reason'
+import { readFailed, serverReason } from './server-reason'
 
 const error = (status: number, userMessage?: string) => new ApiError('x', 'X', status, null, userMessage)
 
@@ -18,5 +18,13 @@ describe('serverReason', () => {
     expect(serverReason(error(500, '잠시 문제가 생겼어요.'))).toBeUndefined()
     expect(serverReason(error(0, '연결이 안 돼요.'))).toBeUndefined()
     expect(serverReason(new Error('offline'))).toBeUndefined()
+  })
+})
+
+describe('readFailed', () => {
+  it('keeps what was read through no answer, a 429 and a 5xx, and drops it on a refusal', () => {
+    const after = (status: number) => readFailed({ isError: true, data: {}, error: error(status) })
+    for (const status of [0, 429, 500]) expect(after(status), String(status)).toBe(false)
+    for (const status of [401, 403, 404]) expect(after(status), String(status)).toBe(true)
   })
 })

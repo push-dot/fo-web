@@ -1,6 +1,10 @@
 import type { BlockedUser, ListEnvelope } from '@push/api-client'
 
 import { dateLabel, koreaDay } from '@web/core/utils/format'
+import { unanswered } from '@web/core/utils/server-reason'
+import { BLOCKED_COPY } from '../constants'
+
+export const unblockFailure = (error: unknown) => (unanswered(error) ? BLOCKED_COPY.unknown : BLOCKED_COPY.failed)
 
 export const blockedCount = (total: number | undefined) => (total === undefined ? '' : `${total}명`)
 
