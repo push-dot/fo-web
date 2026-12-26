@@ -1,5 +1,6 @@
+import { decoded } from '../utils/decoded'
 import { redactInviteCode } from '../utils/redact-invite'
-import { APP_NAME, MESSAGE_MAX, REPORT_LIMIT, REPORT_PATH, STACK_MAX } from './constants'
+import { APP_NAME, MESSAGE_MAX, REPORT_LIMIT, REPORT_PATH, RULE_NOT_LOADED, STACK_MAX } from './constants'
 
 let sent = 0
 
@@ -8,15 +9,25 @@ const describe = (error: unknown) =>
     ? { message: error.message, stack: error.stack ?? '' }
     : { message: String(error), stack: '' }
 
-export const reportError = (error: unknown) => {
-  if (import.meta.env.DEV || sent >= REPORT_LIMIT) return
-  sent += 1
+const loadMask = async () => {
+  try {
+    new RegExp('(?<=a)b').test('ab')
+    return (await import('../generated/sensitive-numbers')).maskSensitiveNumbers
+  } catch {
+    return null
+  }
+}
+
+const send = async (error: unknown) => {
   try {
     const { message, stack } = describe(error)
+    const path = decoded(window.location.pathname)
+    const mask = await loadMask()
+    const clean = (text: string) => redactInviteCode(mask ? mask(text) : text)
     const body = JSON.stringify({
-      message: redactInviteCode(message).slice(0, MESSAGE_MAX),
-      stack: redactInviteCode(stack).slice(0, STACK_MAX),
-      path: redactInviteCode(window.location.pathname),
+      message: mask ? clean(message).slice(0, MESSAGE_MAX) : RULE_NOT_LOADED,
+      stack: mask ? clean(stack).slice(0, STACK_MAX) : '',
+      path: clean(mask ? path : `/${path.split('/')[1]}`),
       build: new URL(import.meta.url).pathname,
       app: APP_NAME,
       version: import.meta.env.VITE_APP_VERSION ?? '',
@@ -25,6 +36,12 @@ export const reportError = (error: unknown) => {
   } catch {
     return
   }
+}
+
+export const reportError = (error: unknown) => {
+  if (import.meta.env.DEV || sent >= REPORT_LIMIT) return
+  sent += 1
+  void send(error)
 }
 
 const seen = new Set<string>()

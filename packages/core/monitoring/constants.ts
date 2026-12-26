@@ -7,3 +7,5 @@ export const REPORT_LIMIT = 5
 export const MESSAGE_MAX = 300
 
 export const STACK_MAX = 1500
+
+export const RULE_NOT_LOADED = 'masked: rule not loaded'

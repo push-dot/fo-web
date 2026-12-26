@@ -14,7 +14,7 @@ const everywhere = (config) => {
 }
 
 export default [
-  { ignores: ['dist/**', 'dist-ssr/**', 'dist-company/**', 'dist-personal/**', 'public/first-view.js'] },
+  { ignores: ['dist/**', 'dist-ssr/**', 'dist-company/**', 'dist-personal/**', 'public/first-view.js', 'packages/core/generated/**'] },
   ...web({
     uiFiles: ['src/pages/**', 'src/features/*/components/**', 'src/shared/ui/**', 'apps/*/pages/**', 'packages/pages/**', 'packages/features/*/components/**', 'packages/ui/*.{ts,tsx}', 'packages/ui/!(a2ui)/**'],
     infraModules: ['@push/api-client'],

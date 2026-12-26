@@ -1,3 +1,5 @@
+import { maskSensitiveNumbers } from '@web/core/generated/sensitive-numbers'
+import { decoded } from '@web/core/utils/decoded'
 import { redactInviteCode } from '@web/core/utils/redact-invite'
 import {
   REPORT_BODY_MAX,
@@ -64,16 +66,8 @@ const readCapped = async (request: Request) => {
   return new TextDecoder().decode(await new Blob(chunks).arrayBuffer())
 }
 
-const decoded = (text: string) => {
-  try {
-    return decodeURIComponent(text)
-  } catch {
-    return text
-  }
-}
-
 const scrub = (value: unknown) =>
-  decoded(typeof value === 'string' ? value : '')
+  maskSensitiveNumbers(decoded(typeof value === 'string' ? value : ''))
     .replace(/([\w/.:-])[?#][^\s"')\]]*/g, '$1')
     .replace(/(^|\s)[?#]\S*/g, '$1')
     .replace(SECRET_PAIR, '$1$2[redacted]')

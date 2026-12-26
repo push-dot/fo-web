@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { REPORT_BODY_MAX, REPORT_RATE_KEYS_MAX, REPORT_RATE_LIMIT } from './constants'
+import { maskSensitiveNumbers } from '@web/core/generated/sensitive-numbers'
+import { vectors } from '@web/testing/sensitive-number-vectors'
+import { decoded } from '@web/core/utils/decoded'
+import { REPORT_BODY_MAX, REPORT_FIELD_MAX, REPORT_RATE_KEYS_MAX, REPORT_RATE_LIMIT } from './constants'
 import { logReport } from './report'
 
 const ORIGIN = 'https://push.devcyjoon.tech'
@@ -14,6 +17,50 @@ const post = (body: string, headers: Record<string, string> = {}) =>
   })
 
 afterEach(() => vi.restoreAllMocks())
+
+const { today, masked, kept } = vectors()
+
+const logged = async (body: object, handle = logReport) => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+  log.mockClear()
+  await handle(post(JSON.stringify(body)))
+  return JSON.parse(String(log.mock.calls[0]?.[1])) as Record<string, string>
+}
+
+const withoutRule = async () => {
+  vi.resetModules()
+  vi.doMock('@web/core/generated/sensitive-numbers', () => ({ maskSensitiveNumbers: (text: string) => text }))
+  const { logReport: handle } = await import('./report')
+  vi.doUnmock('@web/core/generated/sensitive-numbers')
+  return handle
+}
+
+describe('sensitive numbers in the log', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('masks every case of the shared list in every text field', async () => {
+    vi.useFakeTimers({ now: new Date(today), toFake: ['Date'] })
+    const plain = await withoutRule()
+    for (const { text, masked: hidden } of masked) {
+      const fields = (value: string) => ({ message: value, stack: value, path: value, build: value, app: value, version: value })
+      expect(await logged(fields(text)), text).toEqual(await logged(fields(maskSensitiveNumbers(decoded(text))), plain))
+      expect((await logged(fields(text))).message, text).not.toBe(text)
+      expect(maskSensitiveNumbers(text), text).toBe(hidden)
+    }
+  })
+
+  it('leaves the kept cases as they were logged before the rule', async () => {
+    vi.useFakeTimers({ now: new Date(today), toFake: ['Date'] })
+    const plain = await withoutRule()
+    for (const text of kept) expect(await logged({ message: text }), text).toEqual(await logged({ message: text }, plain))
+  })
+
+  it('leaves no half of a number at the cut', async () => {
+    const { message } = await logged({ message: `${'x'.repeat(REPORT_FIELD_MAX - 10)} 900101-1234567` })
+    expect(message).toHaveLength(REPORT_FIELD_MAX)
+    expect(message).not.toContain('-12')
+  })
+})
 
 describe('logReport', () => {
   it('logs only the known fields with query strings, fragments and emails removed', async () => {

@@ -35,6 +35,10 @@ describe('isMasked', () => {
 })
 
 describe('attachedNotice', () => {
+  it('counts a reason it does not know as a removed original', () => {
+    expect(attachedNotice({ fileName: 'a.pdf', originalRemovedReason: 'SOMETHING_NEW' })).toBe(`a · ${MASKED_NOTICE}`)
+  })
+
   it('names the file of the answer, and says nothing when nothing was hidden', () => {
     expect(attachedNotice({ fileName: 'a.pdf', originalRemovedReason: 'SENSITIVE_NUMBER' })).toBe(`a · ${MASKED_NOTICE}`)
     expect(attachedNotice({ id: 'f1' })).toBeNull()
