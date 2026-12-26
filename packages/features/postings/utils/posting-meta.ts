@@ -1,7 +1,7 @@
 import type { PostingDetail } from '@push/api-client'
 import { DESCRIPTION_LIMIT, LOADING_TITLE, SITE_ORIGIN } from '@web/core/seo/constants'
 import type { PageMeta } from '@web/core/seo/page-meta'
-import { EMPLOYMENT_SCHEMA_TYPE, KST_END_OF_DAY, POSTING_MISSING_TITLE, REMOTE_LOCATION } from '../constants'
+import { EMPLOYMENT_SCHEMA_TYPE, KST_END_OF_DAY, POSTING_CLOSED_TITLE, POSTING_MISSING_TITLE, REMOTE_LOCATION } from '../constants'
 import { statusOf } from './posting-view'
 import { isDeadlinePassed } from '@web/core/utils/format'
 
@@ -58,5 +58,8 @@ export const postingMeta = (posting: PostingMetaSource, now = Date.now()): PageM
   }
 }
 
-export const postingPageMeta = (state: { posting?: PostingMetaSource; failed: boolean }, now = Date.now()): PageMeta =>
-  state.posting ? postingMeta(state.posting, now) : state.failed ? { title: POSTING_MISSING_TITLE, noindex: true } : { title: LOADING_TITLE }
+export const postingPageMeta = (state: { posting?: PostingMetaSource; failed: boolean; closed?: boolean }, now = Date.now()): PageMeta => {
+  if (state.posting) return postingMeta(state.posting, now)
+  if (!state.failed) return { title: LOADING_TITLE }
+  return { title: state.closed ? POSTING_CLOSED_TITLE : POSTING_MISSING_TITLE, noindex: true }
+}

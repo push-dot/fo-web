@@ -29,6 +29,8 @@ export const OFFER_PROFILE = '허브 프로필 보기'
 export const OFFER_POSTING = '함께 보낸 공고'
 
 export const OFFER_LOAD_ERROR = '제안을 불러오지 못했어요.'
+export const OFFER_GONE_TITLE = '지금은 볼 수 없는 제안이에요.'
+export const OFFER_GONE_BACK = '제안 목록으로 가기'
 
 export const OFFER_LIST_BACK = '제안함 목록'
 

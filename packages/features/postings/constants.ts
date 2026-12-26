@@ -161,6 +161,8 @@ export const POSTING_MISSING_TITLE = '공고를 찾을 수 없어요'
 export const REMOTE_LOCATION = /원격|재택|remote/i
 export const KST_END_OF_DAY = 'T23:59:59+09:00'
 export const POSTING_GONE_BACK = '공고 목록으로 가기'
+export const POSTING_CLOSED_TITLE = '마감됐거나 없는 공고예요'
+export const POSTING_CLOSED_BODY = '공고가 마감되면 더는 볼 수 없어요. 다른 공고를 둘러보세요.'
 export const BOOKMARK_UNKNOWN = '연결이 끊겨서 북마크가 바뀌었는지 확인하지 못했어요. 다시 눌러 주세요.'
 export const BOOKMARK_FAILED = '북마크를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.'
 export const APPLY_SOURCES_FAILED = '내 서류를 불러오지 못했어요'
@@ -186,5 +188,6 @@ export const editorMergedBoth = (labels: string[]) => `동료도 바꾼 칸(${la
 export const editorFieldRefused = (label: string) => `‘${label}’ 칸을 확인해 주세요.`
 
 export const DEADLINE_PASSED_NOTE = '지원 기간이 끝났어요.'
+export const APPLY_POSTING_CLOSED = '공고가 마감돼서 지원할 수 없어요.'
 export const OFFERS_UNREAD_NOTE = '받은 제안을 불러오지 못했어요. 수락한 제안이 있으면 지원할 수 있어요.'
 export const OFFERS_UNREAD_RETRY = '다시 시도'

@@ -54,9 +54,13 @@ describe('a posting that cannot be shown', () => {
     expect(get).not.toHaveBeenCalled()
   })
 
-  it('shows the not-found page for a 404 answer', async () => {
+  it('says the posting is closed or gone for a 404 answer, with the way to the list', async () => {
     get.mockRejectedValue(new ApiError('resource not found', 'NOT_FOUND', 404))
-    expect((await textAt(UUID)).text).toBe('없는 페이지')
+    const page = await textAt(UUID)
+    expect(page.text).toContain('마감됐거나 없는 공고예요')
+    expect(page.text).toContain('공고 목록으로 가기')
+    expect(page.robots).toContain('noindex')
+    expect(document.title).toContain('마감됐거나 없는 공고예요')
   })
 
   it('keeps the load failure with a retry for any other error', async () => {
