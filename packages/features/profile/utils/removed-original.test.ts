@@ -10,8 +10,9 @@ const removed = (id: string, fileName: string) => ({
 const normal = (id: string, fileName: string) => ({ id, fileName, originalRemovedReason: null })
 
 describe('removed originals', () => {
-  it('treats only RESIDENT_NUMBER as removed', () => {
+  it('treats any removal reason, known or not, as removed', () => {
     expect(isOriginalRemoved(removed('a', 'a.txt'))).toBe(true)
+    expect(isOriginalRemoved({ originalRemovedReason: 'SOMETHING_NEW' })).toBe(true)
     expect(isOriginalRemoved(normal('b', 'b.pdf'))).toBe(false)
     expect(isOriginalRemoved({})).toBe(false)
   })

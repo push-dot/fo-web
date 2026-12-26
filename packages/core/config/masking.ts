@@ -26,3 +26,11 @@ export const UPLOAD_REFUSALS: Readonly<Record<string, string>> = {
   PICTURE_LIMIT_REACHED: '오늘은 사진을 더 올릴 수 없어요. 내일 다시 올려 주세요.',
   [PICTURE_UPLOADS_OFF_CODE]: PICTURE_UPLOADS_OFF_NOTICE,
 }
+
+export const UNREADABLE_NOTICE = '글자를 읽을 수 없어서 올리지 않았어요. 글자를 선택할 수 있는 파일로 올려 주세요.'
+
+export const UNREADABLE_REASONS: Readonly<Record<string, string>> = {
+  SCANNED_PAGE: '스캔하거나 사진으로 찍은 쪽이 있어서 올리지 않았어요. 모든 쪽의 글자를 선택할 수 있는 파일로 올려 주세요.',
+  LOCKED_OR_DAMAGED: '파일이 잠겨 있거나 손상돼서 올리지 않았어요. 암호를 풀고 파일이 열리는지 확인한 뒤 다시 올려 주세요.',
+  TOO_LONG: '파일이 너무 길어서 올리지 않았어요. 나눠서 올려 주세요.',
+}

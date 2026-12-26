@@ -1,7 +1,7 @@
 import { ApiError } from '@push/api-client'
 import { describe, expect, it } from 'vitest'
 
-import { HELD_NOTICE, MASKED_NOTICE, PICTURE_UPLOADS_OFF_NOTICE } from '@web/core/config/masking'
+import { HELD_NOTICE, MASKED_NOTICE, PICTURE_UPLOADS_OFF_NOTICE, UNREADABLE_NOTICE } from '@web/core/config/masking'
 import { attachedNotice, isMasked, maskedNotice, uploadRefusal } from './masking'
 
 const refused = (code: string, status: number, details?: Record<string, unknown>) =>
@@ -35,6 +35,10 @@ describe('isMasked', () => {
 })
 
 describe('attachedNotice', () => {
+  it('counts a reason it does not know as a removed original', () => {
+    expect(attachedNotice({ fileName: 'a.pdf', originalRemovedReason: 'SOMETHING_NEW' })).toBe(`a · ${MASKED_NOTICE}`)
+  })
+
   it('names the file of the answer, and says nothing when nothing was hidden', () => {
     expect(attachedNotice({ fileName: 'a.pdf', originalRemovedReason: 'SENSITIVE_NUMBER' })).toBe(`a · ${MASKED_NOTICE}`)
     expect(attachedNotice({ id: 'f1' })).toBeNull()
@@ -60,9 +64,18 @@ describe('uploadRefusal', () => {
     expect(uploadRefusal(refused('PICTURE_HOLDS_NUMBER', 422))).toBe(HELD_NOTICE)
   })
 
+  it.each([
+    ['SCANNED_PAGE', '스캔하거나 사진으로 찍은 쪽이 있어서 올리지 않았어요. 모든 쪽의 글자를 선택할 수 있는 파일로 올려 주세요.'],
+    ['LOCKED_OR_DAMAGED', '파일이 잠겨 있거나 손상돼서 올리지 않았어요. 암호를 풀고 파일이 열리는지 확인한 뒤 다시 올려 주세요.'],
+    ['TOO_LONG', '파일이 너무 길어서 올리지 않았어요. 나눠서 올려 주세요.'],
+    ['SOMETHING_NEW', UNREADABLE_NOTICE],
+    [undefined, UNREADABLE_NOTICE],
+  ])('says why a file was not read: %s', (reason, text) => {
+    expect(uploadRefusal(refused('UNREADABLE_SOURCE', 422, { field: 'file', reason }))).toBe(text)
+  })
+
   it('leaves other failures to the screen', () => {
     expect(uploadRefusal(refused('INTERNAL', 500))).toBeNull()
-    expect(uploadRefusal(refused('UNREADABLE_SOURCE', 422))).toBeNull()
     expect(uploadRefusal(new Error('x'))).toBeNull()
   })
 })
