@@ -1,5 +1,6 @@
 import { PLAN_NAME, seatLimit, type EmployerPlanId } from '@web/features/billing'
 import { ApiError } from '@push/api-client'
+import { uploadRefusal } from '@web/core/utils/masking'
 import { retryAfterSec } from '@web/core/api/retry-after'
 
 export const VERIFY_LINK = '사업자 인증'
@@ -115,6 +116,8 @@ const COMPANY_LOGO_UNKNOWN = '연결이 끊겨서 로고가 바뀌었는지 확�
 const COMPANY_LOGO_WRONG_TYPE = 'JPG, PNG, WebP 사진만 올릴 수 있어요.'
 
 export const companyLogoError = (error: unknown) => {
+  const refusal = uploadRefusal(error)
+  if (refusal) return refusal
   if (error instanceof ApiError && error.status === 403) return MEMBERS_ADMIN_ONLY
   if (error instanceof ApiError && error.status === 0) return COMPANY_LOGO_UNKNOWN
   return error instanceof ApiError && error.status === 400 ? COMPANY_LOGO_WRONG_TYPE : COMPANY_LOGO_FAILED

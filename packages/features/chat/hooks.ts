@@ -51,6 +51,7 @@ import { creditState, useCompanyBilling, usePaymentsOpen } from '@web/features/b
 import { useEmployerPlan } from '../company'
 import { PLAN_NAME } from '@web/features/billing'
 import { usedPercent } from './utils/chat-usage'
+import { attachedNotice, uploadRefusal } from '@web/core/utils/masking'
 import { CHAT_LINK_LOST, UPLOAD_STOPPED_NOTICE, refusesFile } from './constants'
 
 const idle: ChatActions = {
@@ -285,9 +286,20 @@ export const useChatSession = ({
           if (out.file) {
             const form = new FormData()
             form.append('file', out.file)
-            await conversationsAttach(conversationId, form)
+            const attached = await conversationsAttach(conversationId, form).catch((error: unknown) => {
+              const refusal = uploadRefusal(error)
+              if (!refusal) throw error
+              composer.setText(out.text)
+              setAlert(refusal)
+              return null
+            })
+            if (!attached) return
             composer.setFile(null)
             if (current.stopped) setAlert(UPLOAD_STOPPED_NOTICE)
+            else {
+              const notice = attachedNotice(attached)
+              if (notice) setAlert(notice)
+            }
           }
           if (current.stopped) {
             composer.setText((typed) => composerAfterVanish(typed, out.text))

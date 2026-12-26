@@ -17,6 +17,8 @@ import { UNSAVED_RESTORED } from '@web/ui/constants'
 import { photoFailure, photoProblem } from '../utils/photo-problem'
 import LeaveDialog from '@web/ui/leave-dialog'
 import { useUnsavedGuard, useUnsavedStash } from '@web/core/utils/use-unsaved'
+import { PICTURE_UPLOADS_OFF_NOTICE } from '@web/core/config/masking'
+import { usePicturesOff } from '@web/core/utils/pictures-off'
 
 type ProfileEditFormProps = {
   profile: Profile
@@ -39,6 +41,7 @@ const ProfileEditForm = ({
   onPhotoFail,
 }: ProfileEditFormProps) => {
   const photoNoteId = useId()
+  const picturesOff = usePicturesOff()
   const photoRef = useRef<HTMLInputElement>(null)
   const [initial] = useState<ProfileDraft>(() => ({
     displayName: profile.displayName,
@@ -99,11 +102,17 @@ const ProfileEditForm = ({
         <div className="mp-photo">
           <ProfileAvatar name={draft.displayName || profile.displayName} src={photo} />
           <span className="mp-photo-copy">
-            <button type="button" className="btn sec sm" aria-describedby={photoNoteId} onClick={() => photoRef.current?.click()}>
-              {PROFILE_PHOTO.change}
-            </button>
-            <span className="c1 t3">{PROFILE_PHOTO.hint}</span>
-            <UploadNote id={photoNoteId} className="c1 t3" />
+            {picturesOff ? (
+              <span className="c1 t3" role="status">{PICTURE_UPLOADS_OFF_NOTICE}</span>
+            ) : (
+              <>
+                <button type="button" className="btn sec sm" aria-describedby={photoNoteId} onClick={() => photoRef.current?.click()}>
+                  {PROFILE_PHOTO.change}
+                </button>
+                <span className="c1 t3">{PROFILE_PHOTO.hint}</span>
+                <UploadNote id={photoNoteId} className="c1 t3" />
+              </>
+            )}
           </span>
           <input
             ref={photoRef}

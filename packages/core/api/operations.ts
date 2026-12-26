@@ -1,6 +1,7 @@
 import { ApiError, atDocumentRevision, readEvents, type Api, type Application, type DataEnvelope, type StreamEvent } from '@push/api-client'
 import { api, http } from './client'
 import { dropSlot, sameKeyData, sameKeyForm, sameKeyPost, slotFor, unanswered } from './same-key'
+import { notePictureRefusal } from '../utils/pictures-off'
 
 export const legalStatus = (...args: Parameters<Api['legal']>) => api.legal(...args)
 
@@ -308,7 +309,11 @@ export const meDeleteLink = (...args: Parameters<Api['me']['deleteLink']>) => ap
 
 export const meRestoreLink = (...args: Parameters<Api['me']['restoreLink']>) => api.me.restoreLink(...args)
 
-export const uploadsImage = (...args: Parameters<Api['uploads']['image']>) => api.uploads.image(...args)
+export const uploadsImage = (...args: Parameters<Api['uploads']['image']>) =>
+  api.uploads.image(...args).catch((error: unknown) => {
+    notePictureRefusal(error)
+    throw error
+  })
 
 export const meUnreadNotifications = () => http.get<{ data: { count: number } }>('me/notifications/unread').then((answer) => answer.data.count)
 

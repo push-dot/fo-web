@@ -1,0 +1,28 @@
+export const MASKED_NOTICE = '주민등록번호 같은 민감한 번호를 가리고 글자만 저장했어요.'
+
+export const MASKED_KIND_NAMES: Readonly<Record<string, string>> = {
+  RESIDENT_NUMBER: '주민등록번호',
+  PASSPORT: '여권번호',
+  DRIVER_LICENCE: '운전면허번호',
+  CARD: '카드 번호',
+  CARD_CODE: '카드 보안 코드',
+  ACCOUNT: '계좌번호',
+  HEALTH_INSURANCE: '건강보험증 번호',
+}
+
+export const maskedKindNotice = (name: string) => `${name}를 가리고 글자만 저장했어요.`
+
+export const heldKindNotice = (name: string) => `사진에 ${name}가 있어서 올리지 않았어요. 다른 사진을 올려 주세요.`
+
+export const HELD_NOTICE = '사진에 민감한 번호가 있어서 올리지 않았어요. 다른 사진을 올려 주세요.'
+
+export const PICTURE_UPLOADS_OFF_CODE = 'PICTURE_UPLOADS_OFF'
+
+export const PICTURE_UPLOADS_OFF_NOTICE = '지금은 사진을 올릴 수 없어요. 개인정보를 확인하는 기능을 준비하고 있어요.'
+
+export const UPLOAD_REFUSALS: Readonly<Record<string, string>> = {
+  PICTURE_NOT_READABLE: '사진 속 글자를 읽지 못해서 올리지 않았어요. 더 또렷한 사진을 올려 주세요.',
+  TEMPORARILY_UNAVAILABLE: '지금은 파일을 확인할 수 없어서 저장하지 않았어요. 잠시 뒤에 다시 올려 주세요.',
+  PICTURE_LIMIT_REACHED: '오늘은 사진을 더 올릴 수 없어요. 내일 다시 올려 주세요.',
+  [PICTURE_UPLOADS_OFF_CODE]: PICTURE_UPLOADS_OFF_NOTICE,
+}

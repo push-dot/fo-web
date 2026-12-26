@@ -122,7 +122,7 @@ const answer: typeof fetch = async (input, init) => {
     }
     const sourceIds = Array.isArray(payload.sourceIds) ? payload.sourceIds.map(String) : []
     const removed = allSources().find(
-      (source) => sourceIds.includes(source.id) && source.originalRemovedReason === 'RESIDENT_NUMBER',
+      (source) => sourceIds.includes(source.id) && Boolean(source.originalRemovedReason),
     )
     if (removed) {
       return failure(409, 'FILE_ORIGINAL_REMOVED', '원본 파일이 없어요', { sourceId: removed.id })

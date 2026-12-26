@@ -10,7 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ApplySheet from './apply-sheet'
 import { SAMPLE_APPLY_BLOCKED, SOURCE_AI, WITHDRAWN_APPLY_BLOCKED } from '../constants'
-import { FILE_NOT_CHECKED_NOTICE, ORIGINAL_REMOVED_NOTICE } from '@web/core/config/documents'
+import { FILE_NOT_CHECKED_NOTICE, ORIGINAL_REMOVED_APPLY_REASON } from '@web/core/config/documents'
+import { MASKED_NOTICE } from '@web/core/config/masking'
 import { APPLY_COMPANY_MISSING, APPLY_CONSENT_ERROR, APPLY_CONSENT_REQUIRED_ERROR, APPLY_LOCK, APPLY_RETRY, NO_DOCS_CTA, NO_DOCS_TITLE, ORIGINAL_BADGE, applyConfirmLabel, applyPair, defaultPicked, fileBadge, profileSub, pushDocSub, seoulWhen, sourceKindLabel, togglePick, uploadSub } from '../utils/apply-copy'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -378,7 +379,7 @@ describe('apply sheet', () => {
       )
 
       expect(row?.disabled).toBe(true)
-      expect(row?.textContent).toContain(ORIGINAL_REMOVED_NOTICE)
+      expect(row?.textContent).toContain(`${MASKED_NOTICE} ${ORIGINAL_REMOVED_APPLY_REASON}`)
       expect(row?.getAttribute('aria-checked')).toBe('false')
       await click(row)
       expect(row?.getAttribute('aria-checked')).toBe('false')
@@ -420,7 +421,7 @@ describe('apply sheet', () => {
         item.textContent?.includes('포트폴리오'),
       )
       expect(row?.disabled).toBe(true)
-      expect(row?.textContent).toContain(ORIGINAL_REMOVED_NOTICE)
+      expect(row?.textContent).toContain(`${MASKED_NOTICE} ${ORIGINAL_REMOVED_APPLY_REASON}`)
       expect(confirmButton()?.textContent).toBe(applyConfirmLabel(1))
       expect(document.querySelector('.apply-error')).toBeNull()
     } finally {

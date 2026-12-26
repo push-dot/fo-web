@@ -43,7 +43,7 @@ vi.mock('../../../ui/toast', () => ({
   useToast: () => ({ message: null, tone: 'info', action: null, show: mocks.toastShow }),
 }))
 
-const UNREADABLE = '글자를 읽을 수 없는 파일이에요. 글자를 선택할 수 있는 PDF나 Word 파일로 올려 주세요.'
+const UNREADABLE = '글자를 읽을 수 없는 파일이에요. 암호를 풀고, 열리는지 확인한 뒤 글자를 선택할 수 있는 PDF나 Word 파일로 올려 주세요. 너무 긴 파일은 나눠서 올려 주세요.'
 
 const existing: ListedSource = {
   id: 'u1',
@@ -119,8 +119,17 @@ describe('documents panel upload failures', () => {
     expect(mocks.toastShow).not.toHaveBeenCalled()
   })
 
-  it('keeps the existing failure toast for 503', async () => {
+  it('shows the refusal under the file name when the check cannot answer', async () => {
     mocks.upload.mockRejectedValue(new ApiError('down', 'TEMPORARILY_UNAVAILABLE', 503))
+    await render()
+    await pick('이력서.pdf')
+
+    expect(alert()?.textContent).toContain('지금은 파일을 확인할 수 없어서 저장하지 않았어요. 잠시 뒤에 다시 올려 주세요.')
+    expect(mocks.toastShow).not.toHaveBeenCalled()
+  })
+
+  it('keeps the failure toast for any other 503', async () => {
+    mocks.upload.mockRejectedValue(new ApiError('down', 'INTERNAL', 503))
     await render()
     await pick('이력서.pdf')
 

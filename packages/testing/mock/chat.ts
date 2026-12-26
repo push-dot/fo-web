@@ -344,7 +344,7 @@ export const handleEmployerChat = async (method: string, url: URL, pathname: str
   if (attachment && method === 'POST') {
     if ((companyMe()?.plan ?? null) !== 'ULTRA') return planRequired('ULTRA', 'Ultra에서 외부 PDF를 올릴 수 있어요')
     const form = await readForm(input, init)
-    return json(201, { data: { id: 'file-1', fileName: fileNameOf(form?.get('file') ?? null) } })
+    return json(201, { data: { id: 'file-1', fileName: fileNameOf(form?.get('file') ?? null), maskedKinds: [] } })
   }
   const messagesPath = tail.match(/^\/conversations\/([^/]+)\/messages$/)
   if (messagesPath && (method === 'GET' || method === 'POST')) {
