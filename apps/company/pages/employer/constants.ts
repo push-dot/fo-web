@@ -108,7 +108,17 @@ export const INVITE_PERKS = [
 
 export const INVITE_GOOGLE = 'Google로 수락하기'
 
-export const INVITE_EMAIL_ACCEPT = '이메일로 가입하고 수락하기'
+export const INVITE_EMAIL_ACCEPT = '초대 수락하기'
+export const INVITE_JOIN = '가입하고 수락하기'
+export const INVITE_JOINING = '가입하는 중이에요…'
+export const INVITE_JOIN_NAME = '이름을 확인해 주세요.'
+export const INVITE_JOIN_TERMS = '약관 동의를 확인하지 못했어요. 새로 고친 뒤 다시 눌러 주세요.'
+export const INVITE_JOIN_DEAD = '이 초대는 쓸 수 없어요. 초대한 사람에게 새 초대를 부탁해 주세요.'
+export const INVITE_JOIN_TAKEN = '이 이메일은 이미 기업 계정이 있어요. 로그인하면 초대를 수락할 수 있어요.'
+export const INVITE_JOIN_TAKEN_LOGIN = '로그인하고 수락하기'
+export const INVITE_JOIN_PERSONAL = '이 이메일은 개인 계정이라 초대를 받을 수 없어요. 초대한 사람에게 다른 이메일로 다시 초대해 달라고 해 주세요.'
+export const INVITE_JOIN_LIMIT = '요청이 많아요. 잠시 뒤 다시 눌러 주세요.'
+export const INVITE_JOIN_FAILED = '가입하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'
 
 export const INVITE_LIMIT = '초대받은 이메일로만 들어올 수 있어요 · 7일 뒤 만료돼요'
 

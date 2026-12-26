@@ -3,7 +3,7 @@ import { sessionStore } from '@web/core/session/session'
 import { isWebView } from '@web/core/utils/bridge'
 import { LEGAL_VERSION_14 } from '@web/core/api/legal-versions'
 import { APP_PROFILES, HUB_PROFILES, LISTINGS, SEARCH_BOARDS } from './fixtures'
-import { handleBilling, handleContact, handleInvite, handleOAuth, handlePhone, setFlag, switchResponse, tokenExpired } from './account'
+import { handleBilling, handleContact, handleInvite, handleInviteSignup, handleOAuth, handlePhone, setFlag, switchResponse, tokenExpired } from './account'
 import { handleEmployerChat } from './chat'
 import { handleCommunity } from './community'
 import { APP_VIEWER_ID, MEMBER_EMAIL, MEMBER_USER, REPEAT_MARK, TAKEN_EMAILS, allSources, catalogPage, companyRecord, detailFor, failure, feed, filteredPostings, hubProfiles, json, libraryItem, listings, loginPersona, matches, mockSession, mockSwitch, ownedPostingResponse, persona, present, profileById, readJson, routeTail, sentPost, signedOf, withFlags } from './core'
@@ -81,7 +81,7 @@ const answer: typeof fetch = async (input, init) => {
       },
     })
   }
-  const auth = (await handleOAuth(method, tail, url)) ?? (await handleInvite(method, tail))
+  const auth = (await handleOAuth(method, tail, url)) ?? (await handleInvite(method, tail)) ?? (await handleInviteSignup(method, tail, input, init))
   if (auth) return auth
   const contactResponse = await handleContact(method, tail, input, init)
   if (contactResponse) return contactResponse

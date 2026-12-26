@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import signup from '@web/pages/login/employer-signup.tsx?raw'
+import signup from '@web/pages/login/signup-fields.tsx?raw'
 import editor from './posting-editor-page.tsx?raw'
 
 describe('employer inputs stop where the server does', () => {

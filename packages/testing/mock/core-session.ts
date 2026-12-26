@@ -78,6 +78,7 @@ export const MOCK_SWITCHES = [
   'invite-accept-wait',
   'invite-expired',
   'invite-invalid',
+  'invite-join-limit',
   'invite-other-account',
   'links-empty',
   'load-fail',

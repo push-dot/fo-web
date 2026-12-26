@@ -37,7 +37,7 @@ afterEach(() => {
 
 describe('ms= switches', () => {
   it('knows the mock switches, including terms-again, and ignores unknown names', () => {
-    expect(MOCK_SWITCHES).toHaveLength(60)
+    expect(MOCK_SWITCHES).toHaveLength(61)
     expect(MOCK_SWITCHES).toContain('terms-again')
     expect(MOCK_SWITCHES).toContain('docs-removed')
     expect(MOCK_SWITCHES).toContain('ai-transfer-on')

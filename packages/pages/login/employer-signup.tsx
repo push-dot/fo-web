@@ -1,6 +1,5 @@
-import { hostHref } from '@web/core/config/hosts'
 import type { BusinessInput } from '@push/api-client'
-import { ApiError, AccountTypeControl, AuthCheck, CodeStep, RepresentativePhone, TERM_VIEW, TERMS_PRIVACY_POLICY, authEmailSignup, authEmailSignupBusiness, authEmailSignupCode, authEmailSignupPhone, authEmailSignupPhoneSend, sendCooldown, signupRestart, toE164, keepSignup, readSignupKept, MAIL_CODE_TTL_MS, type CodeCopy } from '@web/auth'
+import { ApiError, AccountTypeControl, CodeStep, RepresentativePhone, authEmailSignup, authEmailSignupBusiness, authEmailSignupCode, authEmailSignupPhone, authEmailSignupPhoneSend, sendCooldown, signupRestart, toE164, keepSignup, readSignupKept, MAIL_CODE_TTL_MS, type CodeCopy } from '@web/auth'
 import { CODE_CHANGE, CODE_EXPIRED, CODE_LIMIT_DETAIL, CODE_PLACEHOLDER, CODE_RESEND, CODE_TITLE, CODE_WRONG, CODE_LEAD_TAIL, MAIL_CODE_CHANGE, MAIL_CODE_EXPIRED, MAIL_CODE_LEAD_TAIL, MAIL_CODE_LIMIT_DETAIL, MAIL_CODE_PLACEHOLDER, MAIL_CODE_RESEND, MAIL_CODE_TITLE, MAIL_CODE_WRONG, SIGNUP_RESTART, codeLimitTitle, mailCodeLimitTitle } from '@web/auth'
 import { EMAIL_TAKEN_EMPLOYER_COPY, EMAIL_TAKEN_PERSONAL_COPY } from '@web/auth'
 import { emailSignupInput, emailTakenCopy } from '@web/auth'
@@ -12,8 +11,9 @@ import { shownVersion, useLegalStatus } from '@web/core/api/legal'
 import { isFreeMail } from '@web/core/utils/free-mail'
 import { withCleanup } from '@web/core/utils/with-cleanup'
 import Icon from '@web/ui/icon'
+import { NameField, TermsConsent } from './signup-fields'
 import { useStepHistory } from './use-step-history'
-import { EMAIL_LABEL, FREE_MAIL_SIGNUP_COPY, MAIL_WITH_DOMAIN, SIGNUP_BAD_MAIL_COPY, LOGIN_SUBMIT_COPY, NAME_LABEL, SIGNUP_BUSINESS_LEAD, SIGNUP_BUSINESS_TITLE, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_MAIL_FAILED_COPY, SIGNUP_PHONE_NOTICE, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY, TERMS_COLLECTION_LINK, TERMS_LABEL, TERMS_REQUIRED, TERMS_SERVICE_LINK } from './constants'
+import { EMAIL_LABEL, FREE_MAIL_SIGNUP_COPY, MAIL_WITH_DOMAIN, SIGNUP_BAD_MAIL_COPY, LOGIN_SUBMIT_COPY, SIGNUP_BUSINESS_LEAD, SIGNUP_BUSINESS_TITLE, SIGNUP_EMPLOYER_TITLE, SIGNUP_HAS_ACCOUNT, SIGNUP_LEAD, SIGNUP_MAIL_FAILED_COPY, SIGNUP_PHONE_NOTICE, SIGNUP_SENDING_COPY, SIGNUP_SUBMIT_COPY } from './constants'
 
 type Step = 'form' | 'mail' | 'business' | 'phone' | 'phoneCode'
 
@@ -255,18 +255,7 @@ const EmployerSignup = ({
         onChange={(next) => next === 'PERSONAL' && onPersonal()}
       />
       <form className="auth-stack" onSubmit={(event) => void submit(event)}>
-        <label className="auth-block">
-          <span className="auth-label">{NAME_LABEL}</span>
-          <span className="auth-control">
-            <input maxLength={80}
-              value={displayName}
-              autoComplete="name"
-              required
-              pattern=".*\S.*"
-              onChange={(event) => setDisplayName(event.target.value)}
-            />
-          </span>
-        </label>
+        <NameField value={displayName} onChange={setDisplayName} />
         <label className="auth-block">
           <span id={emailLabelId} className="auth-label">{EMAIL_LABEL}</span>
           <span className={emailError ? 'auth-control err' : 'auth-control'}>
@@ -295,28 +284,7 @@ const EmployerSignup = ({
             </span>
           ) : null}
         </label>
-        <div className="auth-consents">
-          <AuthCheck checked={terms} onChange={setTerms}>
-            <span>
-              <span className="auth-check-title">
-                {TERMS_LABEL}
-                <span className="auth-req">{TERMS_REQUIRED}</span>
-              </span>
-              <span className="auth-hint">{SIGNUP_PHONE_NOTICE}</span>
-            </span>
-          </AuthCheck>
-          <span className="auth-legal-links">
-            <a href={`/terms/${version}`} target="_blank" rel="noreferrer">
-              {TERMS_SERVICE_LINK}
-            </a>
-            <a href={hostHref(`${TERM_VIEW.privacy}/${version}`)} target="_blank" rel="noreferrer">
-              {TERMS_COLLECTION_LINK}
-            </a>
-            <a href={`/privacy/${version}`} target="_blank" rel="noreferrer">
-              {TERMS_PRIVACY_POLICY}
-            </a>
-          </span>
-        </div>
+        <TermsConsent checked={terms} onChange={setTerms} version={version} notice={SIGNUP_PHONE_NOTICE} />
         {error && !emailError ? (
           <p className="auth-error" role="alert">
             {error}
