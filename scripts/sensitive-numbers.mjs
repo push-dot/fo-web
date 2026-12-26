@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dirname, '..')
-const COPIES = ['packages/contracts/src/sensitive-numbers.ts', 'packages/contracts/sensitive-number-vectors.json']
+const COPIES = ['packages/contracts/src/sensitive-numbers.ts', 'packages/contracts/src/sensitive-fold.ts', 'packages/contracts/sensitive-number-vectors.json']
 
 const args = process.argv.slice(2)
 const from = args.includes('--from') ? args[args.indexOf('--from') + 1] : undefined

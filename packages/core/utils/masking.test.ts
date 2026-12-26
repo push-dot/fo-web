@@ -1,7 +1,7 @@
 import { ApiError } from '@push/api-client'
 import { describe, expect, it } from 'vitest'
 
-import { HELD_NOTICE, MASKED_NOTICE, PICTURE_UPLOADS_OFF_NOTICE, UNREADABLE_NOTICE } from '@web/core/config/masking'
+import { HELD_NOTICE, HOLDS_FILES_NOTICE, MASKED_NOTICE, TEXT_ONLY_NOTICE, PICTURE_UPLOADS_OFF_NOTICE, UNREADABLE_NOTICE } from '@web/core/config/masking'
 import { attachedNotice, isMasked, maskedNotice, uploadRefusal } from './masking'
 
 const refused = (code: string, status: number, details?: Record<string, unknown>) =>
@@ -20,7 +20,17 @@ describe('maskedNotice', () => {
     [['SOMETHING_NEW'], MASKED_NOTICE],
     [[], MASKED_NOTICE],
   ])('%j', (kinds, text) => {
-    expect(maskedNotice(kinds)).toBe(text)
+    expect(maskedNotice({ maskedKinds: kinds })).toBe(text)
+  })
+
+  it.each([
+    ['RESIDENT_NUMBER', [], MASKED_NOTICE],
+    ['SENSITIVE_NUMBER', [], MASKED_NOTICE],
+    ['HOLDS_FILES', [], HOLDS_FILES_NOTICE],
+    ['HOLDS_FILES', ['PASSPORT'], '여권번호를 가리고 글자만 저장했어요.'],
+    ['SOMETHING_NEW', [], TEXT_ONLY_NOTICE],
+  ])('follows the reason %s with kinds %j', (originalRemovedReason, maskedKinds, text) => {
+    expect(maskedNotice({ originalRemovedReason, maskedKinds })).toBe(text)
   })
 })
 
@@ -36,7 +46,7 @@ describe('isMasked', () => {
 
 describe('attachedNotice', () => {
   it('counts a reason it does not know as a removed original', () => {
-    expect(attachedNotice({ fileName: 'a.pdf', originalRemovedReason: 'SOMETHING_NEW' })).toBe(`a · ${MASKED_NOTICE}`)
+    expect(attachedNotice({ fileName: 'a.pdf', originalRemovedReason: 'SOMETHING_NEW' })).toBe(`a · ${TEXT_ONLY_NOTICE}`)
   })
 
   it('names the file of the answer, and says nothing when nothing was hidden', () => {
@@ -47,7 +57,7 @@ describe('attachedNotice', () => {
 
 describe('uploadRefusal', () => {
   it.each([
-    ['PICTURE_NOT_READABLE', 422, '사진 속 글자를 읽지 못해서 올리지 않았어요. 더 또렷한 사진을 올려 주세요.'],
+    ['PICTURE_NOT_READABLE', 422, '사진 속 글자를 읽지 못해서 올리지 않았어요. 더 또렷한 JPG나 PNG 사진을 올려 주세요.'],
     ['TEMPORARILY_UNAVAILABLE', 503, '지금은 파일을 확인할 수 없어서 저장하지 않았어요. 잠시 뒤에 다시 올려 주세요.'],
     ['PICTURE_LIMIT_REACHED', 429, '오늘은 사진을 더 올릴 수 없어요. 내일 다시 올려 주세요.'],
     ['PICTURE_UPLOADS_OFF', 422, PICTURE_UPLOADS_OFF_NOTICE],

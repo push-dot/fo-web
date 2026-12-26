@@ -1,5 +1,8 @@
-export const ORIGINAL_REMOVED_APPLY_REASON =
-  '원본을 저장하지 않아서 지원할 때 낼 수 없어요. 번호를 뺀 파일을 올리면 낼 수 있어요.'
+export const ORIGINAL_ONLY_APPLY_REASON = '원본을 저장하지 않아서 지원할 때 낼 수 없어요.'
+
+export const ORIGINAL_REMOVED_APPLY_REASON = `${ORIGINAL_ONLY_APPLY_REASON} 번호를 뺀 파일을 올리면 낼 수 있어요.`
+
+export const HOLDS_FILES_APPLY_REASON = `${ORIGINAL_ONLY_APPLY_REASON} 안에 든 파일을 뺀 문서를 올리면 낼 수 있어요.`
 
 export const ORIGINAL_REMOVED_AGAIN_PREFIX = '번호가 아니라면 '
 

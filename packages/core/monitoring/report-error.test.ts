@@ -123,7 +123,8 @@ describe('sensitive numbers in a report', () => {
     vi.useFakeTimers({ now: new Date(today), toFake: ['Date'] })
     for (const { text } of masked) {
       const body = await sent(await load(), text)
-      expect([body.message, body.stack], text).toEqual([maskSensitiveNumbers(text), maskSensitiveNumbers(text)])
+      const hidden = maskSensitiveNumbers(text)
+      expect([body.message, body.stack], text).toEqual([hidden.slice(0, MESSAGE_MAX), hidden.slice(0, STACK_MAX)])
       expect(body.message, text).not.toBe(text)
     }
   })

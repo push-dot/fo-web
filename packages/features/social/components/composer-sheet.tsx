@@ -6,6 +6,7 @@ import { useId, useRef, useState } from 'react'
 import { COMPOSER_PROMPT, COMPOSER_ACTION, COMPOSE_CANCEL, COMPOSE_CATEGORY_HINT, COMPOSE_ERRORS, COMPOSE_SUBMIT, POST_BODY_MAX, POST_IMAGE_MAX, POST_TITLE_MAX, PICTURE_COPY, PICTURE_TYPES, DISCARD_COPY, EDIT_COPY, EDITED_KEYS } from '../constants'
 import { postsCreate, postsEdit, uploadsImage } from '../api/fetchers'
 import { displayName, lengthCount } from '@web/core/utils/format'
+import BusySpin from '@web/ui/busy-spin'
 import ConfirmDialog from '@web/ui/confirm-dialog'
 import Dialog from '@web/ui/dialog'
 import Icon from '@web/ui/icon'
@@ -186,7 +187,7 @@ const ComposerSheet = ({ initialCategory, post, onClose, onType, alsoDirty = fal
           }}
         />
         {picturesOff ? null : (
-          <button type="button" className="hbtn cmp-image" aria-label="사진 추가" aria-describedby={noteId} onClick={() => fileInput.current?.click()}>
+          <button type="button" className="hbtn cmp-image" aria-label="사진 추가" aria-describedby={noteId} disabled={create.isPending} onClick={() => fileInput.current?.click()}>
             <Icon name="image" size={20} />
           </button>
         )}
@@ -194,7 +195,8 @@ const ComposerSheet = ({ initialCategory, post, onClose, onType, alsoDirty = fal
         <button type="button" className="btn sec" onClick={leave}>
           {COMPOSE_CANCEL}
         </button>
-        <button type="button" className="btn pri" disabled={create.isPending} onClick={(event) => submit(event.currentTarget.closest('[role=dialog]'))}>
+        <button type="button" className="btn pri" aria-busy={create.isPending} disabled={create.isPending} onClick={(event) => submit(event.currentTarget.closest('[role=dialog]'))}>
+          {create.isPending ? <BusySpin /> : null}
           {post ? EDIT_COPY.save : COMPOSE_SUBMIT}
         </button>
       </div>

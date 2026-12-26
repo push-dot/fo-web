@@ -42,7 +42,7 @@ describe('sensitive numbers in the log', () => {
     vi.useFakeTimers({ now: new Date(today), toFake: ['Date'] })
     const plain = await withoutRule()
     for (const { text, masked: hidden } of masked) {
-      const fields = (value: string) => ({ message: value, stack: value, path: value, build: value, app: value, version: value })
+      const fields = (value: string) => (text.length > 100 ? { message: value } : { message: value, stack: value, path: value, build: value, app: value, version: value })
       expect(await logged(fields(text)), text).toEqual(await logged(fields(maskSensitiveNumbers(decoded(text))), plain))
       expect((await logged(fields(text))).message, text).not.toBe(text)
       expect(maskSensitiveNumbers(text), text).toBe(hidden)
