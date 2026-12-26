@@ -1,11 +1,12 @@
 import { useId, useState, type FormEvent } from 'react'
 
+import { unanswered } from '@web/core/utils/server-reason'
 import { withCleanup } from '@web/core/utils/with-cleanup'
-import { CODE_SEND_LATER, PHONE_SEND, REP_PHONE_LABEL, REP_PHONE_LEAD, REP_PHONE_TITLE, SMS_UNAVAILABLE } from './copy'
+import { CODE_SEND_LATER, PHONE_SEND, SMS_SEND_UNKNOWN, REP_PHONE_LABEL, REP_PHONE_LEAD, REP_PHONE_TITLE, SMS_UNAVAILABLE } from './copy'
 import { formatPhone, validPhone } from '../utils/phone'
 
 const sendFailure = (caught: unknown) =>
-  (caught as { code?: string } | null)?.code === 'RATE_LIMITED' ? CODE_SEND_LATER : SMS_UNAVAILABLE
+  unanswered(caught) ? SMS_SEND_UNKNOWN : (caught as { code?: string } | null)?.code === 'RATE_LIMITED' ? CODE_SEND_LATER : SMS_UNAVAILABLE
 
 const RepresentativePhone = ({
   initial = '',

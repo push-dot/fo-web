@@ -45,7 +45,7 @@ const CodeStep = ({
   const codeErrorId = useId()
   const errorId = useId()
 
-  useEffect(() => input.current?.focus(), [])
+  useEffect(() => input.current?.focus(), [resendAt])
 
   const waiting = resendAt - now
   useEffect(() => {
@@ -95,9 +95,10 @@ const CodeStep = ({
   }
 
   const again = codeState?.kind === 'expired' || codeState?.kind === 'limit'
+  const held = again && waiting > 0
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (pending) return
+    if (pending || held) return
     if (again) void resend()
     else if (code.length === 6) void verify()
   }
@@ -157,7 +158,7 @@ const CodeStep = ({
             </button>
           </div>
         </div>
-        <button type="submit" aria-busy={pending} className={again || code.length === 6 ? 'auth-btn pri' : 'auth-btn pri dis'} disabled={pending}>
+        <button type="submit" aria-busy={pending} className={(again && !held) || (!again && code.length === 6) ? 'auth-btn pri' : 'auth-btn pri dis'} disabled={pending || held}>
           {again ? copy.resend : CODE_SUBMIT}
         </button>
       </form>

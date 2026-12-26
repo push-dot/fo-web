@@ -95,6 +95,12 @@ describe('employer sign-up with free mail', () => {
     expect(container?.textContent).not.toContain('로그인에 실패했어요')
   })
 
+  it('does not say the mail was not sent when no answer arrived', async () => {
+    signup.mockRejectedValueOnce(new ApiError('fetch failed', 'NETWORK', 0, null))
+    await fill('hr@acme.kr')
+    expect(container?.textContent).toContain('연결이 끊겨서 인증 코드가 갔는지 확인하지 못했어요. 메일함을 보고 다시 눌러 주세요.')
+  })
+
   it('links to the built version and sends it with the employer sign-up while /legal fails', async () => {
     const hrefs = [...(container?.querySelectorAll('a') ?? [])].map((link) => link.getAttribute('href'))
     expect(hrefs).toContain(`/terms/${LEGAL_VERSION}`)
