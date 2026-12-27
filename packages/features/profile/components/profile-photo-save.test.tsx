@@ -32,6 +32,8 @@ describe('saving a profile while the photo uploads', () => {
     })
     const button = page.querySelector<HTMLButtonElement>('button[type="submit"]')!
     expect(button.disabled).toBe(true)
+    const change = page.querySelector<HTMLButtonElement>('.mp-photo button')!
+    expect([change.disabled, change.getAttribute('aria-busy')]).toEqual([true, 'true'])
     await act(async () => finish({ key: 'k', url: '/k.png' }))
     expect(button.disabled).toBe(false)
     await act(async () => button.click())

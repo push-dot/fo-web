@@ -2,16 +2,24 @@ import { LEGAL_OPERATOR } from '@push/shared/contact'
 import {
   ORIGINAL_REMOVED_AGAIN_PREFIX,
   ORIGINAL_REMOVED_AGAIN_SUFFIX,
+  HOLDS_FILES_APPLY_REASON,
+  ORIGINAL_ONLY_APPLY_REASON,
+  ORIGINAL_REMOVED_APPLY_REASON,
 } from '@web/core/config/documents'
-import { maskedNotice } from '@web/core/utils/masking'
+import { maskedNotice, removedWithoutNumber } from '@web/core/utils/masking'
 
-type Props = { again?: boolean; kinds?: string[]; reason?: string; className?: string }
+type Props = { file: object; again?: boolean; applying?: boolean; className?: string }
 
-const OriginalRemovedNotice = ({ again = false, kinds, reason, className }: Props) => (
+const applyReason = (other: string | null) => {
+  if (!other) return ORIGINAL_REMOVED_APPLY_REASON
+  return other === 'HOLDS_FILES' ? HOLDS_FILES_APPLY_REASON : ORIGINAL_ONLY_APPLY_REASON
+}
+
+const OriginalRemovedNotice = ({ file, again = false, applying = false, className }: Props) => (
   <span className={className}>
-    {maskedNotice(kinds)}
-    {reason ? ` ${reason}` : null}
-    {again ? (
+    {maskedNotice(file)}
+    {applying ? ` ${applyReason(removedWithoutNumber(file))}` : null}
+    {again && !removedWithoutNumber(file) ? (
       <>
         {' '}
         {ORIGINAL_REMOVED_AGAIN_PREFIX}

@@ -8,7 +8,7 @@ export const handleLibrary = async (method: string, url: URL, pathname: string, 
   }
   if (method === 'POST' && tail === '/sources') {
     if (mockSwitch('docs-unreadable')) {
-      return failure(422, 'UNREADABLE_SOURCE', '글자를 읽을 수 없는 파일이에요', { field: 'file' })
+      return failure(422, 'UNREADABLE_SOURCE', '글자를 읽을 수 없는 파일이에요', { field: 'file', reason: 'SCANNED_PAGE' })
     }
     const form = await readForm(input, init)
     const file = form?.get('file')

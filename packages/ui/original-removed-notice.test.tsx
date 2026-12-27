@@ -15,7 +15,7 @@ describe('OriginalRemovedNotice', () => {
     document.body.appendChild(container)
     root = createRoot(container)
     await act(async () => {
-      root?.render(createElement(OriginalRemovedNotice, { again }))
+      root?.render(createElement(OriginalRemovedNotice, { again, file: { originalRemovedReason: 'RESIDENT_NUMBER' } }))
     })
   }
 

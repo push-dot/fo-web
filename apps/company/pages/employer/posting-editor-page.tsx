@@ -11,6 +11,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { assetUrl } from '@web/core/api/client'
 import { useSession } from '@web/core/session/use-session'
 import Icon from '@web/ui/icon'
+import BusySpin from '@web/ui/busy-spin'
 import UploadNote from '@web/ui/upload-note'
 import ConfirmDialog from '@web/ui/confirm-dialog'
 import ErrorState from '@web/ui/error-state'
@@ -345,15 +346,15 @@ const PostingEditorPage = () => {
               {assetUrl(form.imageUrl) ? <img src={assetUrl(form.imageUrl)} alt="" /> : <b>{[...companyName][0] ?? ''}</b>}
             </div>
             {picturesOff ? null : (
-              <button type="button" className="btn sec sm editor-image" disabled={upload.isPending} aria-describedby={imageNoteId} onClick={() => imageRef.current?.click()}>
-                <Icon name="image" size={16} />
+              <button type="button" className="btn sec sm editor-image" aria-busy={upload.isPending} disabled={upload.isPending} aria-describedby={imageNoteId} onClick={() => imageRef.current?.click()}>
+                {upload.isPending ? <BusySpin /> : <Icon name="image" size={16} />}
                 {IMAGE_CHANGE}
               </button>
             )}
             <input
               ref={imageRef}
               type="file"
-              accept="image/*"
+              accept="image/png,image/jpeg,image/webp"
               hidden
               aria-describedby={imageNoteId}
               onChange={(event) => {
@@ -388,8 +389,8 @@ const PostingEditorPage = () => {
         ) : (
           <>
             <UploadNote id={barNoteId} className="c1 t3 editor-bar-note" />
-            <button type="button" className="btn sec lg msq editor-image" aria-label={IMAGE_CHANGE} disabled={upload.isPending} aria-describedby={barNoteId} onClick={() => barImageRef.current?.click()}>
-              <Icon name="image" size={20} />
+            <button type="button" className="btn sec lg msq editor-image" aria-label={IMAGE_CHANGE} aria-busy={upload.isPending} disabled={upload.isPending} aria-describedby={barNoteId} onClick={() => barImageRef.current?.click()}>
+              {upload.isPending ? <BusySpin /> : <Icon name="image" size={20} />}
               <span className="msq-text">{IMAGE_CHANGE}</span>
             </button>
           </>
@@ -397,7 +398,7 @@ const PostingEditorPage = () => {
         <input
           ref={barImageRef}
           type="file"
-          accept="image/*"
+          accept="image/png,image/jpeg,image/webp"
           hidden
           aria-describedby={barNoteId}
           onChange={(event) => {

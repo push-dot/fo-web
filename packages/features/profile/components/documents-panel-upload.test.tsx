@@ -43,7 +43,7 @@ vi.mock('../../../ui/toast', () => ({
   useToast: () => ({ message: null, tone: 'info', action: null, show: mocks.toastShow }),
 }))
 
-const UNREADABLE = '글자를 읽을 수 없는 파일이에요. 암호를 풀고, 열리는지 확인한 뒤 글자를 선택할 수 있는 PDF나 Word 파일로 올려 주세요. 너무 긴 파일은 나눠서 올려 주세요.'
+const UNREADABLE = '글자를 읽을 수 없어서 올리지 않았어요. 글자를 선택할 수 있는 파일로 올려 주세요.'
 
 const existing: ListedSource = {
   id: 'u1',

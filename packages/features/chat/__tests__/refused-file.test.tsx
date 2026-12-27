@@ -7,7 +7,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { expect, it, vi } from 'vitest'
 import type { SurfaceHost } from '@web/ui/a2ui'
 import { conversationsAttach } from '../api/fetchers'
-import { PDF_REFUSED, streamErrorText } from '../constants'
+import { UNREADABLE_NOTICE } from '@web/core/config/masking'
+import { streamErrorText } from '../constants'
 import { useChatSession, type Outgoing } from '../hooks'
 
 vi.mock('../api/fetchers', async (original) => ({
@@ -48,6 +49,6 @@ it('takes a refused file out so another can be chosen, and keeps the typed words
   await act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
   expect(composer.setFile).toHaveBeenCalledWith(null)
   expect(composer.setText).toHaveBeenCalledWith('검사')
-  expect(streamErrorText(refusal)).toBe(PDF_REFUSED)
+  expect(streamErrorText(refusal)).toBe(UNREADABLE_NOTICE)
   act(() => root.unmount())
 })

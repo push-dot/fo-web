@@ -9,6 +9,7 @@ import { changeCompanyLogo } from '../api/fetchers'
 import { assetUrl } from '@web/core/api/client'
 import { useSession } from '@web/core/session/use-session'
 import { formatBno } from '../utils/verify-input'
+import BusySpin from '@web/ui/busy-spin'
 import Icon from '@web/ui/icon'
 import Toast, { useToast } from '@web/ui/toast'
 import UploadNote from '@web/ui/upload-note'
@@ -77,8 +78,8 @@ const CompanyPanel = () => {
                 <span className="c1 t3" role="status">{PICTURE_UPLOADS_OFF_NOTICE}</span>
               ) : (
                 <>
-                  <button type="button" className="btn sec sm" disabled={logo.isPending} aria-describedby={noteId} onClick={() => file.current?.click()}>
-                    <Icon name="image" size={16} />
+                  <button type="button" className="btn sec sm" aria-busy={logo.isPending} disabled={logo.isPending} aria-describedby={noteId} onClick={() => file.current?.click()}>
+                    {logo.isPending ? <BusySpin /> : <Icon name="image" size={16} />}
                     {COMPANY_LOGO}
                   </button>
                   <UploadNote id={noteId} className="c1 t3" />

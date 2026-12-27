@@ -75,7 +75,7 @@ describe('documents', () => {
   it('sends only the unreadable-source failure to the upload problem row', () => {
     expect(
       uploadErrorProblem(new ApiError('unreadable', 'UNREADABLE_SOURCE', 422, { field: 'file' })),
-    ).toBe('글자를 읽을 수 없는 파일이에요. 암호를 풀고, 열리는지 확인한 뒤 글자를 선택할 수 있는 PDF나 Word 파일로 올려 주세요. 너무 긴 파일은 나눠서 올려 주세요.')
+    ).toBe('글자를 읽을 수 없어서 올리지 않았어요. 글자를 선택할 수 있는 파일로 올려 주세요.')
     expect(uploadErrorProblem(new ApiError('down', 'TEMPORARILY_UNAVAILABLE', 503))).toBe(
       '지금은 파일을 확인할 수 없어서 저장하지 않았어요. 잠시 뒤에 다시 올려 주세요.',
     )

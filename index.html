@@ -114,7 +114,12 @@
           },
           true,
         )
-        addEventListener('vite:preloadError', recover)
+        addEventListener('vite:preloadError', function (event) {
+          var error = event.payload
+          setTimeout(function () {
+            if (!(error && error.quiet)) recover()
+          })
+        })
       })()
     </script>
     <!-- Proves to Google Search Console that we own the site; it must stay for good. -->

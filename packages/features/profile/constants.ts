@@ -95,8 +95,6 @@ export const DOCUMENT_UPLOAD_FAILED = '파일을 올리지 못했어요. 잠시 
 
 export const DOCUMENT_BLANK_FILE = '내용이 없는 파일이에요. 다른 파일을 골라 주세요.'
 
-export const DOCUMENT_UNREADABLE = '글자를 읽을 수 없는 파일이에요. 암호를 풀고, 열리는지 확인한 뒤 글자를 선택할 수 있는 PDF나 Word 파일로 올려 주세요. 너무 긴 파일은 나눠서 올려 주세요.'
-
 export const DOCUMENT_TOO_BIG = (size: string) => `20MB까지 올릴 수 있어요 · 이 파일은 ${size}예요`
 
 export const DOCUMENT_LOAD_FAILED = '서류를 불러오지 못했어요.'
