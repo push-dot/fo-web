@@ -97,7 +97,7 @@ describe('HomePage landing', () => {
       expect(image).toContain('height="2868"')
       expect(image).toMatch(/alt="[^"]*[가-힣][^"]*"/)
     }
-    expect(images[0]).toContain('src="/images/push-bot/shot-home-v2-660.webp"')
+    expect(images[0]).toContain('src="/images/push-bot/shot-home-v3-660.webp"')
     for (const image of images) {
       const files = [...image.matchAll(/\/images\/push-bot\/[\w-]+\.webp/g)].map((match) => match[0])
       expect(files).toHaveLength(4)
