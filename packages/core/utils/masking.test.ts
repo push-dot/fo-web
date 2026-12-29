@@ -16,6 +16,7 @@ describe('maskedNotice', () => {
     [['CARD_CODE'], '카드 보안 코드를 가리고 글자만 저장했어요.'],
     [['ACCOUNT'], '계좌번호를 가리고 글자만 저장했어요.'],
     [['HEALTH_INSURANCE'], '건강보험증 번호를 가리고 글자만 저장했어요.'],
+    [['SSN'], '사회보장번호를 가리고 글자만 저장했어요.'],
     [['CARD', 'ACCOUNT'], MASKED_NOTICE],
     [['SOMETHING_NEW'], MASKED_NOTICE],
     [[], MASKED_NOTICE],
@@ -69,6 +70,7 @@ describe('uploadRefusal', () => {
     expect(uploadRefusal(refused('PICTURE_HOLDS_NUMBER', 422, { maskedKinds: ['PASSPORT'] }))).toBe(
       '사진에 여권번호가 있어서 올리지 않았어요. 다른 사진을 올려 주세요.',
     )
+    expect(uploadRefusal(refused('PICTURE_HOLDS_NUMBER', 422, { maskedKinds: ['SSN'] }))).toBe('사진에 사회보장번호가 있어서 올리지 않았어요. 다른 사진을 올려 주세요.')
     expect(uploadRefusal(refused('PICTURE_HOLDS_NUMBER', 422, { maskedKinds: ['CARD', 'ACCOUNT'] }))).toBe(HELD_NOTICE)
     expect(uploadRefusal(refused('PICTURE_HOLDS_NUMBER', 422, { maskedKinds: ['NEW'] }))).toBe(HELD_NOTICE)
     expect(uploadRefusal(refused('PICTURE_HOLDS_NUMBER', 422))).toBe(HELD_NOTICE)
