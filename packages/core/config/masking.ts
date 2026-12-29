@@ -12,6 +12,7 @@ export const MASKED_KIND_NAMES: Readonly<Record<string, string>> = {
   CARD_CODE: '카드 보안 코드',
   ACCOUNT: '계좌번호',
   HEALTH_INSURANCE: '건강보험증 번호',
+  SSN: '사회보장번호',
 }
 
 export const maskedKindNotice = (name: string) => `${name}를 가리고 글자만 저장했어요.`
