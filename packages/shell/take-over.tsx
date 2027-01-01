@@ -8,8 +8,9 @@ export const firstView = () => document.getElementById(FIRST_VIEW_ID)
 export const seedFirstData = () => {
   const text = document.getElementById(FIRST_VIEW_DATA_ID)?.textContent
   if (!text) return
-  const seed = JSON.parse(text) as { id: string; pages?: unknown[] }
-  queryClient.setQueryData(seed.pages ? ['postings', ''] : ['posting', seed.id], seed)
+  const seed = JSON.parse(text) as { id: string; pages?: { readAt?: number }[] }
+  if (!seed.pages) return void queryClient.setQueryData(['posting', seed.id], seed)
+  queryClient.setQueryData(['postings', ''], seed, { updatedAt: Math.min(Date.now(), seed.pages[0]?.readAt ?? Date.now()) })
 }
 
 export const routerReady = (router: ReturnType<typeof createBrowserRouter>) =>

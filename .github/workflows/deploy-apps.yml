@@ -174,6 +174,8 @@ jobs:
           VITE_APP_VERSION: ${{ github.sha }}
           PUSH_FE_SHA: ${{ needs.which.outputs.push-fe }}
           VITE_API_BASE_URL: ${{ needs.which.outputs.target == 'production' && 'https://push-be.youngjoon568.workers.dev/api/v1' || needs.which.outputs.target == 'staging' && 'https://push-be-staging.youngjoon568.workers.dev/api/v1' || '' }}
+          # Off unless the repository variable OWN_API names this app, for example staging-company.
+          VITE_OWN_API: ${{ contains(vars.OWN_API, format('{0}-{1}', needs.which.outputs.target, matrix.app)) && '1' || '' }}
           VITE_TOSS_CLIENT_KEY: ${{ needs.which.outputs.target == 'production' && vars.VITE_TOSS_CLIENT_KEY || '' }}
           VITE_APP_STORE_LIVE: ${{ needs.which.outputs.target == 'production' && vars.VITE_APP_STORE_LIVE || '' }}
           VITE_APPLE_SIGN_IN_LIVE: ${{ needs.which.outputs.target == 'staging' && '1' || vars.VITE_APPLE_SIGN_IN_LIVE }}

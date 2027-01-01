@@ -2,21 +2,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import headersFile from '../../public/_headers?raw'
 import { createHandler } from './handler'
-import { fetchPosting, fetchPostings, fetchShownPosting } from './postings'
+import { fetchPosting, fetchPostings, fetchShownList, fetchShownPosting } from './postings'
 
 const posting = { id: '22222222-2222-4222-8222-222222222212', title: '백엔드', company: '푸시', description: '설명', imageUrl: null, requirements: [], createdAt: '2026-12-01T00:00:00Z', employmentType: 'full_time', status: 'OPEN', deadline: '2026-12-31' }
 
 const edge = () => {
-  const items = new Map<string, { text: string; until: number }>()
+  const items = new Map<string, { text: string; headers: Headers; until: number }>()
   return {
     default: {
       match: async (key: string) => {
         const item = items.get(key)
-        return item && Date.now() < item.until ? new Response(item.text) : undefined
+        return item && Date.now() < item.until ? new Response(item.text, { headers: item.headers }) : undefined
       },
       put: async (key: string, response: Response) => {
         const seconds = Number(/max-age=(\d+)/.exec(response.headers.get('Cache-Control') ?? '')?.[1])
-        items.set(key, { text: await response.text(), until: Date.now() + seconds * 1000 })
+        items.set(key, { text: await response.text(), headers: response.headers, until: Date.now() + seconds * 1000 })
       },
     },
   }
@@ -86,6 +86,44 @@ describe('posting answers kept in the server part', () => {
     vi.setSystemTime(new Date('2026-12-27T00:00:10+09:00'))
     expect(await open()).not.toContain('first view')
     expect(read).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('the kept list of the first view', () => {
+  const list = (title: string) => () => Response.json({ data: [{ ...posting, title }], page: { hasMore: false } })
+  const later: Promise<unknown>[] = []
+  const shown = async () => (await fetchShownList((work) => void later.push(work)))?.data[0]?.title
+  beforeEach(() => void (later.length = 0))
+
+  it('is shown at once when old and read again behind the answer', async () => {
+    api(list('old'))
+    await shown()
+    vi.advanceTimersByTime(31_000)
+    let answer = (_: Response) => {}
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((resolve) => (answer = resolve))))
+    expect(await shown()).toBe('old')
+    answer(list('new')())
+    await Promise.all(later)
+    expect(await shown()).toBe('new')
+  })
+
+  it('stays when the reading behind it fails', async () => {
+    api(list('old'))
+    await shown()
+    vi.advanceTimersByTime(31_000)
+    api(() => new Response(null, { status: 500 }))
+    await shown()
+    await Promise.all(later)
+    expect(await shown()).toBe('old')
+  })
+
+  it('is waited for after 600 seconds', async () => {
+    api(list('old'))
+    await shown()
+    vi.advanceTimersByTime(601_000)
+    api(list('new'))
+    expect(await shown()).toBe('new')
+    expect(later).toHaveLength(0)
   })
 })
 

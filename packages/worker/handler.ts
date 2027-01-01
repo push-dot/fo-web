@@ -1,11 +1,13 @@
 import { isPostingClosed } from '@web/features/postings/utils/posting-meta'
 import { isPostingId } from '@web/features/postings/utils/posting-missing'
-import { ALL_PAGES, ASSETS_PREFIX, ASSOCIATION_BODY, ASSOCIATION_PATH, CRAWLER_AGENT, FIRST_VIEW_ON, HTML_CACHE_CONTROL, HTML_TYPE, JOBS_LIMIT, JSON_TYPE, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
+import { forwardApi, type Gateway } from './api'
+import { ALL_PAGES, API_ROUTE, ASSETS_PREFIX, ASSOCIATION_BODY, ASSOCIATION_PATH, CRAWLER_AGENT, FIRST_VIEW_ON, HTML_CACHE_CONTROL, HTML_TYPE, JOBS_LIMIT, JSON_TYPE, NOT_FOUND, REPORT_PATH, SHELL_PATH, SITEMAP_LIMIT, SITEMAP_PATH, XML_TYPE } from './constants'
 import { htmlResponse, streamedHtmlResponse } from './compress'
 import { splitAtRoot, withContent, type PageContent } from './html'
 import { legalAddress, legalPage } from './legal'
+import { createPageFiles } from './page-files'
 import { homePage, invitePage, isInvitePath, jobsPage, missingPostingPage, postingPage, routePage, withPostingUrls } from './pages'
-import { fetchPosting, fetchPostings, fetchShownList, fetchShownPosting } from './postings'
+import { fetchPosting, fetchPostings, fetchShownList, fetchShownPosting, type Later } from './postings'
 import { logReport } from './report'
 import { matchRoute, NOT_FOUND_META } from './routes'
 import { headersFor } from './security-headers'
@@ -14,7 +16,9 @@ import { hostMove } from '@web/core/config/hosts'
 import { sideOf, type Side } from '@web/core/config/side'
 import { sideFile, sideStartPage } from './hosts'
 
-export type Env = { ASSETS: { fetch: (input: Request | string) => Promise<Response> } }
+export type Env = { ASSETS: { fetch: (input: Request | string) => Promise<Response> }; API?: Gateway }
+
+export type WorkerContext = { waitUntil: (work: Promise<unknown>) => void }
 
 const isCrawler = (request: Request) => CRAWLER_AGENT.test(request.headers.get('User-Agent') ?? '')
 
@@ -43,12 +47,12 @@ export type RenderFirstView = (path: string, posting?: { id: string }, list?: ob
 
 const APP_QUERIES = ['theme', 'mock']
 
-const firstViewOf = async (url: URL, render: RenderFirstView) => {
+const firstViewOf = async (url: URL, render: RenderFirstView, later: Later) => {
   if (APP_QUERIES.some((name) => url.searchParams.has(name))) return ''
   const matched = matchRoute(url.pathname)
   const side = sideOf(url.hostname)
   if (side === 'personal' && !url.search && (url.pathname === '/' || url.pathname === '/jobs')) {
-    const list = await fetchShownList()
+    const list = await fetchShownList(later)
     return list ? render(url.pathname, undefined, list) : ''
   }
   if (matched?.path === '/' && url.pathname === '/') return side ? '' : render('/')
@@ -71,10 +75,12 @@ const sitemap = async (request: Request, env: Env) => {
 export const createHandler = (headersFile: string, render?: RenderFirstView) => {
   const pageHeaders = headersFor(headersFile, ALL_PAGES)
   const inviteHeaders = headersFor(headersFile, '/invite/*')
+  const pageFiles = createPageFiles()
   let home: string | undefined
   const renderOnce: RenderFirstView | undefined = render && ((path, posting, list) => (posting || list ? render(path, posting, list) : (home ??= render(path))))
   return {
-    fetch: async (request: Request, env: Env) => {
+    fetch: async (request: Request, env: Env, ctx?: WorkerContext) => {
+      if (env.API && new URL(request.url).pathname.startsWith(API_ROUTE)) return forwardApi(request, env.API)
       if (request.method === 'POST' && new URL(request.url).pathname === REPORT_PATH) return logReport(request)
       if (request.method !== 'GET' && request.method !== 'HEAD') return env.ASSETS.fetch(request)
       const url = new URL(request.url)
@@ -93,8 +99,13 @@ export const createHandler = (headersFile: string, render?: RenderFirstView) => 
       if (url.pathname.startsWith(ASSETS_PREFIX)) return new Response(null, { status: NOT_FOUND, headers: { 'Cache-Control': 'no-store' } })
       if (url.pathname === SITEMAP_PATH) return request.method === 'GET' ? sitemap(request, env) : env.ASSETS.fetch(request)
       const crawler = request.method === 'GET' && isCrawler(request)
-      const first = FIRST_VIEW_ON && renderOnce && request.method === 'GET' && !crawler ? firstViewOf(url, renderOnce).catch(() => '') : null
-      const [shell, content] = await Promise.all([env.ASSETS.fetch(new URL(SHELL_PATH, url).href), pageContent(url.pathname, crawler, sideOf(url.hostname))])
+      const first = FIRST_VIEW_ON && renderOnce && request.method === 'GET' && !crawler ? firstViewOf(url, renderOnce, (work) => (ctx ? ctx.waitUntil(work) : void work)).catch(() => '') : null
+      const side = sideOf(url.hostname)
+      const [shell, content, preloads] = await Promise.all([
+        env.ASSETS.fetch(new URL(SHELL_PATH, url).href),
+        pageContent(url.pathname, crawler, side),
+        side && !crawler ? pageFiles(env, url, matchRoute(url.pathname)?.route.path) : '',
+      ])
       if (!shell.ok) return shell
       const headers = new Headers(shell.headers)
       for (const [name, value] of pageHeaders) headers.set(name, value)
@@ -107,7 +118,7 @@ export const createHandler = (headersFile: string, render?: RenderFirstView) => 
       headers.delete('Content-Length')
       headers.delete('ETag')
       if (content.retryAfter) headers.set('Retry-After', String(content.retryAfter))
-      const html = withContent(await shell.text(), content, url)
+      const html = withContent(await shell.text(), preloads ? { ...content, head: `${content.head ?? ''}${preloads}` } : content, url)
       const init = { status: content.status ?? shell.status, headers }
       const parts = first && splitAtRoot(html)
       if (!parts) return htmlResponse(request, html, init)

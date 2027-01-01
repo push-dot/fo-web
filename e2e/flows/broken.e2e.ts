@@ -32,6 +32,18 @@ test('a page file that is missing is said, not a blank page', async ({ page, fak
   await expect(page.getByRole('heading', { name: '페이지를 불러오지 못했어요' })).toBeVisible()
 })
 
+test('a gateway the page Worker cannot reach is offered to be tried again', async ({ page, fake }) => {
+  await fake.signIn('personal')
+  let down = true
+  await page.route('**/api/v1/postings**', (route) => (down ? route.fulfill({ status: 502, headers: { 'access-control-allow-origin': '*', 'cache-control': 'no-store' } }) : route.fallback()))
+  await page.goto('/jobs')
+  const again = page.locator('main').getByRole('button', { name: /다시/ }).first()
+  await expect(again).toBeVisible()
+  down = false
+  await again.click()
+  await expect(again).toHaveCount(0)
+})
+
 test('a logo the server refuses as no picture is not to be tried again later', async ({ page, fake }) => {
   await fake.signIn('employer')
   await page.goto('/me')

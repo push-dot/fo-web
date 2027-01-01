@@ -7,8 +7,10 @@ import { isMock, isWebView, pushEnv } from '../utils/bridge'
 import { withTimeout } from '../utils/with-timeout'
 import { loadMock } from './mock-loader'
 
+const ownApi = import.meta.env.VITE_OWN_API === '1' && typeof window !== 'undefined'
 const apiBaseUrl =
-  pushEnv().apiBaseUrl ?? import.meta.env.VITE_API_BASE_URL ?? 'https://push-be.youngjoon568.workers.dev/api/v1'
+  pushEnv().apiBaseUrl ??
+  (ownApi ? `${window.location.origin}/api/v1` : (import.meta.env.VITE_API_BASE_URL ?? 'https://push-be.youngjoon568.workers.dev/api/v1'))
 const mockTransport = isMock()
 const REFRESH_TIMEOUT_MS = 15_000
 

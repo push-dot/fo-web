@@ -3,7 +3,7 @@ import * as z from 'zod4'
 import { EMPLOYMENT_SCHEMA_TYPE } from '@web/features/postings/constants'
 import { JOB_PAGE_SIZE } from '@web/pages/jobs/constants'
 import { SITE_ORIGIN } from '@web/core/seo/constants'
-import { API_BASE_URL, API_TIMEOUT_MS, POSTINGS_CACHE_SECONDS, POSTINGS_MAX, REQUIREMENTS_MAX } from './constants'
+import { API_BASE_URL, API_TIMEOUT_MS, POSTINGS_CACHE_SECONDS, POSTINGS_MAX, REQUIREMENTS_MAX, SHOWN_LIST_KEPT_SECONDS } from './constants'
 
 const capped = <T extends z.ZodType>(item: T, max: number) =>
   z.preprocess((value) => (Array.isArray(value) ? value.slice(0, max) : value), z.array(item))
@@ -66,9 +66,31 @@ export const getData = async <T>(path: string, schema: z.ZodType<T>, timeout = A
 
 const getPostings = <T>(path: string, schema: z.ZodType<T>) => getData(path, schema, API_TIMEOUT_MS, POSTINGS_CACHE_SECONDS)
 
-export const fetchShownList = async () => {
-  const { data, page } = await getPostings(`postings?sort=latest&limit=${JOB_PAGE_SIZE}`, capped(postingSummary.loose(), JOB_PAGE_SIZE))
-  return data?.length && page ? { data, page } : null
+export type Later = (work: Promise<unknown>) => void
+
+export const fetchShownList = async (later: Later) => {
+  const path = `postings?sort=latest&limit=${JOB_PAGE_SIZE}`
+  const cache = edgeCache()
+  const key = `${SITE_ORIGIN}/__api/shown/${path}`
+  const read = async () => {
+    const { data, page } = await getData(path, capped(postingSummary.loose(), JOB_PAGE_SIZE))
+    if (!data?.length || !page) return null
+    const readAt = Date.now()
+    const headers = { 'Cache-Control': `max-age=${SHOWN_LIST_KEPT_SECONDS}`, 'x-read-at': String(readAt) }
+    await cache?.put(key, new Response(JSON.stringify({ data, page }), { headers })).catch(cacheFailed)
+    return { data, page, readAt }
+  }
+  try {
+    const kept = await cache?.match(key).catch(cacheFailed)
+    if (!kept) return await read()
+    const readAt = Number(kept.headers.get('x-read-at'))
+    const list = (await kept.json()) as { data: PostingSummary[]; page: object }
+    if (Date.now() - readAt >= POSTINGS_CACHE_SECONDS * 1000) later(read().catch(cacheFailed))
+    return { ...list, readAt }
+  } catch (error) {
+    cacheFailed(error)
+    return null
+  }
 }
 
 export const fetchPosting = (id: string) => getPostings(`postings/${encodeURIComponent(id)}`, postingDetail)

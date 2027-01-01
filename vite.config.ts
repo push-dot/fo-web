@@ -21,4 +21,4 @@ const APPS = ['company', 'personal']
 
 export default defineConfig(({ command, isSsrBuild, mode }) => ({
   build: APPS.includes(mode) ? { outDir: `dist-${mode}` } : undefined,
-  resolve: { alias: command === 'build' ? [...alias, ...productionRouter] : alias }, publicDir: isSsrBuild ? false : 'public', ssr: isSsrBuild ? { noExternal: true, target: 'webworker' as const } : undefined, plugins: [...(APPS.includes(mode) ? [appBuild(mode)] : []), react({ babel: { plugins: ['babel-plugin-react-compiler'] } })], test: { css: { include: [/\.css\?raw$/] } } }))
+  resolve: { alias: command === 'build' ? [...alias, ...productionRouter] : alias }, publicDir: isSsrBuild ? false : 'public', ssr: isSsrBuild ? { noExternal: true, target: 'webworker' as const } : undefined, plugins: [...(APPS.includes(mode) ? [appBuild(mode as 'company' | 'personal')] : []), react({ babel: { plugins: ['babel-plugin-react-compiler'] } })], test: { css: { include: [/\.css\?raw$/] } } }))
