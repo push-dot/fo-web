@@ -43,6 +43,8 @@ export const POSTINGS_MAX = 100
 
 export const POSTINGS_CACHE_SECONDS = 30
 
+export const SHOWN_LIST_KEPT_SECONDS = 600
+
 export const REQUIREMENTS_MAX = 50
 
 export const SITEMAP_PATH = '/sitemap.xml'

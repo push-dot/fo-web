@@ -1,8 +1,8 @@
 import { XML_TYPE } from './constants'
-import type { Env } from './handler'
+import type { Env, WorkerContext } from './handler'
 import { EMPTY_SITEMAP } from './hosts'
 
-type Fetch = (request: Request, env: Env) => Promise<Response>
+type Fetch = (request: Request, env: Env, ctx?: WorkerContext) => Promise<Response>
 
 const closed = (pathname: string) => {
   if (pathname === '/robots.txt') return new Response('User-agent: *\nDisallow: /\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
@@ -19,4 +19,4 @@ const unindexed = (answer: Response) => {
   }
 }
 
-export const stagingAnswer = (fetch: Fetch): Fetch => async (request, env) => unindexed(closed(new URL(request.url).pathname) ?? (await fetch(request, env)))
+export const stagingAnswer = (fetch: Fetch): Fetch => async (request, env, ctx) => unindexed(closed(new URL(request.url).pathname) ?? (await fetch(request, env, ctx)))
