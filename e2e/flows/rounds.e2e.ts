@@ -1,7 +1,7 @@
 import type { Request } from '@playwright/test'
 import { expect, test } from '@web/testing/e2e/fake'
 
-const DELAY_MS = 150
+const DELAY_MS = 500
 
 const PAGES = [
   ['personal', '/jobs', 2] as const,
