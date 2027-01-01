@@ -5,6 +5,7 @@ import { ALL_PAGES, API_ROUTE, ASSETS_PREFIX, ASSOCIATION_BODY, ASSOCIATION_PATH
 import { htmlResponse, streamedHtmlResponse } from './compress'
 import { splitAtRoot, withContent, type PageContent } from './html'
 import { legalAddress, legalPage } from './legal'
+import { createPageFiles } from './page-files'
 import { homePage, invitePage, isInvitePath, jobsPage, missingPostingPage, postingPage, routePage, withPostingUrls } from './pages'
 import { fetchPosting, fetchPostings, fetchShownList, fetchShownPosting } from './postings'
 import { logReport } from './report'
@@ -72,6 +73,7 @@ const sitemap = async (request: Request, env: Env) => {
 export const createHandler = (headersFile: string, render?: RenderFirstView) => {
   const pageHeaders = headersFor(headersFile, ALL_PAGES)
   const inviteHeaders = headersFor(headersFile, '/invite/*')
+  const pageFiles = createPageFiles()
   let home: string | undefined
   const renderOnce: RenderFirstView | undefined = render && ((path, posting, list) => (posting || list ? render(path, posting, list) : (home ??= render(path))))
   return {
@@ -96,7 +98,12 @@ export const createHandler = (headersFile: string, render?: RenderFirstView) => 
       if (url.pathname === SITEMAP_PATH) return request.method === 'GET' ? sitemap(request, env) : env.ASSETS.fetch(request)
       const crawler = request.method === 'GET' && isCrawler(request)
       const first = FIRST_VIEW_ON && renderOnce && request.method === 'GET' && !crawler ? firstViewOf(url, renderOnce).catch(() => '') : null
-      const [shell, content] = await Promise.all([env.ASSETS.fetch(new URL(SHELL_PATH, url).href), pageContent(url.pathname, crawler, sideOf(url.hostname))])
+      const side = sideOf(url.hostname)
+      const [shell, content, preloads] = await Promise.all([
+        env.ASSETS.fetch(new URL(SHELL_PATH, url).href),
+        pageContent(url.pathname, crawler, side),
+        side && !crawler ? pageFiles(env, url, matchRoute(url.pathname)?.route.path) : '',
+      ])
       if (!shell.ok) return shell
       const headers = new Headers(shell.headers)
       for (const [name, value] of pageHeaders) headers.set(name, value)
@@ -109,7 +116,7 @@ export const createHandler = (headersFile: string, render?: RenderFirstView) => 
       headers.delete('Content-Length')
       headers.delete('ETag')
       if (content.retryAfter) headers.set('Retry-After', String(content.retryAfter))
-      const html = withContent(await shell.text(), content, url)
+      const html = withContent(await shell.text(), preloads ? { ...content, head: `${content.head ?? ''}${preloads}` } : content, url)
       const init = { status: content.status ?? shell.status, headers }
       const parts = first && splitAtRoot(html)
       if (!parts) return htmlResponse(request, html, init)
