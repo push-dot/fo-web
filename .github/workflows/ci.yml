@@ -181,6 +181,8 @@ jobs:
           pnpm --filter @push/fo-web check:apps
           node apps/fo-web/scripts/check-entry-size.mjs apps/fo-web/dist-company
           node apps/fo-web/scripts/check-entry-size.mjs apps/fo-web/dist-personal
+          node apps/fo-web/scripts/check-page-size.mjs apps/fo-web/dist-company
+          node apps/fo-web/scripts/check-page-size.mjs apps/fo-web/dist-personal
 
       - name: Install e2e browser
         if: matrix.part != 'code'
